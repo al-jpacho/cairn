@@ -2,7 +2,7 @@
 
 All notable changes to Cairn. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and versions follow [Semantic Versioning](https://semver.org/). New entries are written by
-release-please from Conventional Commit PR titles; see [docs/WORKFLOW.md](docs/WORKFLOW.md).
+release-please from Conventional Commits on `main`; see [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
 ## [0.1.0] - 2026-12-01 (build 2 Dec 00:40)
 
