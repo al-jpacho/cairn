@@ -1,0 +1,17 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "release-type": "simple",
+  "include-component-in-tag": false,
+  "bump-minor-pre-major": true,
+  "bump-patch-for-minor-pre-major": false,
+  "changelog-sections": [
+    {"type": "feat", "section": "Added"},
+    {"type": "fix", "section": "Fixed"},
+    {"type": "perf", "section": "Changed"},
+    {"type": "refactor", "section": "Changed"},
+    {"type": "docs", "section": "Docs"},
+    {"type": "chore", "section": "Maintenance", "hidden": true},
+    {"type": "ci", "section": "Maintenance", "hidden": true}
+  ],
+  "packages": { ".": {} }
+}
