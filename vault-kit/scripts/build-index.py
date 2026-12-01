@@ -81,7 +81,7 @@ def main():
     for name, (prefixes, active) in rules.items():
         p = ensure_hub(name, active)
         block, counts[name] = auto_block(prefixes, all_notes)
-        t = re.sub(r"<!-- auto:start.*?<!-- auto:end -->", lambda m: block, p.read_text(), flags=re.S)
+        t = re.sub(r"<!-- auto:start.*?<!-- auto:end -->", lambda m, b=block: b, p.read_text(), flags=re.S)
         p.write_text(t)
     hubs = [n for n, r in rules.items() if r[1]]
     mocs = [n for n, r in rules.items() if not r[1]]
