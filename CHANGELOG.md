@@ -4,6 +4,27 @@ All notable changes to Cairn. The format follows [Keep a Changelog](https://keep
 and versions follow [Semantic Versioning](https://semver.org/). New entries are written by
 release-please from Conventional Commits on `main`; see [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
+## [0.2.0](https://github.com/al-jpacho/cairn/compare/v0.1.0...v0.2.0) (2026-12-01)
+
+
+### Added
+
+* cairn world with travel through past streaks ([#13](https://github.com/al-jpacho/cairn/issues/13)) ([ac967c0](https://github.com/al-jpacho/cairn/commit/ac967c0ed827a16092d700281b579c4194faeffc))
+* full-screen Cairn build (2 Dec 01:10) and new screenshots ([#2](https://github.com/al-jpacho/cairn/issues/2)) ([85adc85](https://github.com/al-jpacho/cairn/commit/85adc85e9cd981ce2b79afc3fced6a7e043f8767))
+* streak chip and grow-from-logo entry to the full-screen cairn ([#3](https://github.com/al-jpacho/cairn/issues/3)) ([bd0033b](https://github.com/al-jpacho/cairn/commit/bd0033be91e97bd0a0d5f086271f776fa379d670))
+
+
+### Fixed
+
+* header fits tight windows (build 1 Dec 21:50) and retake screenshots ([#11](https://github.com/al-jpacho/cairn/issues/11)) ([b287178](https://github.com/al-jpacho/cairn/commit/b2871788192fd0ac5b6c56415334012e88a0ccdd))
+
+
+### Docs
+
+* add initial readme ([5fab36d](https://github.com/al-jpacho/cairn/commit/5fab36d72beaed216bddcd819265ba0d28e099a3))
+* retake full-screen cairn screenshots for build 1 Dec 23:40 ([#14](https://github.com/al-jpacho/cairn/issues/14)) ([8f2a0fc](https://github.com/al-jpacho/cairn/commit/8f2a0fc9ac5614ce71364e70c6c1701053bb8df1))
+* switch the workflow to rebase merging with clean commits ([5269cee](https://github.com/al-jpacho/cairn/commit/5269cee378632a70a1b5a4fb92a3e9c7ce007d84))
+
 ## [0.1.0] - 2026-12-01 (build 2 Dec 00:40)
 
 First tracked version.
