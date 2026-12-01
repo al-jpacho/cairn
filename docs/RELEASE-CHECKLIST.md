@@ -4,8 +4,8 @@ What stands between this private repo and an open-source release.
 
 ## Personal details
 
-The working build is scrubbed by `tools/sync_app.py` on every sync (owner's name in prompts,
-default vault path, personal project names, personal Todoist and the team board rules). The script
+The working build is scrubbed by `tools/sync_app.py` on every sync, using a private scrub
+file kept out of the repo. The script
 refuses to write if a blocked term survives. These should become real settings so the
 scrubbing can go away:
 
@@ -26,7 +26,7 @@ scrubbing can go away:
 
 ## Product
 
-- [ ] Choose a licence (MIT or Apache-2.0 are the usual picks for an Obsidian tool).
+- [x] Licence: MIT.
 - [ ] Decide the distribution story: today Cairn needs the Claude desktop app's artifact
       runtime. Alternatives are an Obsidian community plugin, or a standalone Electron/Tauri
       shell with an API key.
@@ -35,4 +35,4 @@ scrubbing can go away:
 - [ ] Split `app/index.html` into modules with a tiny build step once it stops being
       convenient as a single file.
 - [ ] CONTRIBUTING.md and an issue template.
-- [ ] Turn the repo public in GitHub settings.
+- [x] Repo is public.
