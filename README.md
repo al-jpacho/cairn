@@ -117,6 +117,8 @@ Settings at your vault folder.
 - [Setup](docs/SETUP.md): install, configure, schedule the daily run
 - [Vault conventions](docs/VAULT-CONVENTIONS.md): the folder layout and file formats Cairn relies on
 - [Release checklist](docs/RELEASE-CHECKLIST.md): what's personal or hard-coded today
+- [Workflow](docs/WORKFLOW.md): branches, pull requests, versions and releases
+- [Changelog](CHANGELOG.md)
 
 ## Licence
 
