@@ -239,7 +239,7 @@ body.stats .statsv{display:flex}body.stats main,body.stats .tabs-strip,body.stat
 .cvb{display:flex;gap:6px;flex-wrap:wrap}.cvb button{min-height:24px;padding:0 9px;font-size:11px}
 .cairnv{grid-template-columns:minmax(0,1fr)}.cvfoot{text-align:center;font-size:12px;color:var(--mute);padding-top:8px;text-wrap:balance}
 .cvfl{position:absolute;inset:0;pointer-events:none}
-#cvC{touch-action:none}#cvC.grab{cursor:grabbing}
+.cairnv>#cvTip{position:fixed;top:0;left:0}#cvC{touch-action:none}#cvC.grab{cursor:grabbing}
 .cairnv::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/28px 28px;-webkit-mask:radial-gradient(ellipse 90% 70% at 50% 40%,transparent 20%,#000 95%);mask:radial-gradient(ellipse 90% 70% at 50% 40%,transparent 20%,#000 95%)}
 .cairnv>*{position:relative}.cvlabels{position:absolute;inset:0;pointer-events:none}.cvlab{position:absolute;transform:translateX(-50%);font-size:10px;letter-spacing:.04em;color:var(--acc);white-space:nowrap;text-shadow:0 0 8px color-mix(in srgb,var(--acc) 60%,transparent);transition:opacity .3s}
 .cvback{position:absolute;left:4px;top:4px;z-index:3;font-size:11px;min-height:26px}.cvback[hidden]{display:none}
@@ -388,7 +388,7 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
   <ul id="sList" class="slist" role="listbox"></ul><p id="sEmpty" class="empty" hidden></p>
   <div id="askOut" class="askout" hidden></div><div class="bfoot" id="sFoot">↵ open note · ⌥↵ insert link · ⌘↵ open in Obsidian</div></div></div>
 <div id="help" class="overlay" hidden><div class="bpanel hpanel" role="dialog" aria-label="Shortcuts and conventions">
-  <div class="hhead"><strong>Shortcuts and conventions <small class="ver">version 1 Dec 23:20</small></strong><button id="helpClose" type="button" class="icon" aria-label="Close">×</button></div>
+  <div class="hhead"><strong>Shortcuts and conventions <small class="ver">version 1 Dec 23:30</small></strong><button id="helpClose" type="button" class="icon" aria-label="Close">×</button></div>
   <div id="helpGrid" class="hgrid"></div></div></div>
 <div id="browse" hidden><div class="bpanel" role="dialog" aria-label="Inbox">
   <div class="ptabs" id="ptabs" role="tablist"><button type="button" data-v="waiting" title="⌥1">Waiting</button><button type="button" data-v="needs" title="⌥2">Needs you</button><button type="button" data-v="run" title="⌥3">Last run</button><button type="button" data-v="rw" title="⌥4">Read and Watch</button><button type="button" data-v="audit" title="⌥5">Audit</button><button type="button" data-v="week" title="⌥6">This week</button></div>
@@ -397,7 +397,7 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
   <ul id="brwList" role="listbox"></ul><p id="brwEmpty" hidden></p>
   <div class="bfoot"><span id="bfootTxt">↵ open to edit · esc close</span><button type="button" id="fileNow" class="primary" title="Run the 8:30am filing now  ⌘⇧F">File now</button><button type="button" id="filingPill2" class="pill" hidden title="Show the filing screen">● Filing… show</button></div></div></div>
 <dialog id="dlg"><form method="dialog" id="form">
-  <h2>Settings <small class="ver">version 1 Dec 23:20</small></h2>
+  <h2>Settings <small class="ver">version 1 Dec 23:30</small></h2>
   <span class="lbl">Accent colour</span>
   <div class="sw" id="swatches"></div>
   <span class="lbl">Appearance</span>
