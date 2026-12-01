@@ -54,5 +54,7 @@ async def main():
         await pg.click("#themeBtn"); await pg.wait_for_timeout(300)
         await pg.click("#t"); await pg.keyboard.type("Kafka consumer lag: alert per partition, not per topic /learn",delay=5)
         await snap(pg,"14-light")
+        await pg.close(); pg=await fresh(b)
+        await pg.keyboard.press("Control+Shift+C"); await snap(pg,"15-full-screen-cairn",6000)
         await b.close()
 asyncio.run(main())
