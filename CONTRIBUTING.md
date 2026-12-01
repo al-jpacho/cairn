@@ -1,0 +1,35 @@
+# Contributing to Cairn
+
+Thanks for wanting to help. Cairn is a small project with one maintainer, so please open an
+issue to talk about a change before you put a lot of time into it.
+
+## Licence and the CLA
+
+Cairn is licensed under the [AGPL-3.0-only](LICENSE). The maintainer also offers a
+separate commercial licence, so every contribution has to be usable under both.
+
+Before your first pull request can be merged you need to accept the
+[Contributor Licence Agreement](CLA.md). You keep the copyright in your work. The CLA lets
+the maintainer distribute it under the AGPL and under a commercial licence. A bot comments on your
+first pull request. Reply with the sentence it gives you, once, and it covers all your
+future pull requests.
+
+## Making a change
+
+The full workflow is in [docs/WORKFLOW.md](docs/WORKFLOW.md). In short:
+
+1. Fork the repo and create a branch from `main` named by type, for example `fix/inbox-order`.
+2. Make your change. If it changes the UI, retake the screenshots with `tools/screenshots/`.
+3. Every commit must be a clean [Conventional Commit](https://www.conventionalcommits.org/),
+   such as `feat: add full-screen mode` or `fix(inbox): keep Needs you at the bottom`.
+   Pull requests are rebase-merged, so each commit lands on `main` as written. Tidy your
+   branch with `git rebase -i origin/main` and update it with `git rebase origin/main`
+   rather than merging `main` into it.
+4. Open a pull request using the template. CI checks every commit, the PR title, a lint and
+   a smoke test of the vault scripts.
+
+## Personal details
+
+Never commit real vault content, personal names, paths or email addresses. The app build is
+synced into the repo through a scrub step (see [docs/SYNCING.md](docs/SYNCING.md)), and CI
+fails if anything personal gets through.
