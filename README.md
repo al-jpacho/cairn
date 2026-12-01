@@ -128,8 +128,21 @@ Settings at your vault folder.
 - [Vault conventions](docs/VAULT-CONVENTIONS.md): the folder layout and file formats Cairn relies on
 - [Release checklist](docs/RELEASE-CHECKLIST.md): what's personal or hard-coded today
 - [Workflow](docs/WORKFLOW.md): branches, pull requests, versions and releases
+- [Contributing](CONTRIBUTING.md): how to send a change, and the CLA
 - [Changelog](CHANGELOG.md)
 
 ## Licence
 
-[MIT](LICENSE)
+Copyright (C) 2026 al-jpacho.
+
+Cairn is free software under the [GNU Affero General Public License v3.0 only](LICENSE)
+(`AGPL-3.0-only`). You can use, study, change and share it. If you distribute it, or run a
+modified version as a service other people use, you must release your source under the same
+licence.
+
+**Commercial licence:** if you want to build Cairn into a closed-source or paid product
+without the AGPL's obligations, a separate commercial licence is available on request. Open
+an issue or contact the owner through GitHub.
+
+Contributions are accepted under the [Contributor Licence Agreement](CLA.md), which keeps
+that dual licensing possible. See [CONTRIBUTING.md](CONTRIBUTING.md).
