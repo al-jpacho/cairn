@@ -230,18 +230,33 @@ body.stats .statsv{display:flex}body.stats main,body.stats .tabs-strip,body.stat
 .health ul{list-style:none;margin:0;padding:0;font-size:12px}.health li{display:flex;gap:8px;justify-content:space-between;padding:2px 0;min-width:0}.health li .slink{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.health li small{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:50%;flex:none}.health li .slink{flex:0 1 auto;min-width:0}
 .health .big{font:700 22px/1.1 "Space Grotesk",sans-serif}.health .k{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}.health .note{font-size:11px;color:var(--mute);margin:2px 0 6px}
 .cairnv{position:fixed;inset:0;z-index:70;background:var(--bg);display:grid;grid-template-rows:auto 1fr auto;padding:34px 26px 18px;animation:cvIn .35s ease}
-.cairnv[hidden]{display:none}.cairnv{transition:background-color .4s ease}.cairnv.closing{background-color:transparent}.cairnv.closing .cvtop,.cairnv.closing #cvFoot,.cairnv.closing .cvnote{opacity:0;transition:opacity .2s ease}
+.cairnv[hidden]{display:none}.cairnv{transition:background-color .4s ease}.cairnv.closing{background-color:transparent}.cairnv.closing .cvtop,.cairnv.closing #cvFoot,.cairnv.closing .cvfl{opacity:0;transition:opacity .2s ease}
 .drag .streak{padding:0 9px 0 7px;gap:5px;min-height:28px;height:28px;font-variant-numeric:tabular-nums;transition:border-color .2s,color .2s}.drag .streak svg{width:17px;height:17px}.drag .streak b{font-weight:500;font-size:12px}.drag .streak:hover{border-color:var(--acc);color:var(--acc)}.drag .streak.pending{border-style:dashed}.drag .streak.pending svg{opacity:.6}.drag .streak.pop{animation:skPop .55s cubic-bezier(.2,.9,.3,1.4)}@keyframes skPop{40%{transform:scale(1.18)}}.drag.compact .modesw .ml{display:none}.drag.compact .modesw .mi{width:17px;height:17px}.drag.compact .modesw button{padding:0 6px}.drag .right .vsep{width:1px;height:18px;background:var(--line);margin:0 1px}
 .tile .tlink{align-self:flex-start;margin-top:3px;min-height:0;padding:0;border:0;font-size:11px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}.tile .tlink:hover{text-decoration-color:currentColor}@keyframes cvIn{from{opacity:0}to{opacity:1}}
 .cvtop{display:flex;align-items:flex-start;gap:12px;app-region:drag;-webkit-app-region:drag}.cvtop button{app-region:no-drag;-webkit-app-region:no-drag}
 .cvh{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}.cvh b{font:700 clamp(28px,4vw,52px)/1 "Space Grotesk",sans-serif;letter-spacing:-.02em}.cvh small{font-size:12px;color:var(--mute)}
-.cvstage{position:relative;display:grid;place-items:center;min-height:0}#cvC{display:block;image-rendering:auto}
+.cvstage{position:relative;display:grid;place-items:center;min-height:0}#cvC{display:block;image-rendering:auto;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent),linear-gradient(#000 80%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent),linear-gradient(#000 80%,transparent);mask-composite:intersect}
 .cvb{display:flex;gap:6px;flex-wrap:wrap}.cvb button{min-height:24px;padding:0 9px;font-size:11px}
-.cvfoot{text-align:center;font-size:12px;color:var(--mute);padding-top:8px}
-.cvnote{position:absolute;left:50%;bottom:2px;transform:translate(-50%,6px);opacity:0;pointer-events:none;transition:opacity .45s ease,transform .45s ease;display:flex;align-items:baseline;gap:10px;max-width:min(720px,92%);white-space:nowrap;font-size:12px;color:var(--mute)}
-.cvnote.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}.cvnote small{font-size:10px;letter-spacing:.08em;text-transform:uppercase;flex:none}
-.cvnote button{border:0;padding:0;min-height:0;background:none;font-size:12px;color:var(--mute);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;flex:none}.cvnote button:hover{color:var(--ink);text-decoration-color:currentColor}
-.cvnote .cvt{font:600 14px/1.2 "Space Grotesk",sans-serif;color:var(--ink);text-decoration:none;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}.cvnote .cvt:hover{text-decoration:underline}.cvnote i{font-style:normal;opacity:.5;flex:none}
+.cairnv{grid-template-columns:minmax(0,1fr)}.cvfoot{text-align:center;font-size:12px;color:var(--mute);padding-top:8px;text-wrap:balance}
+.cvfl{position:absolute;inset:0;pointer-events:none}
+#cvC{touch-action:none}
+.cairnv::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/28px 28px;-webkit-mask:radial-gradient(ellipse 90% 70% at 50% 40%,transparent 20%,#000 95%);mask:radial-gradient(ellipse 90% 70% at 50% 40%,transparent 20%,#000 95%)}
+.cairnv>*{position:relative}.cvlabels{position:absolute;inset:0;pointer-events:none}.cvlab{position:absolute;transform:translateX(-50%);font-size:10px;letter-spacing:.04em;color:var(--acc);white-space:nowrap;text-shadow:0 0 8px color-mix(in srgb,var(--acc) 60%,transparent);transition:opacity .3s}
+.cvback{position:absolute;left:4px;top:4px;z-index:3;font-size:11px;min-height:26px}.cvback[hidden]{display:none}
+.cvfl.away{opacity:0;pointer-events:none}.cvfl{transition:opacity .5s}.cvf.pin{opacity:1;border-color:var(--line);background:var(--panel);z-index:2}.cvf.pin p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:5px 0 0;font-size:11px;line-height:1.45;color:var(--mute);white-space:normal}.cvf.pin .cvb{display:flex;gap:6px;margin-top:7px}
+.cvday{position:absolute;left:0;top:0;width:min(300px,38vw);max-height:72%;overflow:auto;border:1px solid var(--line);background:var(--panel);padding:12px 14px;display:flex;flex-direction:column;gap:6px;opacity:0;transform:translateY(6px);transition:opacity .3s ease,transform .3s ease;pointer-events:none;z-index:3}
+.cvday.on{opacity:1;transform:none;pointer-events:auto}.cvday h4{margin:0 0 4px;font:700 16px/1.2 "Space Grotesk",sans-serif;color:var(--ink)}.cvday small{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-top:4px}
+.cvday ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}.cvday li,.cvday p{font-size:12px;color:var(--mute);line-height:1.45;margin:0}.cvday li button{border:0;padding:0;min-height:0;background:none;color:var(--ink);text-align:left;font-size:12px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}.cvday li button:hover{text-decoration-color:currentColor}
+.cvday .cvst{align-self:flex-start;margin-top:8px;min-height:24px;font-size:11px}
+.cvhint{position:absolute;transform:translate(-50%,-100%);font-size:11px;color:var(--ink);background:var(--panel);border:1px solid var(--line);padding:3px 8px;pointer-events:none;white-space:nowrap;animation:cvPulse 1.4s ease-in-out infinite alternate;z-index:2}.cvhint[hidden]{display:none}@keyframes cvPulse{from{opacity:.5}to{opacity:1}}
+.cvf{position:absolute;pointer-events:auto;max-width:var(--fw,220px);padding:7px 10px;border:1px solid transparent;opacity:0;transform:translateY(8px);transition:opacity .9s ease,transform .9s ease,border-color .25s,background-color .25s;cursor:pointer}
+.cvf.on{opacity:var(--fo,.6);transform:none}.cvf.on:hover,.cvf.on:focus-within{opacity:1;border-color:var(--line);background:var(--panel);z-index:2}
+.cvf .in{animation:cvDrift var(--dd,11s) ease-in-out infinite alternate}@keyframes cvDrift{from{transform:translate(0,0)}to{transform:translate(var(--dx,6px),var(--dy,-10px))}}.cvf:hover .in{animation-play-state:paused}
+.cvf small{display:block;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.cvf b{display:block;font:600 var(--fs,13px)/1.25 "Space Grotesk",sans-serif;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cvf p,.cvf .cvb{display:none}.cvf:hover p,.cvf:focus-within p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:5px 0 0;font-size:11px;line-height:1.45;color:var(--mute);white-space:normal}
+.cvf:hover .cvb,.cvf:focus-within .cvb{display:flex;gap:6px;margin-top:7px}.cvf .cvb button{min-height:22px;padding:2px 7px;font-size:11px}
+@media(prefers-reduced-motion:reduce){.cvf .in{animation:none}}
 .ghead{display:flex;gap:6px;align-items:center}
 #gQ{flex:1;min-width:60px;font:inherit;font-size:13px;color:var(--ink);background:var(--panel);border:1px solid var(--line);padding:5px 9px}
 #gQ:focus,#gQ:focus-visible{outline:none;border-color:var(--acc)}
@@ -358,7 +373,7 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
 <div id="cairnView" class="cairnv" hidden role="dialog" aria-label="Your cairn">
   <div class="cvtop"><div class="cvh"><b id="cvTitle"></b><small id="cvSub"></small></div><button type="button" id="cvClose" class="icon" aria-label="Close  Esc" title="Close  Esc">✕</button></div>
   <div class="cvstage" id="cvStage"><canvas id="cvC" aria-label="Your streak as a stack of stones, one per day"></canvas>
-    <div id="cvNote" class="cvnote" aria-live="polite"></div></div>
+    <div id="cvFl" class="cvfl" aria-live="polite"></div><div id="cvLabels" class="cvlabels" aria-hidden="true"></div><aside id="cvDay" class="cvday" aria-live="polite"></aside><button type="button" id="cvBack" class="cvback" hidden>← Back to today</button><div id="cvHint" class="cvhint" hidden>Click to place today's stone</div></div>
   <div class="cvfoot" id="cvFoot"></div><div id="cvTip" class="stip" hidden></div>
 </div>
 <div id="search" class="overlay" hidden><div class="bpanel" role="dialog" aria-label="Search vault">
@@ -367,7 +382,7 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
   <ul id="sList" class="slist" role="listbox"></ul><p id="sEmpty" class="empty" hidden></p>
   <div id="askOut" class="askout" hidden></div><div class="bfoot" id="sFoot">↵ open note · ⌥↵ insert link · ⌘↵ open in Obsidian</div></div></div>
 <div id="help" class="overlay" hidden><div class="bpanel hpanel" role="dialog" aria-label="Shortcuts and conventions">
-  <div class="hhead"><strong>Shortcuts and conventions <small class="ver">version 1 Dec 21:50</small></strong><button id="helpClose" type="button" class="icon" aria-label="Close">×</button></div>
+  <div class="hhead"><strong>Shortcuts and conventions <small class="ver">version 1 Dec 23:00</small></strong><button id="helpClose" type="button" class="icon" aria-label="Close">×</button></div>
   <div id="helpGrid" class="hgrid"></div></div></div>
 <div id="browse" hidden><div class="bpanel" role="dialog" aria-label="Inbox">
   <div class="ptabs" id="ptabs" role="tablist"><button type="button" data-v="waiting" title="⌥1">Waiting</button><button type="button" data-v="needs" title="⌥2">Needs you</button><button type="button" data-v="run" title="⌥3">Last run</button><button type="button" data-v="rw" title="⌥4">Read and Watch</button><button type="button" data-v="audit" title="⌥5">Audit</button><button type="button" data-v="week" title="⌥6">This week</button></div>
@@ -376,7 +391,7 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
   <ul id="brwList" role="listbox"></ul><p id="brwEmpty" hidden></p>
   <div class="bfoot"><span id="bfootTxt">↵ open to edit · esc close</span><button type="button" id="fileNow" class="primary" title="Run the 8:30am filing now  ⌘⇧F">File now</button><button type="button" id="filingPill2" class="pill" hidden title="Show the filing screen">● Filing… show</button></div></div></div>
 <dialog id="dlg"><form method="dialog" id="form">
-  <h2>Settings <small class="ver">version 1 Dec 21:50</small></h2>
+  <h2>Settings <small class="ver">version 1 Dec 23:00</small></h2>
   <span class="lbl">Accent colour</span>
   <div class="sw" id="swatches"></div>
   <span class="lbl">Appearance</span>
@@ -1907,7 +1922,7 @@ new ResizeObserver(()=>{if(document.body.classList.contains("stats")&&ST.data){c
 const CV_MAX=40,CV_SHOW=10,CV_GR=7;
 // Scene: the current streak stands in front; up to six earlier streaks stand behind it as smaller cairns.
 // Stones are grouped per cairn so the ray march can skip a whole cairn with one bounding test.
-const CV_FS=C3_FS.replace("uniform vec2 uRes,uStarOff;","uniform vec4 uSt[40];uniform vec4 uSx[40];uniform vec4 uGr[7];uniform vec4 uGb[7];uniform float uG,uDist,uTy,uStarY,uMile;uniform vec2 uRes,uStarOff;")
+const CV_FS=C3_FS.replace("uniform vec2 uRes,uStarOff;","uniform vec4 uSt[40];uniform vec4 uSx[40];uniform vec4 uGr[7];uniform vec4 uGb[7];uniform float uG,uDist,uTy,uStarY,uMile,uFloor,uFar;uniform vec3 uRo,uTa,uBg,uLn;uniform vec2 uRes,uStarOff;")
   .replace(/float map\(vec3 p\)\{[\s\S]*?uStarOff\.y,0\.\)\)\);\}/,`float mstar(vec3 p){float d=star(p);float s=max(uStar,.001);
  if(uMile>.5){vec3 q=p;q.xy=rot(.785)*q.xy;d=min(d,star(q*1.6)/1.6);}
  if(uMile>2.5){vec2 t=vec2(length(p.xy)-.62*s,p.z);d=min(d,length(t)-.022*s);}
@@ -1920,10 +1935,23 @@ float map(vec3 p){float d=1e5;
    float b2=max(abs(q.y)-s.w,length(q.xz)-max(s.z,x.x));if(b2>.15){d=min(d,b2);continue;}
    d=smin(d,stone(q,vec3(s.z,s.w,x.x),x.y,x.z),.05);}}
  return min(d,mstar(p-vec3(uStarOff.x,uStarY+uStarOff.y,0.)));}`)
-  .replace("vec3 ro=vec3(0.,.36+uElev,3.6);","vec3 ro=vec3(0.,uTy+.55+uElev,uDist);").replace("vec3 ta=vec3(0.,.2,0.);","vec3 ta=vec3(0.,uTy,0.);")
+  .replace("vec3 ro=vec3(0.,.36+uElev,3.6);ro.xz=rot(uAng)*ro.xz;vec3 ta=vec3(0.,.2,0.);","vec3 ro=uRo;vec3 ta=uTa;")
   .replace("float t=0.;bool hit=false;for(int i=0;i<96;i++){float d=map(ro+rd*t);if(d<.0012*t){hit=true;break;}t+=d*.85;if(t>8.)break;}",
-    "float t=0.,ms=1e3;bool hit=false;vec3 SP=vec3(uStarOff.x,uStarY+uStarOff.y,0.);for(int i=0;i<120;i++){vec3 pp=ro+rd*t;float d=map(pp);if(uMile>1.5)ms=min(ms,mstar(pp-SP));if(d<.0012*t){hit=true;break;}t+=d*.85;if(t>uDist+14.)break;}")
-  .replace("if(!hit){gl_FragColor=vec4(0.);return;}","if(!hit){float gw=uMile>1.5?exp(-ms*7.)*.6:0.;gl_FragColor=vec4(mix(uAcc,vec3(1.),.35),gw);return;}");
+    "float t=0.,ms=1e3;bool hit=false;vec3 SP=vec3(uStarOff.x,uStarY+uStarOff.y,0.);float tf=rd.y<-.0005?(uFloor-ro.y)/rd.y:1e4;for(int i=0;i<150;i++){vec3 pp=ro+rd*t;float d=map(pp);if(uMile>1.5)ms=min(ms,mstar(pp-SP));if(d<.0012*t){hit=true;break;}t+=d*.85;if(t>tf||t>uFar)break;}")
+  // no hit: the grid floor (with soft contact shadows under each cairn), then open sky; the star's glow on top
+  .replace("if(!hit){gl_FragColor=vec4(0.);return;}",`if(!hit||tf<t){vec4 o=vec4(0.);
+   if(tf>0.&&tf<uFar){vec3 pf=ro+rd*tf;float w=.01+tf*.0022;
+    vec2 g1=.5-abs(fract(pf.xz*2.)-.5),g2=.5-abs(fract(pf.xz*.5)-.5);
+    float l1=1.-smoothstep(0.,w*2.,min(g1.x,g1.y)),l2=1.-smoothstep(0.,w*.6,min(g2.x,g2.y));
+    float sh=clamp(map(pf+vec3(0.,.1,0.))/.5,0.,1.),fade=exp(-tf*.075);
+    vec3 c=uBg*mix(.35,1.,sh)+uLn*(l1*.22+l2*.5)*mix(.45,1.,sh)+uAcc*.05*(1.-sh);
+    o=vec4(c,clamp(fade*1.6,0.,1.)*smoothstep(uFar,uFar*.5,tf));}
+   float gw=uMile>1.5&&!hit?exp(-ms*24.)*.5*(1.-smoothstep(.36,.5,abs(uv.y))):0.;o.rgb=mix(o.rgb,mix(uAcc,vec3(1.),.35),gw);o.a=max(o.a,gw);
+   gl_FragColor=o;return;}`)
+  // older cairns turn into glowing wireframe ghosts: rim light, scanlines and transparency grow with age
+  .replace("gl_FragColor=vec4(pow(clamp(col,0.,1.),vec3(.92)),1.);}",`float age=0.;{float bd=1e5;for(int g=0;g<7;g++){if(float(g)>=uG)break;vec4 G=uGr[g];float bb=max(length(p.xz-G.xy)-G.z,max(uGb[g].z-p.y,p.y-G.w));if(bb<bd){bd=bb;age=uGb[g].w;}}}
+   float rim=pow(1.-max(dot(-rd,n),0.),2.);vec3 hc=mix(uAcc,vec3(1.),.4)*(.06+1.7*rim)+uAcc*.12*step(.55,fract(p.y*26.));
+   col=mix(col,hc,age);gl_FragColor=vec4(pow(clamp(col,0.,1.),vec3(.92)),mix(1.,.18+.82*rim,age));}`);
 const CV={closing:false,on:false,r:null,raf:0,timer:0,shown:new Set(),hover:null,ang:0,t0:0,last:0,lay:null,paused:false};
 function cvRenderer(cv){const gl=cv.getContext("webgl",{alpha:true,premultipliedAlpha:false,antialias:false});if(!gl)return null;
   const sh=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
@@ -1931,14 +1959,16 @@ function cvRenderer(cv){const gl=cv.getContext("webgl",{alpha:true,premultiplied
   if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   const loc=gl.getAttribLocation(pr,"p");gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-  const u={};for(const n of ["uRes","uAng","uStar","uElev","uAcc","uLight","uTilt","uSlide","uStarOff","uDrop","uSt","uSx","uGr","uGb","uG","uDist","uTy","uStarY","uMile"])u[n]=gl.getUniformLocation(pr,n);
+  const u={};for(const n of ["uRes","uAng","uStar","uElev","uAcc","uLight","uTilt","uSlide","uStarOff","uDrop","uSt","uSx","uGr","uGb","uG","uDist","uTy","uStarY","uMile","uFloor","uFar","uRo","uTa","uBg","uLn"])u[n]=gl.getUniformLocation(pr,n);
   return {gl,draw(L,st){const W=cv.width,H=cv.height;gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
     const A=hexRgb(accHex()).map(v=>v/255),P=new Float32Array(CV_MAX*4),X=new Float32Array(CV_MAX*4),GR=new Float32Array(CV_GR*4),GB=new Float32Array(CV_GR*4);
-    L.stones.forEach((s,i)=>{P.set([s.x,s.y+(st.drop?.[i]||0),s.rx,s.ry],i*4);X.set([s.rz,s.seed,s.tilt+(st.tilt?.[i]||0),s.z],i*4)});
-    L.groups.forEach((g,j)=>{GR.set([g.x,g.z,g.rad,g.top+(j===0?Math.max(0,...(st.drop||[0])):0)],j*4);GB.set([g.a,g.b,g.bottom,0],j*4)});
-    gl.uniform2f(u.uRes,W,H);gl.uniform1f(u.uAng,st.ang);gl.uniform1f(u.uStar,st.star??.72);gl.uniform1f(u.uElev,0);gl.uniform3f(u.uAcc,...A);gl.uniform1f(u.uLight,C3.light||0);
+    L.stones.forEach((s,i)=>{P.set([s.x+(st.dx?.[i]||0),s.y+(st.drop?.[i]||0),s.rx,s.ry],i*4);X.set([s.rz,s.seed,s.tilt+(st.tilt?.[i]||0),s.z+(st.dz?.[i]||0)],i*4)});
+    const mo=Math.max(0,...(st.dx||[0]).map(Math.abs),...(st.dz||[0]).map(Math.abs));
+    L.groups.forEach((g,j)=>{GR.set([g.x,g.z,g.rad+(j===0?mo:0),g.top+(j===0?Math.max(0,...(st.drop||[0])):0)],j*4);GB.set([g.a,g.b,g.bottom,g.age||0],j*4)});
+    gl.uniform2f(u.uRes,W,H);gl.uniform1f(u.uAng,st.ang);gl.uniform1f(u.uStar,st.star??.72);gl.uniform1f(u.uElev,st.elev||0);gl.uniform3f(u.uAcc,...A);gl.uniform1f(u.uLight,C3.light||0);
     gl.uniform2f(u.uStarOff,0,0);gl.uniform4fv(u.uSt,P);gl.uniform4fv(u.uSx,X);gl.uniform4fv(u.uGr,GR);gl.uniform4fv(u.uGb,GB);gl.uniform1f(u.uG,L.groups.length);
-    gl.uniform1f(u.uDist,L.dist);gl.uniform1f(u.uTy,L.ty);gl.uniform1f(u.uStarY,L.starY);gl.uniform1f(u.uMile,L.mile);
+    const cam=st.cam||cvCam(L),lt=C3.light;gl.uniform3f(u.uRo,...cam.ro);gl.uniform3f(u.uTa,...cam.ta);gl.uniform1f(u.uFloor,L.groups[0].bottom+.04);gl.uniform1f(u.uFar,34);
+    gl.uniform3f(u.uBg,...(lt?[.9,.89,.86]:[.02,.02,.02]));gl.uniform3f(u.uLn,...(lt?[.17,.16,.15]:[.95,.94,.92]));gl.uniform1f(u.uDist,L.dist);gl.uniform1f(u.uTy,L.ty);gl.uniform1f(u.uStarY,L.starY);gl.uniform1f(u.uMile,L.mile);
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4)},lose(){gl.getExtension("WEBGL_lose_context")?.loseContext()}}}
 const cvHash=(k,salt=0)=>{let h=2166136261^salt;for(const c of k)h=Math.imul(h^c.charCodeAt(0),16777619);return ((h>>>0)%10000)/10000};
 const CV_MILES=[[7,"a second star"],[30,"a glow"],[100,"a halo"]];
@@ -1952,26 +1982,31 @@ function cvLayout(){
   // stone size follows how much you did that day: busy days are big, chunky stones, quiet days thin slates
   const stack=(list,max,sc,gx,gz,seedK)=>{let y=0,prev=0;const a0=stones.length;
     list.forEach((k,i)=>{const n=list.length,t=n>1?i/(n-1):0,c=sCount(D.days.get(k),"all"),a=Math.sqrt(Math.min(1,c/max));
-      const rx=sc*(1.15-.45*t)*(.5+.55*a),ry=rx*(.16+.18*a+.05*cvHash(k+seedK,1)),rz=rx*(.72+.12*cvHash(k+seedK,2));
+      const rx=sc*(1.15-.45*t)*(.6+.42*a),ry=rx*(.16+.18*a+.05*cvHash(k+seedK,1)),rz=rx*(.72+.12*cvHash(k+seedK,2));
       y=i?y+prev+ry-.04*sc:0;stones.push({k,c,x:gx+(cvHash(k+seedK,3)-.5)*.14*sc*(1-t*.5),y,z:gz,rx,ry,rz,seed:cvHash(k+seedK,4)*6.28,tilt:(cvHash(k+seedK,5)-.5)*.1});prev=ry});
     const ss=stones.slice(a0),bottom=-ss[0].ry,top=ss[ss.length-1].y+prev;
     return {x:gx,z:gz,rad:Math.max(...ss.map(s=>Math.max(s.rx,s.rz)+Math.abs(s.x-gx)))+.05,top:top+.05,bottom:bottom-.05,a:a0,b:stones.length,top0:top}};
   const list=shownDays.length?shownDays:[today];const mx=Math.max(1,...list.map(k=>sCount(D.days.get(k),"all")));
-  const main=stack(list,mx,shownDays.length?1:.7,0,0,"");main.kind="now";main.days=days;groups.push(main);
+  const main=stack(list,mx,shownDays.length?1:.7,0,0,"");main.kind="now";main.days=days;main.age=0;groups.push(main);
   // earlier streaks (2+ days), most recent first, alternating left and right and stepping back
   const past=runs.filter(r=>r.days.length>=2).slice(-6).reverse();
   past.forEach((r,j)=>{const len=r.days.length,side=j%2?1:-1,rank=j>>1;
     const sc=.42+.45*Math.min(1,len/30),nS=Math.min(6,Math.max(2,Math.round(Math.sqrt(len)*1.25)));
     const pick=[];for(let i=0;i<nS;i++)pick.push(r.days[Math.round(i*(len-1)/Math.max(1,nS-1))]);
     const gm=Math.max(1,...pick.map(k=>sCount(D.days.get(k),"all")));
-    const gx=side*(1.75+1.25*rank+.25*cvHash(r.start,7)),gz=-(1.7+1.5*rank+(j%2)*.5);
-    const g=stack(pick,gm,sc,gx,gz,"p");g.kind="past";g.run=r;
+    // a loose, meandering trail into the distance: older streaks stand further back, never in neat rows
+    const h1=cvHash(r.start,7),h2=cvHash(r.start,8),h3=cvHash(r.end,9);
+    const gz=-(2.3+j*2.4+h2*1.3),gx=side*(1.9+h1*1.7+j*.4)+(h3-.5)*1.2;
+    const g=stack(pick,gm,sc,gx,gz,"p");g.kind="past";g.run=r;g.age=Math.min(1,.25+sDaysBetween(r.end,today)/150);
     const lift=main.bottom-g.bottom;stones.slice(g.a,g.b).forEach(s=>s.y+=lift);g.top+=lift;g.bottom+=lift;groups.push(g)});
   const starY=main.top0+.42,bottom=main.bottom,top=starY+.38;
   const mile=streak>=100?3:streak>=30?2:streak>=7?1:0,next=CV_MILES.find(m=>streak<m[0]);
   return {stones,groups,streak,todayOn,extra:Math.max(0,streak-CV_SHOW),empty:!shownDays.length,starY,mile,next,
-    ty:(bottom+top)/2+(past.length?.15:-.05),dist:Math.max(3.6,(top-bottom)*1.25+.9)+(past.length?.8:0)}}
-function cvProject(L,ang,P,W,H){const s=Math.sin(ang),c=Math.cos(ang);const ro=[s*L.dist,L.ty+.55,c*L.dist],ta=[0,L.ty,0];
+    ty:(bottom+top)/2+(past.length?.2:-.05),dist:Math.max(3.6,(top-bottom)*1.25+.9)+(past.length?1.2:0)}}
+// Camera: it frames whichever cairn you're visiting (today's by default) and sways gently around it.
+function cvFocusOf(L,i){const g=L.groups[i];return i?{x:g.x,y:(g.top+g.bottom)/2+.15,z:g.z,d:Math.max(2.8,(g.top-g.bottom)*1.8+1.9)}:{x:0,y:L.ty,z:0,d:L.dist}}
+function cvCam(L,ang=CV.ang,f=CV.cf||cvFocusOf(L,0)){return {ro:[f.x+Math.sin(ang)*f.d,f.y+.55+f.d*.05,f.z+Math.cos(ang)*f.d],ta:[f.x,f.y,f.z]}}
+function cvProject(L,ang,P,W,H){const cam=CV.cam||cvCam(L,ang),ro=cam.ro,ta=cam.ta;
   const sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nz=a=>{const l=Math.hypot(...a);return a.map(v=>v/l)},cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
   const f=nz(sub(ta,ro)),rr=nz(cr([0,1,0],f)),up=cr(f,rr);const d=sub(P,ro),z=dot(d,f);return {x:W/2+1.28*dot(d,rr)/z*H,y:H/2-1.28*dot(d,up)/z*H,k:1.28/z*H,z}}
 async function openCairn(){
@@ -1987,20 +2022,40 @@ async function openCairn(){
   $("cvSub").textContent=L.empty?"Capture something today to place your first stone.":`${sPl(L.streak,"day")} in a row · longest ${sPl(best,"day")}${tc?` · ${sPl(tc,"thing")} today`:""}${L.extra?` · ${L.extra} older stones below`:""}${L.next&&!L.empty?` · ${L.next[0]-L.streak} to ${L.next[1]}`:""}`;
   $("cvFoot").textContent=L.empty?"Each day you capture or write something adds a stone. Esc to close.":L.todayOn?`Today's stone is placed. Hover a stone to see that day${L.groups.length>1?", or a cairn behind to see an earlier streak":""}. Click to open it in Stats. Esc to close.`:"Your top stone is wobbling: capture something today to place today's stone. Esc to close.";
   // canvas
-  const cv=$("cvC"),st=$("cvStage").getBoundingClientRect();const wide=L.groups.length>1,H=Math.max(240,Math.min(st.height-44,820)),W=Math.round(Math.min(st.width-20,H*(wide?1.55:.78)));const dp=Math.min(1.25,devicePixelRatio||1)*(wide?.7:.85);
-  cv.style.width=W+"px";cv.style.height=H+"px";cv.width=Math.round(W*dp);cv.height=Math.round(H*dp);
+  const cv=$("cvC"),st=$("cvStage").getBoundingClientRect();const wide=L.groups.length>1,H=Math.max(240,Math.min(st.height-44,820)),W=Math.round(wide?st.width:Math.min(st.width-20,H));
+  // pull the camera back until every cairn behind fits inside the frame, with room for the sway
+// Render at the screen's full resolution (Retina included); if frames get slow, step the resolution down until they keep up.
+  const dpr=Math.min(2,devicePixelRatio||1);CV.q=1;CV.ema=0;CV.size=q=>{cv.width=Math.round(W*dpr*q);cv.height=Math.round(H*dpr*q)};
+  cv.style.width=W+"px";cv.style.height=H+"px";CV.size(1);
   if(!CV.r){try{CV.r=cvRenderer(cv)}catch(e){console.warn(e.message);CV.r=null}}
   if(!CV.r){$("cvFoot").textContent="Your Mac didn't allow 3D drawing here, so the cairn can't be shown.";return}
+  CV.spin=0;CV.lift=null;CV.drag=null;CV.off=null;CV.focus=0;CV.cf=cvFocusOf(L,0);CV.cam=null;CV.wacc=0;CV.wt=0;CV.hdr={t:$("cvTitle").textContent,s:$("cvSub").textContent};$("cvBack").hidden=true;$("cvFl").classList.remove("away");cvBuildLabels();
   CV.t0=performance.now();CV.last=0;const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;const grow=cvFlip(cv,false);
+  const today=sDayKey(Date.now());CV.place=L.todayOn&&!L.empty&&!reduce&&localStorage.getItem("cairn.placed")!==today?{s:"wait"}:null;$("cvHint").hidden=!CV.place;
+  const travel=L.groups.length>1?" Scroll or use ↑ ↓ to travel back through earlier streaks.":"";
+  if(CV.place)$("cvFoot").textContent="Today's stone is waiting above your cairn. Click it to place it."+travel;
+  else if(!L.empty)$("cvFoot").textContent="Click a stone to pull it out and see that day."+travel+" Esc to close.";
   const bounce=x=>{const n=7.5625,d=2.75;return x<1/d?n*x*x:x<2/d?n*(x-=1.5/d)*x+.75:x<2.5/d?n*(x-=2.25/d)*x+.9375:n*(x-=2.625/d)*x+.984375};
-  const loop=now=>{if(!CV.on)return;CV.raf=requestAnimationFrame(loop);if(now-CV.last<40)return;const dt=CV.last?Math.min(.1,(now-CV.last)/1000):0;CV.last=now;
-    const e=(now-CV.t0)/1000,n=L.groups[0].b;if(!reduce){if(L.groups.length>1)CV.ang=.42*Math.sin(e*.12+.5);else CV.ang+=dt*.22}
-    const drop=L.stones.map((s,i)=>{if(reduce||i>=n)return 0;if(!grow){const q=Math.max(0,Math.min(1,(e-i*.12)/.55));return 3.2*(1-bounce(q))}if(i<n-1||!L.todayOn||L.empty)return 0;const q=Math.max(0,Math.min(1,(e-.5)/.6));return 1.8*(1-bounce(q))});
-    const tilt=L.stones.map((s,i)=>i===n-1&&!L.todayOn&&!L.empty?.07*Math.sin(e*2.6)+.03*Math.sin(e*7.1):0);
-    const sq=reduce?1:Math.max(0,Math.min(1,(e-(grow?1.05:n*.12+.2))/.4));const star=L.empty?0:.72*(sq<.7?sq/.7*1.3:1.3-(sq-.7)/.3*.3);
-    CV.r.draw(L,{ang:CV.ang,drop,tilt,star})};
+  const loop=now=>{if(!CV.on)return;CV.raf=requestAnimationFrame(loop);if(now-CV.last<40)return;const dt=CV.last?Math.min(.1,(now-CV.last)/1000):0;if(CV.last&&now-CV.t0>1500){CV.ema=CV.ema?CV.ema*.85+(now-CV.last)*.15:now-CV.last;if(CV.ema>58&&CV.q>.5){CV.q=Math.max(.5,CV.q-.15);CV.size(CV.q);CV.ema=0}}CV.last=now;
+    const e=(now-CV.t0)/1000,n=L.groups[0].b,top=n-1;
+    let base=0;if(!reduce){if(L.groups.length>1)base=.3*Math.sin(e*.12+.5);else{CV.spin+=dt*.22;base=CV.spin}}
+    CV.ang=base;const tg=cvFocusOf(L,CV.focus),kk=reduce?1:Math.min(1,dt*2.2);for(const q of ["x","y","z","d"])CV.cf[q]+=(tg[q]-CV.cf[q])*kk;
+    CV.cam=cvCam(L,CV.ang,CV.cf);
+    const pl=CV.place;if(pl&&pl.s==="drop"&&now-pl.t>1100)CV.place=null;
+    const drop=L.stones.map((s,i)=>{if(i>=n)return 0;
+      if(i===top&&pl){if(pl.s==="wait")return .6+.06*Math.sin(e*2.2);const q=Math.max(0,Math.min(1,(now-pl.t)/600));return .6*(1-bounce(q))}
+      if(reduce||grow)return 0;const q=Math.max(0,Math.min(1,(e-i*.12)/.55));return 3.2*(1-bounce(q))});
+    // a tapped stone slides out toward the viewer's right and the stones above lift to make room
+    const lf=CV.lift;if(lf){lf.p+=((lf.on?1:0)-lf.p)*Math.min(1,dt*9);if(!lf.on&&lf.p<.01)CV.lift=null}
+    const dx=L.stones.map(()=>0),dz=L.stones.map(()=>0);
+    if(CV.lift){const i=CV.lift.i,p=CV.lift.p,s=L.stones[i],out=s.rx*1.2*p,c=CV.cam,fx=c.ta[0]-c.ro[0],fz=c.ta[2]-c.ro[2],fl=Math.hypot(fx,fz)||1;dx[i]=fz/fl*out;dz[i]=-fx/fl*out;drop[i]+=.2*p;for(let j=i+1;j<n;j++)drop[j]+=.4*p}
+    const tilt=L.stones.map((s,i)=>i===top&&!L.todayOn&&!L.empty?.07*Math.sin(e*2.6)+.03*Math.sin(e*7.1):0);
+    const sq=pl?(pl.s==="wait"?0:Math.max(0,Math.min(1,(now-pl.t-550)/400))):reduce?1:Math.max(0,Math.min(1,(e-(grow?.9:n*.12+.2))/.4));const star=L.empty?0:.72*(sq<.7?sq/.7*1.3:1.3-(sq-.7)/.3*.3);
+    CV.off={drop,dx,dz};
+    CV.r.draw(L,{ang:CV.ang,drop,tilt,star,dx,dz,cam:CV.cam});
+    if(CV.lift)cvDayPos();if(CV.place?.s==="wait")cvHintPos();cvLabels()};
   cancelAnimationFrame(CV.raf);CV.raf=requestAnimationFrame(loop);
-  CV.shown.clear();CV.ang=0;cvNextCard();clearInterval(CV.timer);CV.timer=setInterval(()=>{if(!CV.paused)cvNextCard()},8000);
+  CV.shown.clear();CV.ang=0;$("cvFl").textContent="";{const n=cvRoom().n;for(let i=0;i<n;i++)setTimeout(()=>{if(CV.on)cvNextCard()},900+i*1100)}clearInterval(CV.timer);CV.timer=setInterval(()=>{if(!CV.paused)cvNextCard()},6000);
   $("cvClose").focus();
 }
 // The stack grows out of the header logo when it opens and shrinks back into it when it closes, so the logo reads as "your cairn".
@@ -2010,7 +2065,7 @@ function cvFlip(cv,back){const lr=$("brandLogo")?.getBoundingClientRect();if(!lr
   if(back){cv.offsetWidth;cv.style.transition="transform .42s cubic-bezier(.55,0,.75,.2),opacity .42s ease-in";cv.style.transform=tf}
   else{cv.style.transform=tf;cv.offsetWidth;cv.style.transition="transform .65s cubic-bezier(.2,.9,.3,1)";cv.style.transform=""}
   return true}
-function closeCairn(){if(!CV.on)return;CV.on=false;clearInterval(CV.timer);$("cvTip").hidden=true;$("cvNote").classList.remove("on");
+function closeCairn(){if(!CV.on)return;CV.on=false;clearInterval(CV.timer);$("cvTip").hidden=true;$("cvDay").classList.remove("on");$("cvHint").hidden=true;CV.lift=null;CV.place=null;$("cvFl").textContent="";
   const v=$("cairnView"),cv=$("cvC");
   const fin=()=>{CV.closing=false;cancelAnimationFrame(CV.raf);v.hidden=true;v.classList.remove("closing");document.body.classList.remove("cairn-on");
     if(CV.r){CV.r.lose();CV.r=null;const c=document.createElement("canvas");c.id="cvC";$("cvC").replaceWith(c);cvWire()}else{cv.style.transition=cv.style.transform=""}};
@@ -2025,33 +2080,94 @@ async function streakRefresh(){if(!desktop?.fs)return;try{if(!ST.data||Date.now(
 function streakBump(){if(SK.todayOn)return;SK.todayOn=true;SK.cur++;streakPaint();const b=$("streakChip");b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}
 $("streakChip").onclick=()=>openCairn();setTimeout(streakRefresh,3500);setInterval(streakRefresh,30*60000);
 function cvSnippet(body){return body.replace(/^---[\s\S]*?\n---\s*/,"").replace(/^#+\s.*$/gm,"").replace(/\[\[([^\]|]+)(\|([^\]]+))?\]\]/g,(m,a,b,c)=>c||a).replace(/[*_`>#-]+/g," ").replace(/\s+/g," ").trim().slice(0,200)}
+// Old notes float in the open space around the cairns. Each one picks a spot that keeps clear of every cairn and of the
+// other notes, drifts slowly while it's there, then fades out. Bigger stages hold more notes, at a slightly larger size.
+function cvRoom(){const st=$("cvStage").getBoundingClientRect(),cr=$("cvC").getBoundingClientRect(),L=CV.lay,box=[];
+  if(L)for(const ang of [CV.ang])for(const g of L.groups){const a=cvProject(L,ang,[g.x,g.top+(g===L.groups[0]?.8:0),g.z],cr.width,cr.height),b=cvProject(L,ang,[g.x,g.bottom,g.z],cr.width,cr.height),hw=g.rad*Math.max(a.k,b.k)*1.15;
+    box.push({l:cr.left-st.left+a.x-hw-24,r:cr.left-st.left+a.x+hw+24,t:cr.top-st.top+a.y-24,b:cr.top-st.top+b.y+24})}
+  const area=st.width*st.height,n=Math.max(1,Math.min(5,Math.round(area/230000))),w=Math.round(Math.max(150,Math.min(240,st.width*.15)));
+  return {st,box,n,w,fs:st.width>1500?14:st.width>1000?13:12,fo:st.width>1000?.66:.5}}
+function cvSpot(R,taken){const h=46,pad=34;for(let i=0;i<40;i++){const x=8+Math.random()*Math.max(1,R.st.width-R.w-16),y=6+Math.random()*Math.max(1,R.st.height-h-12);
+    const me={l:x-pad,r:x+R.w+pad,t:y-pad,b:y+h+pad},hit=o=>!(me.r<o.l||me.l>o.r||me.b<o.t||me.t>o.b);
+    if(!R.box.some(hit)&&!taken.some(hit))return {x,y}}return null}
 function cvNextCard(){
-  const notes=ST.data.notes.filter(n=>!n.hub&&n.body.length>40),today=sDayKey(Date.now());
+  const fl=$("cvFl");if(!fl||!ST.data)return;const notes=ST.data.notes.filter(n=>!n.hub&&n.body.length>40),today=sDayKey(Date.now());
   const score=n=>{const age=n.created?sDaysBetween(n.created,today):60;let s=0;if(!n.links.size)s+=3;if(age>=30)s+=2;if(n.edited&&sDaysBetween(n.edited,today)>=45)s+=1;return s};
-  let pool=notes.filter(n=>!CV.shown.has(n.rel)&&score(n)>0);if(!pool.length){CV.shown.clear();pool=notes.filter(n=>score(n)>0)}if(!pool.length)pool=notes;if(!pool.length)return;
+  const L=cvRoom();const out=c=>{c.dataset.out=1;c.classList.remove("on");setTimeout(()=>c.remove(),1000)};
+  let live=[...fl.children].filter(c=>!c.dataset.out);
+  // retire the oldest once the stage is full
+  while(live.length>=L.n){const old=live.sort((a,b)=>a.dataset.t-b.dataset.t)[0];out(old);live=live.filter(c=>c!==old)}
+  const taken=live.map(c=>{const x=parseFloat(c.style.left),y=parseFloat(c.style.top);return {l:x-20,r:x+L.w+20,t:y-30,b:y+60}});
+  const sl=cvSpot(L,taken);if(!sl)return;const si=0;
+  const onShow=new Set([...fl.children].map(c=>c.dataset.rel));
+  let pool=notes.filter(n=>!CV.shown.has(n.rel)&&!onShow.has(n.rel)&&score(n)>0);if(!pool.length){CV.shown.clear();pool=notes.filter(n=>!onShow.has(n.rel)&&score(n)>0)}if(!pool.length)pool=notes.filter(n=>!onShow.has(n.rel));if(!pool.length)return;
   const tot=pool.reduce((a,n)=>a+score(n)+.5,0);let r=Math.random()*tot,pick=pool[0];for(const n of pool){r-=score(n)+.5;if(r<=0){pick=n;break}}
-  CV.shown.add(pick.rel);const c=$("cvNote"),age=pick.created?sDaysBetween(pick.created,today):null;
-  const fill=()=>{c.textContent="";
-    c.append(el("small","",!pick.links.size?"Unlinked":age!=null?`${age>=60?Math.round(age/30)+" months":sPl(age,"day")} ago`:"From your vault"),el("i","","·"));
-    const t=el("button","cvt",pick.title);t.type="button";t.title=cvSnippet(pick.body).slice(0,160)||pick.title;t.onclick=()=>{closeCairn();sOpen(pick)};
-    const b2=el("button","","Show in graph");b2.type="button";b2.onclick=async()=>{closeCairn();setMode("graph");for(let i=0;i<60&&!G.nodes.length;i++)await new Promise(r=>setTimeout(r,50));const n=G.byId.get(pick.rel);if(n){gSelect(n);gFocusOn(n)}};
-    const b3=el("button","","Next");b3.type="button";b3.onclick=()=>cvNextCard();c.append(t,el("i","","·"),b2,b3);c.classList.add("on")};
-  if(c.classList.contains("on")){c.classList.remove("on");setTimeout(()=>{if(CV.on)fill()},380)}else fill();
+  CV.shown.add(pick.rel);const age=pick.created?sDaysBetween(pick.created,today):null;
+  const c=el("div","cvf"),inn=el("div","in");c.dataset.slot=si;c.dataset.rel=pick.rel;c.dataset.t=Date.now();c.tabIndex=0;
+  c.style.cssText=`left:${sl.x}px;top:${sl.y}px;--fw:${L.w}px;--fs:${L.fs}px;--fo:${L.fo};--dd:${14+Math.random()*8}s;--dx:${(Math.random()<.5?-1:1)*(14+Math.random()*16)}px;--dy:${(Math.random()<.5?-1:1)*(8+Math.random()*12)}px`;
+  inn.append(el("small","",!pick.links.size?"Unlinked":age!=null?`${age>=60?Math.round(age/30)+" months":sPl(age,"day")} ago`:"From your vault"),el("b","",pick.title),el("p","",cvSnippet(pick.body)||""));
+  const row=el("div","cvb"),b1=el("button","","Open"),b2=el("button","","Show in graph");b1.type=b2.type="button";
+  b1.onclick=e=>{e.stopPropagation();closeCairn();sOpen(pick)};
+  b2.onclick=async e=>{e.stopPropagation();closeCairn();setMode("graph");for(let i=0;i<60&&!G.nodes.length;i++)await new Promise(r=>setTimeout(r,50));const n=G.byId.get(pick.rel);if(n){gSelect(n);gFocusOn(n)}};
+  row.append(b1,b2);inn.append(row);c.append(inn);c.onclick=()=>c.classList.toggle("pin");
+  fl.append(c);requestAnimationFrame(()=>requestAnimationFrame(()=>c.classList.add("on")));
 }
 function cvRunText(r){const f=k=>new Date(k+"T12:00").toLocaleDateString(undefined,{day:"numeric",month:"short",...(k.slice(0,4)!==sDayKey(Date.now()).slice(0,4)?{year:"numeric"}:{})});
   return `Earlier streak: ${sPl(r.days.length,"day")} in a row · ${f(r.start)} – ${f(r.end)}`}
+function cvStonePos(i){const L=CV.lay,s=L.stones[i],o=CV.off;return [s.x+(o?.dx[i]||0),s.y+(o?.drop[i]||0),s.z+(o?.dz[i]||0)]}
+function cvDayPos(){const c=$("cvDay"),L=CV.lay;if(!CV.lift||!L)return;const cv=$("cvC"),cr=cv.getBoundingClientRect(),sr=$("cvStage").getBoundingClientRect(),s=L.stones[CV.lift.i];
+  const p=cvProject(L,CV.ang,cvStonePos(CV.lift.i),cr.width,cr.height),x=cr.left-sr.left+p.x,y=cr.top-sr.top+p.y,w=c.offsetWidth,h=c.offsetHeight,gap=s.rx*p.k+18;
+  let left=x+gap;if(left+w>sr.width-8)left=Math.max(8,x-gap-w);c.style.left=left+"px";c.style.top=Math.max(8,Math.min(sr.height-h-8,y-h/2))+"px"}
+function cvHintPos(){const L=CV.lay,c=$("cvHint"),cv=$("cvC"),cr=cv.getBoundingClientRect(),sr=$("cvStage").getBoundingClientRect(),i=L.groups[0].b-1,s=L.stones[i];
+  const p=cvProject(L,CV.ang,cvStonePos(i),cr.width,cr.height);c.style.left=(cr.left-sr.left+p.x)+"px";c.style.top=(cr.top-sr.top+p.y-s.ry*p.k-14)+"px"}
+function cvShowDay(k){const c=$("cvDay"),o=ST.data.days.get(k)||{cap:[],made:[],edit:[]};c.textContent="";
+  const d=new Date(k+"T12:00"),ago=sDaysBetween(k,sDayKey(Date.now()));c.append(el("small","",ago===0?"Today":ago===1?"Yesterday":sPl(ago,"day")+" ago"),el("h4","",d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})));
+  const sec=(label,items,mk)=>{if(!items.length)return;c.append(el("small","",label));const ul=el("ul");items.slice(0,5).forEach(it=>ul.append(mk(it)));if(items.length>5)ul.append(el("li","",`+${items.length-5} more`));c.append(ul)};
+  const note=n=>{const li=el("li"),b=el("button","",n.title);b.type="button";b.onclick=()=>{closeCairn();sOpen(n)};li.append(b);return li};
+  sec(sPl(o.cap.length,"capture"),o.cap,x=>el("li","",`${x.time||""} ${x.text.length>90?x.text.slice(0,90)+"…":x.text}`));
+  sec(sPl(o.made.length,"new note"),o.made,note);sec(sPl(o.edit.length,"note")+" edited",o.edit,note);
+  if(!o.cap.length&&!o.made.length&&!o.edit.length)c.append(el("p","","Nothing recorded for this day."));
+  const st=el("button","cvst","See this day in Stats");st.type="button";st.onclick=()=>{closeCairn();ST.sel=k;setMode("stats")};c.append(st);
+  c.classList.add("on");cvDayPos()}
+function cvUnlift(){if(CV.lift)CV.lift.on=false;$("cvDay").classList.remove("on")}
+function cvHit(e){const L=CV.lay,cv=$("cvC"),r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+  const m=L.groups[0];let hit=null;if(!L.empty)for(let i=m.a;i<m.b;i++){const s=L.stones[i];const p=cvProject(L,CV.ang,cvStonePos(i),r.width,r.height);const ax=s.rx*p.k,ay=s.ry*p.k*1.25;if(((mx-p.x)/ax)**2+((my-p.y)/ay)**2<1)hit={k:s.k,i}}
+  if(!hit)for(const g of L.groups.slice(1)){const p=cvProject(L,CV.ang,[g.x,(g.top+g.bottom)/2,g.z],r.width,r.height);const ax=g.rad*p.k,ay=(g.top-g.bottom)/2*p.k*1.1;if(p.z>.3&&((mx-p.x)/ax)**2+((my-p.y)/ay)**2<1){hit={run:g.run,g:L.groups.indexOf(g)};break}}
+  return hit}
 function cvWire(){const cv=$("cvC");
-  cv.onpointermove=e=>{const L=CV.lay;if(!L||!CV.on)return;const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;let hit=null;
-    const m=L.groups[0];if(!L.empty)for(let i=m.a;i<m.b;i++){const s=L.stones[i];const p=cvProject(L,CV.ang,[s.x,s.y,s.z],r.width,r.height);const ax=s.rx*p.k,ay=s.ry*p.k*1.25;if(((mx-p.x)/ax)**2+((my-p.y)/ay)**2<1)hit={k:s.k}}
-    if(!hit)for(const g of L.groups.slice(1)){const p=cvProject(L,CV.ang,[g.x,(g.top+g.bottom)/2,g.z],r.width,r.height);const ax=g.rad*p.k,ay=(g.top-g.bottom)/2*p.k*1.1;if(((mx-p.x)/ax)**2+((my-p.y)/ay)**2<1){hit={run:g.run};break}}
-    const tip=$("cvTip");if(!hit){tip.hidden=true;cv.style.cursor="";CV.hover=null;return}CV.hover=hit;cv.style.cursor="pointer";
-    tip.textContent=hit.run?cvRunText(hit.run):sTipText(hit.k);tip.hidden=false;tip.style.left=Math.min(innerWidth-tip.offsetWidth-8,e.clientX+14)+"px";tip.style.top=(e.clientY-10)+"px"};
+  cv.onpointerdown=e=>{if(!CV.on||e.button!==0)return;CV.drag={x:e.clientX,y:e.clientY,moved:false}};
+  cv.onpointermove=e=>{const L=CV.lay;if(!L||!CV.on)return;const tip=$("cvTip");
+    if(CV.drag&&Math.hypot(e.clientX-CV.drag.x,e.clientY-CV.drag.y)>6)CV.drag.moved=true;
+    const hit=cvHit(e);CV.hover=hit;if(!hit){tip.hidden=true;cv.style.cursor="";return}cv.style.cursor="pointer";
+    const waiting=CV.place?.s==="wait"&&hit.i===L.groups[0].b-1;
+    tip.textContent=waiting?"Today's stone · click to place it":hit.run?cvRunText(hit.run):sTipText(hit.k);tip.hidden=!!(CV.lift?.on&&CV.lift.i===hit.i);tip.style.left=Math.min(innerWidth-tip.offsetWidth-8,e.clientX+14)+"px";tip.style.top=(e.clientY-10)+"px"};
   cv.onpointerleave=()=>{$("cvTip").hidden=true;CV.hover=null};
-  cv.onclick=()=>{const h=CV.hover;if(!h)return;const k=h.run?h.run.end:h.k;closeCairn();ST.sel=k;setMode("stats")}}
+  cv.onpointerup=e=>{const d=CV.drag;CV.drag=null;if(!d||d.moved)return;
+    const L=CV.lay,h=cvHit(e),top=L.groups[0].b-1;$("cvTip").hidden=true;
+    if(CV.place?.s==="wait"&&h?.i===top){CV.place={s:"drop",t:performance.now()};localStorage.setItem("cairn.placed",sDayKey(Date.now()));$("cvHint").hidden=true;cvUnlift();
+      $("cvFoot").textContent="Placed. Click a stone to pull it out and see that day."+(L.groups.length>1?" Scroll or use ↑ ↓ to travel back through earlier streaks.":"")+" Esc to close.";return}
+    if(h&&h.i!=null&&CV.focus){cvGo(0);return}
+    if(h&&h.i!=null){if(CV.lift?.on&&CV.lift.i===h.i){cvUnlift();return}CV.lift={i:h.i,p:CV.lift?.i===h.i?CV.lift.p:0,on:true};cvShowDay(h.k);return}
+    if(h?.run){cvGo(h.g);return}
+    cvUnlift()};
+  cv.addEventListener("wheel",e=>{if(!CV.on)return;e.preventDefault();const now=performance.now();if(now-CV.wt<550)return;CV.wacc+=e.deltaY;if(Math.abs(CV.wacc)>70){cvGo(CV.focus+Math.sign(CV.wacc));CV.wacc=0;CV.wt=now}},{passive:false})}
+// Travel: fly the camera to an earlier streak's cairn (1 = most recent before today), or back to today (0).
+function cvGo(i){const L=CV.lay;if(!L)return;i=Math.max(0,Math.min(L.groups.length-1,i));if(i===CV.focus)return;cvUnlift();CV.focus=i;$("cvTip").hidden=true;
+  $("cvBack").hidden=!i;$("cvFl").classList.toggle("away",!!i);
+  if(!i){$("cvTitle").textContent=CV.hdr.t;$("cvSub").textContent=CV.hdr.s;return}
+  const r=L.groups[i].run,ago=sDaysBetween(r.end,sDayKey(Date.now()));$("cvTitle").textContent=cvRunText(r).replace(/^Earlier streak: .*? · /,"");
+  $("cvSub").textContent=`Earlier streak · ${sPl(r.days.length,"day")} in a row · ended ${ago<60?sPl(ago,"day"):Math.round(ago/30)+" months"} ago · ${i} of ${L.groups.length-1} back`}
+// Small date labels under each earlier cairn, kept in place as the camera moves.
+function cvBuildLabels(){const box=$("cvLabels");box.textContent="";const L=CV.lay;if(!L)return;
+  L.groups.slice(1).forEach(g=>{const s=el("span","cvlab",cvRunText(g.run).replace(/^Earlier streak: /,""));box.append(s)})}
+function cvLabels(){const L=CV.lay,box=$("cvLabels");if(!L||!box.children.length)return;const cv=$("cvC"),cr=cv.getBoundingClientRect(),sr=$("cvStage").getBoundingClientRect();
+  L.groups.slice(1).forEach((g,j)=>{const s=box.children[j];const p=cvProject(L,CV.ang,[g.x,g.bottom,g.z],cr.width,cr.height);
+    if(p.z<.4){s.style.opacity=0;return}s.style.left=(cr.left-sr.left+p.x)+"px";s.style.top=(cr.top-sr.top+p.y+10)+"px";s.style.opacity=Math.max(0,Math.min(1,1.25-p.z/14))*(CV.focus===j+1?1:.7)})}
 cvWire();
-$("cvNote").onpointerenter=()=>CV.paused=true;$("cvNote").onpointerleave=()=>CV.paused=false;
-$("cvClose").onclick=closeCairn;
-document.addEventListener("keydown",e=>{if(CV.on&&e.key==="Escape"){e.preventDefault();e.stopPropagation();closeCairn();return}
+$("cvFl").onpointerover=()=>CV.paused=true;$("cvFl").onpointerout=e=>{if(!$("cvFl").contains(e.relatedTarget))CV.paused=false};
+$("cvClose").onclick=closeCairn;$("cvBack").onclick=()=>cvGo(0);
+document.addEventListener("keydown",e=>{if(CV.on&&e.key==="Escape"){e.preventDefault();e.stopPropagation();if(CV.lift?.on)cvUnlift();else closeCairn();return}
+  if(CV.on&&!e.metaKey&&!e.ctrlKey&&["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key)&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||"")){e.preventDefault();cvGo(CV.focus+(e.key==="ArrowUp"||e.key==="ArrowRight"?1:-1));return}
   if((e.metaKey||e.ctrlKey)&&e.shiftKey&&!e.altKey&&e.key.toLowerCase()==="c"&&!$("dlg").open){e.preventDefault();CV.on?closeCairn():openCairn()}},true);
 
 async function startGraph(){G.on=true;gColours();cancelAnimationFrame(G.raf);G.raf=requestAnimationFrame(gLoop);if(!G.nodes.length||Date.now()-G.built>120000)await buildGraph();else gApplyView()}
