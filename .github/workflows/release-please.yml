@@ -23,6 +23,7 @@ jobs:
         if: ${{ steps.release.outputs.release_created }}
         env:
           GH_TOKEN: ${{ github.token }}
+          CAIRN_SCRUB_JSON: ${{ secrets.CAIRN_SCRUB_JSON }}
           TAG: ${{ steps.release.outputs.tag_name }}
         run: |
           python3 tools/sync_app.py app/index.html --check

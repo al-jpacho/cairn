@@ -11,9 +11,9 @@ files it into the right note, project hub or task list on a schedule or when you
 
 ![Cairn's opening animation](docs/images/screens/intro.gif)
 
-> **Status:** private, personal tool under active development. The goal is a release as an
-> open-source layer on top of Obsidian. See [docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md)
-> for what's left before that.
+> **Status:** early and under active development (pre-1.0). It started as a personal tool;
+> [docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md) lists what's still hard-coded before
+> a 1.0 release.
 
 ## What it does
 
@@ -122,4 +122,4 @@ Settings at your vault folder.
 
 ## Licence
 
-Not chosen yet. All rights reserved until the project is released.
+[MIT](LICENSE)
