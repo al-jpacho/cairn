@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: No personal details in the app
+        run: python3 tools/sync_app.py app/index.html --check
+      - name: Vault scripts compile
+        run: python3 -m py_compile vault-kit/scripts/*.py tools/*.py
+      - name: Vault kit scripts run on the starter vault
+        run: |
+          cp -r vault-kit /tmp/vault
+          python3 /tmp/vault/scripts/build-index.py
+          python3 /tmp/vault/scripts/normalize-tags.py
