@@ -1,0 +1,74 @@
+# Cairn
+
+**A quick-capture desktop app and filing workflow for an Obsidian second brain.**
+
+Cairn sits on top of an Obsidian vault. You jot a thought from anywhere with a global
+shortcut, it lands in the vault's `INBOX.md` (or as its own note in `inbox/`), and Claude
+files it into the right note, project hub or task list on a schedule or when you press
+**File now**. Every change is logged and can be undone.
+
+![Cairn opening animation and capture window](docs/images/cairn-boot-and-header.png)
+
+> **Status:** private, personal tool under active development. The goal is a release as an
+> open-source layer on top of Obsidian. See [docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md)
+> for what's left before that.
+
+## What it does
+
+- **Capture from anywhere.** `⌥⇧N` opens Cairn over any app; `⌥⇧V` captures the clipboard
+  and notes which app it came from. A mini mode floats over every Space, full-screen apps included.
+- **Line or note.** Short thoughts become one timestamped line in `INBOX.md`
+  (`- YYYY-MM-DD HH:mm · source · text`). Longer ones become their own file in `inbox/`.
+- **A real editor.** Tabs that survive restarts, `/` commands, `[[` link suggestions, tables
+  with Tab navigation, lists, Markdown preview, pasted images saved to `wiki/assets`, dictation,
+  plain-English dates (`tomorrow 3pm` becomes a 📅 due date) and vault templates.
+- **Steer the filing.** Tags like `/task`, `/idea`, `/project`, `/learn`, `/watch`, or phrases
+  like "add to my Kafka note" and "new note: …" tell the filer where things go.
+- **File now.** Runs the vault's own filing skill (`skills/skill-process-inbox.md`) in
+  unattended mode with Claude, with a live animation of cards flying into the note graph.
+  Every file it touches is snapshotted first, so the whole run can be undone.
+- **Inbox hub.** What's waiting, what needs you, the last run, the Read and Watch list, an
+  audit of links and tags Claude added (with undo), and a weekly summary.
+- **Search and ask.** `⌘K` searches the vault; Ask mode answers questions only from your notes,
+  citing them as `[[links]]`.
+- **Agent.** A separate chat that can read the vault and act on it. Every write waits for your
+  Approve.
+- **Graph and stats.** A 2D/3D knowledge graph with clusters, bridges, a tag map, a timeline and
+  paths between notes, plus a stats page with a year of activity and vault health.
+
+## How it's built
+
+Cairn is a **single self-contained HTML file** (`app/index.html`, no build step) that runs as an
+installed Mac app through the Claude desktop app's artifact runtime. That runtime gives it file
+access to the vault, a global shortcut, a tray icon, window control and access to Claude for
+filing, search answers and the agent. The vault side is plain Markdown plus two small Python
+scripts. Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full picture.
+
+```
+app/index.html          the whole app: UI, editor, vault I/O, Claude calls
+vault-kit/              a starter vault layout Cairn expects (copy into your vault)
+  INBOX.md                capture inbox with a "## Needs you" section
+  skills/                 the filing skill Claude follows
+  scripts/                build-index.py, normalize-tags.py (no AI, deterministic)
+  wiki/meta/              tags.md (tag vocabulary) and hubs.json (hub rules)
+  templates/              note templates offered as / commands
+docs/                   architecture, setup, vault conventions, release checklist
+tools/sync_app.py       copies the working build in and strips personal details
+```
+
+## Getting started
+
+See [docs/SETUP.md](docs/SETUP.md). In short: copy `vault-kit/` into an Obsidian vault, open
+`app/index.html` as an artifact in the Claude desktop app, install it as an app, and point
+Settings at your vault folder.
+
+## Docs
+
+- [Architecture](docs/ARCHITECTURE.md): how the app is put together and how filing works
+- [Setup](docs/SETUP.md): install, configure, schedule the daily run
+- [Vault conventions](docs/VAULT-CONVENTIONS.md): the folder layout and file formats Cairn relies on
+- [Release checklist](docs/RELEASE-CHECKLIST.md): what's personal or hard-coded today
+
+## Licence
+
+Not chosen yet. All rights reserved until the project is released.

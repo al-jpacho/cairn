@@ -1,0 +1,100 @@
+# Architecture
+
+Cairn has two halves: a **desktop app** that captures and browses, and a **vault** whose
+Markdown files, skill and scripts define how captures get filed. The app never hard-codes
+filing rules; it reads them from the vault at run time. That split is what makes Cairn a layer
+on top of Obsidian rather than a replacement for it.
+
+```
+ phone / web / chat ─┐                       ┌─ scheduled run (daily, unattended)
+                     ▼                       ▼
+ Cairn ──► INBOX.md, inbox/ ──► Claude + skills/skill-process-inbox.md ──► wiki/notes, wiki/mocs,
+ (⌥⇧N)                              │                                      Read and Watch list,
+                                    └─► scripts/build-index.py              Todoist, wiki/log.md
+                                        scripts/normalize-tags.py
+```
+
+## 1. Runtime
+
+`app/index.html` is one file: HTML, CSS and a single ES module, around 2,200 lines with no
+dependencies besides two Google Fonts. It runs inside the Claude desktop app's artifact
+runtime, installed as a Mac app. The page manifest asks for `full-access`, `shortcuts`,
+`menu-bar` and `overlay` permissions.
+
+Capabilities come from `claude.use(...)`:
+
+| Capability | Used for |
+|---|---|
+| `desktop` | `fs` (read, write, readdir, mkdir, rename, exists, stat), `globalShortcut`, `tray`, `window` (always-on-top, all Spaces, mini mode), `Menu`, `app.dock.setIcon`, `shell.trashItem`, `childProcess.exec` (open `obsidian://` links, `pbpaste`, the vault scripts), `permissions`, `install` |
+| `sample` | Claude completions with tool use: Ask mode, the agent, File now, chat compaction |
+| `mcp` | Optional connector calls; today only Todoist (`find-projects`, `add-tasks`) |
+| `dictation` | Voice capture |
+
+Opened as a plain artifact (not installed), `desktop.fs` is missing, so the app shows an
+"Install as app" banner and does nothing else.
+
+State that isn't in the vault lives in `localStorage`: settings (`cfg`), open tabs, recent
+captures and the agent chat with its rolling summary.
+
+## 2. Code map
+
+The module is split by `// ---------- section ----------` comments. In file order:
+
+| Section | What it does |
+|---|---|
+| settings, theme | `DEF` defaults, accent colours, logo finish, light/dark |
+| saving | Decides **line or note** (the tab's choice, else by length). Lines are appended to `INBOX.md` above `## Needs you`; notes become `inbox/<stamp>-<slug>.md` |
+| note mode, slash commands, `[[` suggestions, keys, tables | The editor |
+| images, voice, clipboard capture | Paste or drop to `wiki/assets`, dictation, `⌥⇧V` clipboard capture |
+| tabs, open existing inbox items | Drafts that survive restarts; edit a waiting line or file in place, with a conflict check if it got filed meanwhile |
+| plain-English dates, templates | `tomorrow 3pm` → `📅 YYYY-MM-DD`; `templates/*.md` become `/` commands |
+| vault search, ask my vault | In-memory index of `wiki/`; Ask mode gives Claude `search_notes` and `read_note` only |
+| mini mode, pin, window | Always-on-top and floating-everywhere window options |
+| inbox hub | Waiting, Needs you, Last run (parsed from `wiki/log.md`), Read and Watch, Audit, This week |
+| agent | Chat with read tools plus write tools that each wait for **Approve**; long chats are auto-compacted into a summary |
+| knowledge graph | Canvas 2D/3D graph of `[[links]]`: clusters by hub, bridges, tag map, timeline, path between two notes |
+| stats | Headline numbers, a year of activity, vault health |
+| file now (+ animation) | See below |
+| audit | Lists links and tags Claude added, with per-item undo |
+| boot | Opening animation, then `claude.use("desktop")`, window options, menu, permissions, global shortcut |
+
+## 3. Filing ("File now")
+
+1. Reads `skills/skill-process-inbox.md` from the vault. If it's missing, filing is unavailable.
+2. Lists what's waiting (`INBOX.md` lines and `inbox/` files) and stops if nothing is.
+3. Calls Claude through `sample` with the skill as the prompt, in **unattended mode** (no
+   questions; unclear items go under `## Needs you`), and these tools:
+
+   | Tool | Guard rails |
+   |---|---|
+   | `read_file`, `list_dir`, `search_notes` | Paths must be inside the vault; no `..` or absolute paths |
+   | `write_file` | `.md` only; never in `wiki/mirrors`, `archive`, `.obsidian`, `skills`, `templates`, `scripts` |
+   | `move_to_raw` | Only from `inbox/` to `.raw/`; never overwrites; nothing is ever deleted |
+   | `run_script` | Only `build-index` or `normalize-tags` |
+   | `add_todoist_task` | Only when the Todoist connector is available |
+
+4. Before the first write to any file, its content is snapshotted (or it's marked as created),
+   so **Undo** restores every file, moves created ones to the Trash and moves archived files back, while
+   keeping anything captured after the run. Todoist tasks can't be undone from the app.
+5. The scheduled daily run follows the same skill outside the app, so on-demand and scheduled
+   filing behave the same.
+
+## 4. Vault scripts
+
+Both are deterministic and spend no AI tokens.
+
+- `build-index.py` rebuilds `wiki/index.md` (every note with its one-line summary, which is what
+  Claude reads first) and the auto-generated section of each hub and MOC. Hub membership comes
+  from tags, configured in `wiki/meta/hubs.json`.
+- `normalize-tags.py` maps tags onto the controlled vocabulary in `wiki/meta/tags.md`, drops
+  generic ones, keeps the old list as `legacy_tags:` and reports unknown tags.
+
+## 5. Safety model
+
+- Captures only ever **append**. `INBOX.md` is re-read right before every write so a phone
+  capture that landed meanwhile isn't lost.
+- Claude's writes are confined to Markdown in allowed folders, snapshotted, logged in
+  `wiki/log.md` with a reason, and undoable.
+- The agent asks for approval on every write. Ask mode is read-only.
+- Shell access is limited to fixed commands (`open` for `obsidian://` and `https://` links,
+  `pbpaste`, `lsappinfo`, and the two scripts).

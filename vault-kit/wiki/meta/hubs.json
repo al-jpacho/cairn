@@ -1,0 +1,11 @@
+{
+  "_comment": "Hubs and Maps of Content that scripts/build-index.py keeps up to date. A note belongs to a hub when one of its tags equals a prefix or starts with prefix + '/'. active: true makes it a project hub with '## Current focus' and '## Log' sections.",
+  "hubs": {
+    "Project X":  {"tags": ["project/project-x"], "active": true},
+    "Job Search": {"tags": ["project/job-search", "career"], "active": true},
+    "Learning":   {"tags": ["course", "video"], "active": true},
+    "Python MOC": {"tags": ["python"], "active": false},
+    "AI MOC":     {"tags": ["ai"], "active": false},
+    "Personal MOC": {"tags": ["personal"], "active": false}
+  }
+}
