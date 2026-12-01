@@ -388,7 +388,7 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
   <ul id="sList" class="slist" role="listbox"></ul><p id="sEmpty" class="empty" hidden></p>
   <div id="askOut" class="askout" hidden></div><div class="bfoot" id="sFoot">↵ open note · ⌥↵ insert link · ⌘↵ open in Obsidian</div></div></div>
 <div id="help" class="overlay" hidden><div class="bpanel hpanel" role="dialog" aria-label="Shortcuts and conventions">
-  <div class="hhead"><strong>Shortcuts and conventions <small class="ver">version 1 Dec 23:30</small></strong><button id="helpClose" type="button" class="icon" aria-label="Close">×</button></div>
+  <div class="hhead"><strong>Shortcuts and conventions <small class="ver">version 1 Dec 23:40</small></strong><button id="helpClose" type="button" class="icon" aria-label="Close">×</button></div>
   <div id="helpGrid" class="hgrid"></div></div></div>
 <div id="browse" hidden><div class="bpanel" role="dialog" aria-label="Inbox">
   <div class="ptabs" id="ptabs" role="tablist"><button type="button" data-v="waiting" title="⌥1">Waiting</button><button type="button" data-v="needs" title="⌥2">Needs you</button><button type="button" data-v="run" title="⌥3">Last run</button><button type="button" data-v="rw" title="⌥4">Read and Watch</button><button type="button" data-v="audit" title="⌥5">Audit</button><button type="button" data-v="week" title="⌥6">This week</button></div>
@@ -397,7 +397,7 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
   <ul id="brwList" role="listbox"></ul><p id="brwEmpty" hidden></p>
   <div class="bfoot"><span id="bfootTxt">↵ open to edit · esc close</span><button type="button" id="fileNow" class="primary" title="Run the 8:30am filing now  ⌘⇧F">File now</button><button type="button" id="filingPill2" class="pill" hidden title="Show the filing screen">● Filing… show</button></div></div></div>
 <dialog id="dlg"><form method="dialog" id="form">
-  <h2>Settings <small class="ver">version 1 Dec 23:30</small></h2>
+  <h2>Settings <small class="ver">version 1 Dec 23:40</small></h2>
   <span class="lbl">Accent colour</span>
   <div class="sw" id="swatches"></div>
   <span class="lbl">Appearance</span>
@@ -1974,7 +1974,7 @@ function cvRenderer(cv){const gl=cv.getContext("webgl",{alpha:true,premultiplied
     gl.uniform2f(u.uRes,W,H);gl.uniform1f(u.uAng,st.ang);gl.uniform1f(u.uStar,st.star??.72);gl.uniform1f(u.uElev,st.elev||0);gl.uniform3f(u.uAcc,...A);gl.uniform1f(u.uLight,C3.light||0);
     gl.uniform2f(u.uStarOff,0,0);gl.uniform4fv(u.uSt,P);gl.uniform4fv(u.uSx,X);gl.uniform4fv(u.uGr,GR);gl.uniform4fv(u.uGb,GB);gl.uniform1f(u.uG,vis.length);
     const cam=st.cam||cvCam(L),lt=C3.light;gl.uniform3f(u.uRo,...cam.ro);gl.uniform3f(u.uTa,...cam.ta);gl.uniform1f(u.uFloor,L.groups[0].bottom+.04);gl.uniform1f(u.uFar,34);
-    gl.uniform3f(u.uBg,...(lt?[.9,.89,.86]:[.02,.02,.02]));gl.uniform3f(u.uLn,...(lt?[.17,.16,.15]:[.95,.94,.92]));gl.uniform1f(u.uDist,L.dist);gl.uniform1f(u.uTy,L.ty);gl.uniform1f(u.uStarY,L.starY);gl.uniform1f(u.uMile,L.mile);
+    gl.uniform3f(u.uBg,...(lt?[.9,.89,.86]:[.02,.02,.02]));gl.uniform3f(u.uLn,...(lt?[.17,.16,.15]:[.95,.94,.92]));gl.uniform1f(u.uDist,L.dist);gl.uniform1f(u.uTy,L.ty);gl.uniform1f(u.uStarY,L.starY+(st.starUp||0));gl.uniform1f(u.uMile,L.mile);
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4)},lose(){gl.getExtension("WEBGL_lose_context")?.loseContext()}}}
 const cvHash=(k,salt=0)=>{let h=2166136261^salt;for(const c of k)h=Math.imul(h^c.charCodeAt(0),16777619);return ((h>>>0)%10000)/10000};
 const CV_MILES=[[7,"a second star"],[30,"a glow"],[100,"a halo"]];
@@ -2064,10 +2064,11 @@ async function openCairn(){
     const lf=CV.lift;if(lf){lf.p+=((lf.on?1:0)-lf.p)*Math.min(1,dt*9);if(!lf.on&&lf.p<.01)CV.lift=null}
     const dx=L.stones.map(()=>0),dz=L.stones.map(()=>0);
     if(CV.lift){const i=CV.lift.i,p=CV.lift.p,s=L.stones[i],out=s.rx*1.2*p,c=CV.cam,fx=c.ta[0]-c.ro[0],fz=c.ta[2]-c.ro[2],fl=Math.hypot(fx,fz)||1;dx[i]=fz/fl*out;dz[i]=-fx/fl*out;drop[i]+=.2*p;for(let j=i+1;j<n;j++)drop[j]+=.4*p}
+    const starUp=CV.lift?(CV.lift.i>=n-1?.2:.4)*CV.lift.p*1.25:0;
     const tilt=L.stones.map((s,i)=>i===top&&!L.todayOn&&!L.empty?.07*Math.sin(e*2.6)+.03*Math.sin(e*7.1):0);
     const sq=pl?(pl.s==="wait"?0:Math.max(0,Math.min(1,(now-pl.t-550)/400))):reduce?1:Math.max(0,Math.min(1,(e-(grow?.9:n*.12+.2))/.4));const star=L.empty?0:.72*(sq<.7?sq/.7*1.3:1.3-(sq-.7)/.3*.3);
     CV.off={drop,dx,dz};
-    CV.r.draw(L,{ang:CV.ang,drop,tilt,star,dx,dz,cam:CV.cam});
+    CV.r.draw(L,{ang:CV.ang,drop,tilt,star,dx,dz,cam:CV.cam,starUp});
     if(CV.lift)cvDayPos();if(CV.place?.s==="wait")cvHintPos();cvLabels()};
   cancelAnimationFrame(CV.raf);CV.raf=requestAnimationFrame(loop);
   CV.shown.clear();CV.ang=0;$("cvFl").textContent="";{const n=cvRoom().n;for(let i=0;i<n;i++)setTimeout(()=>{if(CV.on)cvNextCard()},900+i*1100)}clearInterval(CV.timer);CV.timer=setInterval(()=>{if(!CV.paused)cvNextCard()},6000);
