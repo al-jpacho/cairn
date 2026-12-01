@@ -35,8 +35,8 @@ files it into the right note, project hub or task list on a schedule or when you
   citing them as `[[links]]`.
 - **Agent.** A separate chat that can read the vault and act on it. Every write waits for your
   Approve.
-- **Full-screen Cairn.** `⌘⇧C` shows your streak as a 3D stack of stones and resurfaces
-  older notes to revisit.
+- **Full-screen Cairn.** `⌘⇧C` shows your streak as a 3D stack of stones, lets you travel
+  back through past streaks, and resurfaces older notes to revisit.
 - **Graph and stats.** A 2D/3D knowledge graph with clusters, bridges, a tag map, a timeline and
   paths between notes, plus a stats page with a year of activity and vault health.
 
@@ -56,7 +56,7 @@ All screenshots use a demo vault. Regenerate them with `tools/screenshots/` (see
 
 ### Full-screen Cairn (`⌘⇧C`)
 
-Your capture streak as a stack of stones, one per day, with older notes resurfacing beside it.
+Your capture streak as a stack of stones, one per day, standing on a grid floor among the ghost cairns of past streaks. Scroll, drag or use the timeline to travel back through them, while day cards and older notes float up to revisit.
 
 | | |
 |---|---|
