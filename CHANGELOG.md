@@ -4,6 +4,14 @@ All notable changes to Cairn. The format follows [Keep a Changelog](https://keep
 and versions follow [Semantic Versioning](https://semver.org/). New entries are written by
 release-please from Conventional Commits on `main`; see [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
+## [0.2.1](https://github.com/al-jpacho/cairn/compare/v0.2.0...v0.2.1) (2026-12-01)
+
+
+### Docs
+
+* add a contributor licence agreement and contributing guide ([ad010ec](https://github.com/al-jpacho/cairn/commit/ad010ec2320d838ad8601ea8654537547bc2bb15))
+* relicense under AGPL-3.0-only with commercial licensing on request ([fbb2fa2](https://github.com/al-jpacho/cairn/commit/fbb2fa23b70309676d1b50e82c3ea95527ab6483))
+
 ## [0.2.0](https://github.com/al-jpacho/cairn/compare/v0.1.0...v0.2.0) (2026-12-01)
 
 
