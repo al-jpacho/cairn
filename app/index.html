@@ -21,10 +21,10 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;ba
 .drag button{app-region:no-drag;-webkit-app-region:no-drag}
 .mark{grid-column:2;white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:9px;font:700 15px/1 "Space Grotesk",sans-serif;letter-spacing:-.01em}
 .mark .s{color:var(--acc)}
-.brand{display:flex;align-items:center;gap:9px}#brandLogo{display:flex}#brandLogo .cairn{width:26px;height:29px;overflow:visible}#brandLogo .spk{transform-box:fill-box;transform-origin:center;animation:twinkle 3.2s ease-in-out infinite}
+.brand{display:flex;align-items:center;gap:9px}#brandLogo{display:flex}.shine{transform-box:fill-box;transform-origin:center;transform:translateX(0) skewX(-22deg);animation:shine 6s cubic-bezier(.5,0,.3,1) infinite}@keyframes shine{0%,62%{transform:translateX(0) skewX(-22deg)}100%{transform:translateX(120px) skewX(-22deg)}}.glint{transform-box:fill-box;transform-origin:center;animation:glint 3.3s ease-in-out infinite;opacity:0}@keyframes glint{0%,70%,100%{opacity:0;transform:scale(.2)}80%{opacity:1;transform:scale(1) rotate(45deg)}}.logos .shine,.logos .glint{animation:none}.logos .glint{opacity:0}#brandLogo .cairn{width:26px;height:29px;overflow:visible}#brandLogo .spk{transform-box:fill-box;transform-origin:center;animation:twinkle 3.2s ease-in-out infinite}
 .logos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 0 8px}.logos button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px 6px;font-size:10px;min-height:0}.logos button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}.logos .lp{width:34px;height:38px;overflow:visible}
 @keyframes twinkle{0%,100%{opacity:1;transform:scale(1) rotate(0)}50%{opacity:.35;transform:scale(.6) rotate(45deg)}}
-.mark .t{font:700 14px/1 "Space Mono",monospace;letter-spacing:.32em;margin-right:-.32em}
+.mark .t{font:700 14px/1.1 "Space Mono",monospace;letter-spacing:.32em;margin-right:-.32em;background:linear-gradient(180deg,#fff 0%,color-mix(in srgb,var(--acc) 30%,#fff) 38%,color-mix(in srgb,var(--acc) 15%,#000) 52%,var(--acc) 64%,color-mix(in srgb,var(--acc) 40%,#fff) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .globe{width:22px;height:22px;color:var(--ink)}
 .globe .m{transform-box:fill-box;transform-origin:center;animation:turn 6s linear infinite}
 .globe .m:nth-child(2){animation-delay:-2s}.globe .m:nth-child(3){animation-delay:-4s}
@@ -275,7 +275,7 @@ body.mini .modesw{display:none}
 .overlay,#browse,#help,.bpanel,.bpanel *,dialog{app-region:no-drag;-webkit-app-region:no-drag}
 body.panel-open .drag{app-region:no-drag;-webkit-app-region:no-drag}
 [hidden]{display:none!important}
-#intro{position:fixed;inset:0;z-index:50;pointer-events:none;display:grid;place-items:center}#intro .ibg{position:absolute;inset:0;background:var(--bg)}#intro .ilogo{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:-24px}#intro .ic{width:110px;height:124px;overflow:visible;transform-origin:0 0}#intro .ic polygon,#intro .ic .spk{transform-box:fill-box;transform-origin:center}#intro .iwm{font:700 22px/1 "Space Mono",monospace;letter-spacing:.42em;margin-right:-.42em;color:var(--ink);transform-origin:0 0;white-space:nowrap}#intro .iwm span{display:inline-block}
+#intro{position:fixed;inset:0;z-index:50;pointer-events:none;display:grid;place-items:center}#intro .ibg{position:absolute;inset:0;background:var(--bg)}#intro .ilogo{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:-24px}#intro .ic{width:110px;height:124px;overflow:visible;transform-origin:0 0}#intro .ic polygon,#intro .ic .spk{transform-box:fill-box;transform-origin:center}#intro .iwm{font:700 22px/1 "Space Mono",monospace;letter-spacing:.42em;margin-right:-.42em;color:var(--ink);transform-origin:0 0;white-space:nowrap}#intro .iwm span{display:inline-block;background:linear-gradient(180deg,#fff 0%,color-mix(in srgb,var(--acc) 30%,#fff) 38%,color-mix(in srgb,var(--acc) 15%,#000) 52%,var(--acc) 64%,color-mix(in srgb,var(--acc) 40%,#fff) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 #filing{position:fixed;inset:0;z-index:45;background:var(--bg);app-region:no-drag;-webkit-app-region:no-drag;opacity:0;transition:opacity .35s ease;cursor:default}
 #filing.on{opacity:1}#filing canvas{position:absolute;inset:0;width:100%;height:100%}
 #filing .fcap{position:absolute;left:0;right:0;bottom:18px;text-align:center;font-size:12px;color:var(--mute);padding:0 70px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -287,7 +287,7 @@ body.panel-open .drag{app-region:no-drag;-webkit-app-region:no-drag}
 #intro .cap b{color:var(--acc);font-weight:400}
 body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
 .drag{transition:opacity .45s ease}main{transition:opacity .45s ease,transform .55s cubic-bezier(.2,.9,.3,1)}
-@media (prefers-reduced-motion:reduce){#brandLogo .spk{animation:none}.modesw .uline{transition:none}.globe .m{animation:none}.star.spin{animation:none!important}}
+@media (prefers-reduced-motion:reduce){#brandLogo .spk{animation:none}.shine,.glint{animation:none!important}.modesw .uline{transition:none}.globe .m{animation:none}.star.spin{animation:none!important}}
 .star.spin{animation:spin .6s cubic-bezier(.3,1.4,.5,1)}@keyframes spin{from{transform:rotate(0) scale(1.6)}to{transform:rotate(180deg) scale(1)}}
 </style></head><body class="booting">
 <svg width="0" height="0" style="position:absolute"><symbol id="spark" viewBox="0 0 24 24"><path fill="currentColor" d="M12 0C12.8 7.5 16.5 11.2 24 12 16.5 12.8 12.8 16.5 12 24 11.2 16.5 7.5 12.8 0 12 7.5 11.2 11.2 7.5 12 0Z"/></symbol></svg>
@@ -344,7 +344,7 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
   <ul id="sList" class="slist" role="listbox"></ul><p id="sEmpty" class="empty" hidden></p>
   <div id="askOut" class="askout" hidden></div><div class="bfoot" id="sFoot">↵ open note · ⌥↵ insert link · ⌘↵ open in Obsidian</div></div></div>
 <div id="help" class="overlay" hidden><div class="bpanel hpanel" role="dialog" aria-label="Shortcuts and conventions">
-  <div class="hhead"><strong>Shortcuts and conventions <small class="ver">version 1 Dec 23:00</small></strong><button id="helpClose" type="button" class="icon" aria-label="Close">×</button></div>
+  <div class="hhead"><strong>Shortcuts and conventions <small class="ver">version 1 Dec 23:15</small></strong><button id="helpClose" type="button" class="icon" aria-label="Close">×</button></div>
   <div id="helpGrid" class="hgrid"></div></div></div>
 <div id="browse" hidden><div class="bpanel" role="dialog" aria-label="Inbox">
   <div class="ptabs" id="ptabs" role="tablist"><button type="button" data-v="waiting" title="⌥1">Waiting</button><button type="button" data-v="needs" title="⌥2">Needs you</button><button type="button" data-v="run" title="⌥3">Last run</button><button type="button" data-v="rw" title="⌥4">Read and Watch</button><button type="button" data-v="audit" title="⌥5">Audit</button><button type="button" data-v="week" title="⌥6">This week</button></div>
@@ -353,7 +353,7 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
   <ul id="brwList" role="listbox"></ul><p id="brwEmpty" hidden></p>
   <div class="bfoot"><span id="bfootTxt">↵ open to edit · esc close</span><button type="button" id="fileNow" class="primary" title="Run the 8:30am filing now  ⌘⇧F">File now</button><button type="button" id="filingPill2" class="pill" hidden title="Show the filing screen">● Filing… show</button></div></div></div>
 <dialog id="dlg"><form method="dialog" id="form">
-  <h2>Settings <small class="ver">version 1 Dec 23:00</small></h2>
+  <h2>Settings <small class="ver">version 1 Dec 23:15</small></h2>
   <span class="lbl">Accent colour</span>
   <div class="sw" id="swatches"></div>
   <span class="lbl">Appearance</span>
@@ -392,7 +392,7 @@ const LOGO_GEO=(()=>{let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/21474836
     const ci=[s.cx-s.rx*.18,s.cy-s.ry*.45];for(let i=0;i<4;i++){const a=(i/4)*Math.PI*2+.4+rnd()*.3;inner.push([ci[0]+Math.cos(a)*s.rx*.42,ci[1]+Math.sin(a)*s.ry*.42])}
     const near=p=>{let b=0,bd=1e9;inner.forEach((q,k)=>{const d=(p[0]-q[0])**2+(p[1]-q[1])**2;if(d<bd){bd=d;b=k}});return b};
     const push=t=>{const cx=(t[0][0]+t[1][0]+t[2][0])/3,cy=(t[0][1]+t[1][1]+t[2][1])/3;const nx=(cx-s.cx)/s.rx,ny=(cy-s.cy)/s.ry*1.4-.35;const len=Math.hypot(nx,ny)||1;
-      const d=(nx*-.55+ny*-.8)/len;tris.push({p:t,stone:si,l:Math.max(0,Math.min(1,.5+d*.45*Math.min(1,len)+Math.max(0,1-len)*.35+(rnd()-.5)*.12))})};
+      const d=(nx*-.55+ny*-.8)/len;tris.push({p:t,stone:si,n:[nx/len,ny/len],c:[cx,cy],l:Math.max(0,Math.min(1,.5+d*.45*Math.min(1,len)+Math.max(0,1-len)*.35+(rnd()-.5)*.12))})};
     for(let i=0;i<s.n;i++){const a=outer[i],b=outer[(i+1)%s.n];const ka=near(a),kb=near(b);push([a,b,inner[kb]]);if(ka!==kb)push([a,inner[kb],inner[ka]])}
     push([inner[0],inner[1],inner[2]]);push([inner[0],inner[2],inner[3]])});
   const spark=[];const sx=50,sy=22;const pts=[];for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/2,r=i%2?2.6:11;pts.push([sx+Math.cos(a)*r,sy+Math.sin(a)*r])}
@@ -401,15 +401,27 @@ const LOGO_GEO=(()=>{let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/21474836
 const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const rgbMix=(a,b,t)=>a.map((v,k)=>Math.round(v+(b[k]-v)*t));
 const rampOf=stops=>t=>{t=Math.max(0,Math.min(1,t));for(let i=1;i<stops.length;i++)if(t<=stops[i][0]){const [a,ca]=stops[i-1],[b,cb]=stops[i];return `rgb(${rgbMix(ca,cb,(t-a)/(b-a))})`}return `rgb(${stops.at(-1)[1]})`};
+const chromeEnv=A=>{const K=[0,0,0],W=[255,255,255];return [[0,W],[.22,rgbMix(A,W,.75)],[.4,rgbMix(A,W,.3)],[.47,rgbMix(A,W,.08)],[.5,rgbMix(A,K,.92)],[.56,rgbMix(A,K,.6)],[.72,rgbMix(A,K,.15)],[.88,rgbMix(A,W,.35)],[1,rgbMix(A,W,.8)]]};
+let logoN=0;
 const LOGOS={
-  accent:{name:"Accent chrome",make:acc=>{const A=hexRgb(acc),K=[0,0,0],W=[255,255,255];return {fill:rampOf([[0,rgbMix(A,K,.8)],[.4,rgbMix(A,K,.35)],[.52,rgbMix(A,K,.85)],[.65,A],[.85,rgbMix(A,W,.65)],[1,W]]),spark:acc}}},
-  liquid:{name:"Liquid chrome",make:()=>({fill:rampOf([[0,[30,32,38]],[.35,[90,95,105]],[.48,[15,16,20]],[.6,[150,156,168]],[.8,[225,230,238]],[1,[255,255,255]]]),spark:"#fff"})},
+  accent:{name:"Accent chrome",make:acc=>{const A=hexRgb(acc);return {env:chromeEnv(A),fill:()=>"",spark:"#fff",tint:acc}}},
+  liquid:{name:"Liquid chrome",make:()=>({env:chromeEnv([150,158,172]),spark:"#fff",fill:rampOf([[0,[30,32,38]],[.35,[90,95,105]],[.48,[15,16,20]],[.6,[150,156,168]],[.8,[225,230,238]],[1,[255,255,255]]]),spark:"#fff"})},
   holo:{name:"Holographic",make:()=>({fill:(t,i)=>`hsl(${(t*260+i*9+180)%360} 85% ${45+t*35}%)`,spark:"#f4d9ff"})},
   gun:{name:"Gunmetal",make:acc=>({fill:rampOf([[0,[18,19,22]],[.5,[48,50,56]],[1,[110,114,122]]]),edge:acc,spark:acc})},
   wire:{name:"Wireframe",make:acc=>({fill:()=>"none",edge:acc,spark:acc})},
   pearl:{name:"Pearl",make:()=>({fill:rampOf([[0,[120,128,140]],[.45,[200,206,215]],[.55,[170,178,190]],[.75,[235,240,246]],[1,[255,255,255]]]),spark:"#fff"})},
 };
 function logoSVG(style,acc,cls="cairn"){const L=(LOGOS[style]||LOGOS.accent).make(acc);const P=p=>p.map(v=>v.toFixed(2)).join(",");
+  if(L.env){const id="lg"+(++logoN),cl=v=>Math.max(0,Math.min(1,v)),defs=[],polys=[],clip=[];
+    LOGO_GEO.tris.forEach((t,i)=>{const sh=(t.l-.5)*.55+(t.stone-1)*.06;let gx=t.n[0]*.75,gy=1;const m=Math.hypot(gx,gy);gx/=m*2;gy/=m*2;
+      let last=0;const st=L.env.map(([o,c])=>{const v=Math.max(last,cl(o-sh));last=v;return `<stop offset="${v.toFixed(3)}" stop-color="rgb(${c})"/>`}).join("");
+      defs.push(`<linearGradient id="${id}g${i}" x1="${(.5-gx).toFixed(3)}" y1="${(.5-gy).toFixed(3)}" x2="${(.5+gx).toFixed(3)}" y2="${(.5+gy).toFixed(3)}">${st}</linearGradient>`);
+      const pts=t.p.map(P).join(" ");polys.push(`<polygon points="${pts}" fill="url(#${id}g${i})" stroke="rgba(255,255,255,${(.08+t.l*.4).toFixed(2)})" stroke-width=".3" stroke-linejoin="round" data-s="${t.stone}"/>`);clip.push(`<polygon points="${pts}"/>`)});
+    defs.push(`<clipPath id="${id}c">${clip.join("")}</clipPath><linearGradient id="${id}sh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`);
+    const gl=[...LOGO_GEO.tris].sort((a,b)=>b.l-a.l).filter((t,i,a)=>a.findIndex(u=>u.stone===t.stone)===i).map((t,k)=>{const v=t.p.reduce((b,q)=>q[1]<b[1]?q:b);const r=2.4-k*.4;
+      return `<path class="glint" style="animation-delay:${k*1.1}s" d="M${v[0]} ${v[1]-r}L${v[0]+r*.22} ${v[1]-r*.22}L${v[0]+r} ${v[1]}L${v[0]+r*.22} ${v[1]+r*.22}L${v[0]} ${v[1]+r}L${v[0]-r*.22} ${v[1]+r*.22}L${v[0]-r} ${v[1]}L${v[0]-r*.22} ${v[1]-r*.22}Z" fill="#fff"/>`}).join("");
+    const spk=LOGO_GEO.spark.map((t,k)=>`<polygon points="${t.p.map(P).join(" ")}" fill="url(#${id}g${k*5%LOGO_GEO.tris.length})" stroke="rgba(255,255,255,.6)" stroke-width=".25"/>`).join("");
+    return `<svg class="${cls}" viewBox="10 6 80 90" aria-hidden="true"><defs>${defs.join("")}</defs><g class="stones">${polys.join("")}</g><g clip-path="url(#${id}c)" class="shinec"><rect class="shine" x="-20" y="0" width="16" height="100" fill="url(#${id}sh)"/></g>${gl}<g class="spk">${spk}</g></svg>`}
   const poly=(t,i,f,extra="")=>`<polygon points="${t.p.map(P).join(" ")}" fill="${f}" stroke="${L.edge||f}" stroke-width="${L.edge?.55:.35}" stroke-linejoin="round"${extra}/>`;
   return `<svg class="${cls}" viewBox="10 6 80 90" aria-hidden="true"><g class="stones">${LOGO_GEO.tris.map((t,i)=>poly(t,i,L.fill(t.l,i),` data-s="${t.stone}"`)).join("")}</g><g class="spk">${LOGO_GEO.spark.map(t=>`<polygon points="${t.p.map(P).join(" ")}" fill="${L.spark}" opacity="${t.l}"/>`).join("")}</g></svg>`}
 let logoDraft=null;
