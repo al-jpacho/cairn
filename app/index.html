@@ -231,7 +231,7 @@ body.stats .statsv{display:flex}body.stats main,body.stats .tabs-strip,body.stat
 .health .big{font:700 22px/1.1 "Space Grotesk",sans-serif}.health .k{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}.health .note{font-size:11px;color:var(--mute);margin:2px 0 6px}
 .cairnv{position:fixed;inset:0;z-index:70;background:var(--bg);display:grid;grid-template-rows:auto 1fr auto;padding:34px 26px 18px;animation:cvIn .35s ease}
 .cairnv[hidden]{display:none}.cairnv{transition:background-color .4s ease}.cairnv.closing{background-color:transparent}.cairnv.closing .cvtop,.cairnv.closing #cvFoot,.cairnv.closing .cvcard{opacity:0;transition:opacity .2s ease}
-.drag .streak{padding:0 9px 0 7px;gap:5px;min-height:28px;height:28px;font-variant-numeric:tabular-nums;transition:border-color .2s,color .2s}.drag .streak svg{width:17px;height:17px}.drag .streak b{font-weight:500;font-size:12px}.drag .streak:hover{border-color:var(--acc);color:var(--acc)}.drag .streak.pending{border-style:dashed}.drag .streak.pending svg{opacity:.6}.drag .streak.pop{animation:skPop .55s cubic-bezier(.2,.9,.3,1.4)}@keyframes skPop{40%{transform:scale(1.18)}}.drag .right .vsep{width:1px;height:18px;background:var(--line);margin:0 1px}
+.drag .streak{padding:0 9px 0 7px;gap:5px;min-height:28px;height:28px;font-variant-numeric:tabular-nums;transition:border-color .2s,color .2s}.drag .streak svg{width:17px;height:17px}.drag .streak b{font-weight:500;font-size:12px}.drag .streak:hover{border-color:var(--acc);color:var(--acc)}.drag .streak.pending{border-style:dashed}.drag .streak.pending svg{opacity:.6}.drag .streak.pop{animation:skPop .55s cubic-bezier(.2,.9,.3,1.4)}@keyframes skPop{40%{transform:scale(1.18)}}.drag.tight .left,.drag.tight .right{align-self:start;margin-top:6px}.drag .right .vsep{width:1px;height:18px;background:var(--line);margin:0 1px}
 .tile .tlink{align-self:flex-start;margin-top:3px;min-height:0;padding:0;border:0;font-size:11px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}.tile .tlink:hover{text-decoration-color:currentColor}@keyframes cvIn{from{opacity:0}to{opacity:1}}
 .cvtop{display:flex;align-items:flex-start;gap:12px;app-region:drag;-webkit-app-region:drag}.cvtop button{app-region:no-drag;-webkit-app-region:no-drag}
 .cvh{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}.cvh b{font:700 clamp(28px,4vw,52px)/1 "Space Grotesk",sans-serif;letter-spacing:-.02em}.cvh small{font-size:12px;color:var(--mute)}
@@ -368,7 +368,7 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
   <ul id="sList" class="slist" role="listbox"></ul><p id="sEmpty" class="empty" hidden></p>
   <div id="askOut" class="askout" hidden></div><div class="bfoot" id="sFoot">↵ open note · ⌥↵ insert link · ⌘↵ open in Obsidian</div></div></div>
 <div id="help" class="overlay" hidden><div class="bpanel hpanel" role="dialog" aria-label="Shortcuts and conventions">
-  <div class="hhead"><strong>Shortcuts and conventions <small class="ver">version 1 Dec 21:20</small></strong><button id="helpClose" type="button" class="icon" aria-label="Close">×</button></div>
+  <div class="hhead"><strong>Shortcuts and conventions <small class="ver">version 1 Dec 21:25</small></strong><button id="helpClose" type="button" class="icon" aria-label="Close">×</button></div>
   <div id="helpGrid" class="hgrid"></div></div></div>
 <div id="browse" hidden><div class="bpanel" role="dialog" aria-label="Inbox">
   <div class="ptabs" id="ptabs" role="tablist"><button type="button" data-v="waiting" title="⌥1">Waiting</button><button type="button" data-v="needs" title="⌥2">Needs you</button><button type="button" data-v="run" title="⌥3">Last run</button><button type="button" data-v="rw" title="⌥4">Read and Watch</button><button type="button" data-v="audit" title="⌥5">Audit</button><button type="button" data-v="week" title="⌥6">This week</button></div>
@@ -377,7 +377,7 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
   <ul id="brwList" role="listbox"></ul><p id="brwEmpty" hidden></p>
   <div class="bfoot"><span id="bfootTxt">↵ open to edit · esc close</span><button type="button" id="fileNow" class="primary" title="Run the 8:30am filing now  ⌘⇧F">File now</button><button type="button" id="filingPill2" class="pill" hidden title="Show the filing screen">● Filing… show</button></div></div></div>
 <dialog id="dlg"><form method="dialog" id="form">
-  <h2>Settings <small class="ver">version 1 Dec 21:20</small></h2>
+  <h2>Settings <small class="ver">version 1 Dec 21:25</small></h2>
   <span class="lbl">Accent colour</span>
   <div class="sw" id="swatches"></div>
   <span class="lbl">Appearance</span>
@@ -1398,6 +1398,9 @@ function setMode(m){
   if(m==="graph")startGraph();else stopGraph();for(const b of $("modeSw").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.m===m));placeUline();
   if(m==="agent"){renderAgent();$("aIn").focus()}else if(m!=="graph"&&m!=="stats")t.focus();
 }
+// When the window is too narrow for the side buttons to sit beside the nav, lift them up to the logo row.
+function dragFit(){const d=document.querySelector(".drag"),sw=$("modeSw"),l=d?.querySelector(".left"),r=d?.querySelector(".right");if(!d||!sw.offsetWidth)return;const s=sw.getBoundingClientRect(),a=l.getBoundingClientRect(),b=r.getBoundingClientRect();d.classList.toggle("tight",b.left<s.right+16||a.right>s.left-16)}
+new ResizeObserver(()=>dragFit()).observe(document.querySelector(".drag"));addEventListener("resize",()=>dragFit());
 function placeUline(){const sw=$("modeSw"),u=sw.querySelector(".uline"),b=sw.querySelector("button[aria-pressed=true]");if(!u||!b||!b.offsetWidth){if(u)u.style.width="0";return}u.style.width=b.offsetWidth-8+"px";u.style.transform=`translateX(${b.offsetLeft+4}px)`}
 new ResizeObserver(placeUline).observe($("modeSw"));if(document.fonts)document.fonts.ready.then(placeUline);
 $("modeSw").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setMode(b.dataset.m)});
@@ -1982,7 +1985,7 @@ function closeCairn(){if(!CV.on)return;CV.on=false;clearInterval(CV.timer);$("cv
 function sStreak(D){const today=sDayKey(Date.now()),act=k=>sCount(D.days.get(k),"all")>0;let cur=0,k=act(today)?today:sAddDays(today,-1);while(act(k)){cur++;k=sAddDays(k,-1)}return {cur,todayOn:act(today)}}
 function streakPaint(){const b=$("streakChip");if(!b)return;b.hidden=!desktop?.fs;$("streakN").textContent=SK.cur;b.classList.toggle("pending",!SK.todayOn);
   b.title=!SK.cur?"Start your cairn: capture something today  ⌘⇧C":SK.todayOn?`${sPl(SK.cur,"day")} in a row, today's stone is placed. Open your cairn  ⌘⇧C`:`${sPl(SK.cur,"day")} in a row. Capture something today to keep it going. Open your cairn  ⌘⇧C`;
-  b.setAttribute("aria-label",`Open your cairn, ${sPl(SK.cur,"day")} in a row`)}
+  b.setAttribute("aria-label",`Open your cairn, ${sPl(SK.cur,"day")} in a row`);dragFit()}
 async function streakRefresh(){if(!desktop?.fs)return;try{if(!ST.data||Date.now()-ST.at>600000)await buildStats();Object.assign(SK,sStreak(ST.data));streakPaint()}catch(e){}}
 function streakBump(){if(SK.todayOn)return;SK.todayOn=true;SK.cur++;streakPaint();const b=$("streakChip");b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}
 $("streakChip").onclick=()=>openCairn();setTimeout(streakRefresh,3500);setInterval(streakRefresh,30*60000);
