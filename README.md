@@ -1,6 +1,8 @@
 # Cairn
 
-**A quick-capture desktop app and filing workflow for an Obsidian second brain.**
+An open-source tool that sits on top of Obsidian and connects to Claude for agentic chat, note taking and note visualisation.
+
+Named after the stacked-stone trail markers: each note is a stone, and together they mark the way.
 
 Cairn sits on top of an Obsidian vault. You jot a thought from anywhere with a global
 shortcut, it lands in the vault's `INBOX.md` (or as its own note in `inbox/`), and Claude
