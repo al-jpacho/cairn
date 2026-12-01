@@ -8,9 +8,12 @@ git diff --stat app/index.html
 git commit -am "Sync app: <what changed>"
 ```
 
-The script applies the substitutions in `REPLACE`, then refuses to write if any term in
-`BLOCK` is left. When it refuses, add a rule for the new term rather than editing
-`app/index.html` by hand, so the next sync stays clean.
+The script applies the substitutions from a private scrub file, then refuses to write if any
+blocked term is left. The scrub file holds the personal terms themselves, so it is never
+committed: keep it at `tools/scrub.local.json` (gitignored), pass `--scrub PATH`, or set
+`CAIRN_SCRUB_JSON`. CI reads it from the `CAIRN_SCRUB_JSON` repository secret. When the script
+refuses, add a rule to the scrub file (and update the secret) rather than editing
+`app/index.html` by hand. Generic checks for home paths and personal email addresses always run.
 
 ## Screenshots
 

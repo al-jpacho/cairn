@@ -1,74 +1,67 @@
 #!/usr/bin/env python3
 """Copy the working Cairn build into app/index.html with personal details removed.
 
-The app is developed as a single self-contained HTML file. The working copy
-still carries the author's own name, vault path and project names in prompts
-and examples. This script applies the substitutions below, then refuses to
-write if any blocked term is left, so nothing personal reaches the repo.
+The app is developed as a single self-contained HTML file whose working copy can
+carry the author's own name, vault path and project names. This script applies
+the substitutions from a private scrub file, then refuses to write if any blocked
+term is left, so nothing personal reaches the repo.
 
-Usage: python3 tools/sync_app.py <path/to/working/index.html> [--check]
+The scrub file is never committed. It is read from, in order:
+  1. --scrub PATH
+  2. the CAIRN_SCRUB_JSON environment variable (the JSON itself; CI uses a secret)
+  3. tools/scrub.local.json (gitignored)
+Format: {"replace": [["old", "new"], ...], "block": ["regex", ...]}
+Without one, only the generic checks below run.
+
+Usage: python3 tools/sync_app.py <path/to/working/index.html> [--check] [--scrub PATH]
 """
-import re, sys
+import json, os, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "app" / "index.html"
+LOCAL = ROOT / "tools" / "scrub.local.json"
 
-# Ordered (old, new). Specific phrases first, then the catch-alls.
-REPLACE = [
-    # Default settings
-    ('vault:"~/Desktop/Obsidian Vault"', 'vault:"~/Documents/Obsidian Vault"'),
-    # Personal tool scoping in prompts and tool descriptions
-    ("; Todoist is only for upskilling and personal tasks (no work or startup team tasks: those belong in Trello, so just tell Jordan)", ""),
-    (" (upskilling and personal only, never work or startup team tasks)", ""),
-    (" (upskilling and personal only)", ""),
-    (", never touch Trello", ""),
-    # Owner's name
-    ('"Jordan":"Agent"', '"User":"Agent"'),
-    ("You are Jordan's", "You are the user's"),
-    ("You answer Jordan's", "You answer the user's"),
-    ("between Jordan and their", "between the user and their"),
-    ("Ask Jordan before", "Ask the user before"),
-    ("Jordan skipped", "The user skipped"),
-    ("asks Jordan to approve", "asks the user to approve"),
-    ('`Jordan pressed "File now"', '`The user pressed "File now"'),
-    ("Jordan's", "the user's"),
-    ("Jordan", "the user"),
-    # Personal project names in tags, help text and examples
-    ('{k:"scoop",d:"Tag: Scoop startup",tag:"#scoop"}', '{k:"project",d:"Tag: project update",tag:"#project"}'),
-    ('["/scoop","Scoop startup"]', '["/project","Project hub update"]'),
-    ("hub 'Scoop', 'Job Search', 'Data Engineering Career'", "hub 'Project X', 'Job Search', 'Learning'"),
-    ("Scoop", "Project X"),
-]
+# Generic patterns that must never appear in the published copy, whoever runs this.
+GENERIC_BLOCK = [r"/Users/[A-Za-z]", r"/home/[a-z]+/", r"C:\\\\Users\\\\", r"[A-Za-z0-9._%+-]+@(gmail|outlook|hotmail|icloud|yahoo)\.com"]
 
-# Nothing on this list may survive into the published copy.
-BLOCK = [r"Jordan", r"jordan", r"pacho", r"/Users/", r"Desktop/Obsidian", r"Scoop", r"scoop",
-         r"Trello", r"upskilling", r"Zopa", r"Ramez", r"@gmail", r"Data Engineering Career"]
+def load_scrub(argv):
+    if "--scrub" in argv:
+        return json.loads(Path(argv[argv.index("--scrub") + 1]).expanduser().read_text())
+    if os.environ.get("CAIRN_SCRUB_JSON"):
+        return json.loads(os.environ["CAIRN_SCRUB_JSON"])
+    if LOCAL.exists():
+        return json.loads(LOCAL.read_text())
+    print("Note: no scrub file found; running generic checks only.", file=sys.stderr)
+    return {"replace": [], "block": []}
 
-def scrub(t: str) -> str:
-    for a, b in REPLACE:
+def scrub(t, rules):
+    for a, b in rules["replace"]:
         t = t.replace(a, b)
     return t
 
-def leaks(t: str):
+def leaks(t, rules):
     out = []
-    for pat in BLOCK:
+    for pat in GENERIC_BLOCK + rules["block"]:
         for m in re.finditer(pat, t):
             ln = t.count("\n", 0, m.start()) + 1
-            out.append(f"line {ln}: {pat!r} in …{t[max(0, m.start()-50):m.end()+50]!r}")
+            out.append(f"line {ln}: blocked term #{(GENERIC_BLOCK + rules['block']).index(pat)}")
     return out
 
 def main():
-    if len(sys.argv) < 2:
+    args = [a for a in sys.argv[1:]]
+    if not args or args[0].startswith("--"):
         sys.exit(__doc__)
-    src = Path(sys.argv[1]).expanduser()
-    t = scrub(src.read_text(encoding="utf-8"))
-    bad = leaks(t)
+    rules = load_scrub(args)
+    src = Path(args[0]).expanduser()
+    t = scrub(src.read_text(encoding="utf-8"), rules)
+    bad = leaks(t, rules)
     if bad:
-        print("Refusing to write: personal terms left after scrubbing.\nAdd a rule to REPLACE for each:\n")
+        # Report positions only, so CI logs never print the private terms.
+        print("Refusing to write: blocked terms left after scrubbing. Add replace rules for these:\n")
         print("\n".join(bad[:40]))
         sys.exit(1)
-    if "--check" in sys.argv:
+    if "--check" in args:
         print("Clean.")
         return
     OUT.parent.mkdir(parents=True, exist_ok=True)

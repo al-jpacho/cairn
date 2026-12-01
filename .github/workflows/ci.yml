@@ -14,7 +14,11 @@ jobs:
         with:
           python-version: "3.12"
       - name: No personal details in the app
+        env:
+          CAIRN_SCRUB_JSON: ${{ secrets.CAIRN_SCRUB_JSON }}
         run: python3 tools/sync_app.py app/index.html --check
+      - name: Lint Python
+        run: pipx run ruff check --select E9,F,B --ignore E701,E702,E731 vault-kit/scripts tools/sync_app.py
       - name: Vault scripts compile
         run: python3 -m py_compile vault-kit/scripts/*.py tools/*.py
       - name: Vault kit scripts run on the starter vault

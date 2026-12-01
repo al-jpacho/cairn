@@ -12,7 +12,6 @@
 
 ## Checklist
 
-- [ ] PR title follows Conventional Commits (it becomes the squash commit)
-- [ ] `CHANGELOG.md` updated under `## [Unreleased]` (if a user would notice)
+- [ ] PR title follows Conventional Commits (it drives the version and changelog)
 - [ ] Screenshots retaken with `tools/screenshots/` (if the UI changed)
 - [ ] No personal details: CI personal-details check passes
