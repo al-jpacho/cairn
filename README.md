@@ -9,7 +9,7 @@ shortcut, it lands in the vault's `INBOX.md` (or as its own note in `inbox/`), a
 files it into the right note, project hub or task list on a schedule or when you press
 **File now**. Every change is logged and can be undone.
 
-![Cairn opening animation and capture window](docs/images/cairn-boot-and-header.png)
+![Cairn's opening animation](docs/images/screens/intro.gif)
 
 > **Status:** private, personal tool under active development. The goal is a release as an
 > open-source layer on top of Obsidian. See [docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md)
@@ -38,6 +38,52 @@ files it into the right note, project hub or task list on a schedule or when you
 - **Graph and stats.** A 2D/3D knowledge graph with clusters, bridges, a tag map, a timeline and
   paths between notes, plus a stats page with a year of activity and vault health.
 
+## Screenshots
+
+All screenshots use a demo vault. Regenerate them with `tools/screenshots/` (see [docs/SYNCING.md](docs/SYNCING.md)).
+
+### Capture
+
+| Quick capture | `/` commands |
+|---|---|
+| ![Capture](docs/images/screens/01-capture.png) | ![Slash menu](docs/images/screens/02-slash-menu.png) |
+
+### File now
+
+![File now: inbox cards fly into the note graph](docs/images/screens/file-now.gif)
+
+### Inbox hub
+
+| Waiting | Needs you | Last run |
+|---|---|---|
+| ![Waiting](docs/images/screens/03-hub-1-waiting.png) | ![Needs you](docs/images/screens/03-hub-2-needs.png) | ![Last run](docs/images/screens/03-hub-3-run.png) |
+| **Read and Watch** | **Audit** | **This week** |
+| ![Read and Watch](docs/images/screens/03-hub-4-rw.png) | ![Audit](docs/images/screens/03-hub-5-audit.png) | ![This week](docs/images/screens/03-hub-6-week.png) |
+
+### Search, Ask and Agent
+
+| Search | Ask my vault |
+|---|---|
+| ![Search](docs/images/screens/04-search.png) | ![Ask](docs/images/screens/05-ask.png) |
+| **Agent** | **Every change waits for Approve** |
+| ![Agent](docs/images/screens/06-agent-start.png) | ![Agent approval](docs/images/screens/07-agent-approve.png) |
+
+### Knowledge graph
+
+| All notes | Hub clusters | 3D |
+|---|---|---|
+| ![Graph](docs/images/screens/08-graph.png) | ![Clusters](docs/images/screens/09-graph-clusters.png) | ![3D](docs/images/screens/10-graph-3d.png) |
+| **Tag map** | **Timeline** | |
+| ![Tag map](docs/images/screens/09-graph-tags.png) | ![Timeline](docs/images/screens/09-graph-timeline.png) | |
+
+### Stats, settings and help
+
+| Stats | Settings |
+|---|---|
+| ![Stats](docs/images/screens/11-stats.png) | ![Settings](docs/images/screens/12-settings.png) |
+| **Shortcuts and conventions** | **Light theme** |
+| ![Help](docs/images/screens/13-help.png) | ![Light theme](docs/images/screens/14-light.png) |
+
 ## How it's built
 
 Cairn is a **single self-contained HTML file** (`app/index.html`, no build step) that runs as an
@@ -56,6 +102,7 @@ vault-kit/              a starter vault layout Cairn expects (copy into your vau
   templates/              note templates offered as / commands
 docs/                   architecture, setup, vault conventions, release checklist
 tools/sync_app.py       copies the working build in and strips personal details
+tools/screenshots/      demo vault + scripts that regenerate the screenshots and GIFs
 ```
 
 ## Getting started

@@ -9,22 +9,26 @@
    PICTURE: the capture field as a framed panel with corner handles, a turning wireframe globe beside the title
    COLOUR and TYPE: black / white line art / hot pink (user-chosen accent); Space Grotesk title, Space Mono body
    LAYOUT: drag strip with mark and controls, framed field, rule, status and recent log */
-:root{color-scheme:dark;--acc:#ff1f8f;--on:#000;--bg:light-dark(#efede8,#050505);--ink:light-dark(#0a0a0a,#f2f0ec);--mute:light-dark(#6b6862,#8c8a86);--line:light-dark(#0a0a0a55,#f2f0ec55);--panel:light-dark(#f7f6f2,#0b0b0b)}
+:root{color-scheme:dark;--acc:#ff1f8f;--on:#000;--bg:light-dark(#e6e3dc,#050505);--ink:light-dark(#2c2a26,#f2f0ec);--mute:light-dark(#76726a,#8c8a86);--line:light-dark(#3a362e2e,#f2f0ec55);--panel:light-dark(#f3f1ec,#0b0b0b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 :root:not([data-theme]){color-scheme:light dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Space Mono",ui-monospace,monospace;display:flex;flex-direction:column;overflow:hidden;position:relative}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/28px 28px;-webkit-mask:radial-gradient(ellipse at 100% 100%,#000 0,transparent 55%);mask:radial-gradient(ellipse at 100% 100%,#000 0,transparent 55%)}
-.drag{height:96px;flex:none;app-region:drag;-webkit-app-region:drag;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;padding:10px 18px 6px}
+.drag{height:auto;min-height:96px;flex:none;app-region:drag;-webkit-app-region:drag;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;padding:10px 18px 6px}
 .drag .right{grid-column:3;justify-self:end;display:flex;gap:10px;align-items:center;app-region:no-drag;-webkit-app-region:no-drag}
 .drag button{app-region:no-drag;-webkit-app-region:no-drag}
 .mark{grid-column:2;white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:9px;font:700 15px/1 "Space Grotesk",sans-serif;letter-spacing:-.01em}
 .mark .s{color:var(--acc)}
-.brand{display:flex;align-items:center;gap:9px}#brandLogo{display:flex}.shine{transform-box:fill-box;transform-origin:center;transform:translateX(0) skewX(-22deg);animation:shine 6s cubic-bezier(.5,0,.3,1) infinite}@keyframes shine{0%,62%{transform:translateX(0) skewX(-22deg)}100%{transform:translateX(120px) skewX(-22deg)}}.glint{transform-box:fill-box;transform-origin:center;animation:glint 3.3s ease-in-out infinite;opacity:0}@keyframes glint{0%,70%,100%{opacity:0;transform:scale(.2)}80%{opacity:1;transform:scale(1) rotate(45deg)}}.logos .shine,.logos .glint{animation:none}.logos .glint{opacity:0}#brandLogo .cairn{width:26px;height:29px;overflow:visible}#brandLogo .spk{transform-box:fill-box;transform-origin:center;animation:twinkle 3.2s ease-in-out infinite}
+.brand{display:flex;align-items:center;gap:9px}
+@media(min-width:1100px){.drag .mark{zoom:1.15}.drag .left,.drag .right{zoom:1.08}}
+@media(min-width:1400px){.drag .mark{zoom:1.32}.drag .left,.drag .right{zoom:1.15}.drag{padding-top:14px}}
+@media(min-width:1800px){.drag .mark{zoom:1.5}.drag .left,.drag .right{zoom:1.25}.drag{padding-top:18px}}
+@media(min-width:2300px){.drag .mark{zoom:1.7}.drag .left,.drag .right{zoom:1.35}}.lt .frame{border-color:color-mix(in srgb,var(--ink) 50%,transparent)}.lt .drag button.icon,.lt .ghead button{border-color:color-mix(in srgb,var(--ink) 35%,transparent)}#brandLogo{display:flex;app-region:no-drag;-webkit-app-region:no-drag}.lt #brandLogo .cairn,.lt .logos .lp,.lt #intro .ic{filter:drop-shadow(0 1px 1.2px rgba(40,35,25,.45)) drop-shadow(0 0 .4px rgba(40,35,25,.6))}.shine{transform-box:fill-box;transform-origin:center;transform:translateX(0) skewX(-22deg);animation:shine 6s cubic-bezier(.5,0,.3,1) infinite}@keyframes shine{0%,62%{transform:translateX(0) skewX(-22deg)}100%{transform:translateX(120px) skewX(-22deg)}}.glint{transform-box:fill-box;transform-origin:center;animation:glint 3.3s ease-in-out infinite;opacity:0}@keyframes glint{0%,70%,100%{opacity:0;transform:scale(.2)}80%{opacity:1;transform:scale(1) rotate(45deg)}}.logos .shine,.logos .glint{animation:none}.logos .glint{opacity:0}#brandLogo .cairn{width:26px;height:29px;overflow:visible}#brandLogo .spk{transform-box:fill-box;transform-origin:center;animation:twinkle 3.2s ease-in-out infinite}
 .logos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 0 8px}.logos button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px 6px;font-size:10px;min-height:0}.logos button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}.logos .lp{width:34px;height:38px;overflow:visible}
 @keyframes twinkle{0%,100%{opacity:1;transform:scale(1) rotate(0)}50%{opacity:.35;transform:scale(.6) rotate(45deg)}}
-.mark .t{font:700 14px/1.1 "Space Mono",monospace;letter-spacing:.32em;margin-right:-.32em;background:linear-gradient(180deg,#fff 0%,color-mix(in srgb,var(--acc) 30%,#fff) 38%,color-mix(in srgb,var(--acc) 15%,#000) 52%,var(--acc) 64%,color-mix(in srgb,var(--acc) 40%,#fff) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mark .t{font:700 14px/1.1 "Space Mono",monospace;letter-spacing:.32em;margin-right:-.32em;color:light-dark(#000,#fff)}
 .globe{width:22px;height:22px;color:var(--ink)}
 .globe .m{transform-box:fill-box;transform-origin:center;animation:turn 6s linear infinite}
 .globe .m:nth-child(2){animation-delay:-2s}.globe .m:nth-child(3){animation-delay:-4s}
@@ -52,7 +56,7 @@ button{font:inherit;font-size:12px;color:var(--ink);background:transparent;borde
 button:hover{border-color:var(--ink)}button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 button.primary{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}
 button.icon{width:30px;padding:0;justify-content:center}
-body.pinned .drag{padding-top:10px;height:96px}
+body.pinned .drag{padding-top:10px;min-height:96px}
 button.icon.pinned{color:var(--acc);border-color:var(--acc)}
 button svg{width:14px;height:14px}
 .banner{border:1px solid var(--acc);padding:10px 12px;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--panel)}
@@ -275,14 +279,14 @@ body.mini .modesw{display:none}
 .overlay,#browse,#help,.bpanel,.bpanel *,dialog{app-region:no-drag;-webkit-app-region:no-drag}
 body.panel-open .drag{app-region:no-drag;-webkit-app-region:no-drag}
 [hidden]{display:none!important}
-#intro{position:fixed;inset:0;z-index:50;pointer-events:none;display:grid;place-items:center}#intro .ibg{position:absolute;inset:0;background:var(--bg)}#intro .ilogo{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:-24px}#intro .ic{width:110px;height:124px;overflow:visible;transform-origin:0 0}#intro .ic polygon,#intro .ic .spk{transform-box:fill-box;transform-origin:center}#intro .iwm{font:700 22px/1 "Space Mono",monospace;letter-spacing:.42em;margin-right:-.42em;color:var(--ink);transform-origin:0 0;white-space:nowrap}#intro .iwm span{display:inline-block;background:linear-gradient(180deg,#fff 0%,color-mix(in srgb,var(--acc) 30%,#fff) 38%,color-mix(in srgb,var(--acc) 15%,#000) 52%,var(--acc) 64%,color-mix(in srgb,var(--acc) 40%,#fff) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+#intro{position:fixed;inset:0;z-index:50;pointer-events:none;display:grid;place-items:center}#intro .ibg{position:absolute;inset:0;background:var(--bg)}#intro .ilogo{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:-24px}#intro .ic{width:110px!important;height:124px!important;overflow:visible;transform-origin:0 0}#intro .ic polygon,#intro .ic .spk{transform-box:fill-box;transform-origin:center}#intro .iwm{font:700 22px/1 "Space Mono",monospace;letter-spacing:.42em;margin-right:-.42em;color:light-dark(#000,#fff);transform-origin:0 0;white-space:nowrap}#intro .iwm span{display:inline-block}
 #filing{position:fixed;inset:0;z-index:45;background:var(--bg);app-region:no-drag;-webkit-app-region:no-drag;opacity:0;transition:opacity .35s ease;cursor:default}
 #filing.on{opacity:1}#filing canvas{position:absolute;inset:0;width:100%;height:100%}
 #filing .fcap{position:absolute;left:0;right:0;bottom:18px;text-align:center;font-size:12px;color:var(--mute);padding:0 70px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #filing .fcap b{color:var(--acc);font-weight:400}
 #filing .ftitle{position:absolute;left:0;right:0;top:40px;text-align:center;font:700 13px/1 "Space Grotesk",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
 #filing .fhide{position:absolute;right:14px;bottom:12px;font-size:11px;min-height:22px;padding:1px 8px}
-#intro canvas{position:absolute;inset:0;width:100%;height:100%}
+
 #intro .cap{position:absolute;left:0;right:0;bottom:22px;text-align:center;font-size:12px;color:var(--mute);transition:opacity .25s}
 #intro .cap b{color:var(--acc);font-weight:400}
 body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
@@ -344,7 +348,7 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
   <ul id="sList" class="slist" role="listbox"></ul><p id="sEmpty" class="empty" hidden></p>
   <div id="askOut" class="askout" hidden></div><div class="bfoot" id="sFoot">↵ open note · ⌥↵ insert link · ⌘↵ open in Obsidian</div></div></div>
 <div id="help" class="overlay" hidden><div class="bpanel hpanel" role="dialog" aria-label="Shortcuts and conventions">
-  <div class="hhead"><strong>Shortcuts and conventions <small class="ver">version 1 Dec 23:15</small></strong><button id="helpClose" type="button" class="icon" aria-label="Close">×</button></div>
+  <div class="hhead"><strong>Shortcuts and conventions <small class="ver">version 2 Dec 00:40</small></strong><button id="helpClose" type="button" class="icon" aria-label="Close">×</button></div>
   <div id="helpGrid" class="hgrid"></div></div></div>
 <div id="browse" hidden><div class="bpanel" role="dialog" aria-label="Inbox">
   <div class="ptabs" id="ptabs" role="tablist"><button type="button" data-v="waiting" title="⌥1">Waiting</button><button type="button" data-v="needs" title="⌥2">Needs you</button><button type="button" data-v="run" title="⌥3">Last run</button><button type="button" data-v="rw" title="⌥4">Read and Watch</button><button type="button" data-v="audit" title="⌥5">Audit</button><button type="button" data-v="week" title="⌥6">This week</button></div>
@@ -353,7 +357,7 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
   <ul id="brwList" role="listbox"></ul><p id="brwEmpty" hidden></p>
   <div class="bfoot"><span id="bfootTxt">↵ open to edit · esc close</span><button type="button" id="fileNow" class="primary" title="Run the 8:30am filing now  ⌘⇧F">File now</button><button type="button" id="filingPill2" class="pill" hidden title="Show the filing screen">● Filing… show</button></div></div></div>
 <dialog id="dlg"><form method="dialog" id="form">
-  <h2>Settings <small class="ver">version 1 Dec 23:15</small></h2>
+  <h2>Settings <small class="ver">version 2 Dec 00:40</small></h2>
   <span class="lbl">Accent colour</span>
   <div class="sw" id="swatches"></div>
   <span class="lbl">Appearance</span>
@@ -369,9 +373,13 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
 <script type="module">
 {
 const $=id=>document.getElementById(id);
-const DEF={vault:"~/Documents/Obsidian Vault",shortcut:"Alt+Shift+N",source:"desktop",accent:"#ff1f8f",theme:"dark",intro:true,logo:"accent"};
-const ACCENTS=["#ff1f8f","#ff4d1f","#ffd60a","#3dff8b","#1fd1ff","#7a5cff","#f2f0ec"];
+const DEF={vault:"~/Documents/Obsidian Vault",shortcut:"Alt+Shift+N",source:"desktop",accent:"neutral",theme:"dark",intro:true,logo:"chrome3d"};
+const ACCENTS=["neutral","#ff1f8f","#ff4d1f","#ffd60a","#3dff8b","#1fd1ff","#7a5cff"];
+// "neutral" is white in dark mode and near-black in light mode.
+const isLight=(theme=cfg.theme)=>theme==="light"||(theme==="system"&&!matchMedia("(prefers-color-scheme: dark)").matches);
+const accHex=(a=cfg.accent,theme=cfg.theme)=>a==="neutral"?(isLight(theme)?"#1c1b19":"#f2f0ec"):/^#[0-9a-f]{6}$/i.test(a)?a:"#f2f0ec";
 let cfg={...DEF};try{Object.assign(cfg,JSON.parse(localStorage.getItem("cfg")||"{}"))}catch{}
+if((cfg.logoV||0)<2){cfg.logo="chrome3d";cfg.logoV=2;try{localStorage.setItem("cfg",JSON.stringify(cfg))}catch{}}
 // macOS keeps Control+Option chords for VoiceOver, so the app can't register them: move old settings to ⌥⇧N.
 if(/^(Control\+Alt|Alt\+Control|Ctrl\+Alt|Control\+Option)\+/i.test(cfg.shortcut||"")){cfg.shortcut=DEF.shortcut;try{const o=JSON.parse(localStorage.getItem("cfg")||"{}");o.shortcut=DEF.shortcut;localStorage.setItem("cfg",JSON.stringify(o))}catch{}}
 let recent=[];try{recent=JSON.parse(localStorage.getItem("recent")||"[]")}catch{}
@@ -404,6 +412,7 @@ const rampOf=stops=>t=>{t=Math.max(0,Math.min(1,t));for(let i=1;i<stops.length;i
 const chromeEnv=A=>{const K=[0,0,0],W=[255,255,255];return [[0,W],[.22,rgbMix(A,W,.75)],[.4,rgbMix(A,W,.3)],[.47,rgbMix(A,W,.08)],[.5,rgbMix(A,K,.92)],[.56,rgbMix(A,K,.6)],[.72,rgbMix(A,K,.15)],[.88,rgbMix(A,W,.35)],[1,rgbMix(A,W,.8)]]};
 let logoN=0;
 const LOGOS={
+  chrome3d:{name:"3D chrome",make:acc=>LOGOS.accent.make(acc)},
   accent:{name:"Accent chrome",make:acc=>{const A=hexRgb(acc);return {env:chromeEnv(A),fill:()=>"",spark:"#fff",tint:acc}}},
   liquid:{name:"Liquid chrome",make:()=>({env:chromeEnv([150,158,172]),spark:"#fff",fill:rampOf([[0,[30,32,38]],[.35,[90,95,105]],[.48,[15,16,20]],[.6,[150,156,168]],[.8,[225,230,238]],[1,[255,255,255]]]),spark:"#fff"})},
   holo:{name:"Holographic",make:()=>({fill:(t,i)=>`hsl(${(t*260+i*9+180)%360} 85% ${45+t*35}%)`,spark:"#f4d9ff"})},
@@ -424,18 +433,96 @@ function logoSVG(style,acc,cls="cairn"){const L=(LOGOS[style]||LOGOS.accent).mak
     return `<svg class="${cls}" viewBox="10 6 80 90" aria-hidden="true"><defs>${defs.join("")}</defs><g class="stones">${polys.join("")}</g><g clip-path="url(#${id}c)" class="shinec"><rect class="shine" x="-20" y="0" width="16" height="100" fill="url(#${id}sh)"/></g>${gl}<g class="spk">${spk}</g></svg>`}
   const poly=(t,i,f,extra="")=>`<polygon points="${t.p.map(P).join(" ")}" fill="${f}" stroke="${L.edge||f}" stroke-width="${L.edge?.55:.35}" stroke-linejoin="round"${extra}/>`;
   return `<svg class="${cls}" viewBox="10 6 80 90" aria-hidden="true"><g class="stones">${LOGO_GEO.tris.map((t,i)=>poly(t,i,L.fill(t.l,i),` data-s="${t.stone}"`)).join("")}</g><g class="spk">${LOGO_GEO.spark.map(t=>`<polygon points="${t.p.map(P).join(" ")}" fill="${L.spark}" opacity="${t.l}"/>`).join("")}</g></svg>`}
+// ---- 3D chrome logo: a ray-marched stack of smooth stones with a star, mirror-reflecting a studio environment ----
+const C3={ok:null,gl:null,cv:null,u:{},raf:0,t0:0};
+const C3_FS=`precision highp float;
+uniform vec2 uRes,uStarOff;uniform float uAng,uStar,uElev,uLight;uniform vec3 uDrop,uAcc,uTilt,uSlide;
+mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+float sdEll(vec3 p,vec3 r){float k0=length(p/r),k1=length(p/(r*r));return k0*(k0-1.)/k1;}
+float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
+float stone(vec3 p,vec3 r,float sd,float tl){p.xy=rot(tl)*p.xy;p.xz=rot(sd)*p.xz;p.xy=rot(.06*sin(sd*3.))*p.xy;float d=sdEll(p,r);return d+.018*sin(p.x*6.+sd*4.)*sin(p.z*5.+sd)*sin(p.y*7.+sd*2.);}
+float star(vec3 p){float s=max(uStar,.001);p/=s;vec3 q=abs(p);float a=q.x/.5+q.y/.08+q.z/.1-1.,b=q.x/.08+q.y/.5+q.z/.1-1.;return min(a,b)*.04*s;}
+float map(vec3 p){float d=stone(p-vec3(uSlide.x,-.62+uDrop.x,0.),vec3(1.,.34,.78),.3,uTilt.x);
+ d=smin(d,stone(p-vec3(.05+uSlide.y,-.03+uDrop.y,-.02),vec3(.72,.29,.56),1.7,uTilt.y),.05);
+ d=smin(d,stone(p-vec3(-.04+uSlide.z,.49+uDrop.z,.02),vec3(.46,.23,.37),2.9,uTilt.z),.05);
+ return min(d,star(p-vec3(uStarOff.x,1.1+uStarOff.y,0.)));}
+vec3 nrm(vec3 p){vec2 e=vec2(.0015,0.);return normalize(vec3(map(p+e.xyy)-map(p-e.xyy),map(p+e.yxy)-map(p-e.yxy),map(p+e.yyx)-map(p-e.yyx)));}
+vec3 env(vec3 r){vec3 W=vec3(1.),A=uAcc;float y=r.y;
+ vec3 sky=mix(mix(A,W,.8),mix(A,vec3(0.),.18),smoothstep(.04,.95,y));
+ vec3 gnd=mix(A*.06,A*.85,smoothstep(-.02,-.7,y));
+ vec3 c=y>0.?sky:gnd;
+ c=mix(c,A*.03,(1.-smoothstep(0.,.045,abs(y-.01)))*.95);
+ c+=W*1.4*smoothstep(.94,.985,dot(r,normalize(vec3(-.6,.55,.65))));c+=W*.7*(1.-smoothstep(0.,.04,abs(r.y-.42)))*smoothstep(.2,.6,r.z);
+ c+=W*.9*smoothstep(.965,.99,dot(r,normalize(vec3(.75,.25,-.4))));
+ c+=W*.55*(1.-smoothstep(0.,.05,abs(r.x+.35)))*step(.1,y);
+ return c;}
+void main(){vec2 uv=(gl_FragCoord.xy-.5*uRes)/uRes.y;
+ vec3 ro=vec3(0.,.36+uElev,3.6);ro.xz=rot(uAng)*ro.xz;vec3 ta=vec3(0.,.2,0.);
+ vec3 f=normalize(ta-ro),rr=normalize(cross(vec3(0.,1.,0.),f)),up=cross(f,rr);vec3 rd=normalize(uv.x*rr+uv.y*up+1.28*f);
+ float t=0.;bool hit=false;for(int i=0;i<96;i++){float d=map(ro+rd*t);if(d<.0012*t){hit=true;break;}t+=d*.85;if(t>8.)break;}
+ if(!hit){gl_FragColor=vec4(0.);return;}
+ vec3 p=ro+rd*t,n=nrm(p),r=reflect(rd,n);
+ float fr=pow(1.-max(dot(-rd,n),0.),3.);
+ float ao=clamp(map(p+n*.06)/.06,0.,1.)*.4+.6;
+ vec3 col=env(r)*mix(.82,1.08,fr)*ao;
+ col+=uAcc*.08*(1.-ao);
+ col=mix(col,col*vec3(.8)*(1.-.4*fr),uLight);
+ gl_FragColor=vec4(pow(clamp(col,0.,1.),vec3(.92)),1.);}`;
+function c3Make(cv){try{const gl=cv.getContext("webgl",{alpha:true,premultipliedAlpha:false,antialias:false,preserveDrawingBuffer:true});if(!gl)return null;
+    const sh=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
+    const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,"attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}"));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,C3_FS));gl.linkProgram(pr);
+    if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);
+    const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+    const loc=gl.getAttribLocation(pr,"p");gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+    const u={};for(const n of ["uRes","uAng","uStar","uElev","uDrop","uAcc","uLight","uTilt","uSlide","uStarOff"])u[n]=gl.getUniformLocation(pr,n);
+    return {cv,draw(st){const W=cv.width,H=cv.height;gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);const A=hexRgb(st.acc||accHex()).map(v=>v/255);
+      gl.uniform2f(u.uRes,W,H);gl.uniform1f(u.uAng,st.ang||0);gl.uniform1f(u.uStar,st.star??.72);gl.uniform1f(u.uElev,st.elev||0);gl.uniform3f(u.uDrop,...(st.drop||[0,0,0]));gl.uniform3f(u.uAcc,...A);gl.uniform1f(u.uLight,C3.light||0);gl.uniform3f(u.uTilt,...(st.tilt||[0,0,0]));gl.uniform3f(u.uSlide,...(st.slide||[0,0,0]));gl.uniform2f(u.uStarOff,...(st.starOff||[0,0]));gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}}}
+  catch(e){console.warn("3D logo unavailable:",e.message);return null}}
+function c3Init(){if(C3.ok!==null)return C3.ok;C3.cv=document.createElement("canvas");C3.r=c3Make(C3.cv);C3.ok=!!C3.r;return C3.ok}
+// Draw one frame into a 2D canvas (rendered at 2x for smooth edges). Used for the opening animation and thumbnails.
+function c3Draw(target,st){if(!c3Init())return false;const W=target.width*2,H=target.height*2;if(!W||!H)return false;if(C3.cv.width!==W||C3.cv.height!==H){C3.cv.width=W;C3.cv.height=H}
+  C3.r.draw(st);const x=target.getContext("2d");x.clearRect(0,0,target.width,target.height);x.imageSmoothingQuality="high";x.drawImage(C3.cv,0,0,target.width,target.height);return true}
+function c3Canvas(cls,cssW,cssH){const c=document.createElement("canvas");c.className=cls;const d=Math.min(2,devicePixelRatio||1);c.width=Math.round(cssW*d);c.height=Math.round(cssH*d);c.style.width=cssW+"px";c.style.height=cssH+"px";return c}
+// Header: a slow turntable, paused when the window is hidden or motion is reduced.
+function c3Header(acc){cancelAnimationFrame(C3.raf);const host=$("brandLogo");if(!host||!c3Init())return false;
+  let h=C3.head;if(!h||!h.cv.isConnected&&h.cv.width===0){const cv=document.createElement("canvas");cv.className="cairn c3";const d=Math.max(2,Math.min(4,(devicePixelRatio||1)*1.8));cv.width=Math.round(26*d);cv.height=Math.round(29*d);cv.style.width="26px";cv.style.height="29px";h=C3.head=c3Make(cv);if(!h)return false}
+  h.draw({acc,ang:.5});host.textContent="";host.append(h.cv);
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return true;
+  // Idle by default (no GPU work). Effects run only while active: a spin after start-up, every 30s and on hover;
+  // a wobble on each click; click it 6 times quickly and the stack topples, then rebuilds itself.
+  const S={ang:.5,drop:[0,0,0],tilt:[0,0,0],slide:[0,0,0],starOff:[0,0]},fx=[];let running=false,spinning=false,toppled=false;
+  const kick=()=>{if(running)return;running=true;const go=()=>{const now=performance.now();S.drop=[0,0,0];S.tilt=[0,0,0];S.slide=[0,0,0];S.starOff=[0,0];
+      for(let i=fx.length-1;i>=0;i--)if(!fx[i](now))fx.splice(i,1);
+      if(h.cv.isConnected&&!document.hidden)h.draw({acc,...S});if(fx.length)C3.raf=requestAnimationFrame(go);else{running=false;h.draw({acc,ang:S.ang})}};C3.raf=requestAnimationFrame(go)};
+  const spin=(turns,ms)=>{if(spinning||toppled)return;spinning=true;const t0=performance.now(),from=S.ang;fx.push(now=>{const q=Math.min(1,(now-t0)/ms);S.ang=from+turns*Math.PI*2*(1-(1-q)**3);if(q>=1){spinning=false;return false}return true});kick()};
+  const cl=v=>Math.max(0,Math.min(1,v)),bounce=x=>{const n=7.5625,d=2.75;return x<1/d?n*x*x:x<2/d?n*(x-=1.5/d)*x+.75:x<2.5/d?n*(x-=2.25/d)*x+.9375:n*(x-=2.625/d)*x+.984375};
+  const wobble=()=>{const t0=performance.now();fx.push(now=>{const e=(now-t0)/1000;if(e>.9)return false;const a=.16*Math.exp(-e*4.5)*Math.sin(e*26);S.tilt[0]+=a*.35;S.tilt[1]-=a*.8;S.tilt[2]+=a*1.3;S.starOff[0]+=a*.25;return true});kick()};
+  const topple=()=>{toppled=true;const t0=performance.now();
+    fx.push(now=>{const e=(now-t0)/1000;if(e>3.4){toppled=false;return false}
+      const fall=(i,start,tl,sl,dr)=>{const q=cl((e-start)/.85);S.tilt[i]+=tl*q*q;S.slide[i]+=sl*q;S.drop[i]+=dr*q*q},back=(i,start)=>{const q=cl((e-start)/.6);S.drop[i]+=2.8*(1-bounce(q))};
+      if(e<2){fall(2,0,-1.5,1.1,-3.2);fall(1,.12,1,-1,-2.8);const w=.3*Math.exp(-e*2.5)*Math.sin(e*14);S.tilt[0]+=w;S.slide[0]+=w*.15;const q=cl((e-.05)/.8);S.starOff[0]+=.6*q;S.starOff[1]+=-3.2*q*q}
+      else{back(1,2);back(2,2.3);const q=cl((e-2.6)/.6);S.starOff[1]+=2.6*(1-bounce(q))}
+      return true});kick()};
+  let clicks=[];h.cv.style.cursor="pointer";
+  h.cv.onclick=()=>{if(toppled)return;const now=performance.now();clicks=clicks.filter(t=>now-t<2500);clicks.push(now);if(clicks.length>=6){clicks=[];topple()}else wobble()};
+  h.cv.onpointerenter=()=>spin(1,1600);clearInterval(C3.iv);C3.iv=setInterval(()=>{if(!document.hidden&&!cfg.mini&&h.cv.isConnected)spin(1,2400)},30000);setTimeout(()=>spin(1,2400),2600);
+  C3.test={topple,wobble,S,h};return true}
+function c3Thumb(acc){if(!c3Init())return "";const c=c3Canvas("",34,38);c3Draw(c,{acc,ang:.5});return c.toDataURL()}
+
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if(cfg.theme==="system")applyLook()});
 let logoDraft=null;
-function renderLogo(acc){const st=logoDraft||cfg.logo||"accent";const b=$("brandLogo");if(b)b.innerHTML=logoSVG(st,acc);
-  const pk=$("logoPick");if(pk){pk.innerHTML=Object.entries(LOGOS).map(([k,v])=>`<button type="button" data-l="${k}" aria-pressed="${k===st}" title="${v.name}">${logoSVG(k,acc,"lp")}<span>${v.name}</span></button>`).join("")}}
+function renderLogo(acc){const st=logoDraft||cfg.logo||"accent";const b=$("brandLogo");cancelAnimationFrame(C3.raf);if(b&&!(st==="chrome3d"&&c3Header(acc)))b.innerHTML=logoSVG(st,acc);
+  const pk=$("logoPick");if(pk){pk.innerHTML=Object.entries(LOGOS).map(([k,v])=>`<button type="button" data-l="${k}" aria-pressed="${k===st}" title="${v.name}">${k==="chrome3d"&&c3Init()?`<img class="lp" alt="" src="${c3Thumb(acc)}">`:logoSVG(k,acc,"lp")}<span>${v.name}</span></button>`).join("")}}
 
 function applyLook(accent=cfg.accent,theme=cfg.theme){
   // Own <style> tag rather than attributes on <html>, which the Claude window can reset.
-  if(!/^#[0-9a-f]{6}$/i.test(accent))accent=DEF.accent;
+  const pick=accent==="neutral"||/^#[0-9a-f]{6}$/i.test(accent)?accent:DEF.accent;accent=accHex(pick,theme);
   let el=$("look");if(!el){el=document.createElement("style");el.id="look";document.head.append(el)}
   const scheme=theme==="system"?"light dark":theme;
   el.textContent=`:root,:root[data-theme],body{--acc:${accent}!important;--on:${onColour(accent)}!important}:root,:root[data-theme]{color-scheme:${scheme}!important}`;
-  for(const b of document.querySelectorAll("#swatches button"))b.setAttribute("aria-pressed",String(b.dataset.c===accent));
+  for(const b of document.querySelectorAll("#swatches button"))b.setAttribute("aria-pressed",String(b.dataset.c===pick));
   for(const b of document.querySelectorAll("#themeTabs button"))b.setAttribute("aria-pressed",String(b.dataset.v===theme));
+  const lt=isLight(theme);document.documentElement.classList.toggle("lt",lt);C3.light=lt?1:0;
   renderLogo(accent);
 }
 let vText="";function todayCount(){const d=stamp(new Date()).slice(0,10);return recent.filter(r=>r.at.startsWith(d)).length}
@@ -2096,7 +2183,7 @@ function appIcon(){const c=document.createElement("canvas");c.width=c.height=256
   for(const rx of[84,52,20]){x.beginPath();x.ellipse(128,128,rx,84,0,0,7);x.stroke()}
   for(const y of[86,128,170]){const h=Math.sqrt(84*84-(y-128)**2);x.beginPath();x.moveTo(128-h,y);x.lineTo(128+h,y);x.stroke()}
   x.fillStyle="#050505";x.beginPath();x.arc(128,128,44,0,7);x.fill();
-  x.fillStyle=cfg.accent;spark(x,128,128,62);
+  x.fillStyle=accHex();spark(x,128,128,62);
   x.strokeRect(18,18,220,220);
   x.fillStyle="#050505";for(const[a,b]of[[14,14],[234,14],[14,234],[234,234]]){x.fillRect(a,b,8,8);x.strokeRect(a,b,8,8)}
   return c.toDataURL("image/png")}
@@ -2127,10 +2214,10 @@ async function afterPerms(st){
   if(st.shortcuts==="granted")await setupShortcut();
   if(st["menu-bar"]==="granted")await setupTray();
 }
-function openSettings(){draft={accent:cfg.accent,theme:cfg.theme};logoDraft=cfg.logo||"accent";$("custom").value=cfg.accent;applyLook(draft.accent,draft.theme);$("vault").value=cfg.vault;$("shortcut").value=cfg.shortcut;$("source").value=cfg.source;$("introOn").checked=cfg.intro!==false;$("dlg").showModal()}
+function openSettings(){draft={accent:cfg.accent,theme:cfg.theme};logoDraft=cfg.logo||"accent";$("custom").value=accHex();applyLook(draft.accent,draft.theme);$("vault").value=cfg.vault;$("shortcut").value=cfg.shortcut;$("source").value=cfg.source;$("introOn").checked=cfg.intro!==false;$("dlg").showModal()}
 let draft={accent:cfg.accent,theme:cfg.theme};
-{const sw=$("swatches");sw.innerHTML=ACCENTS.map(c=>`<button type="button" data-c="${c}" style="--c:${c}" aria-label="Accent ${c}"></button>`).join("")+`<input type="color" id="custom" aria-label="Custom accent">`;
- sw.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;draft.accent=b.dataset.c;$("custom").value=draft.accent;applyLook(draft.accent,draft.theme)});
+{const sw=$("swatches");sw.innerHTML=ACCENTS.map(c=>c==="neutral"?`<button type="button" data-c="neutral" style="--c:linear-gradient(135deg,#f2f0ec 50%,#1c1b19 50%)" aria-label="Neutral accent (white in dark mode, black in light mode)" title="Neutral"></button>`:`<button type="button" data-c="${c}" style="--c:${c}" aria-label="Accent ${c}"></button>`).join("")+`<input type="color" id="custom" aria-label="Custom accent">`;
+ sw.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;draft.accent=b.dataset.c;$("custom").value=accHex(draft.accent,draft.theme);applyLook(draft.accent,draft.theme)});
  for(const ev of["input","change"])$("custom").addEventListener(ev,e=>{draft.accent=e.target.value;applyLook(draft.accent,draft.theme)});
  $("logoPick").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;logoDraft=b.dataset.l;applyLook(draft.accent,draft.theme)});
  $("themeTabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;draft.theme=b.dataset.v;applyLook(draft.accent,draft.theme)});}
@@ -2153,16 +2240,23 @@ function playIntro(){
   const box=$("intro");
   const done=()=>{if(!box.isConnected)return;document.body.classList.remove("booting");box.remove();t.focus()};
   if(cfg.intro===false||cfg.mini||matchMedia("(prefers-reduced-motion: reduce)").matches){box.remove();document.body.classList.remove("booting");return}
-  const acc=/^#[0-9a-f]{6}$/i.test(cfg.accent)?cfg.accent:DEF.accent;
-  box.innerHTML=`<div class="ibg"></div><div class="ilogo">${logoSVG(cfg.logo||"accent",acc,"ic")}<div class="iwm">${[..."CAIRN"].map(c=>`<span>${c}</span>`).join("")}</div></div><div class="cap" id="introCap">stacking your second brain</div>`;
+  const acc=accHex();
+  const gl3=cfg.logo==="chrome3d"&&c3Init();
+  box.innerHTML=`<div class="ibg"></div><div class="ilogo">${gl3?"":logoSVG(cfg.logo||"accent",acc,"ic")}<div class="iwm">${[..."CAIRN"].map(c=>`<span>${c}</span>`).join("")}</div></div><div class="cap" id="introCap">stacking your second brain</div>`;
   const R=Math.random,ez="cubic-bezier(.2,.9,.25,1)";
+  if(gl3){const c=c3Canvas("ic",110,124);box.querySelector(".ilogo").prepend(c);const T0=performance.now();
+    const bounce=x=>{const n=7.5625,d=2.75;return x<1/d?n*x*x:x<2/d?n*(x-=1.5/d)*x+.75:x<2.5/d?n*(x-=2.25/d)*x+.9375:n*(x-=2.625/d)*x+.984375};
+    const step=()=>{const tt=performance.now()-T0;const dp=i=>{const q=Math.max(0,Math.min(1,(tt-i*240)/560));return 2.6*(1-bounce(q))};
+      const sq=Math.max(0,Math.min(1,(tt-950)/420));const star=.72*(sq<.7?sq/.7*1.3:1.3-(sq-.7)/.3*.3);
+      const sp=Math.min(1,tt/1800);c3Draw(c,{acc,drop:[dp(0),dp(1),dp(2)],star,ang:.5+4*(1-sp)**3,elev:.15*(1-sp)});if(tt<1850&&c.isConnected)requestAnimationFrame(step)};
+    step();setTimeout(()=>c3Draw(c,{acc,ang:.5}),1900)}
   for(const p of box.querySelectorAll(".stones polygon")){const s=+p.dataset.s,a=R()*6.283,d=30+R()*45;
     p.animate([{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d-25}px) rotate(${(R()-.5)*260}deg) scale(.3)`,opacity:0},{transform:"none",opacity:1}],{duration:560,delay:s*240+R()*220,easing:ez,fill:"backwards"})}
-  box.querySelector(".ic .spk").animate([{transform:"scale(0) rotate(-120deg)",opacity:0},{transform:"scale(1.35) rotate(10deg)",opacity:1,offset:.7},{transform:"none",opacity:1}],{duration:520,delay:980,easing:"ease-out",fill:"backwards"});
+  box.querySelector(".ic .spk")?.animate([{transform:"scale(0) rotate(-120deg)",opacity:0},{transform:"scale(1.35) rotate(10deg)",opacity:1,offset:.7},{transform:"none",opacity:1}],{duration:520,delay:980,easing:"ease-out",fill:"backwards"});
   box.querySelectorAll(".iwm span").forEach((sp,i)=>sp.animate([{opacity:0,transform:"translateY(8px)",filter:"blur(4px)"},{opacity:1,transform:"none",filter:"blur(0)"}],{duration:320,delay:1050+i*70,easing:"ease-out",fill:"backwards"}));
   const fly=(from,to)=>{if(!from||!to)return;const a=from.getBoundingClientRect(),b=to.getBoundingClientRect();if(!a.width||!b.width)return;
     from.animate([{transform:"none"},{transform:`translate(${b.left-a.left}px,${b.top-a.top}px) scale(${b.width/a.width})`}],{duration:520,easing:"cubic-bezier(.6,0,.2,1)",fill:"forwards"})};
-  const flyT=setTimeout(()=>{fly(box.querySelector(".ic"),document.querySelector("#brandLogo svg"));fly(box.querySelector(".iwm"),document.querySelector(".brand .t"))},1850);
+  const flyT=setTimeout(()=>{fly(box.querySelector(".ic"),document.querySelector("#brandLogo > *"));fly(box.querySelector(".iwm"),document.querySelector(".brand .t"))},1850);
   box.querySelector(".ibg").animate([{opacity:1},{opacity:0}],{duration:450,delay:1950,easing:"ease-in",fill:"forwards"});
   box.querySelector(".cap").animate([{opacity:1},{opacity:0}],{duration:200,delay:1700,fill:"forwards"});
   const timers=[flyT,setTimeout(()=>document.body.classList.remove("booting"),1950),setTimeout(done,2450)];
