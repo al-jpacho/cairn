@@ -229,6 +229,18 @@ body.stats .statsv{display:flex}body.stats main,body.stats .tabs-strip,body.stat
 .health{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
 .health ul{list-style:none;margin:0;padding:0;font-size:12px}.health li{display:flex;gap:8px;justify-content:space-between;padding:2px 0;min-width:0}.health li .slink{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.health li small{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:50%;flex:none}.health li .slink{flex:0 1 auto;min-width:0}
 .health .big{font:700 22px/1.1 "Space Grotesk",sans-serif}.health .k{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}.health .note{font-size:11px;color:var(--mute);margin:2px 0 6px}
+.cairnv{position:fixed;inset:0;z-index:70;background:var(--bg);display:grid;grid-template-rows:auto 1fr auto;padding:34px 26px 18px;animation:cvIn .35s ease}
+.cairnv[hidden]{display:none}@keyframes cvIn{from{opacity:0}to{opacity:1}}
+.cvtop{display:flex;align-items:flex-start;gap:12px;app-region:drag;-webkit-app-region:drag}.cvtop button{app-region:no-drag;-webkit-app-region:no-drag}
+.cvh{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}.cvh b{font:700 clamp(28px,4vw,52px)/1 "Space Grotesk",sans-serif;letter-spacing:-.02em}.cvh small{font-size:12px;color:var(--mute)}
+.cvstage{position:relative;display:grid;place-items:center;min-height:0}#cvC{display:block;image-rendering:auto}
+.cvcard{position:absolute;top:50%;width:min(290px,25vw);transform:translateY(-46%);opacity:0;pointer-events:none;transition:opacity .6s ease,transform .6s ease;border:1px solid var(--line);background:var(--panel);padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.cvcard.on{opacity:1;pointer-events:auto;transform:translateY(-50%)}#cvCardL{left:2vw}#cvCardR{right:2vw}
+.cvcard small{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}.cvcard .cvt{border:0;padding:0;min-height:0;background:none;text-align:left;font:700 17px/1.25 "Space Grotesk",sans-serif;color:var(--ink);cursor:pointer}.cvcard .cvt:hover{text-decoration:underline;text-decoration-color:var(--acc)}
+.cvcard p{margin:0;font-size:12px;line-height:1.55;color:var(--mute);display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.cvb{display:flex;gap:6px;flex-wrap:wrap}.cvb button{min-height:24px;padding:0 9px;font-size:11px}
+.cvfoot{text-align:center;font-size:12px;color:var(--mute);padding-top:8px}
+@media(max-width:820px){.cvcard{top:auto;bottom:0;width:auto;left:0!important;right:0!important;transform:translateY(8px)}.cvcard.on{transform:none}}
 .ghead{display:flex;gap:6px;align-items:center}
 #gQ{flex:1;min-width:60px;font:inherit;font-size:13px;color:var(--ink);background:var(--panel);border:1px solid var(--line);padding:5px 9px}
 #gQ:focus,#gQ:focus-visible{outline:none;border-color:var(--acc)}
@@ -342,13 +354,19 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
   <div class="sbox"><h3>Vault health</h3><div class="health" id="sHealth"></div></div>
   <div id="sTip" class="stip" hidden></div>
 </section>
+<div id="cairnView" class="cairnv" hidden role="dialog" aria-label="Your cairn">
+  <div class="cvtop"><div class="cvh"><b id="cvTitle"></b><small id="cvSub"></small></div><button type="button" id="cvClose" class="icon" aria-label="Close  Esc" title="Close  Esc">✕</button></div>
+  <div class="cvstage" id="cvStage"><canvas id="cvC" aria-label="Your streak as a stack of stones, one per day"></canvas>
+    <aside id="cvCardL" class="cvcard" aria-live="polite"></aside><aside id="cvCardR" class="cvcard" aria-live="polite"></aside></div>
+  <div class="cvfoot" id="cvFoot"></div><div id="cvTip" class="stip" hidden></div>
+</div>
 <div id="search" class="overlay" hidden><div class="bpanel" role="dialog" aria-label="Search vault">
   <div class="ptabs" id="smode" role="tablist"><button type="button" data-v="search" aria-selected="true">Search</button><button type="button" data-v="ask">Ask my vault</button></div>
   <input id="sQ" placeholder="Search your vault…" spellcheck="false" aria-label="Search vault">
   <ul id="sList" class="slist" role="listbox"></ul><p id="sEmpty" class="empty" hidden></p>
   <div id="askOut" class="askout" hidden></div><div class="bfoot" id="sFoot">↵ open note · ⌥↵ insert link · ⌘↵ open in Obsidian</div></div></div>
 <div id="help" class="overlay" hidden><div class="bpanel hpanel" role="dialog" aria-label="Shortcuts and conventions">
-  <div class="hhead"><strong>Shortcuts and conventions <small class="ver">version 2 Dec 00:40</small></strong><button id="helpClose" type="button" class="icon" aria-label="Close">×</button></div>
+  <div class="hhead"><strong>Shortcuts and conventions <small class="ver">version 2 Dec 01:10</small></strong><button id="helpClose" type="button" class="icon" aria-label="Close">×</button></div>
   <div id="helpGrid" class="hgrid"></div></div></div>
 <div id="browse" hidden><div class="bpanel" role="dialog" aria-label="Inbox">
   <div class="ptabs" id="ptabs" role="tablist"><button type="button" data-v="waiting" title="⌥1">Waiting</button><button type="button" data-v="needs" title="⌥2">Needs you</button><button type="button" data-v="run" title="⌥3">Last run</button><button type="button" data-v="rw" title="⌥4">Read and Watch</button><button type="button" data-v="audit" title="⌥5">Audit</button><button type="button" data-v="week" title="⌥6">This week</button></div>
@@ -357,7 +375,7 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
   <ul id="brwList" role="listbox"></ul><p id="brwEmpty" hidden></p>
   <div class="bfoot"><span id="bfootTxt">↵ open to edit · esc close</span><button type="button" id="fileNow" class="primary" title="Run the 8:30am filing now  ⌘⇧F">File now</button><button type="button" id="filingPill2" class="pill" hidden title="Show the filing screen">● Filing… show</button></div></div></div>
 <dialog id="dlg"><form method="dialog" id="form">
-  <h2>Settings <small class="ver">version 2 Dec 00:40</small></h2>
+  <h2>Settings <small class="ver">version 2 Dec 01:10</small></h2>
   <span class="lbl">Accent colour</span>
   <div class="sw" id="swatches"></div>
   <span class="lbl">Appearance</span>
@@ -503,7 +521,7 @@ function c3Header(acc){cancelAnimationFrame(C3.raf);const host=$("brandLogo");if
       if(e<2){fall(2,0,-1.5,1.1,-3.2);fall(1,.12,1,-1,-2.8);const w=.3*Math.exp(-e*2.5)*Math.sin(e*14);S.tilt[0]+=w;S.slide[0]+=w*.15;const q=cl((e-.05)/.8);S.starOff[0]+=.6*q;S.starOff[1]+=-3.2*q*q}
       else{back(1,2);back(2,2.3);const q=cl((e-2.6)/.6);S.starOff[1]+=2.6*(1-bounce(q))}
       return true});kick()};
-  let clicks=[];h.cv.style.cursor="pointer";
+  let clicks=[];h.cv.style.cursor="pointer";h.cv.title="Your cairn: ⌘⇧C for full screen";
   h.cv.onclick=()=>{if(toppled)return;const now=performance.now();clicks=clicks.filter(t=>now-t<2500);clicks.push(now);if(clicks.length>=6){clicks=[];topple()}else wobble()};
   h.cv.onpointerenter=()=>spin(1,1600);clearInterval(C3.iv);C3.iv=setInterval(()=>{if(!document.hidden&&!cfg.mini&&h.cv.isConnected)spin(1,2400)},30000);setTimeout(()=>spin(1,2400),2600);
   C3.test={topple,wobble,S,h};return true}
@@ -1186,7 +1204,7 @@ document.addEventListener("keydown",e=>{const mod=e.metaKey||e.ctrlKey;if(!mod||
 
 // ---------- shortcuts and conventions ----------
 const HELP=[
-  ["Keys",[["⌘↵","Save"],["⌥⇧N","Open from anywhere"],["⌥⇧V","Capture clipboard from anywhere (notes the app you copied from)"],["⌘T / ⌘W","New tab / close tab"],["⌘⇧T","Reopen closed tab"],["⌘1–9","Jump to tab"],["⌘J","Switch Inbox / Agent"],["⌘G","Knowledge graph: click to select, double-click to open, pinch to zoom, 3 for 3D, WASD to fly"],["⌘⇧S","Stats: headline numbers, a year of activity, vault health"],["⌘K","Search vault (↵ open note, ⌥↵ link)"],["⌘E","Inbox panel (⌥1–6 or ⌘[ ⌘] for its tabs)"],["⌘P","Preview"],["⌘B / ⌘I","Bold / italic the selected text"],["⌘⇧F","File the inbox now (same rules as 8:30am, undoable)"],["⌘⇧M","Mini mode"],["⌘⇧P","Keep the window on top"],["⌘Z","Undo last save (empty box)"],["⌘/","This list"],["esc","Hide window"]]],
+  ["Keys",[["⌘↵","Save"],["⌥⇧N","Open from anywhere"],["⌥⇧V","Capture clipboard from anywhere (notes the app you copied from)"],["⌘T / ⌘W","New tab / close tab"],["⌘⇧T","Reopen closed tab"],["⌘1–9","Jump to tab"],["⌘J","Switch Inbox / Agent"],["⌘G","Knowledge graph: click to select, double-click to open, pinch to zoom, 3 for 3D, WASD to fly"],["⌘⇧S","Stats: headline numbers, a year of activity, vault health"],["⌘⇧C","Your cairn, full screen: a stone per day of your streak, with old notes resurfacing"],["⌘K","Search vault (↵ open note, ⌥↵ link)"],["⌘E","Inbox panel (⌥1–6 or ⌘[ ⌘] for its tabs)"],["⌘P","Preview"],["⌘B / ⌘I","Bold / italic the selected text"],["⌘⇧F","File the inbox now (same rules as 8:30am, undoable)"],["⌘⇧M","Mini mode"],["⌘⇧P","Keep the window on top"],["⌘Z","Undo last save (empty box)"],["⌘/","This list"],["esc","Hide window"]]],
   ["Writing",[["/","Commands menu"],["[[","Link to a note"],["Tab / ⇧Tab in a table","Next / previous cell (adds a row at the end)"],["↵ in a table","New row (↵ on an empty last row leaves the table)"],["/addcol /addrow /delcol /delrow","Change the table you are in"],["/aligncenter /tidytable","Align a column, line up columns"],["↵ in a list","Continues the list"],["Tab / ⇧Tab on a bullet","Nest / un-nest it (works on several selected bullets)"],["Paste or drop image","Saved to wiki/assets"]]],
   ["Formatting",[["/h1 /h2 /h3","Headings"],["/todo /bullet /numbered","Lists"],["/table","Table"],["/quote /code /divider","Blocks"],["/link /bold","Inline"],["/date /time","Today, now"]]],
   ["Filing tags",[["/task","Todoist task"],["/idea","Idea"],["/project","Project hub update"],["/job","Job search"],["/learn /til","Learning note, today I learned"],["/content","Content idea"],["/watch","Read and Watch list"],["/health /home","Health, home and admin"]]],
@@ -1878,6 +1896,98 @@ $("hm").addEventListener("keydown",e=>{const c=e.target.closest(".c");if(!c)retu
   if(e.key==="Enter"||e.key===" "){e.preventDefault();c.click();return}if(!step)return;e.preventDefault();const all=[...$("hm").querySelectorAll(".c")];const i=all.indexOf(c)+step;const n=all[i];if(!n||n.classList.contains("fut"))return;
   c.tabIndex=-1;n.tabIndex=0;n.focus();const tip=$("sTip");tip.textContent=sTipText(n.dataset.k);tip.hidden=false;const r=n.getBoundingClientRect();tip.style.left=Math.max(6,Math.min(innerWidth-tip.offsetWidth-6,r.left-tip.offsetWidth/2))+"px";tip.style.top=(r.top-tip.offsetHeight-6)+"px"});
 new ResizeObserver(()=>{if(document.body.classList.contains("stats")&&ST.data){const av=Math.max(140,$("hm").clientWidth)-34,w=Math.max(8,Math.min(53,Math.floor((av+2)/13))),c=Math.max(11,Math.min(18,Math.floor((av+2)/w)-2));if(w!==ST.weeks||c!==ST.cs)renderHeatmap()}}).observe($("statsView"));
+// ---- Full-screen Cairn: your streak as a 3D stack (one stone per day), with old notes resurfacing around it ----
+const CV_MAX=14,CV_SHOW=10;
+const CV_FS=C3_FS.replace("uniform vec2 uRes,uStarOff;","uniform vec4 uSt[14];uniform vec3 uSx[14];uniform float uN,uDist,uTy,uStarY;uniform vec2 uRes,uStarOff;")
+  .replace(/float map\(vec3 p\)\{[\s\S]*?uStarOff\.y,0\.\)\)\);\}/,"float map(vec3 p){float d=1e5;for(int i=0;i<14;i++){if(float(i)>=uN)break;vec4 s=uSt[i];vec3 x=uSx[i];vec3 q=p-vec3(s.x,s.y,0.);float bb=max(abs(q.y)-s.w,length(q.xz)-max(s.z,x.x));if(bb>.2){d=min(d,bb);continue;}d=smin(d,stone(q,vec3(s.z,s.w,x.x),x.y,x.z),.05);}return min(d,star(p-vec3(uStarOff.x,uStarY+uStarOff.y,0.)));}")
+  .replace("vec3 ro=vec3(0.,.36+uElev,3.6);","vec3 ro=vec3(0.,uTy+.55+uElev,uDist);").replace("vec3 ta=vec3(0.,.2,0.);","vec3 ta=vec3(0.,uTy,0.);")
+  .replace("for(int i=0;i<96;i++)","for(int i=0;i<110;i++)").replace("if(t>8.)break;","if(t>uDist+6.)break;");
+const CV={on:false,r:null,raf:0,stones:[],timer:0,shown:new Set(),hover:-1,ang:.4,t0:0,last:0,lay:null,card:0,paused:false};
+function cvRenderer(cv){const gl=cv.getContext("webgl",{alpha:true,premultipliedAlpha:false,antialias:false});if(!gl)return null;
+  const sh=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
+  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,"attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}"));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,CV_FS));gl.linkProgram(pr);
+  if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);
+  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const loc=gl.getAttribLocation(pr,"p");gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  const u={};for(const n of ["uRes","uAng","uStar","uElev","uAcc","uLight","uTilt","uSlide","uStarOff","uDrop","uSt","uSx","uN","uDist","uTy","uStarY"])u[n]=gl.getUniformLocation(pr,n);
+  return {gl,draw(L,st){const W=cv.width,H=cv.height;gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+    const A=hexRgb(accHex()).map(v=>v/255),n=L.stones.length,P=new Float32Array(CV_MAX*4),X=new Float32Array(CV_MAX*3);
+    L.stones.forEach((s,i)=>{P.set([s.x,s.y+(st.drop?.[i]||0),s.rx,s.ry],i*4);X.set([s.rz,s.seed,s.tilt+(st.tilt?.[i]||0)],i*3)});
+    gl.uniform2f(u.uRes,W,H);gl.uniform1f(u.uAng,st.ang);gl.uniform1f(u.uStar,st.star??.72);gl.uniform1f(u.uElev,0);gl.uniform3f(u.uAcc,...A);gl.uniform1f(u.uLight,C3.light||0);
+    gl.uniform2f(u.uStarOff,0,0);gl.uniform4fv(u.uSt,P);gl.uniform3fv(u.uSx,X);gl.uniform1f(u.uN,n);gl.uniform1f(u.uDist,L.dist);gl.uniform1f(u.uTy,L.ty);gl.uniform1f(u.uStarY,L.starY);
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4)},lose(){gl.getExtension("WEBGL_lose_context")?.loseContext()}}}
+const cvHash=(k,salt=0)=>{let h=2166136261^salt;for(const c of k)h=Math.imul(h^c.charCodeAt(0),16777619);return ((h>>>0)%10000)/10000};
+function cvLayout(){
+  const D=ST.data,today=sDayKey(Date.now()),act=k=>sCount(D.days.get(k),"all")>0;
+  const days=[];let k=act(today)?today:sAddDays(today,-1);while(act(k)){days.push(k);k=sAddDays(k,-1)}
+  const streak=days.length,todayOn=act(today);days.reverse();const shownDays=days.slice(-CV_SHOW);
+  const list=shownDays.length?shownDays:[today];const max=Math.max(1,...list.map(k=>sCount(D.days.get(k),"all")));
+  const stones=[];let y=0,prev=0;
+  list.forEach((k,i)=>{const n=list.length,t=n>1?i/(n-1):0,c=sCount(D.days.get(k),"all"),a=Math.min(1,c/max);
+    const rx=(1.2-.5*t)*(.72+.28*a)*(shownDays.length?1:.7),ry=rx*(.25+.07*cvHash(k,1)),rz=rx*(.72+.12*cvHash(k,2));
+    y=i?y+prev+ry-.05:0;stones.push({k,c,x:(cvHash(k,3)-.5)*.14*(1-t*.5),y,rx,ry,rz,seed:cvHash(k,4)*6.28,tilt:(cvHash(k,5)-.5)*.1});prev=ry});
+  const starY=y+prev+.42,bottom=-stones[0].ry,top=starY+.38;
+  return {stones,streak,todayOn,extra:Math.max(0,streak-CV_SHOW),empty:!shownDays.length,starY,ty:(bottom+top)/2-.05,dist:Math.max(3.3,(top-bottom)*1.2+.8)}}
+function cvProject(L,ang,P,W,H){const s=Math.sin(ang),c=Math.cos(ang);const ro=[s*L.dist,L.ty+.55,c*L.dist],ta=[0,L.ty,0];
+  const sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nz=a=>{const l=Math.hypot(...a);return a.map(v=>v/l)},cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const f=nz(sub(ta,ro)),rr=nz(cr([0,1,0],f)),up=cr(f,rr);const d=sub(P,ro),z=dot(d,f);return {x:W/2+1.28*dot(d,rr)/z*H,y:H/2-1.28*dot(d,up)/z*H,k:1.28/z*H}}
+async function openCairn(){
+  if(CV.on||cfg.mini)return;const v=$("cairnView");
+  if(!desktop?.fs){say("The cairn works in the installed app.");return}
+  CV.on=true;v.hidden=false;document.body.classList.add("cairn-on");$("cvTitle").textContent="Stacking…";$("cvSub").textContent="";$("cvFoot").textContent="";
+  try{if(!ST.data||Date.now()-ST.at>120000)await buildStats()}catch(e){$("cvTitle").textContent="Couldn't read the vault";$("cvSub").textContent=e.message||String(e);return}
+  if(!CV.on)return;
+  const L=CV.lay=cvLayout();
+  $("cvTitle").textContent=L.empty?"Start your cairn":`Day ${L.streak}`;
+  const best=(()=>{const ks=[...ST.data.days.keys()].filter(k=>sCount(ST.data.days.get(k),"all")>0).sort();let b=0,r=0,p="";for(const x of ks){r=p&&sDaysBetween(p,x)===1?r+1:1;b=Math.max(b,r);p=x}return b})();
+  const tc=sCount(ST.data.days.get(sDayKey(Date.now())),"all");
+  $("cvSub").textContent=L.empty?"Capture something today to place your first stone.":`${sPl(L.streak,"day")} in a row · longest ${sPl(best,"day")}${tc?` · ${sPl(tc,"thing")} today`:""}${L.extra?` · ${L.extra} older stones below`:""}`;
+  $("cvFoot").textContent=L.empty?"Each day you capture or write something adds a stone. Esc to close.":L.todayOn?"Today's stone is placed. Hover a stone to see that day, click it to open it in Stats. Esc to close.":"Your top stone is wobbling: capture something today to place today's stone. Esc to close.";
+  // canvas
+  const cv=$("cvC"),st=$("cvStage").getBoundingClientRect();const H=Math.max(240,Math.min(st.height-20,820)),W=Math.round(H*.78);const dp=Math.min(1.25,devicePixelRatio||1)*.85;
+  cv.style.width=W+"px";cv.style.height=H+"px";cv.width=Math.round(W*dp);cv.height=Math.round(H*dp);
+  if(!CV.r){try{CV.r=cvRenderer(cv)}catch(e){console.warn(e.message);CV.r=null}}
+  if(!CV.r){$("cvFoot").textContent="Your Mac didn't allow 3D drawing here, so the cairn can't be shown.";return}
+  CV.t0=performance.now();CV.last=0;const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const bounce=x=>{const n=7.5625,d=2.75;return x<1/d?n*x*x:x<2/d?n*(x-=1.5/d)*x+.75:x<2.5/d?n*(x-=2.25/d)*x+.9375:n*(x-=2.625/d)*x+.984375};
+  const loop=now=>{if(!CV.on)return;CV.raf=requestAnimationFrame(loop);if(now-CV.last<40)return;const dt=CV.last?Math.min(.1,(now-CV.last)/1000):0;CV.last=now;
+    const e=(now-CV.t0)/1000,n=L.stones.length;if(!reduce)CV.ang+=dt*.22;
+    const drop=L.stones.map((s,i)=>{const q=Math.max(0,Math.min(1,(e-i*.12)/.55));return reduce?0:3.2*(1-bounce(q))});
+    const tilt=L.stones.map((s,i)=>i===n-1&&!L.todayOn&&!L.empty?.07*Math.sin(e*2.6)+.03*Math.sin(e*7.1):0);
+    const sq=reduce?1:Math.max(0,Math.min(1,(e-n*.12-.2)/.4));const star=L.empty?0:.72*(sq<.7?sq/.7*1.3:1.3-(sq-.7)/.3*.3);
+    CV.r.draw(L,{ang:CV.ang,drop,tilt,star})};
+  cancelAnimationFrame(CV.raf);CV.raf=requestAnimationFrame(loop);
+  CV.shown.clear();CV.card=0;cvNextCard();clearInterval(CV.timer);CV.timer=setInterval(()=>{if(!CV.paused)cvNextCard()},8000);
+  $("cvClose").focus();
+}
+function closeCairn(){if(!CV.on)return;CV.on=false;cancelAnimationFrame(CV.raf);clearInterval(CV.timer);$("cairnView").hidden=true;$("cvTip").hidden=true;document.body.classList.remove("cairn-on");
+  if(CV.r){CV.r.lose();CV.r=null;const old=$("cvC"),c=document.createElement("canvas");c.id="cvC";old.replaceWith(c);cvWire()}}
+function cvSnippet(body){return body.replace(/^---[\s\S]*?\n---\s*/,"").replace(/^#+\s.*$/gm,"").replace(/\[\[([^\]|]+)(\|([^\]]+))?\]\]/g,(m,a,b,c)=>c||a).replace(/[*_`>#-]+/g," ").replace(/\s+/g," ").trim().slice(0,200)}
+function cvNextCard(){
+  const notes=ST.data.notes.filter(n=>!n.hub&&n.body.length>40),today=sDayKey(Date.now());
+  const score=n=>{const age=n.created?sDaysBetween(n.created,today):60;let s=0;if(!n.links.size)s+=3;if(age>=30)s+=2;if(n.edited&&sDaysBetween(n.edited,today)>=45)s+=1;return s};
+  let pool=notes.filter(n=>!CV.shown.has(n.rel)&&score(n)>0);if(!pool.length){CV.shown.clear();pool=notes.filter(n=>score(n)>0)}if(!pool.length)pool=notes;if(!pool.length)return;
+  const tot=pool.reduce((a,n)=>a+score(n)+.5,0);let r=Math.random()*tot,pick=pool[0];for(const n of pool){r-=score(n)+.5;if(r<=0){pick=n;break}}
+  CV.shown.add(pick.rel);const side=CV.card++%2?"cvCardR":"cvCardL",other=side==="cvCardL"?"cvCardR":"cvCardL";$(other).classList.remove("on");
+  const c=$(side);c.textContent="";const age=pick.created?sDaysBetween(pick.created,today):null;
+  c.append(el("small","",!pick.links.size?"Unlinked · nothing points here yet":age!=null?`From ${age>=60?Math.round(age/30)+" months":sPl(age,"day")} ago`:"From your vault"));
+  const t=el("button","cvt",pick.title);t.type="button";t.onclick=()=>{closeCairn();sOpen(pick)};c.append(t,el("p","",cvSnippet(pick.body)||"(empty note)"));
+  const row=el("div","cvb");const b1=el("button","","Open");b1.type="button";b1.onclick=()=>{closeCairn();sOpen(pick)};
+  const b2=el("button","","Show in graph");b2.type="button";b2.onclick=async()=>{closeCairn();setMode("graph");for(let i=0;i<60&&!G.nodes.length;i++)await new Promise(r=>setTimeout(r,50));const n=G.byId.get(pick.rel);if(n){gSelect(n);gFocusOn(n)}};
+  const b3=el("button","","Next");b3.type="button";b3.onclick=()=>cvNextCard();row.append(b1,b2,b3);c.append(row);c.classList.add("on");
+}
+function cvWire(){const cv=$("cvC");
+  cv.onpointermove=e=>{const L=CV.lay;if(!L||!CV.on)return;const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;let hit=-1;
+    L.stones.forEach((s,i)=>{const p=cvProject(L,CV.ang,[s.x,s.y,0],r.width,r.height);const ax=s.rx*p.k,ay=s.ry*p.k*1.25;if(((mx-p.x)/ax)**2+((my-p.y)/ay)**2<1)hit=i});
+    const tip=$("cvTip");if(hit<0||L.empty){tip.hidden=true;cv.style.cursor="";CV.hover=-1;return}CV.hover=hit;cv.style.cursor="pointer";
+    tip.textContent=sTipText(L.stones[hit].k);tip.hidden=false;tip.style.left=(e.clientX+14)+"px";tip.style.top=(e.clientY-10)+"px"};
+  cv.onpointerleave=()=>{$("cvTip").hidden=true;CV.hover=-1};
+  cv.onclick=()=>{const L=CV.lay;if(!L||CV.hover<0||L.empty)return;const k=L.stones[CV.hover].k;closeCairn();ST.sel=k;setMode("stats")}}
+cvWire();
+for(const id of ["cvCardL","cvCardR"]){$(id).onpointerenter=()=>CV.paused=true;$(id).onpointerleave=()=>CV.paused=false}
+$("cvClose").onclick=closeCairn;
+document.addEventListener("keydown",e=>{if(CV.on&&e.key==="Escape"){e.preventDefault();e.stopPropagation();closeCairn();return}
+  if((e.metaKey||e.ctrlKey)&&e.shiftKey&&!e.altKey&&e.key.toLowerCase()==="c"&&!$("dlg").open){e.preventDefault();CV.on?closeCairn():openCairn()}},true);
 
 async function startGraph(){G.on=true;gColours();cancelAnimationFrame(G.raf);G.raf=requestAnimationFrame(gLoop);if(!G.nodes.length||Date.now()-G.built>120000)await buildGraph();else gApplyView()}
 function stopGraph(){G.on=false;cancelAnimationFrame(G.raf);G.keys.clear()}

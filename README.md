@@ -35,6 +35,8 @@ files it into the right note, project hub or task list on a schedule or when you
   citing them as `[[links]]`.
 - **Agent.** A separate chat that can read the vault and act on it. Every write waits for your
   Approve.
+- **Full-screen Cairn.** `⌘⇧C` shows your streak as a 3D stack of stones and resurfaces
+  older notes to revisit.
 - **Graph and stats.** A 2D/3D knowledge graph with clusters, bridges, a tag map, a timeline and
   paths between notes, plus a stats page with a year of activity and vault health.
 
@@ -51,6 +53,14 @@ All screenshots use a demo vault. Regenerate them with `tools/screenshots/` (see
 ### File now
 
 ![File now: inbox cards fly into the note graph](docs/images/screens/file-now.gif)
+
+### Full-screen Cairn (`⌘⇧C`)
+
+Your capture streak as a stack of stones, one per day, with older notes resurfacing beside it.
+
+| | |
+|---|---|
+| ![Full-screen Cairn](docs/images/screens/full-screen-cairn.gif) | ![Full-screen Cairn still](docs/images/screens/15-full-screen-cairn.png) |
 
 ### Inbox hub
 
