@@ -25,7 +25,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;ba
 @media(min-width:1100px){.drag .mark{zoom:1.15}.drag .left,.drag .right{zoom:1.08}}
 @media(min-width:1400px){.drag .mark{zoom:1.32}.drag .left,.drag .right{zoom:1.15}.drag{padding-top:14px}}
 @media(min-width:1800px){.drag .mark{zoom:1.5}.drag .left,.drag .right{zoom:1.25}.drag{padding-top:18px}}
-@media(min-width:2300px){.drag .mark{zoom:1.7}.drag .left,.drag .right{zoom:1.35}}.lt .frame{border-color:color-mix(in srgb,var(--ink) 50%,transparent)}.lt .drag button.icon,.lt .ghead button{border-color:color-mix(in srgb,var(--ink) 35%,transparent)}#brandLogo{display:flex;app-region:no-drag;-webkit-app-region:no-drag}.lt #brandLogo .cairn,.lt .logos .lp,.lt #intro .ic{filter:drop-shadow(0 1px 1.2px rgba(40,35,25,.45)) drop-shadow(0 0 .4px rgba(40,35,25,.6))}.shine{transform-box:fill-box;transform-origin:center;transform:translateX(0) skewX(-22deg);animation:shine 6s cubic-bezier(.5,0,.3,1) infinite}@keyframes shine{0%,62%{transform:translateX(0) skewX(-22deg)}100%{transform:translateX(120px) skewX(-22deg)}}.glint{transform-box:fill-box;transform-origin:center;animation:glint 3.3s ease-in-out infinite;opacity:0}@keyframes glint{0%,70%,100%{opacity:0;transform:scale(.2)}80%{opacity:1;transform:scale(1) rotate(45deg)}}.logos .shine,.logos .glint{animation:none}.logos .glint{opacity:0}#brandLogo .cairn{width:26px;height:29px;overflow:visible}#brandLogo .spk{transform-box:fill-box;transform-origin:center;animation:twinkle 3.2s ease-in-out infinite}
+@media(min-width:2300px){.drag .mark{zoom:1.7}.drag .left,.drag .right{zoom:1.35}}.lt .frame{border-color:color-mix(in srgb,var(--ink) 50%,transparent)}.lt .drag button.icon,.lt .drag button.streak,.lt .ghead button{border-color:color-mix(in srgb,var(--ink) 35%,transparent)}#brandLogo{display:flex;app-region:no-drag;-webkit-app-region:no-drag}.lt #brandLogo .cairn,.lt .logos .lp,.lt #intro .ic{filter:drop-shadow(0 1px 1.2px rgba(40,35,25,.45)) drop-shadow(0 0 .4px rgba(40,35,25,.6))}.shine{transform-box:fill-box;transform-origin:center;transform:translateX(0) skewX(-22deg);animation:shine 6s cubic-bezier(.5,0,.3,1) infinite}@keyframes shine{0%,62%{transform:translateX(0) skewX(-22deg)}100%{transform:translateX(120px) skewX(-22deg)}}.glint{transform-box:fill-box;transform-origin:center;animation:glint 3.3s ease-in-out infinite;opacity:0}@keyframes glint{0%,70%,100%{opacity:0;transform:scale(.2)}80%{opacity:1;transform:scale(1) rotate(45deg)}}.logos .shine,.logos .glint{animation:none}.logos .glint{opacity:0}#brandLogo .cairn{width:26px;height:29px;overflow:visible}#brandLogo .spk{transform-box:fill-box;transform-origin:center;animation:twinkle 3.2s ease-in-out infinite}
 .logos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 0 8px}.logos button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px 6px;font-size:10px;min-height:0}.logos button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}.logos .lp{width:34px;height:38px;overflow:visible}
 @keyframes twinkle{0%,100%{opacity:1;transform:scale(1) rotate(0)}50%{opacity:.35;transform:scale(.6) rotate(45deg)}}
 .mark .t{font:700 14px/1.1 "Space Mono",monospace;letter-spacing:.32em;margin-right:-.32em;color:light-dark(#000,#fff)}
@@ -230,7 +230,9 @@ body.stats .statsv{display:flex}body.stats main,body.stats .tabs-strip,body.stat
 .health ul{list-style:none;margin:0;padding:0;font-size:12px}.health li{display:flex;gap:8px;justify-content:space-between;padding:2px 0;min-width:0}.health li .slink{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.health li small{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:50%;flex:none}.health li .slink{flex:0 1 auto;min-width:0}
 .health .big{font:700 22px/1.1 "Space Grotesk",sans-serif}.health .k{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}.health .note{font-size:11px;color:var(--mute);margin:2px 0 6px}
 .cairnv{position:fixed;inset:0;z-index:70;background:var(--bg);display:grid;grid-template-rows:auto 1fr auto;padding:34px 26px 18px;animation:cvIn .35s ease}
-.cairnv[hidden]{display:none}@keyframes cvIn{from{opacity:0}to{opacity:1}}
+.cairnv[hidden]{display:none}.cairnv{transition:background-color .4s ease}.cairnv.closing{background-color:transparent}.cairnv.closing .cvtop,.cairnv.closing #cvFoot,.cairnv.closing .cvcard{opacity:0;transition:opacity .2s ease}
+.drag .streak{padding:0 9px 0 7px;gap:5px;min-height:28px;height:28px;font-variant-numeric:tabular-nums;transition:border-color .2s,color .2s}.drag .streak svg{width:17px;height:17px}.drag .streak b{font-weight:500;font-size:12px}.drag .streak:hover{border-color:var(--acc);color:var(--acc)}.drag .streak.pending{border-style:dashed}.drag .streak.pending svg{opacity:.6}.drag .streak.pop{animation:skPop .55s cubic-bezier(.2,.9,.3,1.4)}@keyframes skPop{40%{transform:scale(1.18)}}.drag .right .vsep{width:1px;height:18px;background:var(--line);margin:0 1px}
+.tile .tlink{align-self:flex-start;margin-top:3px;min-height:0;padding:0;border:0;font-size:11px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}.tile .tlink:hover{text-decoration-color:currentColor}@keyframes cvIn{from{opacity:0}to{opacity:1}}
 .cvtop{display:flex;align-items:flex-start;gap:12px;app-region:drag;-webkit-app-region:drag}.cvtop button{app-region:no-drag;-webkit-app-region:no-drag}
 .cvh{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}.cvh b{font:700 clamp(28px,4vw,52px)/1 "Space Grotesk",sans-serif;letter-spacing:-.02em}.cvh small{font-size:12px;color:var(--mute)}
 .cvstage{position:relative;display:grid;place-items:center;min-height:0}#cvC{display:block;image-rendering:auto}
@@ -313,7 +315,7 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
 <div class="drag">
   <div class="left"><button id="helpBtn" class="icon" title="Shortcuts and conventions  ⌘/" aria-label="Shortcuts and conventions">?</button><button id="miniBtn" class="icon" title="Mini mode, always on top  ⌘⇧M" aria-label="Mini mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14"/><rect x="12" y="12" width="7" height="5" fill="currentColor"/></svg></button><button id="pinBtn" class="icon" title="Keep on top of other windows  ⌘⇧P" aria-label="Keep on top" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 3h8l-1.5 7 4 4h-13l4-4Z"/><path d="M12 14v7"/></svg></button></div>
   <div class="mark"><span class="brand"><span id="brandLogo"></span><span class="t">CAIRN</span></span><span class="modesw" id="modeSw" role="tablist" aria-label="Modes"><button type="button" data-m="capture" aria-pressed="true" title="Capture to inbox"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 2h6l1-2h5"/></svg><span class="ml">Inbox</span><sup class="mc" id="mcInbox" hidden></sup></button><button type="button" data-m="agent" aria-pressed="false" title="Agent chat  ⌘J"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8"/></svg><span class="ml">Agent</span></button><button type="button" data-m="graph" aria-pressed="false" title="Knowledge graph  ⌘G"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="7" r="2.3"/><circle cx="18" cy="6" r="2.3"/><circle cx="12" cy="18" r="2.3"/><path d="M8 8.3l3 7.5M16 8.2l-3 7.6M8.3 6.8h7.4"/></svg><span class="ml">Graph</span></button><button type="button" data-m="stats" aria-pressed="false" title="Stats  ⌘⇧S"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-8M11 20V5M17 20v-5M2 20h20"/></svg><span class="ml">Stats</span></button><i class="uline" aria-hidden="true"></i></span></div>
-  <div class="right"><button id="searchBtn" class="icon" title="Search vault  ⌘K" aria-label="Search vault"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button><button id="browseBtn" class="icon" title="Edit inbox items  ⌘E" aria-label="Edit inbox items"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1.5 2.5h5L16 13h5"/></svg></button><button id="openObs" hidden>Open INBOX</button>
+  <div class="right"><button id="streakChip" type="button" class="streak pending" aria-label="Open your cairn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><ellipse cx="12" cy="19.2" rx="8" ry="2.6"/><ellipse cx="12.4" cy="13.9" rx="5.8" ry="2.2"/><ellipse cx="11.7" cy="9.2" rx="3.8" ry="1.8"/><path d="M12 2.6v3.8M10.1 4.5h3.8"/></svg><b id="streakN">0</b></button><i class="vsep" aria-hidden="true"></i><button id="searchBtn" class="icon" title="Search vault  ⌘K" aria-label="Search vault"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button><button id="browseBtn" class="icon" title="Edit inbox items  ⌘E" aria-label="Edit inbox items"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1.5 2.5h5L16 13h5"/></svg></button><button id="openObs" hidden>Open INBOX</button>
   <button id="themeBtn" class="icon" aria-label="Toggle light and dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/></svg></button>
   <button id="settingsBtn" class="icon" aria-label="Settings"><svg viewBox="0 0 24 24"><use href="#spark"/></svg></button></div>
 </div>
@@ -366,7 +368,7 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
   <ul id="sList" class="slist" role="listbox"></ul><p id="sEmpty" class="empty" hidden></p>
   <div id="askOut" class="askout" hidden></div><div class="bfoot" id="sFoot">↵ open note · ⌥↵ insert link · ⌘↵ open in Obsidian</div></div></div>
 <div id="help" class="overlay" hidden><div class="bpanel hpanel" role="dialog" aria-label="Shortcuts and conventions">
-  <div class="hhead"><strong>Shortcuts and conventions <small class="ver">version 2 Dec 01:10</small></strong><button id="helpClose" type="button" class="icon" aria-label="Close">×</button></div>
+  <div class="hhead"><strong>Shortcuts and conventions <small class="ver">version 1 Dec 21:20</small></strong><button id="helpClose" type="button" class="icon" aria-label="Close">×</button></div>
   <div id="helpGrid" class="hgrid"></div></div></div>
 <div id="browse" hidden><div class="bpanel" role="dialog" aria-label="Inbox">
   <div class="ptabs" id="ptabs" role="tablist"><button type="button" data-v="waiting" title="⌥1">Waiting</button><button type="button" data-v="needs" title="⌥2">Needs you</button><button type="button" data-v="run" title="⌥3">Last run</button><button type="button" data-v="rw" title="⌥4">Read and Watch</button><button type="button" data-v="audit" title="⌥5">Audit</button><button type="button" data-v="week" title="⌥6">This week</button></div>
@@ -375,7 +377,7 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
   <ul id="brwList" role="listbox"></ul><p id="brwEmpty" hidden></p>
   <div class="bfoot"><span id="bfootTxt">↵ open to edit · esc close</span><button type="button" id="fileNow" class="primary" title="Run the 8:30am filing now  ⌘⇧F">File now</button><button type="button" id="filingPill2" class="pill" hidden title="Show the filing screen">● Filing… show</button></div></div></div>
 <dialog id="dlg"><form method="dialog" id="form">
-  <h2>Settings <small class="ver">version 2 Dec 01:10</small></h2>
+  <h2>Settings <small class="ver">version 1 Dec 21:20</small></h2>
   <span class="lbl">Accent colour</span>
   <div class="sw" id="swatches"></div>
   <span class="lbl">Appearance</span>
@@ -581,7 +583,7 @@ async function save(){
       remember(raw);say("Added to INBOX.md","ok");
       offerUndo({kind:"line",path,line,text:t.value,imgs:pendingImgs});
     }
-    pendingImgs=[];t.value="";dateSkip=false;tabs[cur].mode="";$("dateChip").hidden=true;tabs[cur].text="";tabs[cur].imgs=[];if(tabs.length>1)closeTab(cur,{saved:true});else{syncMode();persistTabs();renderTabs()}spin();refreshVault();
+    pendingImgs=[];t.value="";dateSkip=false;tabs[cur].mode="";$("dateChip").hidden=true;tabs[cur].text="";tabs[cur].imgs=[];if(tabs.length>1)closeTab(cur,{saved:true});else{syncMode();persistTabs();renderTabs()}spin();refreshVault();streakBump();
     if(fromHotkey){fromHotkey=false;setTimeout(()=>desktop.window.hide().catch(()=>{}),450)}
   }catch(e){say(e.message.startsWith("EPERM")?"File access was refused. Allow it in Permissions.":e.message,"err")}
   finally{busy=false}
@@ -1771,6 +1773,7 @@ function gSet3d(on){G.d3=on;$("g3d").setAttribute("aria-pressed",String(on));
   G.userMoved=false;gFit();gStatus()}
 // ---- stats: headline numbers, a year of activity, vault health ----
 const ST={data:null,at:0,metric:"all",sel:null,weeks:53};
+const SK={cur:0,todayOn:false};
 const sDayKey=ms=>stamp(new Date(ms)).slice(0,10);
 const sAddDays=(k,n)=>{const d=new Date(k+"T12:00:00");d.setDate(d.getDate()+n);return sDayKey(d.getTime())};
 const sDaysBetween=(a,b)=>Math.round((Date.parse(b+"T12:00:00")-Date.parse(a+"T12:00:00"))/864e5);
@@ -1829,6 +1832,8 @@ function renderStats(){
     sTile("Captures",caps.length,"7 days",srcTxt),
     sTile("Inbox waiting",D.waiting,"",D.waiting?`oldest <b>${age===0?"today":sPl(age,"day")}</b>${D.needs?` · ${D.needs} need you`:""}`:"all filed",age>=3),
     sTile("Unlinked",unl.length,"",`<b>${one.length}</b> with just one link`,unl.length>0&&unl.length>=notes.length*.2));
+  {const a=el("button","tlink","See your cairn →");a.type="button";a.title="Your streak as a stack of stones  ⌘⇧C";a.onclick=()=>openCairn();tl.children[1].append(a)}
+  SK.cur=cur;SK.todayOn=active(today);streakPaint();
   renderHeatmap();renderHealth(notes,unl,one);
 }
 function sLevel(n,max){if(!n)return 0;if(max<=4)return Math.min(4,n);const r=n/max;return r>.75?4:r>.5?3:r>.25?2:1}
@@ -1902,7 +1907,7 @@ const CV_FS=C3_FS.replace("uniform vec2 uRes,uStarOff;","uniform vec4 uSt[14];un
   .replace(/float map\(vec3 p\)\{[\s\S]*?uStarOff\.y,0\.\)\)\);\}/,"float map(vec3 p){float d=1e5;for(int i=0;i<14;i++){if(float(i)>=uN)break;vec4 s=uSt[i];vec3 x=uSx[i];vec3 q=p-vec3(s.x,s.y,0.);float bb=max(abs(q.y)-s.w,length(q.xz)-max(s.z,x.x));if(bb>.2){d=min(d,bb);continue;}d=smin(d,stone(q,vec3(s.z,s.w,x.x),x.y,x.z),.05);}return min(d,star(p-vec3(uStarOff.x,uStarY+uStarOff.y,0.)));}")
   .replace("vec3 ro=vec3(0.,.36+uElev,3.6);","vec3 ro=vec3(0.,uTy+.55+uElev,uDist);").replace("vec3 ta=vec3(0.,.2,0.);","vec3 ta=vec3(0.,uTy,0.);")
   .replace("for(int i=0;i<96;i++)","for(int i=0;i<110;i++)").replace("if(t>8.)break;","if(t>uDist+6.)break;");
-const CV={on:false,r:null,raf:0,stones:[],timer:0,shown:new Set(),hover:-1,ang:.4,t0:0,last:0,lay:null,card:0,paused:false};
+const CV={closing:false,on:false,r:null,raf:0,stones:[],timer:0,shown:new Set(),hover:-1,ang:.4,t0:0,last:0,lay:null,card:0,paused:false};
 function cvRenderer(cv){const gl=cv.getContext("webgl",{alpha:true,premultipliedAlpha:false,antialias:false});if(!gl)return null;
   const sh=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
   const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,"attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}"));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,CV_FS));gl.linkProgram(pr);
@@ -1932,7 +1937,7 @@ function cvProject(L,ang,P,W,H){const s=Math.sin(ang),c=Math.cos(ang);const ro=[
   const sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nz=a=>{const l=Math.hypot(...a);return a.map(v=>v/l)},cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
   const f=nz(sub(ta,ro)),rr=nz(cr([0,1,0],f)),up=cr(f,rr);const d=sub(P,ro),z=dot(d,f);return {x:W/2+1.28*dot(d,rr)/z*H,y:H/2-1.28*dot(d,up)/z*H,k:1.28/z*H}}
 async function openCairn(){
-  if(CV.on||cfg.mini)return;const v=$("cairnView");
+  if(CV.on||CV.closing||cfg.mini)return;const v=$("cairnView");
   if(!desktop?.fs){say("The cairn works in the installed app.");return}
   CV.on=true;v.hidden=false;document.body.classList.add("cairn-on");$("cvTitle").textContent="Stacking…";$("cvSub").textContent="";$("cvFoot").textContent="";
   try{if(!ST.data||Date.now()-ST.at>120000)await buildStats()}catch(e){$("cvTitle").textContent="Couldn't read the vault";$("cvSub").textContent=e.message||String(e);return}
@@ -1948,20 +1953,39 @@ async function openCairn(){
   cv.style.width=W+"px";cv.style.height=H+"px";cv.width=Math.round(W*dp);cv.height=Math.round(H*dp);
   if(!CV.r){try{CV.r=cvRenderer(cv)}catch(e){console.warn(e.message);CV.r=null}}
   if(!CV.r){$("cvFoot").textContent="Your Mac didn't allow 3D drawing here, so the cairn can't be shown.";return}
-  CV.t0=performance.now();CV.last=0;const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  CV.t0=performance.now();CV.last=0;const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;const grow=cvFlip(cv,false);
   const bounce=x=>{const n=7.5625,d=2.75;return x<1/d?n*x*x:x<2/d?n*(x-=1.5/d)*x+.75:x<2.5/d?n*(x-=2.25/d)*x+.9375:n*(x-=2.625/d)*x+.984375};
   const loop=now=>{if(!CV.on)return;CV.raf=requestAnimationFrame(loop);if(now-CV.last<40)return;const dt=CV.last?Math.min(.1,(now-CV.last)/1000):0;CV.last=now;
     const e=(now-CV.t0)/1000,n=L.stones.length;if(!reduce)CV.ang+=dt*.22;
-    const drop=L.stones.map((s,i)=>{const q=Math.max(0,Math.min(1,(e-i*.12)/.55));return reduce?0:3.2*(1-bounce(q))});
+    const drop=L.stones.map((s,i)=>{if(reduce)return 0;if(!grow){const q=Math.max(0,Math.min(1,(e-i*.12)/.55));return 3.2*(1-bounce(q))}if(i<n-1||!L.todayOn||L.empty)return 0;const q=Math.max(0,Math.min(1,(e-.5)/.6));return 1.8*(1-bounce(q))});
     const tilt=L.stones.map((s,i)=>i===n-1&&!L.todayOn&&!L.empty?.07*Math.sin(e*2.6)+.03*Math.sin(e*7.1):0);
-    const sq=reduce?1:Math.max(0,Math.min(1,(e-n*.12-.2)/.4));const star=L.empty?0:.72*(sq<.7?sq/.7*1.3:1.3-(sq-.7)/.3*.3);
+    const sq=reduce?1:Math.max(0,Math.min(1,(e-(grow?1.05:n*.12+.2))/.4));const star=L.empty?0:.72*(sq<.7?sq/.7*1.3:1.3-(sq-.7)/.3*.3);
     CV.r.draw(L,{ang:CV.ang,drop,tilt,star})};
   cancelAnimationFrame(CV.raf);CV.raf=requestAnimationFrame(loop);
   CV.shown.clear();CV.card=0;cvNextCard();clearInterval(CV.timer);CV.timer=setInterval(()=>{if(!CV.paused)cvNextCard()},8000);
   $("cvClose").focus();
 }
-function closeCairn(){if(!CV.on)return;CV.on=false;cancelAnimationFrame(CV.raf);clearInterval(CV.timer);$("cairnView").hidden=true;$("cvTip").hidden=true;document.body.classList.remove("cairn-on");
-  if(CV.r){CV.r.lose();CV.r=null;const old=$("cvC"),c=document.createElement("canvas");c.id="cvC";old.replaceWith(c);cvWire()}}
+// The stack grows out of the header logo when it opens and shrinks back into it when it closes, so the logo reads as "your cairn".
+function cvFlip(cv,back){const lr=$("brandLogo")?.getBoundingClientRect();if(!lr||!lr.width||matchMedia("(prefers-reduced-motion: reduce)").matches)return false;
+  cv.style.transition="none";cv.style.transform="";const cr=cv.getBoundingClientRect();if(!cr.width)return false;
+  const tf=`translate(${lr.left+lr.width/2-(cr.left+cr.width/2)}px,${lr.top+lr.height/2-(cr.top+cr.height/2)}px) scale(${Math.max(.03,lr.height/(cr.height*.82))})`;
+  if(back){cv.offsetWidth;cv.style.transition="transform .42s cubic-bezier(.55,0,.75,.2),opacity .42s ease-in";cv.style.transform=tf}
+  else{cv.style.transform=tf;cv.offsetWidth;cv.style.transition="transform .65s cubic-bezier(.2,.9,.3,1)";cv.style.transform=""}
+  return true}
+function closeCairn(){if(!CV.on)return;CV.on=false;clearInterval(CV.timer);$("cvTip").hidden=true;$("cvCardL").classList.remove("on");$("cvCardR").classList.remove("on");
+  const v=$("cairnView"),cv=$("cvC");
+  const fin=()=>{CV.closing=false;cancelAnimationFrame(CV.raf);v.hidden=true;v.classList.remove("closing");document.body.classList.remove("cairn-on");
+    if(CV.r){CV.r.lose();CV.r=null;const c=document.createElement("canvas");c.id="cvC";$("cvC").replaceWith(c);cvWire()}else{cv.style.transition=cv.style.transform=""}};
+  if(!CV.r||!cvFlip(cv,true)){fin();return}
+  CV.closing=true;v.classList.add("closing");setTimeout(fin,440)}
+// Streak chip in the header: a dedicated home for the streak that opens the cairn.
+function sStreak(D){const today=sDayKey(Date.now()),act=k=>sCount(D.days.get(k),"all")>0;let cur=0,k=act(today)?today:sAddDays(today,-1);while(act(k)){cur++;k=sAddDays(k,-1)}return {cur,todayOn:act(today)}}
+function streakPaint(){const b=$("streakChip");if(!b)return;b.hidden=!desktop?.fs;$("streakN").textContent=SK.cur;b.classList.toggle("pending",!SK.todayOn);
+  b.title=!SK.cur?"Start your cairn: capture something today  ⌘⇧C":SK.todayOn?`${sPl(SK.cur,"day")} in a row, today's stone is placed. Open your cairn  ⌘⇧C`:`${sPl(SK.cur,"day")} in a row. Capture something today to keep it going. Open your cairn  ⌘⇧C`;
+  b.setAttribute("aria-label",`Open your cairn, ${sPl(SK.cur,"day")} in a row`)}
+async function streakRefresh(){if(!desktop?.fs)return;try{if(!ST.data||Date.now()-ST.at>600000)await buildStats();Object.assign(SK,sStreak(ST.data));streakPaint()}catch(e){}}
+function streakBump(){if(SK.todayOn)return;SK.todayOn=true;SK.cur++;streakPaint();const b=$("streakChip");b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}
+$("streakChip").onclick=()=>openCairn();setTimeout(streakRefresh,3500);setInterval(streakRefresh,30*60000);
 function cvSnippet(body){return body.replace(/^---[\s\S]*?\n---\s*/,"").replace(/^#+\s.*$/gm,"").replace(/\[\[([^\]|]+)(\|([^\]]+))?\]\]/g,(m,a,b,c)=>c||a).replace(/[*_`>#-]+/g," ").replace(/\s+/g," ").trim().slice(0,200)}
 function cvNextCard(){
   const notes=ST.data.notes.filter(n=>!n.hub&&n.body.length>40),today=sDayKey(Date.now());
