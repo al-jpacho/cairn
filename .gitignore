@@ -2,3 +2,5 @@
 __pycache__/
 *.pyc
 .env
+tools/screenshots/test.html
+tools/screenshots/frames/

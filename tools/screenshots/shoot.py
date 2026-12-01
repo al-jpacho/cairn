@@ -1,0 +1,58 @@
+import os
+HERE=os.path.dirname(os.path.abspath(__file__))
+REPO=os.path.dirname(os.path.dirname(HERE))
+OUT_DIR=os.path.join(REPO,"docs/images/screens/")
+import asyncio, subprocess, sys
+from playwright.async_api import async_playwright
+OUT=OUT_DIR
+def build(intro=False):
+    subprocess.run(["python3","-I",os.path.join(HERE,"build_test_page.py"),os.path.join(REPO,"app/index.html"),os.path.join(HERE,"empty.js"),os.path.join(HERE,"test.html")],check=True)
+    if not intro:
+        t=open(os.path.join(HERE,"test.html")).read().replace("intro:true,","intro:false,");open(os.path.join(HERE,"test.html"),"w").write(t)
+ARGS=["--use-angle=swiftshader","--enable-unsafe-swiftshader","--hide-scrollbars"]
+async def fresh(b,w=960,h=640,scheme="dark"):
+    pg=await b.new_page(viewport={"width":w,"height":h},device_scale_factor=2,color_scheme=scheme)
+    pg.on("pageerror",lambda e:print("ERR",e))
+    await pg.goto("file://"+os.path.join(HERE,"test.html")); await pg.wait_for_timeout(2500)
+    return pg
+async def snap(pg,name,wait=600):
+    await pg.wait_for_timeout(wait); await pg.screenshot(path=OUT+name+".png"); print("shot",name)
+async def main():
+    build()
+    async with async_playwright() as p:
+        b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=ARGS)
+        pg=await fresh(b)
+        await snap(pg,"01-capture")
+        await pg.click("#t"); await pg.keyboard.type("Try usage-based pricing for Lighthouse, tiers by seats\n/",delay=5)
+        await snap(pg,"02-slash-menu")
+        await pg.keyboard.press("Escape"); await pg.fill("#t","")
+        await pg.click("#browseBtn")
+        for i,v in enumerate(["waiting","needs","run","rw","audit","week"]):
+            await pg.click(f'#ptabs button[data-v="{v}"]'); await snap(pg,f"03-hub-{i+1}-{v}",900)
+        await pg.keyboard.press("Escape"); await pg.wait_for_timeout(300)
+        await pg.close(); pg=await fresh(b)
+        await pg.click("#searchBtn"); await pg.keyboard.type("kafka",delay=20); await snap(pg,"04-search",900)
+        await pg.click('#smode button[data-v="ask"]'); await pg.fill("#sQ",""); await pg.keyboard.type("What do my notes say about CDC?",delay=5); await pg.keyboard.press("Enter")
+        await snap(pg,"05-ask",2000)
+        await pg.close(); pg=await fresh(b)
+        await pg.click('button[data-m="agent"]'); await pg.wait_for_timeout(500); await snap(pg,"06-agent-start")
+        await pg.fill("#aIn","Add a line about consumer lag to my Kafka note"); await pg.keyboard.press("Enter")
+        await snap(pg,"07-agent-approve",2500)
+        await pg.close(); pg=await fresh(b,960,840)
+        await pg.click('button[data-m="graph"]'); await snap(pg,"08-graph",4000)
+        for v in ["clusters","tags","timeline"]:
+            await pg.select_option("#gView",v); await snap(pg,f"09-graph-{v}",3000)
+        await pg.select_option("#gView","all"); await pg.wait_for_timeout(800)
+        await pg.click("#gC",position={"x":5,"y":5}); await pg.keyboard.press("3"); await snap(pg,"10-graph-3d",4000)
+        await pg.close(); pg=await fresh(b,960,840)
+        await pg.click('button[data-m="stats"]'); await snap(pg,"11-stats",2500)
+        await pg.close(); pg=await fresh(b)
+        await pg.click("#settingsBtn"); await snap(pg,"12-settings")
+        await pg.close(); pg=await fresh(b)
+        await pg.click("#helpBtn"); await snap(pg,"13-help")
+        await pg.close(); pg=await fresh(b,960,640,"light")
+        await pg.click("#themeBtn"); await pg.wait_for_timeout(300)
+        await pg.click("#t"); await pg.keyboard.type("Kafka consumer lag: alert per partition, not per topic /learn",delay=5)
+        await snap(pg,"14-light")
+        await b.close()
+asyncio.run(main())

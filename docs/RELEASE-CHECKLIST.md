@@ -21,8 +21,8 @@ scrubbing can go away:
       off-limits folders are string literals. Centralise them in one config object.
 - [ ] **Todoist.** Optional already, but the routing assumes it. Make the task target pluggable
       (Todoist, `backlog.md`, Obsidian Tasks).
-- [ ] **Screenshots.** Older previews show the owner's name and real note titles. Retake all
-      screenshots against a demo vault before publishing.
+- [x] **Screenshots** are taken against a demo vault (`tools/screenshots/`). Retake them
+      after UI changes.
 
 ## Product
 
