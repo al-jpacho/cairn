@@ -4,6 +4,20 @@ All notable changes to Cairn. The format follows [Keep a Changelog](https://keep
 and versions follow [Semantic Versioning](https://semver.org/). New entries are written by
 release-please from Conventional Commits on `main`; see [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
+## [0.3.0](https://github.com/al-jpacho/cairn/compare/v0.2.2...v0.3.0) (2026-12-05)
+
+
+### Added
+
+* **agent:** show where a change lands on approval cards ([c48e7b2](https://github.com/al-jpacho/cairn/commit/c48e7b27db52f71e52640df5a489d80ed9dd4810))
+* **capture:** start compact and anchor the slash menu at the caret ([0fae064](https://github.com/al-jpacho/cairn/commit/0fae06455864d6ec4486269b2371b34b20f59683))
+* **inbox:** surface Needs you in the footer and group hub history tabs ([82a3b91](https://github.com/al-jpacho/cairn/commit/82a3b918b9f7f89a0db8f859c04c839325423aa1))
+
+
+### Docs
+
+* retake screenshots and GIFs for the do-next UI changes ([a1bbb12](https://github.com/al-jpacho/cairn/commit/a1bbb12d2f1209a77ebcec0181d2db3fc11154d5))
+
 ## [0.2.2](https://github.com/al-jpacho/cairn/compare/v0.2.1...v0.2.2) (2026-12-05)
 
 
