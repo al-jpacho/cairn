@@ -855,16 +855,23 @@ function wireDict(){if(!dict||wireDict.done)return;wireDict.done=1;
   dict.onFinal(({text})=>{if(partialFrom<0){partialFrom=t.selectionStart;partialLen=0}const pre=partialFrom>0&&!/\s$/.test(t.value.slice(0,partialFrom))?" ":"";t.setRangeText(pre+text,partialFrom,partialFrom+partialLen,"end");partialFrom=-1;partialLen=0;syncMode()});
 }
 
+// single definition of "waiting" (lines + files) and "needs you" for the header badge, the footer and Stats
+function inboxCounts(inbox,entries){
+  const nm=inbox.match(NEEDS_RE),main=nm?inbox.slice(0,nm.index):inbox;
+  const lines=main.split("\n").filter(l=>/^- \d{4}-\d{2}-\d{2}/.test(l)).length;
+  const needs=nm?inbox.slice(nm.index+nm[0].length).split(/^## /m)[0].split("\n").filter(l=>/^- /.test(l)).length:0;
+  const files=entries.filter(e=>e.isFile&&!e.name.startsWith(".")).length;
+  return {lines,needs,files};
+}
+
 // ---------- vault status: waiting to be filed, last run ----------
 async function refreshVault(){
   if(!desktop?.fs)return;
   try{
     const inbox=await desktop.fs.readFile(inboxPath(),"utf8").catch(()=>"");
-    const nm=inbox.match(NEEDS_RE),main=nm?inbox.slice(0,nm.index):inbox;
-    const lines=main.split("\n").filter(l=>/^- \d{4}-\d{2}-\d{2}/.test(l)).length;
-    const needs=nm?inbox.slice(nm.index+nm[0].length).split(/^## /m)[0].split("\n").filter(l=>/^- /.test(l)).length:0;
+    const entries=await desktop.fs.readdir(`${vaultDir()}/inbox`).catch(()=>[]);
+    const {lines,needs,files}=inboxCounts(inbox,entries);
     const nb=$("ptabs").querySelector('[data-v=needs]');nb.textContent=needs?`Needs you (${needs})`:"Needs you";
-    const files=(await desktop.fs.readdir(`${vaultDir()}/inbox`).catch(()=>[])).filter(e=>e.isFile&&!e.name.startsWith(".")).length;
     const log=await desktop.fs.readFile(`${vaultDir()}/wiki/log.md`,"utf8").catch(()=>"");
     const h=log.match(/^## (.+)$/m);let run="";
     if(h){const body=log.slice(log.indexOf(h[0])+h[0].length).split(/^## /m)[0];const n=(body.match(/^- /gm)||[]).length;run=` · last run ${h[1].split("·")[0].trim()} filed ${n}`}
@@ -1754,7 +1761,8 @@ function gLegend(){const L=$("gLegend");L.textContent="";const it=(cls,txt,col)=
   else{it("hub","hub");it("","note");if(G.view==="all")it("new","this week")}}
 function gStatus(){
   const vis=G.nodes.filter(gVisible).length,orph=G.nodes.filter(n=>!n.deg).length;const s=$("gStat");s.textContent="";
-  let t_=`${vis} notes · ${G.edges.length} links`;if(G.view==="local")t_=`${vis} notes within ${G.depth} link${G.depth>1?"s":""} of ${G.sel?G.sel.title:"this note"}`;
+  const visHubs=G.nodes.filter(n=>n.hub&&gVisible(n)).length;
+  let t_=`${vis-visHubs} notes · ${sPl(visHubs,"hub")} · ${G.edges.length} links`;if(G.view==="local")t_=`${vis} notes within ${G.depth} link${G.depth>1?"s":""} of ${G.sel?G.sel.title:"this note"}`;
   if(G.view==="bridges")t_=`Top ${gBridges().length} notes that connect different hubs`;if(G.view==="needs")t_=`${G.nodes.filter(n=>!n.hub&&n.deg<=1).length} notes need linking`;
   if(G.view==="tags")t_=`${G.nodes.filter(n=>n.tag).length} most used tags · ${G.tagEdges.length} tag uses`;
   if(G.view==="timeline")t_=G.tl&&G.tl.rows?`${G.nodes.filter(n=>!n.tag&&n.created).length} dated notes · one row per hub · curves link back in time`:"No notes have a created date yet";
@@ -1811,13 +1819,14 @@ async function buildStats(){
   const seen=new Set();const capOf=(line,filed)=>{const m=line.match(CAP_RE);if(!m)return null;let text=m[4];const i=filed?text.lastIndexOf(" → "):-1;const dest=i>0?text.slice(i+3):"";if(i>0)text=text.slice(0,i);
     const key=m[1]+m[2]+text.slice(0,40);if(seen.has(key))return null;seen.add(key);return {date:m[1],time:m[2],src:m[3].trim().toLowerCase(),text,dest}};
   const inbox=await read("INBOX.md"),log=await read("wiki/log.md");
-  const ni=inbox.search(/^## Needs you\s*$/m);let waiting=0,needs=0,oldest="";
-  inbox.split("\n").forEach((l,idx,arr)=>{const c=capOf(l,false);if(!c)return;add(c.date,"cap",c);waiting++;if(!oldest||c.date<oldest)oldest=c.date;
-    if(ni>=0&&inbox.indexOf(l)>ni)needs++});
+  const inEntries=await desktop.fs.readdir(`${V}/inbox`).catch(()=>[]);
+  const ic=inboxCounts(inbox,inEntries),waiting=ic.lines+ic.files,needs=ic.needs;let oldest="";
+  const nm=inbox.match(NEEDS_RE),needsAt=nm?nm.index:Infinity;let off=0;
+  for(const l of inbox.split("\n")){const c=capOf(l,false);if(c){add(c.date,"cap",c);if(off<needsAt&&(!oldest||c.date<oldest))oldest=c.date}off+=l.length+1}
   for(const l of log.split("\n")){const c=capOf(l,true);if(c)add(c.date,"cap",c)}
   const FN=/^(\d{4}-\d{2}-\d{2})-(\d{2})(\d{2})-(.+)\.md$/;
-  for(const [dir,wait] of [["inbox",true],[".raw",false]])for(const e of await desktop.fs.readdir(`${V}/${dir}`).catch(()=>[])){const m=e.isFile&&e.name.match(FN);if(!m)continue;
-    const key=m[1]+m[2]+":"+m[3]+m[4];if(seen.has(key))continue;seen.add(key);add(m[1],"cap",{date:m[1],time:`${m[2]}:${m[3]}`,src:"long note",text:m[4].replace(/-/g," ")});if(wait){waiting++;if(!oldest||m[1]<oldest)oldest=m[1]}}
+  for(const [dir,wait] of [["inbox",true],[".raw",false]])for(const e of dir==="inbox"?inEntries:await desktop.fs.readdir(`${V}/${dir}`).catch(()=>[])){const m=e.isFile&&e.name.match(FN);if(!m)continue;
+    const key=m[1]+m[2]+":"+m[3]+m[4];if(seen.has(key))continue;seen.add(key);add(m[1],"cap",{date:m[1],time:`${m[2]}:${m[3]}`,src:"long note",text:m[4].replace(/-/g," ")});if(wait&&(!oldest||m[1]<oldest))oldest=m[1]}
   // notes: created date from frontmatter, last edit from the file
   const notes=docs.map((d,i)=>({rel:d.rel,title:d.title,hub:/^wiki\/mocs\//.test(d.rel),created:(d.body.match(/^created:\s*(\d{4}-\d{2}-\d{2})/m)||[])[1]||"",edited:mt[i]?sDayKey(mt[i]):"",body:d.body,links:new Set()}));
   for(const n of notes){if(n.created)add(n.created,"made",n);if(n.edited&&n.edited!==n.created)add(n.edited,"edit",n)}
@@ -1850,7 +1859,7 @@ function renderStats(){
   const unl=notes.filter(n=>!n.links.size),one=notes.filter(n=>n.links.size===1);
   const age=D.oldest?sDaysBetween(D.oldest,today):0;
   const tl=$("sTiles");tl.textContent="";
-  tl.append(sTile("Notes",notes.length,"",`<b>+${thisW}</b> this week · ${lastW} last week`),
+  tl.append(sTile("Notes",notes.length,`+ ${sPl(D.hubs.length,"hub")}`,`<b>+${thisW}</b> this week · ${lastW} last week`),
     sTile("Streak",cur,cur===1?"day":"days",`longest <b>${best}</b> ${best===1?"day":"days"}`),
     sTile("Captures",caps.length,"7 days",srcTxt),
     sTile("Inbox waiting",D.waiting,"",D.waiting?`oldest <b>${age===0?"today":sPl(age,"day")}</b>${D.needs?` · ${D.needs} need you`:""}`:"all filed",age>=3),
