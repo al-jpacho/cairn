@@ -301,6 +301,14 @@ body.stats .statsv{display:flex}body.stats main,body.stats .tabs-strip,body.stat
 .acard.skipped,.acard.undone{border-color:var(--line)}.acard.failed{border-style:dashed}
 .actitle{font-weight:700}.acprev{margin:6px 0;white-space:pre-wrap;font-size:11px;max-height:140px;overflow:auto;background:var(--bg);border:1px solid var(--line);padding:6px}
 .acrow{display:flex;gap:8px;align-items:center}.acrow button{min-height:24px;padding:1px 10px}.acstate{font-size:11px;color:var(--acc)}
+.acpath{margin-top:4px;font-size:11px;color:var(--mute);overflow-wrap:anywhere}
+.acdiff{margin:6px 0;font-size:11px;max-height:180px;overflow:auto;background:var(--bg);border:1px solid var(--line);padding:4px 0}
+.dl{display:flex;gap:6px;padding:1px 8px 1px 6px;border-left:2px solid transparent;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--mute)}.dl .dm{flex:none;width:1ch}
+.dl.add{border-left-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--ink)}.dl.add .dm{color:var(--acc);font-weight:700}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.dl.del{border-left-color:var(--mute);text-decoration:line-through;text-decoration-color:var(--mute)}
+.acwhy{margin:0 0 6px;font-size:11px;color:var(--mute)}.acwhy b{color:var(--ink);font-weight:700}
+.acall{display:flex;justify-content:flex-end;align-items:center;gap:8px}.acsum{flex:1;min-width:0;font-size:11px;color:var(--mute);overflow-wrap:anywhere}.acall button{min-height:24px;padding:1px 10px}
 .aform{display:flex;gap:8px;align-items:flex-end}
 .aform textarea{flex:1;font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--ink);padding:8px 10px;resize:none;outline:none}
 .aform textarea:focus{border-color:var(--acc)}
@@ -1447,25 +1455,77 @@ function renderAgent(){
   agentTurns.forEach((turn,ti)=>{
     if(agentSum.text&&ti===agentSum.upto&&ti>0){const m=el("div","atool","Earlier messages compacted to save tokens");m.title=agentSum.text;log.append(m)}
     if(turn.role==="user"){log.append(el("div","aq",turn.text));return}
+    const pend=(turn.events||[]).filter(e=>e.type==="card"&&e.state==="pending"&&e.resolve);
+    const lastCard=(turn.events||[]).filter(e=>e.type==="card").at(-1);
     for(const ev of turn.events||[]){
       if(ev.type==="tool"){log.append(el("div","atool",ev.label));continue}
-      const c=el("div",`acard ${ev.state}`);c.append(el("div","actitle",ev.title));if(ev.preview){const p=el("pre","acprev");p.textContent=ev.preview;c.append(p)}
+      const c=el("div",`acard ${ev.state}`);c.append(el("div","actitle",ev.title));
+      if(ev.ctx){const x=ev.ctx,sec=x.section?x.section.replace(/^#+\s*/,""):"";const isNew=!x.del.length&&!x.before.length&&!x.after.length;
+        c.append(el("div","acpath",x.path+(sec?` › ${sec}`:isNew?" · new file":!x.after.length?" · end of note":"")));
+        const d=el("div","acdiff");d.setAttribute("role","group");d.tabIndex=0;d.setAttribute("aria-label","Change preview");
+        const line=(k,m,t)=>{const r=el("div",`dl ${k}`);const mk=el("span","dm",m);mk.setAttribute("aria-hidden","true");if(k==="add"||k==="del")r.append(el("span","vh",k==="add"?"Added: ":"Removed: "));r.append(mk,document.createTextNode(t));d.append(r)};
+        x.before.forEach(t=>line("ctx"," ",t));x.del.forEach(t=>line("del","−",t));const CAP=8,capped=isNew&&x.add.length>CAP+1;(capped?x.add.slice(0,CAP):x.add).forEach(t=>line("add","+",t));if(capped)line("ctx"," ",`… ${x.add.length-CAP} more lines`);x.after.forEach(t=>line("ctx"," ",t));
+        c.append(d)}
+      else if(ev.preview){const p=el("pre","acprev");p.textContent=ev.preview;c.append(p)}
+      if(ev.reason){const w=el("div","acwhy");w.append(el("b","","Why: "),document.createTextNode(ev.reason));c.append(w)}
       const row=el("div","acrow");
       if(ev.state==="pending"){const ok=el("button","primary","Approve");ok.type="button";ok.onclick=()=>ev.resolve&&ev.resolve(true);const no=el("button","","Skip");no.type="button";no.onclick=()=>ev.resolve&&ev.resolve(false);row.append(ok,no)}
-      else{row.append(el("span","acstate",ev.state==="done"?"✓ Done":ev.state==="undone"?"Undone":ev.state==="failed"?`Failed: ${ev.err||""}`:"Skipped"));
+      else{row.append(el("span","acstate",ev.state==="done"?"✓ Done":ev.state==="running"?"Working…":ev.state==="undone"?"Undone":ev.state==="failed"?`Failed: ${ev.err||""}`:"Skipped"));
         if(ev.state==="done"&&ev.undo){const u=el("button","","Undo");u.type="button";u.onclick=async()=>{try{await ev.undo();ev.state="undone";ev.undo=null;vIndex=null;refreshVault();renderAgent();saveAgent()}catch(e){say(e.message,"err")}};row.append(u)}}
-      c.append(row);log.append(c)}
+      c.append(row);log.append(c);
+      if(ev===lastCard&&pend.length>=2){const ar=el("div","acall");const b=el("button","primary",`Approve all (${pend.length})`);b.type="button";
+        const grp=new Map();for(const e of pend)grp.set(e.title,(grp.get(e.title)||0)+1);
+        let summary=[...grp].map(([t,n])=>t.replace(/\[\[|\]\]/g,"")+(n>1?` ×${n}`:"")).join(" · ");
+        const nt=grp.get("Add Todoist task")||0;if(nt)summary+=` (${nt} can't be undone)`;
+        b.setAttribute("aria-label",`Approve all ${pend.length}: ${summary}`);b.title=`Approve all ${pend.length}: ${summary}`;b.onclick=()=>{for(const e of pend)e.resolve&&e.resolve(true)};ar.append(el("span","acsum",summary),b);log.append(ar)}}
     if(turn.text||agentBusy&&turn===agentTurns.at(-1)){const d=el("div","aa md2");d.innerHTML=renderMd(turn.text||"Thinking…");for(const w of d.querySelectorAll(".wl")){w.tabIndex=0;w.title="Open in Obsidian";w.onclick=()=>openNote(w.textContent)}log.append(d)}
   });
   $("aSend").disabled=agentBusy;$("aSend").textContent=agentBusy?"Working…":"Send";$("aStop").hidden=!agentBusy;
   log.scrollTop=log.scrollHeight;
 }
 // Ask the user before any change; resolves true on Approve.
-function approve(turn,title,preview){return new Promise(res=>{const ev={type:"card",title,preview,state:"pending"};ev.resolve=ok=>{ev.resolve=null;ev.state=ok?"running":"skipped";res({ok,ev});renderAgent()};turn.events.push(ev);renderAgent()})}
+function diffCtx(prev,next,n=3){
+  const a=prev===""?[]:String(prev).split("\n"),b=String(next).split("\n");
+  let p=0;while(p<a.length&&p<b.length&&a[p]===b[p])p++;
+  let q=0;while(q<a.length-p&&q<b.length-p&&a[a.length-1-q]===b[b.length-1-q])q++;
+  const blank=l=>!l.trim();
+  const trim=x=>{x=x.slice();while(x.length&&blank(x[0]))x.shift();while(x.length&&blank(x.at(-1)))x.pop();return x};
+  const del=trim(a.slice(p,a.length-q)),add=trim(b.slice(p,b.length-q));
+  const before=b.slice(Math.max(0,p-n),p),after=b.slice(b.length-q,b.length-q+n);
+  while(before.length&&blank(before[0]))before.shift();while(after.length&&blank(after.at(-1)))after.pop();
+  let section="";for(let i=Math.min(p,b.length-1);i>=0;i--)if(/^#{1,6} /.test(b[i])){section=b[i];break}
+  return {section,before,del,add,after};
+}
+function planAppend(prev,text,heading){
+  if(heading){const re=new RegExp(`^#{1,6} ${heading.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}\\s*$`,"m"),m=prev.match(re);if(!m)throw new Error(`No heading "${heading}" in that note.`);
+    const after=m.index+m[0].length;const nextH=prev.slice(after).search(/^#{1,6} /m);const end=nextH<0?prev.length:after+nextH;const sec=prev.slice(0,end).replace(/\n+$/,"");return sec+"\n"+text+"\n\n"+prev.slice(end).replace(/^\n+/,"")}
+  return prev.replace(/\n*$/,"\n\n")+text+"\n";
+}
+function planLog(prev,entry){
+  const m=prev.match(/^## Log\s*$/m);
+  if(m){const at=m.index+m[0].length;return prev.slice(0,at)+"\n\n"+entry+"\n"+prev.slice(at).replace(/^\n+/,"")}
+  return prev.replace(/\n*$/,"\n\n")+"## Log\n\n"+entry+"\n";
+}
+function planNeeds(c,line,newLine){const at=c.indexOf(line);if(at<0)throw new Error("That item has already been dealt with.");return placeLine(c.slice(0,at)+c.slice(at+line.length+(c[at+line.length]==="\n"?1:0)),newLine)}
+let writeQ=Promise.resolve();
+const cleanReason=r=>String(r||"").replace(/\s+/g," ").trim().slice(0,200);
+function approve(turn,title,preview,ctx,reason){return new Promise(res=>{const ev={type:"card",title,preview,state:"pending"};if(ctx)ev.ctx=ctx;if(reason)ev.reason=reason;ev.resolve=ok=>{ev.resolve=null;ev.state=ok?"running":"skipped";res({ok,ev});renderAgent()};turn.events.push(ev);renderAgent()})}
 function note(turn,label){turn.events.push({type:"tool",label});renderAgent()}
 function agentTools(turn){
-  const act=(title,preview,fn)=>async()=>{const {ok,ev}=await approve(turn,title,preview);if(!ok)return {skipped:true,message:"The user skipped this action. Don't retry it."};
-    try{const r=await fn(ev);ev.state="done";vIndex=null;refreshVault();renderAgent();saveAgent();return r||{done:true}}catch(e){ev.state="failed";ev.err=e.message;renderAgent();throw e}};
+  const act=(title,preview,fn,ctx,reason)=>async()=>{const {ok,ev}=await approve(turn,title,preview,ctx,cleanReason(reason));if(!ok)return {skipped:true,message:"The user skipped this action. Don't retry it."};
+    try{const run=writeQ.then(()=>fn(ev));writeQ=run.catch(()=>{});const r=await run;ev.state="done";vIndex=null;refreshVault();renderAgent();saveAgent();return r||{done:true}}catch(e){ev.state="failed";ev.err=e.message;renderAgent();throw e}};
+  // Reads happen before the card so it can show where the change lands; if a read fails the card falls back to the plain preview.
+  const rd=p=>desktop.fs.readFile(p,"utf8").catch(()=>null);
+  // Undo only this card's own change, so cards that wrote to the same note later keep theirs.
+  const undoOf=(p,prev,next)=>async()=>{const c=await desktop.fs.readFile(p,"utf8");
+    if(c===next)return desktop.fs.writeFile(p,prev,"utf8");
+    let a=0;const m=Math.min(prev.length,next.length);while(a<m&&prev[a]===next[a])a++;
+    let b=0;while(b<m-a&&prev[prev.length-1-b]===next[next.length-1-b])b++;
+    const ins=next.slice(a,next.length-b),old=prev.slice(a,prev.length-b);
+    if(!ins||c.split(ins).length!==2)throw new Error("This note changed since. Undo the later change first, or edit the note by hand.");
+    return desktop.fs.writeFile(p,c.replace(ins,()=>old),"utf8")};
+  const mkCtx=(p,prev,next)=>{if(prev==null||next==null)return undefined;try{return {path:p.replace(vaultDir()+"/",""),...diffCtx(prev,next)}}catch{return undefined}};
+  const REASON={reason:{type:"string",description:"One short sentence on why you are making this change. Shown to the user on the approval card."}};
   const tools=[
     {name:"search_notes",description:"Search all notes in wiki/. Returns up to 8 titles with a matching line.",inputSchema:{type:"object",properties:{query:{type:"string"}},required:["query"]},
       execute:async({query})=>{await buildIndex();note(turn,`Searched notes for "${query}"`);return runSearch(String(query||"")).slice(0,8).map(r=>({title:r.title,path:r.rel,line:r.snip}))}},
@@ -1477,51 +1537,49 @@ function agentTools(turn){
       execute:async()=>{note(turn,"Read the last run");const r=parseRuns(await desktop.fs.readFile(`${vaultDir()}/wiki/log.md`,"utf8").catch(()=>""))[0];return r||{none:true}}},
     {name:"list_hubs",description:"List hub and MOC notes in wiki/mocs.",inputSchema:{type:"object",properties:{}},
       execute:async()=>(await desktop.fs.readdir(`${vaultDir()}/wiki/mocs`).catch(()=>[])).filter(e=>e.isFile&&e.name.endsWith(".md")).map(e=>e.name.slice(0,-3))},
-    {name:"add_to_inbox",description:"Capture something into the inbox for the daily run. kind 'line' for one line in INBOX.md, 'note' for a file in inbox/.",inputSchema:{type:"object",properties:{text:{type:"string"},kind:{type:"string",enum:["line","note"]}},required:["text"]},
-      execute:({text,kind})=>act(`Add to inbox${kind==="note"?" as a note":""}`,text,async ev=>{const now=new Date();
-        if(kind==="note"){const first=String(text).split("\n")[0].replace(/^[#\s]+/,"");const slug=first.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"note";const p=`${vaultDir()}/inbox/${stamp(now).replace(" ","-").replace(":","")}-${slug}.md`;
-          if(await desktop.fs.exists(p))throw new Error("A note with that name already exists.");await desktop.fs.writeFile(p,`${text}\n\n_Captured ${stamp(now)} · agent_\n`,"utf8");ev.undo=()=>desktop.shell.trashItem(p);return {done:true,file:p}}
-        const line=`- ${stamp(now)} · agent · ${String(text).replace(/\s+/g," ")}`;const prev=await desktop.fs.readFile(inboxPath(),"utf8");await desktop.fs.writeFile(inboxPath(),placeLine(prev,line),"utf8");
-        ev.undo=async()=>{const c=await desktop.fs.readFile(inboxPath(),"utf8");const i=c.indexOf(line+"\n");if(i<0)throw new Error("Already filed.");await desktop.fs.writeFile(inboxPath(),c.slice(0,i)+c.slice(i+line.length+1),"utf8")};return {done:true}})()},
-    {name:"answer_needs_you",description:"Answer an item under Needs you. 'item' is the item's text (or enough of it to match one item).",inputSchema:{type:"object",properties:{item:{type:"string"},answer:{type:"string"}},required:["item","answer"]},
-      execute:async({item,answer})=>{const items=await needsItems();const line=items.find(l=>l.includes(String(item).trim()));if(!line)throw new Error("No Needs you item matches that text.");
-        return act("Answer a Needs you item",`${line.slice(2)}\n↳ ${answer}`,async ev=>{const p=inboxPath(),c=await desktop.fs.readFile(p,"utf8");const at=c.indexOf(line);if(at<0)throw new Error("That item has already been dealt with.");
-          const without=c.slice(0,at)+c.slice(at+line.length+(c[at+line.length]==="\n"?1:0));const body=line.replace(/^- (\d{4}-\d{2}-\d{2} \d{2}:\d{2} · [^·]+ · )?/,"");
-          await desktop.fs.writeFile(p,placeLine(without,`- ${stamp(new Date())} · agent · ${body} ↳ answer: ${String(answer).replace(/\s+/g," ")}`),"utf8");ev.undo=()=>desktop.fs.writeFile(p,c,"utf8")})()}},
-    {name:"append_to_note",description:"Append text to the end of an existing note, or under a heading in it if 'heading' is given.",inputSchema:{type:"object",properties:{title:{type:"string"},text:{type:"string"},heading:{type:"string"}},required:["title","text"]},
-      execute:async({title,text,heading})=>{await buildIndex();const p=notePath(title);if(!p)throw new Error("No note with that title. Use search_notes.");
-        return act(`Add to [[${safeTitle(title)}]]${heading?` under "${heading}"`:""}`,text,async ev=>{const prev=await desktop.fs.readFile(p,"utf8");let next;
-          if(heading){const re=new RegExp(`^#{1,6} ${heading.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}\\s*$`,"m"),m=prev.match(re);if(!m)throw new Error(`No heading "${heading}" in that note.`);
-            const after=m.index+m[0].length;const nextH=prev.slice(after).search(/^#{1,6} /m);const end=nextH<0?prev.length:after+nextH;const sec=prev.slice(0,end).replace(/\n+$/,"");next=sec+"\n"+text+"\n\n"+prev.slice(end).replace(/^\n+/,"")}
-          else next=prev.replace(/\n*$/,"\n\n")+text+"\n";
-          await desktop.fs.writeFile(p,next,"utf8");ev.undo=()=>desktop.fs.writeFile(p,prev,"utf8")})()}},
-    {name:"edit_note",description:"Replace an exact passage in an existing note. 'find' must appear exactly once.",inputSchema:{type:"object",properties:{title:{type:"string"},find:{type:"string"},replace:{type:"string"}},required:["title","find","replace"]},
-      execute:async({title,find,replace})=>{await buildIndex();const p=notePath(title);if(!p)throw new Error("No note with that title.");const cur_=await desktop.fs.readFile(p,"utf8");
+    {name:"add_to_inbox",description:"Capture something into the inbox for the daily run. kind 'line' for one line in INBOX.md, 'note' for a file in inbox/. Give a one-line 'reason'.",inputSchema:{type:"object",properties:{text:{type:"string"},kind:{type:"string",enum:["line","note"]},...REASON},required:["text"]},
+      execute:async({text,kind,reason})=>{const now=new Date();
+        if(kind==="note"){const first=String(text).split("\n")[0].replace(/^[#\s]+/,"");const slug=first.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"note";const p=`${vaultDir()}/inbox/${stamp(now).replace(" ","-").replace(":","")}-${slug}.md`;const body=`${text}\n\n_Captured ${stamp(now)} · agent_\n`;
+          return act("Add to inbox as a note",text,async ev=>{if(await desktop.fs.exists(p))throw new Error("A note with that name already exists.");await desktop.fs.writeFile(p,body,"utf8");ev.undo=()=>desktop.shell.trashItem(p);return {done:true,file:p}},mkCtx(p,"",body),reason)()}
+        const line=`- ${stamp(now)} · agent · ${String(text).replace(/\s+/g," ")}`;const cur=await rd(inboxPath());
+        return act("Add to inbox",text,async ev=>{const prev=await desktop.fs.readFile(inboxPath(),"utf8");await desktop.fs.writeFile(inboxPath(),placeLine(prev,line),"utf8");
+          ev.undo=async()=>{const c=await desktop.fs.readFile(inboxPath(),"utf8");const i=c.indexOf(line+"\n");if(i<0)throw new Error("Already filed.");await desktop.fs.writeFile(inboxPath(),c.slice(0,i)+c.slice(i+line.length+1),"utf8")};return {done:true}},cur==null?undefined:mkCtx(inboxPath(),cur,placeLine(cur,line)),reason)()}},
+    {name:"answer_needs_you",description:"Answer an item under Needs you. 'item' is the item's text (or enough of it to match one item). Give a one-line 'reason'.",inputSchema:{type:"object",properties:{item:{type:"string"},answer:{type:"string"},...REASON},required:["item","answer"]},
+      execute:async({item,answer,reason})=>{const items=await needsItems();const line=items.find(l=>l.includes(String(item).trim()));if(!line)throw new Error("No Needs you item matches that text.");
+        const p=inboxPath(),body=line.replace(/^- (\d{4}-\d{2}-\d{2} \d{2}:\d{2} · [^·]+ · )?/,""),newLine=`- ${stamp(new Date())} · agent · ${body} ↳ answer: ${String(answer).replace(/\s+/g," ")}`;
+        const cur=await rd(p);let ctx;if(cur!=null){try{ctx=mkCtx(p,cur,planNeeds(cur,line,newLine))}catch{}}
+        return act("Answer a Needs you item",`${line.slice(2)}\n↳ ${answer}`,async ev=>{const c=await desktop.fs.readFile(p,"utf8");const next=planNeeds(c,line,newLine);await desktop.fs.writeFile(p,next,"utf8");ev.undo=undoOf(p,c,next)},ctx,reason)()}},
+    {name:"append_to_note",description:"Append text to the end of an existing note, or under a heading in it if 'heading' is given. Give a one-line 'reason'.",inputSchema:{type:"object",properties:{title:{type:"string"},text:{type:"string"},heading:{type:"string"},...REASON},required:["title","text"]},
+      execute:async({title,text,heading,reason})=>{await buildIndex();const p=notePath(title);if(!p)throw new Error("No note with that title. Use search_notes.");
+        const cur=await rd(p);const ctx=cur==null?undefined:mkCtx(p,cur,planAppend(cur,text,heading));
+        return act(`Add to [[${safeTitle(title)}]]${heading?` under "${heading}"`:""}`,text,async ev=>{const prev=await desktop.fs.readFile(p,"utf8");const next=planAppend(prev,text,heading);
+          await desktop.fs.writeFile(p,next,"utf8");ev.undo=undoOf(p,prev,next)},ctx,reason)()}},
+    {name:"edit_note",description:"Replace an exact passage in an existing note. 'find' must appear exactly once. Give a one-line 'reason'.",inputSchema:{type:"object",properties:{title:{type:"string"},find:{type:"string"},replace:{type:"string"},...REASON},required:["title","find","replace"]},
+      execute:async({title,find,replace,reason})=>{await buildIndex();const p=notePath(title);if(!p)throw new Error("No note with that title.");const cur_=await desktop.fs.readFile(p,"utf8");
         if(cur_.split(find).length!==2)throw new Error("'find' must appear exactly once in the note. Read the note and copy the passage exactly.");
         return act(`Edit [[${safeTitle(title)}]]`,`− ${find}\n+ ${replace}`,async ev=>{const prev=await desktop.fs.readFile(p,"utf8");if(prev.split(find).length!==2)throw new Error("The note changed. Try again.");
-          await desktop.fs.writeFile(p,prev.replace(find,()=>replace),"utf8");ev.undo=()=>desktop.fs.writeFile(p,prev,"utf8")})()}},
-    {name:"create_note",description:"Create a new note in wiki/notes. Include frontmatter (type, title, created, tags). Fails if a note with that title exists.",inputSchema:{type:"object",properties:{title:{type:"string"},body:{type:"string"}},required:["title","body"]},
-      execute:async({title,body})=>{await buildIndex();const tt=safeTitle(title);if(!tt)throw new Error("Give the note a title.");if(notePath(tt))throw new Error("A note with that title exists. Use append_to_note.");const p=`${vaultDir()}/wiki/notes/${tt}.md`;
-        return act(`Create note [[${tt}]]`,body,async ev=>{if(await desktop.fs.exists(p))throw new Error("That note already exists.");await desktop.fs.writeFile(p,String(body).replace(/\n*$/,"\n"),"utf8");ev.undo=()=>desktop.shell.trashItem(p)})()}},
-    {name:"log_to_hub",description:"Add a dated entry to a hub's '## Log' (newest first), e.g. hub 'Project X', 'Job Search', 'Learning'.",inputSchema:{type:"object",properties:{hub:{type:"string"},text:{type:"string"}},required:["hub","text"]},
-      execute:async({hub,text})=>{const p=`${vaultDir()}/wiki/mocs/${safeTitle(hub)}.md`;if(!(await desktop.fs.exists(p)))throw new Error("No hub with that name. Use list_hubs.");
-        const entry=`- ${today()}: ${String(text).replace(/\s+/g," ")}`;
-        return act(`Log to [[${safeTitle(hub)}]]`,entry,async ev=>{const prev=await desktop.fs.readFile(p,"utf8");const m=prev.match(/^## Log\s*$/m);let next;
-          if(m){const at=m.index+m[0].length;const rest=prev.slice(at).replace(/^\n+/,"");next=prev.slice(0,at)+"\n\n"+entry+"\n"+rest}else next=prev.replace(/\n*$/,"\n\n")+"## Log\n\n"+entry+"\n";
-          await desktop.fs.writeFile(p,next,"utf8");ev.undo=()=>desktop.fs.writeFile(p,prev,"utf8")})()}},
+          const next=prev.replace(find,()=>replace);await desktop.fs.writeFile(p,next,"utf8");ev.undo=undoOf(p,prev,next)},mkCtx(p,cur_,cur_.replace(find,()=>replace)),reason)()}},
+    {name:"create_note",description:"Create a new note in wiki/notes. Include frontmatter (type, title, created, tags). Fails if a note with that title exists. Give a one-line 'reason'.",inputSchema:{type:"object",properties:{title:{type:"string"},body:{type:"string"},...REASON},required:["title","body"]},
+      execute:async({title,body,reason})=>{await buildIndex();const tt=safeTitle(title);if(!tt)throw new Error("Give the note a title.");if(notePath(tt))throw new Error("A note with that title exists. Use append_to_note.");const p=`${vaultDir()}/wiki/notes/${tt}.md`,content=String(body).replace(/\n*$/,"\n");
+        return act(`Create note [[${tt}]]`,body,async ev=>{if(await desktop.fs.exists(p))throw new Error("That note already exists.");await desktop.fs.writeFile(p,content,"utf8");ev.undo=()=>desktop.shell.trashItem(p)},mkCtx(p,"",content),reason)()}},
+    {name:"log_to_hub",description:"Add a dated entry to a hub's '## Log' (newest first), e.g. hub 'Project X', 'Job Search', 'Learning'. Give a one-line 'reason'.",inputSchema:{type:"object",properties:{hub:{type:"string"},text:{type:"string"},...REASON},required:["hub","text"]},
+      execute:async({hub,text,reason})=>{const p=`${vaultDir()}/wiki/mocs/${safeTitle(hub)}.md`;if(!(await desktop.fs.exists(p)))throw new Error("No hub with that name. Use list_hubs.");
+        const entry=`- ${today()}: ${String(text).replace(/\s+/g," ")}`;const cur=await rd(p);
+        return act(`Log to [[${safeTitle(hub)}]]`,entry,async ev=>{const prev=await desktop.fs.readFile(p,"utf8");
+          const next=planLog(prev,entry);await desktop.fs.writeFile(p,next,"utf8");ev.undo=undoOf(p,prev,next)},cur==null?undefined:mkCtx(p,cur,planLog(cur,entry)),reason)()}},
   ];
-  if(todoistOk)tools.push({name:"add_todoist_task",description:"Add a task to the user's Todoist. dueString in natural language, project by name (optional, default Inbox).",
-    inputSchema:{type:"object",properties:{content:{type:"string"},dueString:{type:"string"},project:{type:"string"},description:{type:"string"}},required:["content"]},
-    execute:({content,dueString,project,description})=>act("Add Todoist task",[content,dueString&&`Due: ${dueString}`,project&&`Project: ${project}`,description].filter(Boolean).join("\n"),async()=>{
+  if(todoistOk)tools.push({name:"add_todoist_task",description:"Add a task to the user's Todoist. dueString in natural language, project by name (optional, default Inbox). Give a one-line 'reason'.",
+    inputSchema:{type:"object",properties:{content:{type:"string"},dueString:{type:"string"},project:{type:"string"},description:{type:"string"},...REASON},required:["content"]},
+    execute:({content,dueString,project,description,reason})=>act("Add Todoist task",[content,dueString&&`Due: ${dueString}`,project&&`Project: ${project}`,description].filter(Boolean).join("\n"),async()=>{
       let projectId="inbox";if(project){const r=await mcpNs.callTool("Todoist","find-projects",{searchText:project});const pl=r?.payload;const list=pl?.projects||pl?.structuredContent?.projects||(Array.isArray(pl)?pl:[]);const hit=list.find(x=>String(x.name||"").toLowerCase()===project.toLowerCase())||list[0];if(hit?.id)projectId=hit.id}
       const task={content};if(dueString)task.dueString=dueString;if(description)task.description=description;task.projectId=projectId;
-      await mcpNs.callTool("Todoist","add-tasks",{tasks:[task]});return {done:true,note:"Todoist tasks can't be undone from here."}})()});
+      await mcpNs.callTool("Todoist","add-tasks",{tasks:[task]});return {done:true,note:"Todoist tasks can't be undone from here."}},undefined,reason)()});
   return tools;
 }
 async function runAgent(q){
   if(!sampler||agentBusy||!desktop?.fs)return;agentBusy=true;await buildIndex().catch(()=>{});
   agentTurns.push({role:"user",text:q});const turn={role:"assistant",text:"",events:[]};agentTurns.push(turn);renderAgent();
-  const sys=`You are the user's second-brain agent inside their Obsidian capture app. Vault conventions: hubs are wiki/mocs/<Hub>.md with a "## Log" (newest first); knowledge notes live in wiki/notes; INBOX.md is filed daily at 8:30am. Read before you write: search and read the relevant notes first. Prefer adding to an existing note over creating one. Every write tool asks the user to approve; if one comes back skipped, accept it and move on. Keep replies short. Cite notes as [[Exact Title]]. Today is ${today()}.`;
+  const sys=`You are the user's second-brain agent inside their Obsidian capture app. Vault conventions: hubs are wiki/mocs/<Hub>.md with a "## Log" (newest first); knowledge notes live in wiki/notes; INBOX.md is filed daily at 8:30am. Read before you write: search and read the relevant notes first. Prefer adding to an existing note over creating one. Every write tool asks the user to approve; if one comes back skipped, accept it and move on. Pass a short 'reason' with every write so the user sees why. Keep replies short. Cite notes as [[Exact Title]]. Today is ${today()}.`;
   await compactAgent();
   const recent=agentTurns.slice(agentSum.upto,-1).slice(-KEEP_TURNS);
   const hist=recent.map(x=>({role:x.role,content:x.text||(x.role==="assistant"?"(acted with tools)":"")})).filter(x=>x.content);
