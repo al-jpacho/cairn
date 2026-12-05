@@ -5,6 +5,7 @@ OUT_DIR=os.path.join(REPO,"docs/images/screens/")
 import asyncio, subprocess, time, os, shutil
 from playwright.async_api import async_playwright
 ARGS=["--use-angle=swiftshader","--enable-unsafe-swiftshader","--hide-scrollbars"]
+CHROME=os.environ.get("CAIRN_CHROME","/usr/bin/google-chrome")
 # fake-vault.js pins the clock to 1 Dec 2026 23:30 local; fix the zone and locale too so
 # day boundaries and date formats match on every machine.
 PAGE=dict(timezone_id="Europe/London",locale="en-US")
@@ -20,7 +21,7 @@ def mkgif(d,fps,out,w=720):
     print(out,os.path.getsize(out)//1024,"KB")
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=ARGS)
+        b=await p.chromium.launch(executable_path=CHROME,args=ARGS)
         # intro
         subprocess.run(["python3","-I",os.path.join(HERE,"build_test_page.py"),os.path.join(REPO,"app/index.html"),os.path.join(HERE,"empty.js"),os.path.join(HERE,"test.html")],check=True)
         pg=await b.new_page(viewport={"width":960,"height":640},color_scheme="dark",**PAGE)

@@ -10,6 +10,7 @@ def build(intro=False):
     if not intro:
         t=open(os.path.join(HERE,"test.html")).read().replace("intro:true,","intro:false,");open(os.path.join(HERE,"test.html"),"w").write(t)
 ARGS=["--use-angle=swiftshader","--enable-unsafe-swiftshader","--hide-scrollbars"]
+CHROME=os.environ.get("CAIRN_CHROME","/usr/bin/google-chrome")
 # fake-vault.js pins the clock to 1 Dec 2026 23:30 local; fix the zone and locale too so
 # day boundaries and date formats match on every machine.
 PAGE=dict(timezone_id="Europe/London",locale="en-US")
@@ -23,7 +24,7 @@ async def snap(pg,name,wait=600):
 async def main():
     build()
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=ARGS)
+        b=await p.chromium.launch(executable_path=CHROME,args=ARGS)
         pg=await fresh(b)
         await snap(pg,"01-capture")
         await pg.click("#t"); await pg.keyboard.type("Try usage-based pricing for Lighthouse, tiers by seats\n/",delay=5)
