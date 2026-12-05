@@ -167,6 +167,24 @@ body.mini .seg2 button{padding:2px 6px}
 .ptabs{display:flex;border-bottom:1px solid var(--line);overflow-x:auto;flex:none}
 .ptabs button{border:0;border-bottom:2px solid transparent;min-height:34px;padding:0 12px;color:var(--mute);white-space:nowrap}
 .ptabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+#vstat{display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;column-gap:6px;row-gap:24px;height:20px;overflow:hidden}
+.vchip{flex:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;min-height:20px;height:20px;padding:0 7px;font-size:11px;border:1px solid var(--line);color:var(--mute);background:transparent;white-space:nowrap}
+.vchip:hover{border-color:var(--acc);color:var(--ink)}
+.vchip.hot{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}.vchip.hot:hover{background:transparent;color:var(--acc)}
+.vchip:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.vchip.hot:focus-visible{outline-color:var(--on)}
+.vtxt{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vrun{flex:0 10 auto}
+@media(max-width:700px){.vrun{display:none}}
+@media(max-width:520px){#vstat .vtxt{display:none}}
+body.mini .vchip{height:18px;min-height:18px;padding:0 5px}body.mini #vstat{height:18px}
+@media(max-width:820px){.bar:has(#dateChip:not([hidden])) .seg2 .slbl,.bar:has(#dateChip:not([hidden])) #hintSaveL{display:none}}
+#ptabs .pgrp{margin-left:auto;align-self:center;flex:none;padding:0 2px 0 8px;font-size:10px;letter-spacing:.02em;text-transform:uppercase;color:var(--mute);border-left:1px solid var(--line);white-space:nowrap}
+#ptabs button.sec{font-size:11px;padding:0 4px}
+#ptabs button{flex:none}
+#ptabs button:not(.sec){font-size:13px;color:var(--ink);padding:0 7px}
+#ptabs button.hot:not([aria-selected=true]){color:var(--acc)}
+@media(max-width:560px){#ptabs .pgrp{display:none}#ptabs .pgrp+button.sec{margin-left:auto}}
 .pane{overflow:auto;padding:6px 12px 10px;min-height:120px}
 .phead{font-size:12px;color:var(--mute);padding:4px 0 6px}
 .pgroup{font:700 12px/1.4 "Space Grotesk",sans-serif;color:var(--acc);padding:8px 0 2px}
@@ -398,7 +416,7 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
   <div class="hhead"><strong>Shortcuts and conventions <small class="ver">version 5 Dec 04:35</small></strong><button id="helpClose" type="button" class="icon" aria-label="Close">×</button></div>
   <div id="helpGrid" class="hgrid"></div></div></div>
 <div id="browse" hidden><div class="bpanel" role="dialog" aria-label="Inbox hub">
-  <div class="ptabs" id="ptabs" role="tablist"><button type="button" data-v="waiting" title="⌥1">Waiting</button><button type="button" data-v="needs" title="⌥2">Needs you</button><button type="button" data-v="run" title="⌥3">Last run</button><button type="button" data-v="rw" title="⌥4">Read and Watch</button><button type="button" data-v="audit" title="⌥5">Audit</button><button type="button" data-v="week" title="⌥6">This week</button></div>
+  <div class="ptabs" id="ptabs" role="tablist"><button type="button" data-v="waiting" title="⌥1">Waiting</button><button type="button" data-v="needs" title="⌥2">Needs you</button><span class="pgrp" aria-hidden="true">History</span><button type="button" class="sec" data-v="run" title="⌥3">Last run</button><button type="button" class="sec" data-v="rw" title="⌥4">Read and Watch</button><button type="button" class="sec" data-v="audit" title="⌥5">Audit</button><button type="button" class="sec" data-v="week" title="⌥6">This week</button></div>
   <div id="pane" class="pane" hidden></div>
   <input id="brwQ" placeholder="Search waiting items…" spellcheck="false" aria-label="Search inbox items">
   <ul id="brwList" role="listbox"></ul><p id="brwEmpty" hidden></p>
@@ -572,8 +590,17 @@ function applyLook(accent=cfg.accent,theme=cfg.theme){
   const lt=isLight(theme);document.documentElement.classList.toggle("lt",lt);C3.light=lt?1:0;
   renderLogo(accent);
 }
-let vText="";function todayCount(){const d=stamp(new Date()).slice(0,10);return recent.filter(r=>r.at.startsWith(d)).length}
-function renderSeg(){const n=todayCount();$("vstat").textContent=[n?`${n} captured today`:"",vText].filter(Boolean).join(" · ")||"Ready"}
+let vInfo=null;function todayCount(){const d=stamp(new Date()).slice(0,10);return recent.filter(r=>r.at.startsWith(d)).length}
+function renderSeg(){const n=todayCount(),vs=$("vstat");
+  if(!vInfo){vs.textContent=n?`${n} captured today`:"Ready";return}
+  const kids=[];
+  const chip=(v,label,hot)=>{const b=el("button","vchip"+(hot?" hot":""),label);b.type="button";b.dataset.v=v;const t=`Open ${v==="needs"?"Needs you":"Waiting"} (⌘E)`;b.title=t;b.setAttribute("aria-label",`${label}. ${t}`);return b};
+  if(vInfo.needs>0)kids.push(chip("needs",`${vInfo.needs} need${vInfo.needs===1?"s":""} you`,true));
+  kids.push(chip("waiting",`${vInfo.w} waiting`,false));
+  if(n)kids.push(el("span","vtxt",`${n} captured today`));
+  if(vInfo.run)kids.push(el("span","vtxt vrun",vInfo.run));
+  vs.replaceChildren(...kids)}
+$("vstat").addEventListener("click",e=>{const b=e.target.closest(".vchip");if(b)openBrowser(b.dataset.v)});
 function save_cfg(){try{localStorage.setItem("cfg",JSON.stringify(cfg))}catch{}}
 function hkLabel(){$("saveBtn").title="Save  ⌘↵"+(hkOn?"\nOpen from anywhere  "+cfg.shortcut.replace("Control","⌃").replace("Alt","⌥").replace("Shift","⇧").replace(/CmdOrCtrl|Command/,"⌘").replace(/\+/g,""):"")}
 function banner(text,btn,fn){$("banner").hidden=!text;$("bannerText").textContent=text||"";$("bannerBtn").textContent=btn||"";$("bannerBtn").onclick=fn||null}
@@ -878,11 +905,11 @@ async function refreshVault(){
     const inbox=await desktop.fs.readFile(inboxPath(),"utf8").catch(()=>"");
     const entries=await desktop.fs.readdir(`${vaultDir()}/inbox`).catch(()=>[]);
     const {lines,needs,files}=inboxCounts(inbox,entries);
-    const nb=$("ptabs").querySelector('[data-v=needs]');nb.textContent=needs?`Needs you (${needs})`:"Needs you";
+    const nb=$("ptabs").querySelector('[data-v=needs]');nb.textContent=needs?`Needs you (${needs})`:"Needs you";nb.classList.toggle("hot",needs>0);
     const log=await desktop.fs.readFile(`${vaultDir()}/wiki/log.md`,"utf8").catch(()=>"");
     const h=log.match(/^## (.+)$/m);let run="";
-    if(h){const body=log.slice(log.indexOf(h[0])+h[0].length).split(/^## /m)[0];const n=(body.match(/^- /gm)||[]).length;run=` · last run ${h[1].split("·")[0].trim()} filed ${n}`}
-    const w=lines+files;{const mc=$("mcInbox");mc.hidden=!w;mc.textContent=w>99?"99+":String(w);const bb=$("browseBtn");bb.title=(w?`Inbox hub · ${w} waiting`:"Inbox hub")+"  ⌘E";bb.setAttribute("aria-label",w?`Inbox hub, ${w} waiting`:"Inbox hub");requestAnimationFrame(placeUline)}vText=`${w} waiting to be filed${needs?` · ${needs} need${needs===1?"s":""} you`:""}${run}`;renderSeg();
+    if(h){const body=log.slice(log.indexOf(h[0])+h[0].length).split(/^## /m)[0];const n=(body.match(/^- /gm)||[]).length;run=`last run ${h[1].split("·")[0].trim()} filed ${n}`}
+    const w=lines+files;{const mc=$("mcInbox");mc.hidden=!w;mc.textContent=w>99?"99+":String(w);const bb=$("browseBtn");bb.title=(w?`Inbox hub · ${w} waiting`:"Inbox hub")+"  ⌘E";bb.setAttribute("aria-label",w?`Inbox hub, ${w} waiting`:"Inbox hub");requestAnimationFrame(placeUline)}vInfo={w,needs,run};renderSeg();
     $("vstat").title=`${lines} line${lines===1?"":"s"} in INBOX.md, ${files} file${files===1?"":"s"} in inbox/${h?`\nLast run: ${h[1]}`:""}`;
   }catch{}
 }
@@ -938,11 +965,12 @@ async function listInbox(){
     const st=await desktop.fs.stat(`${dir}/${e.name}`).catch(()=>null);out.push({kind:"file",path:`${dir}/${e.name}`,label:e.name.replace(/\.md$/i,""),mtime:st?.mtimeMs||0,when:st?stamp(new Date(st.mtimeMs)):""})}
   return out.sort((a,b)=>b.when.localeCompare(a.when));
 }
-async function openBrowser(){
+async function openBrowser(view){
   if(!desktop?.fs){say("Install the app to open inbox items.","err");return}
   brw.hidden=false;$("brwQ").value="";$("brwList").textContent="";$("brwEmpty").textContent="Loading…";$("brwEmpty").hidden=false;$("brwQ").focus();
   try{brwItems=await listInbox()}catch(e){brwItems=[];say(e.message,"err")}
-  setView(pview);
+  const v=PVIEWS.includes(view)?view:((await needsItems().catch(()=>[])).length?"needs":"waiting");
+  setView(v);if(v!=="waiting")$("ptabs").querySelector(`[data-v=${v}]`).focus();
 }
 function closeBrowser(){brw.hidden=true;t.focus()}
 function brwFiltered(){const q=$("brwQ").value.toLowerCase().trim();return q?brwItems.filter(i=>i.label.toLowerCase().includes(q)||(i.text||"").toLowerCase().includes(q)):brwItems}
@@ -1285,8 +1313,8 @@ function placeLine(content,line){
 }
 async function addInboxLine(line){const p=inboxPath();const c=await desktop.fs.readFile(p,"utf8");await desktop.fs.writeFile(p,placeLine(c,line),"utf8")}
 function setView(v){
-  pview=v;for(const b of $("ptabs").children)b.setAttribute("aria-selected",String(b.dataset.v===v));
-  $("brwQ").hidden=v!=="waiting";$("brwList").hidden=v!=="waiting";$("pane").hidden=v==="waiting";
+  pview=v;for(const b of $("ptabs").querySelectorAll("button"))b.setAttribute("aria-selected",String(b.dataset.v===v));
+  $("brwQ").hidden=v!=="waiting";$("brwList").hidden=v!=="waiting";$("pane").hidden=v==="waiting";if(v!=="waiting")$("brwEmpty").hidden=true;
   $("bfootTxt").textContent="⌥1–6 or ⌘[ ⌘] switch tabs · "+(v==="waiting"?"↵ open to edit · esc close":v==="needs"?"Your answer goes back into the inbox for the next run":v==="run"?"Wrong place? Say where it belongs and the next run moves it":v==="audit"?"Undo a link or retire a tag; the next run is told not to redo it":v==="week"?"The last 7 days from your log and hubs":"Tick when done to add your notes");
   if(v==="waiting"){$("brwQ").focus();renderBrowser()}else renderPane();
 }
