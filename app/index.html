@@ -35,7 +35,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;ba
 @keyframes turn{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}100%{transform:scaleX(1)}}
 .grow{flex:1}
 main{flex:1;display:flex;flex-direction:column;padding:2px 18px 14px;gap:10px;min-height:0;position:relative}
-.frame{position:relative;flex:1;min-height:96px;border:1px solid var(--ink);background:var(--panel);display:flex}
+.frame{position:relative;flex:1;min-height:96px;align-self:center;width:100%;max-width:100%;max-height:100vh;border:1px solid var(--ink);background:var(--panel);display:flex}
 .frame i{position:absolute;width:7px;height:7px;border:1px solid var(--ink);background:var(--bg)}
 .frame .tl{left:-4px;top:-4px}.frame .tr{right:-4px;top:-4px}.frame .bl{left:-4px;bottom:-4px}.frame .br{right:-4px;bottom:-4px}
 textarea{tab-size:3;-moz-tab-size:3;flex:1;resize:none;border:0;background:transparent;color:var(--ink);font:400 16px/1.5 "Space Mono",monospace;padding:14px 44px 14px 18px;outline:none}
@@ -44,7 +44,7 @@ textarea::placeholder{color:var(--mute)}
 .rule{display:flex;align-items:center;gap:10px}
 .rule hr{flex:1;border:0;border-top:1px solid var(--line);margin:0}
 .seg{display:flex;gap:3px}.seg b{display:block;height:8px;width:26px;background:var(--acc)}.seg b:nth-child(n+3){width:9px}.seg b.off{background:transparent;outline:1px solid var(--line);outline-offset:-1px}
-.bar{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mute);flex-wrap:nowrap;min-height:32px}
+.bar{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mute);flex-wrap:nowrap;min-height:32px;margin-top:auto}
 #status,#vstat{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hints{white-space:nowrap;flex:none}
 @media(max-width:560px){.hints{display:none}}
@@ -77,7 +77,10 @@ input:not([type=color]){width:100%;font:inherit;font-size:16px;color:var(--ink);
 @media(max-width:540px){#openObs{display:none}}
 .mic{position:absolute;right:8px;bottom:8px;border-color:transparent;color:var(--mute)}.mic:hover{color:var(--ink)}
 .mic[aria-pressed=true]{color:var(--on);background:var(--acc);border-color:var(--acc)}
-#pop{position:absolute;left:24px;right:24px;bottom:12px;z-index:5;margin:0;padding:4px;list-style:none;background:var(--bg);border:1px solid var(--ink);max-height:70%;overflow:auto;box-shadow:0 10px 30px -10px #000c}
+#pop{position:absolute;left:0;top:0;width:min(360px,calc(100% - 16px));z-index:5;margin:0;padding:4px;list-style:none;background:var(--bg);border:1px solid var(--ink);overflow:auto;box-shadow:0 10px 30px -10px #000c}
+.tabs-strip{align-self:center;width:100%;max-width:100%}
+@media(min-height:480px){body.compact:not(.mini) .frame{max-height:148px;max-width:760px}body.compact:not(.mini) .tabs-strip{max-width:760px}body.compact:not(.mini) main{padding-top:clamp(2px,9vh,96px)}}
+.frame,.tabs-strip{transition:max-height .28s cubic-bezier(.2,.9,.3,1),max-width .28s cubic-bezier(.2,.9,.3,1)}body.measuring .frame,body.measuring .tabs-strip{transition:none!important}
 #pop li{display:flex;gap:12px;padding:5px 8px;cursor:pointer;font-size:13px}
 #pop li b{font-weight:700;min-width:84px;color:var(--ink)}#pop li span{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pop li[aria-selected=true]{background:var(--acc)}#pop li[aria-selected=true] b,#pop li[aria-selected=true] span{color:var(--on)}
@@ -349,8 +352,8 @@ body.panel-open .drag{app-region:no-drag;-webkit-app-region:no-drag}
 #intro .cap{position:absolute;left:0;right:0;bottom:22px;text-align:center;font-size:12px;color:var(--mute);transition:opacity .25s}
 #intro .cap b{color:var(--acc);font-weight:400}
 body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
-.drag{transition:opacity .45s ease}main{transition:opacity .45s ease,transform .55s cubic-bezier(.2,.9,.3,1)}
-@media (prefers-reduced-motion:reduce){#brandLogo .spk{animation:none}.shine,.glint{animation:none!important}.modesw .uline{transition:none}.globe .m{animation:none}.star.spin{animation:none!important}}
+.drag{transition:opacity .45s ease}main{transition:opacity .45s ease,transform .55s cubic-bezier(.2,.9,.3,1),padding-top .28s cubic-bezier(.2,.9,.3,1)}
+@media (prefers-reduced-motion:reduce){.frame,.tabs-strip{transition:none}main{transition:opacity .45s ease,transform .55s cubic-bezier(.2,.9,.3,1)}#brandLogo .spk{animation:none}.shine,.glint{animation:none!important}.modesw .uline{transition:none}.globe .m{animation:none}.star.spin{animation:none!important}}
 .star.spin{animation:spin .6s cubic-bezier(.3,1.4,.5,1)}@keyframes spin{from{transform:rotate(0) scale(1.6)}to{transform:rotate(180deg) scale(1)}}
 </style></head><body class="booting">
 <svg width="0" height="0" style="position:absolute"><symbol id="spark" viewBox="0 0 24 24"><path fill="currentColor" d="M12 0C12.8 7.5 16.5 11.2 24 12 16.5 12.8 12.8 16.5 12 24 11.2 16.5 7.5 12.8 0 12 7.5 11.2 11.2 7.5 12 0Z"/></symbol><symbol id="gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M10.1 4.9L10.6 2.5L13.4 2.5L13.9 4.9L15.7 5.7L17.7 4.3L19.7 6.3L18.3 8.3L19.1 10.1L21.5 10.6L21.5 13.4L19.1 13.9L18.3 15.7L19.7 17.7L17.7 19.7L15.7 18.3L13.9 19.1L13.4 21.5L10.6 21.5L10.1 19.1L8.3 18.3L6.3 19.7L4.3 17.7L5.7 15.7L4.9 13.9L2.5 13.4L2.5 10.6L4.9 10.1L5.7 8.3L4.3 6.3L6.3 4.3L8.3 5.7Z"/><circle cx="12" cy="12" r="3"/></g></symbol></svg>
@@ -671,7 +674,22 @@ function syncMode(){const ed=!!tabs[cur]?.src,n=ed?tabs[cur].src.kind==="file":a
   const m=tabs[cur]?.mode||"";$("kind").hidden=ed;$("editLbl").hidden=!ed;if(ed)$("editLbl").textContent=tabs[cur].src.path.includes("/wiki/")?"✎ Editing vault note":"✎ Editing inbox item";
   for(const b of $("kind").querySelectorAll("button")){const on=(b.dataset.k==="note")===n;b.setAttribute("aria-pressed",String(on))}$("kind").querySelector(".slbl").textContent=m?"Save as":"Save as · auto";
   $("kind").title=m?`Saving as a ${m}. Click again for automatic.`:"Automatic: one line goes to INBOX.md, longer text becomes a note in inbox/. Click to choose.";document.body.classList.toggle("note",n);
-  $("hintSave").textContent="⌘↵";$("hintSaveL").textContent=ed?" save changes":n?" save note":" save";$("saveBtn").textContent=ed?"Save changes":"Save"}
+  $("hintSave").textContent="⌘↵";$("hintSaveL").textContent=ed?" save changes":n?" save note":" save";$("saveBtn").textContent=ed?"Save changes":"Save";syncCompact(ed,n)}
+// Compact capture: an empty or one-to-two line line-capture starts as a small centred box.
+function syncCompact(ed=!!tabs[cur]?.src,n=ed?false:asNote(t.value.trim())){
+  const x=tabs[cur]||{},b=document.body;
+  if(!t.value)x.grown=false;
+  const want=!cfg.mini&&!b.classList.contains("agent")&&!ed&&!n&&$("preview").hidden&&t.value.split("\n").length<=2&&!x.grown;
+  const was=b.classList.contains("compact");
+  if(!want||!t.value){b.classList.toggle("compact",want);return}
+  // Try the compact size with transitions off, so a long wrapped line is measured at the size it would
+  // really get (after a restart, a tab switch or a resize too). If it would be cut off, keep the full box.
+  b.classList.add("measuring","compact");
+  const over=t.scrollHeight>t.clientHeight+1;if(over)x.grown=true;
+  b.classList.toggle("compact",was);void b.offsetHeight;b.classList.remove("measuring");void b.offsetHeight;
+  b.classList.toggle("compact",!over);
+}
+addEventListener("resize",()=>{syncCompact();if(!pop.hidden)placePop()});
 t.addEventListener("input",()=>{syncMode();updatePop()});
 t.addEventListener("click",updatePop);
 
@@ -744,8 +762,36 @@ function renderPop(){
     if(popKind==="cmd"){const k=document.createElement("b");k.textContent="/"+it.k;const d=document.createElement("span");d.textContent=it.d;li.append(k,d)}
     else{const k=document.createElement("b");k.textContent="[[";const d=document.createElement("span");d.textContent=it;li.append(k,d)}
     li.onmousedown=e=>{e.preventDefault();popSel=i;choose()};pop.append(li)});
-  pop.hidden=false;
+  pop.hidden=false;placePop();
+  const li=pop.children[popSel];if(li){if(li.offsetTop<pop.scrollTop)pop.scrollTop=li.offsetTop;else if(li.offsetTop+li.offsetHeight>pop.scrollTop+pop.clientHeight)pop.scrollTop=li.offsetTop+li.offsetHeight-pop.clientHeight}
 }
+let mirror=null;
+function caretXY(pos){
+  const fr=t.parentElement;
+  if(!mirror){mirror=document.createElement("div");mirror.setAttribute("aria-hidden","true");mirror.style.cssText="position:absolute;visibility:hidden;pointer-events:none;top:0;left:0;white-space:pre-wrap;overflow-wrap:break-word;box-sizing:border-box";fr.append(mirror)}
+  const cs=getComputedStyle(t);
+  for(const k of ["font","letterSpacing","lineHeight","paddingTop","paddingRight","paddingBottom","paddingLeft","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","tabSize"])mirror.style[k]=cs[k];
+  mirror.style.borderStyle="solid";mirror.style.borderColor="transparent";
+  mirror.style.width=(t.clientWidth+(parseFloat(cs.borderLeftWidth)||0)+(parseFloat(cs.borderRightWidth)||0))+"px";
+  mirror.textContent=t.value.slice(0,pos);
+  const sp=document.createElement("span");sp.textContent="\u200b";mirror.append(sp);
+  const r={x:sp.offsetLeft-t.scrollLeft+t.offsetLeft,y:sp.offsetTop-t.scrollTop+t.offsetTop,lh:parseFloat(cs.lineHeight)||24};
+  mirror.textContent="";return r;
+}
+function placePop(){
+  if(pop.hidden)return;
+  const fr=t.parentElement,fb=fr.getBoundingClientRect(),mb=document.querySelector("main").getBoundingClientRect();
+  const {x,y,lh}=caretXY(popKind==="link"?popFrom-2:popFrom);
+  pop.style.maxHeight="";const nat=pop.offsetHeight;
+  const left=Math.max(8,Math.min(x,fr.clientWidth-pop.offsetWidth-8));
+  const below=mb.bottom-8-(fb.top+y+lh+4),above=(fb.top+y-4)-(mb.top+8);
+  let top,mh;
+  if(nat<=below||below>=above){mh=Math.max(0,below);top=y+lh+4}
+  else{mh=Math.max(0,above);top=y-4-Math.min(nat,mh)}
+  pop.style.left=left+"px";pop.style.top=top+"px";pop.style.maxHeight=mh+"px";
+}
+t.addEventListener("scroll",placePop);
+t.parentElement.addEventListener("transitionend",e=>{if(e.target===t.parentElement)placePop()});
 function choose(){
   const it=popItems[popSel];const kind=popKind;closePop();if(!it)return;
   if(kind==="cmd")runCmd(it,popFrom);
@@ -1177,7 +1223,7 @@ function renderMd(src){
   return out.join("")||'<p class="empty">Nothing to preview yet.</p>';
 }
 function togglePreview(on=$("preview").hidden){
-  $("preview").hidden=!on;$("prevBtn").setAttribute("aria-pressed",String(on));
+  $("preview").hidden=!on;$("prevBtn").setAttribute("aria-pressed",String(on));syncCompact();
   if(on){$("preview").innerHTML=renderMd(t.value);$("preview").focus()}else t.focus();
 }
 $("prevBtn").onclick=()=>togglePreview();
@@ -1193,7 +1239,7 @@ async function toggleMini(){
   if(!desktop?.window){say("Mini mode works in the installed app.","err");return}
   const want=!cfg.mini;
   if(want){const st=await desktop.permissions.request(["overlay"]).catch(()=>({}));if(st.overlay!=="granted"){say("Mini mode needs the floating window permission. Allow it in Permissions.","err");return}}
-  stash();persistTabs();cfg.mini=want;save_cfg();
+  stash();persistTabs();cfg.mini=want;save_cfg();syncCompact();
   if(!want)await desktop.window.setVisibleOnAllWorkspaces(false).catch(()=>{});
   // Changing window options reloads the page; drafts are already kept.
   desktop.window.setOptions(want?MINI_OPTS:fullOpts()).catch(e=>{cfg.mini=!want;save_cfg();say(`Couldn't switch: ${e.message}`,"err")});
@@ -1455,7 +1501,7 @@ async function compactAgent(){
 }
 function saveAgent(){try{localStorage.setItem("agent",JSON.stringify(agentTurns.slice(-30).map(t=>({...t,events:(t.events||[]).map(e=>({...e,resolve:undefined,undo:undefined,state:e.state==="pending"?"skipped":e.state}))}))))}catch{}}
 function setMode(m){
-  document.body.classList.toggle("agent",m==="agent");document.body.classList.toggle("graph",m==="graph");document.body.classList.toggle("stats",m==="stats");
+  document.body.classList.toggle("agent",m==="agent");document.body.classList.toggle("graph",m==="graph");document.body.classList.toggle("stats",m==="stats");syncCompact();
   if(m==="stats")startStats();else $("sTip").hidden=true;
   if(m==="graph")startGraph();else stopGraph();for(const b of $("modeSw").querySelectorAll("button"))b.setAttribute("aria-selected",String(b.dataset.m===m));placeUline();
   if(m==="agent"){renderAgent();$("aIn").focus()}else if(m!=="graph"&&m!=="stats")t.focus();
