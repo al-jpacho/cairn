@@ -49,7 +49,7 @@ textarea::placeholder{color:var(--mute)}
 .hints{white-space:nowrap;flex:none}
 @media(max-width:560px){.hints{display:none}}
 #saveBtn{flex:none;min-height:30px;padding:4px 16px}
-kbd{font:inherit;font-size:11px;border:1px solid var(--line);padding:0 4px;color:var(--ink)}
+kbd{font:inherit;font-size:11px;border:1px solid var(--edge);padding:0 4px;color:var(--ink)}
 #status{color:var(--ink)}#status.err{color:var(--acc)}
 #status.ok::before{content:"✦ ";color:var(--acc)}
 button{font:inherit;font-size:12px;color:var(--ink);background:transparent;border:1px solid var(--edge);border-radius:0;padding:4px 10px;cursor:pointer;min-height:28px;display:inline-flex;align-items:center;gap:6px}
@@ -322,9 +322,10 @@ body.stats .statsv{display:flex}body.stats main,body.stats .tabs-strip,body.stat
 .acard.skipped,.acard.undone{border-color:var(--line)}.acard.failed{border-style:dashed}
 .actitle{font-weight:700}.acprev{margin:6px 0;white-space:pre-wrap;font-size:11px;max-height:140px;overflow:auto;background:var(--bg);border:1px solid var(--line);padding:6px}
 .acrow{display:flex;gap:8px;align-items:center}.acrow button{min-height:24px;padding:1px 10px}.acstate{font-size:11px;color:var(--acc)}
+.acerr{margin-top:4px;font-size:11px;color:var(--acc);overflow-wrap:anywhere}
 .acpath{margin-top:4px;font-size:11px;color:var(--mute);overflow-wrap:anywhere}
 .acdiff{margin:6px 0;font-size:11px;max-height:180px;overflow:auto;background:var(--bg);border:1px solid var(--line);padding:4px 0}
-.dl{display:flex;gap:6px;padding:1px 8px 1px 6px;border-left:2px solid transparent;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--mute)}.dl .dm{flex:none;width:1ch}
+.dl{position:relative;display:flex;gap:6px;padding:1px 8px 1px 6px;border-left:2px solid transparent;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--mute)}.dl .dm{flex:none;width:1ch}
 .dl.add{border-left-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--ink)}.dl.add .dm{color:var(--acc);font-weight:700}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .dl.del{border-left-color:var(--mute);text-decoration:line-through;text-decoration-color:var(--mute)}
@@ -362,7 +363,7 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
 <div class="mgrip" aria-hidden="true"></div>
 <div class="drag">
   <div class="left"><button id="helpBtn" class="icon" title="Help: shortcuts and conventions  ⌘/" aria-label="Help: shortcuts and conventions">?</button><button id="miniBtn" class="icon" title="Mini mode, always on top  ⌘⇧M" aria-label="Mini mode, always on top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14"/><rect x="12" y="12" width="7" height="5" fill="currentColor"/></svg></button><button id="pinBtn" class="icon" title="Keep on top of other windows  ⌘⇧P" aria-label="Keep on top" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 3h8l-1.5 7 4 4h-13l4-4Z"/><path d="M12 14v7"/></svg></button></div>
-  <div class="mark"><span class="brand"><span id="brandLogo"></span><span class="t">CAIRN</span></span><span class="modesw" id="modeSw" role="tablist" aria-label="Modes"><button type="button" data-m="capture" role="tab" aria-selected="true" title="Capture to inbox"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 2h6l1-2h5"/></svg><span class="ml">Capture</span></button><button type="button" data-m="agent" role="tab" aria-selected="false" title="Agent chat  ⌘J"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8"/></svg><span class="ml">Agent</span></button><button type="button" data-m="graph" role="tab" aria-selected="false" title="Knowledge graph  ⌘G"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="7" r="2.3"/><circle cx="18" cy="6" r="2.3"/><circle cx="12" cy="18" r="2.3"/><path d="M8 8.3l3 7.5M16 8.2l-3 7.6M8.3 6.8h7.4"/></svg><span class="ml">Graph</span></button><button type="button" data-m="stats" role="tab" aria-selected="false" title="Stats  ⌘⇧S"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-8M11 20V5M17 20v-5M2 20h20"/></svg><span class="ml">Stats</span></button><i class="uline" aria-hidden="true"></i></span></div>
+  <div class="mark"><span class="brand"><span id="brandLogo"></span><span class="t">CAIRN</span></span><span class="modesw" id="modeSw" role="tablist" aria-label="Modes"><button type="button" data-m="capture" role="tab" aria-selected="true" title="Capture to inbox"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 2h6l1-2h5"/></svg><span class="ml">Capture</span></button><button type="button" data-m="agent" role="tab" aria-selected="false" tabindex="-1" title="Agent chat  ⌘J"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8"/></svg><span class="ml">Agent</span></button><button type="button" data-m="graph" role="tab" aria-selected="false" tabindex="-1" title="Knowledge graph  ⌘G"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="7" r="2.3"/><circle cx="18" cy="6" r="2.3"/><circle cx="12" cy="18" r="2.3"/><path d="M8 8.3l3 7.5M16 8.2l-3 7.6M8.3 6.8h7.4"/></svg><span class="ml">Graph</span></button><button type="button" data-m="stats" role="tab" aria-selected="false" tabindex="-1" title="Stats  ⌘⇧S"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-8M11 20V5M17 20v-5M2 20h20"/></svg><span class="ml">Stats</span></button><i class="uline" aria-hidden="true"></i></span></div>
   <div class="right"><button id="streakChip" type="button" class="streak pending" aria-label="Open your cairn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><ellipse cx="12" cy="19.2" rx="8" ry="2.6"/><ellipse cx="12.4" cy="13.9" rx="5.8" ry="2.2"/><ellipse cx="11.7" cy="9.2" rx="3.8" ry="1.8"/><path d="M12 2.6v3.8M10.1 4.5h3.8"/></svg><b id="streakN">0</b></button><i class="vsep" aria-hidden="true"></i><button id="searchBtn" class="icon" title="Search vault  ⌘K" aria-label="Search vault"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button><button id="browseBtn" class="icon" title="Inbox hub  ⌘E" aria-label="Inbox hub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1.5 2.5h5L16 13h5"/></svg><sup class="mc" id="mcInbox" hidden aria-hidden="true"></sup></button><button id="openObs" hidden>Open INBOX</button>
   <button id="themeBtn" class="icon" title="Switch between light and dark" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/></svg></button>
   <button id="settingsBtn" class="icon" title="Settings  ⌘," aria-label="Settings"><svg viewBox="0 0 24 24"><use href="#gear"/></svg></button></div>
@@ -419,7 +420,7 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
   <div class="hhead"><strong>Shortcuts and conventions <small class="ver">version 5 Dec 06:13</small></strong><button id="helpClose" type="button" class="icon" aria-label="Close">×</button></div>
   <div id="helpGrid" class="hgrid"></div></div></div>
 <div id="browse" hidden><div class="bpanel" role="dialog" aria-label="Inbox hub">
-  <div class="ptabs" id="ptabs" role="tablist"><button type="button" data-v="waiting" title="⌥1">Waiting</button><button type="button" data-v="needs" title="⌥2">Needs you</button><span class="pgrp" aria-hidden="true">History</span><button type="button" class="sec" data-v="run" title="⌥3">Last run</button><button type="button" class="sec" data-v="rw" title="⌥4">Read and Watch</button><button type="button" class="sec" data-v="audit" title="⌥5">Audit</button><button type="button" class="sec" data-v="week" title="⌥6">This week</button></div>
+  <div class="ptabs" id="ptabs" role="tablist" aria-label="Inbox"><button type="button" role="tab" data-v="waiting" title="⌥1">Waiting</button><button type="button" role="tab" data-v="needs" title="⌥2">Needs you</button><span class="pgrp" aria-hidden="true">History</span><button type="button" role="tab" class="sec" data-v="run" title="⌥3" aria-describedby="pgrpD">Last run</button><button type="button" role="tab" class="sec" data-v="rw" title="⌥4" aria-describedby="pgrpD">Read and Watch</button><button type="button" role="tab" class="sec" data-v="audit" title="⌥5" aria-describedby="pgrpD">Audit</button><button type="button" role="tab" class="sec" data-v="week" title="⌥6" aria-describedby="pgrpD">This week</button><span id="pgrpD" hidden>History</span></div>
   <div id="pane" class="pane" hidden></div>
   <input id="brwQ" placeholder="Search waiting items…" spellcheck="false" aria-label="Search inbox items">
   <ul id="brwList" role="listbox"></ul><p id="brwEmpty" hidden></p>
@@ -672,7 +673,7 @@ $("saveBtn").onclick=()=>{save();t.focus()};
 // ---------- note mode: Enter adds a line once the text is a note ----------
 function syncMode(){const ed=!!tabs[cur]?.src,n=ed?tabs[cur].src.kind==="file":asNote(t.value.trim());
   const m=tabs[cur]?.mode||"";$("kind").hidden=ed;$("editLbl").hidden=!ed;if(ed)$("editLbl").textContent=tabs[cur].src.path.includes("/wiki/")?"✎ Editing vault note":"✎ Editing inbox item";
-  for(const b of $("kind").querySelectorAll("button")){const on=(b.dataset.k==="note")===n;b.setAttribute("aria-pressed",String(on))}$("kind").querySelector(".slbl").textContent=m?"Save as":"Save as · auto";
+  for(const b of $("kind").querySelectorAll("button")){const on=(b.dataset.k==="note")===n;b.setAttribute("aria-pressed",String(on))}$("kind").querySelector(".slbl").textContent=m?"Save as":"Save as · auto";$("kind").setAttribute("aria-label",m?"Save as":"Save as, auto");
   $("kind").title=m?`Saving as a ${m}. Click again for automatic.`:"Automatic: one line goes to INBOX.md, longer text becomes a note in inbox/. Click to choose.";document.body.classList.toggle("note",n);
   $("hintSave").textContent="⌘↵";$("hintSaveL").textContent=ed?" save changes":n?" save note":" save";$("saveBtn").textContent=ed?"Save changes":"Save";syncCompact(ed,n)}
 // Compact capture: an empty or one-to-two line line-capture starts as a small centred box.
@@ -1499,11 +1500,11 @@ async function compactAgent(){
   try{const r=await sampler([{role:"user",content:`Compress this chat between the user and their second-brain agent into at most 150 words of plain bullets. Keep decisions, note titles in [[ ]], what was changed or skipped, and anything still open. Drop chit-chat.\n\n${agentSum.text?`Earlier summary:\n${agentSum.text}\n\n`:""}${convo}`}],{cache:false});
     if(r?.text){agentSum={upto,text:r.text.trim()};try{localStorage.setItem("agentSum",JSON.stringify(agentSum))}catch{}}}catch{}
 }
-function saveAgent(){try{localStorage.setItem("agent",JSON.stringify(agentTurns.slice(-30).map(t=>({...t,events:(t.events||[]).map(e=>({...e,resolve:undefined,undo:undefined,state:e.state==="pending"?"skipped":e.state}))}))))}catch{}}
+function saveAgent(){try{localStorage.setItem("agent",JSON.stringify(agentTurns.slice(-30).map(t=>({...t,events:(t.events||[]).map(e=>({...e,resolve:undefined,undo:undefined,undoErr:undefined,state:e.state==="pending"?"skipped":e.state}))}))))}catch{}}
 function setMode(m){
   document.body.classList.toggle("agent",m==="agent");document.body.classList.toggle("graph",m==="graph");document.body.classList.toggle("stats",m==="stats");syncCompact();
   if(m==="stats")startStats();else $("sTip").hidden=true;
-  if(m==="graph")startGraph();else stopGraph();for(const b of $("modeSw").querySelectorAll("button"))b.setAttribute("aria-selected",String(b.dataset.m===m));placeUline();
+  if(m==="graph")startGraph();else stopGraph();for(const b of $("modeSw").querySelectorAll("button")){b.setAttribute("aria-selected",String(b.dataset.m===m));b.tabIndex=b.dataset.m===m?0:-1}placeUline();
   if(m==="agent"){renderAgent();$("aIn").focus()}else if(m!=="graph"&&m!=="stats")t.focus();
 }
 // When the window is too narrow for the side buttons to sit beside the nav, the nav drops its labels (icons keep their tooltips).
@@ -1521,7 +1522,11 @@ const notePath=title=>{const d=vIndex?.find(x=>x.title.toLowerCase()===String(ti
 const safeTitle=s=>String(s||"").replace(/[\\/:*?"<>|#^[\]]/g," ").replace(/\s+/g," ").trim().slice(0,120);
 const today=()=>stamp(new Date()).slice(0,10);
 function renderAgent(){
-  const log=$("aLog");log.textContent="";
+  const log=$("aLog"),fa=document.activeElement,fin=fa!==log&&log.contains(fa);
+  // The log is rebuilt on every change, which drops keyboard focus. Note what had it so the same card (or link) gets it back below;
+  // Approve and Undo replace themselves, so focus then lands on the card's new state row or Undo button.
+  const fcard=fin?fa.closest(".acard,.acall"):null,fev=fcard?.__ev,fbtn=fin&&fa.closest(".acrow")?fa.textContent:"",fdiff=fin&&fa.classList.contains("acdiff"),fwl=fin?[...log.querySelectorAll(".wl")].indexOf(fa):-1;
+  log.textContent="";
   if(!sampler){log.append(el("p","empty","The agent needs Claude, which isn't available in this window. Capture, search and the inbox panel still work."));$("aSend").disabled=true;return}
   if(!agentTurns.length){const w=el("div","awel");w.append(el("strong","","Agent"),el("p","","Ask about your vault or have it do things: file a note, add to your Kafka note, answer Needs you items, log to a hub, add a Todoist task. Every change waits for your Approve, and you can undo note changes."));
     const ex=["What's waiting in my inbox and where would you file it?","Add a Todoist task to renew my AWS cert next Friday","What have I decided about Project X pricing?"];
@@ -1533,42 +1538,60 @@ function renderAgent(){
     const lastCard=(turn.events||[]).filter(e=>e.type==="card").at(-1);
     for(const ev of turn.events||[]){
       if(ev.type==="tool"){log.append(el("div","atool",ev.label));continue}
-      const c=el("div",`acard ${ev.state}`);c.append(el("div","actitle",ev.title));
+      const c=el("div",`acard ${ev.state}`);c.__ev=ev;c.append(el("div","actitle",ev.title));
       if(ev.ctx){const x=ev.ctx,sec=x.section?x.section.replace(/^#+\s*/,""):"";const isNew=!x.del.length&&!x.before.length&&!x.after.length;
         c.append(el("div","acpath",x.path+(sec?` › ${sec}`:isNew?" · new file":!x.after.length?" · end of note":"")));
         const d=el("div","acdiff");d.setAttribute("role","group");d.tabIndex=0;d.setAttribute("aria-label","Change preview");
         const line=(k,m,t)=>{const r=el("div",`dl ${k}`);const mk=el("span","dm",m);mk.setAttribute("aria-hidden","true");if(k==="add"||k==="del")r.append(el("span","vh",k==="add"?"Added: ":"Removed: "));r.append(mk,document.createTextNode(t));d.append(r)};
-        x.before.forEach(t=>line("ctx"," ",t));x.del.forEach(t=>line("del","−",t));const CAP=8,capped=isNew&&x.add.length>CAP+1;(capped?x.add.slice(0,CAP):x.add).forEach(t=>line("add","+",t));if(capped)line("ctx"," ",`… ${x.add.length-CAP} more lines`);x.after.forEach(t=>line("ctx"," ",t));
+        const body=x.ops||[...x.del.map(t=>["del",t]),...x.add.map(t=>["add",t])],CAP=8,capped=isNew&&body.length>CAP+1;
+        x.before.forEach(t=>line("ctx"," ",t));(capped?body.slice(0,CAP):body).forEach(([k,t])=>line(k==="gap"?"ctx":k,k==="add"?"+":k==="del"?"−":" ",t));if(capped)line("ctx"," ",`… ${body.length-CAP} more lines`);x.after.forEach(t=>line("ctx"," ",t));
         c.append(d)}
       else if(ev.preview){const p=el("pre","acprev");p.textContent=ev.preview;c.append(p)}
       if(ev.reason){const w=el("div","acwhy");w.append(el("b","","Why: "),document.createTextNode(ev.reason));c.append(w)}
       const row=el("div","acrow");
       if(ev.state==="pending"){const ok=el("button","primary","Approve");ok.type="button";ok.onclick=()=>ev.resolve&&ev.resolve(true);const no=el("button","","Skip");no.type="button";no.onclick=()=>ev.resolve&&ev.resolve(false);row.append(ok,no)}
-      else{row.append(el("span","acstate",ev.state==="done"?"✓ Done":ev.state==="running"?"Working…":ev.state==="undone"?"Undone":ev.state==="failed"?`Failed: ${ev.err||""}`:"Skipped"));
-        if(ev.state==="done"&&ev.undo){const u=el("button","","Undo");u.type="button";u.onclick=async()=>{try{await ev.undo();ev.state="undone";ev.undo=null;vIndex=null;refreshVault();renderAgent();saveAgent()}catch(e){say(e.message,"err")}};row.append(u)}}
-      c.append(row);log.append(c);
+      else{const st=el("span","acstate",ev.state==="done"?"✓ Done":ev.state==="running"?"Working…":ev.state==="undone"?"Undone":ev.state==="failed"?`Failed: ${ev.err||""}`:"Skipped");st.tabIndex=-1;row.append(st);
+        if(ev.state==="done"&&ev.undo){const u=el("button","","Undo");u.type="button";u.onclick=async()=>{try{await ev.undo();ev.state="undone";ev.undo=null;ev.undoErr="";vIndex=null;refreshVault();renderAgent();saveAgent()}catch(e){ev.undoErr=e.message;renderAgent()}};row.append(u)}}
+      c.append(row);
+      if(ev.undoErr&&ev.state==="done"){const er=el("div","acerr",ev.undoErr);er.id=`acerr${log.querySelectorAll(".acard").length}`;row.querySelector("button")?.setAttribute("aria-describedby",er.id);c.append(er)}
+      log.append(c);
       if(ev===lastCard&&pend.length>=2){const ar=el("div","acall");const b=el("button","primary",`Approve all (${pend.length})`);b.type="button";
         const grp=new Map();for(const e of pend)grp.set(e.title,(grp.get(e.title)||0)+1);
         let summary=[...grp].map(([t,n])=>t.replace(/\[\[|\]\]/g,"")+(n>1?` ×${n}`:"")).join(" · ");
         const nt=grp.get("Add Todoist task")||0;if(nt)summary+=` (${nt} can't be undone)`;
-        b.setAttribute("aria-label",`Approve all ${pend.length}: ${summary}`);b.title=`Approve all ${pend.length}: ${summary}`;b.onclick=()=>{for(const e of pend)e.resolve&&e.resolve(true)};ar.append(el("span","acsum",summary),b);log.append(ar)}}
+        b.setAttribute("aria-label",`Approve all ${pend.length}: ${summary}`);b.title=`Approve all ${pend.length}: ${summary}`;b.onclick=()=>{for(const e of pend)e.resolve&&e.resolve(true)};ar.__ev=pend[0];ar.append(el("span","acsum",summary),b);log.append(ar)}}
     if(turn.text||agentBusy&&turn===agentTurns.at(-1)){const d=el("div","aa md2");d.innerHTML=renderMd(turn.text||"Thinking…");for(const w of d.querySelectorAll(".wl")){w.tabIndex=0;w.title="Open in Obsidian";w.onclick=()=>openNote(w.textContent)}log.append(d)}
   });
   $("aSend").disabled=agentBusy;$("aSend").textContent=agentBusy?"Working…":"Send";$("aStop").hidden=!agentBusy;
   log.scrollTop=log.scrollHeight;
+  if(fin){const c=fev&&[...log.querySelectorAll(".acard")].find(c=>c.__ev===fev),bs=c?[...c.querySelectorAll(".acrow button")]:[];
+    const to=c?(fdiff&&c.querySelector(".acdiff"))||bs.find(b=>b.textContent===fbtn)||bs.find(b=>b.textContent==="Undo")||c.querySelector(".acstate")||bs[0]:log.querySelectorAll(".wl")[fwl];
+    (to||$("aIn")).focus({preventScroll:true})}
 }
 // Ask the user before any change; resolves true on Approve.
+// ops lists the changed span line by line: lines both versions share (found with a line-level LCS) stay as context, so moving an item past a heading shows the heading once, unchanged.
 function diffCtx(prev,next,n=3){
   const a=prev===""?[]:String(prev).split("\n"),b=String(next).split("\n");
   let p=0;while(p<a.length&&p<b.length&&a[p]===b[p])p++;
   let q=0;while(q<a.length-p&&q<b.length-p&&a[a.length-1-q]===b[b.length-1-q])q++;
   const blank=l=>!l.trim();
-  const trim=x=>{x=x.slice();while(x.length&&blank(x[0]))x.shift();while(x.length&&blank(x.at(-1)))x.pop();return x};
-  const del=trim(a.slice(p,a.length-q)),add=trim(b.slice(p,b.length-q));
+  const A=a.slice(p,a.length-q),B=b.slice(p,b.length-q);let ops=[];
+  if(A.length*B.length<=250000){const L=Array.from({length:A.length+1},()=>new Uint16Array(B.length+1));
+    for(let i=A.length-1;i>=0;i--)for(let j=B.length-1;j>=0;j--)L[i][j]=A[i]===B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+    let i=0,j=0;while(i<A.length||j<B.length){
+      if(i<A.length&&j<B.length&&A[i]===B[j]){ops.push(["ctx",A[i]]);i++;j++}
+      else if(i<A.length&&(j>=B.length||L[i+1][j]>=L[i][j+1]))ops.push(["del",A[i++]]);
+      else ops.push(["add",B[j++]])}}
+  else ops=[...A.map(t=>["del",t]),...B.map(t=>["add",t])];
+  while(ops.length&&blank(ops[0][1]))ops.shift();while(ops.length&&blank(ops.at(-1)[1]))ops.pop();
+  // A long unchanged stretch inside the span folds to n lines either side.
+  for(let i=0;i<ops.length;){if(ops[i][0]!=="ctx"){i++;continue}let j=i;while(j<ops.length&&ops[j][0]==="ctx")j++;
+    if(j-i>2*n+1){ops.splice(i+n,j-i-2*n,["gap",`… ${j-i-2*n} unchanged lines`]);i+=2*n+1}else i=j}
+  const del=ops.filter(o=>o[0]==="del").map(o=>o[1]),add=ops.filter(o=>o[0]==="add").map(o=>o[1]);
   const before=b.slice(Math.max(0,p-n),p),after=b.slice(b.length-q,b.length-q+n);
   while(before.length&&blank(before[0]))before.shift();while(after.length&&blank(after.at(-1)))after.pop();
   let section="";for(let i=Math.min(p,b.length-1);i>=0;i--)if(/^#{1,6} /.test(b[i])){section=b[i];break}
-  return {section,before,del,add,after};
+  return {section,before,del,add,after,ops};
 }
 function planAppend(prev,text,heading){
   if(heading){const re=new RegExp(`^#{1,6} ${heading.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}\\s*$`,"m"),m=prev.match(re);if(!m)throw new Error(`No heading "${heading}" in that note.`);
