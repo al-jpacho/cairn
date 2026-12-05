@@ -10,8 +10,11 @@ def build(intro=False):
     if not intro:
         t=open(os.path.join(HERE,"test.html")).read().replace("intro:true,","intro:false,");open(os.path.join(HERE,"test.html"),"w").write(t)
 ARGS=["--use-angle=swiftshader","--enable-unsafe-swiftshader","--hide-scrollbars"]
+# fake-vault.js pins the clock to 1 Dec 2026 23:30 local; fix the zone and locale too so
+# day boundaries and date formats match on every machine.
+PAGE=dict(timezone_id="Europe/London",locale="en-US")
 async def fresh(b,w=960,h=640,scheme="dark"):
-    pg=await b.new_page(viewport={"width":w,"height":h},device_scale_factor=2,color_scheme=scheme)
+    pg=await b.new_page(viewport={"width":w,"height":h},device_scale_factor=2,color_scheme=scheme,**PAGE)
     pg.on("pageerror",lambda e:print("ERR",e))
     await pg.goto("file://"+os.path.join(HERE,"test.html")); await pg.wait_for_timeout(2500)
     return pg
