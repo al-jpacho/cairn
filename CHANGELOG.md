@@ -4,6 +4,22 @@ All notable changes to Cairn. The format follows [Keep a Changelog](https://keep
 and versions follow [Semantic Versioning](https://semver.org/). New entries are written by
 release-please from Conventional Commits on `main`; see [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
+## [0.2.2](https://github.com/al-jpacho/cairn/compare/v0.2.1...v0.2.2) (2026-12-05)
+
+
+### Fixed
+
+* **a11y:** fill the selected Save-as option and use tab roles on the mode switcher ([7630063](https://github.com/al-jpacho/cairn/commit/7630063ee677678382b90ac84618c53bf11b3234))
+* **a11y:** raise muted text and control border contrast to WCAG AA ([733478d](https://github.com/al-jpacho/cairn/commit/733478d489f511d6d226d40e1becf30d862f9558))
+* **header:** gear icon for Settings, rename the Inbox tab to Capture ([0c7d41e](https://github.com/al-jpacho/cairn/commit/0c7d41e21f2995817a3aa4ff82647825f7e612ca))
+* **stats:** count inbox waiting the same way as the header and label hubs apart from notes ([23d38e7](https://github.com/al-jpacho/cairn/commit/23d38e70ff37816c307c71cb21b8ddf3fe4bb9a7))
+
+
+### Docs
+
+* retake screenshots and GIFs with the pinned clock ([fdf320e](https://github.com/al-jpacho/cairn/commit/fdf320ec0f41906d3337d5d0e994c49ced6f6ac8))
+* retake screenshots for the contrast, toggle and header fixes ([672c390](https://github.com/al-jpacho/cairn/commit/672c39092900167f73f3dbbdbd2767d412fb83cc))
+
 ## [0.2.1](https://github.com/al-jpacho/cairn/compare/v0.2.0...v0.2.1) (2026-12-01)
 
 
