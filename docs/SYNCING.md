@@ -27,7 +27,12 @@ python3 tools/screenshots/gif.py     # intro.gif and file-now.gif (needs ffmpeg)
 ```
 
 Chrome runs with SwiftShader so the WebGL logo and the 3D graph render headless. The scripts
-expect Chrome at `/usr/bin/google-chrome`; change `executable_path` if yours is elsewhere.
+expect Chrome at `/usr/bin/google-chrome`; set `CAIRN_CHROME` if yours is elsewhere, for example
+on macOS:
+
+```sh
+CAIRN_CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" python3 tools/screenshots/shoot.py
+```
 
 The demo vault is dated late November 2026, so `fake-vault.js` pins the page clock to
 1 Dec 2026 23:30 and the scripts fix the time zone (`Europe/London`) and locale (`en-US`). The
