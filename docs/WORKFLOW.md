@@ -29,7 +29,8 @@ every commit has to be clean.
 - One logical change per commit, small enough to read on its own. Tidy a branch with
   `git rebase -i origin/main` (reword, squash, fixup) before asking for review.
 - No merge commits on branches: update a branch with `git rebase origin/main`, not
-  `git merge`.
+  `git merge`. On GitHub, use the arrow next to **Update branch** and pick
+  **Update with rebase**: the button's default merges, and the commit check fails on that.
 - Commits are authored as the repo owner. No `Co-Authored-By` or other trailers.
 - Once merged, `main` is never rewritten. If something is wrong, fix it in a new branch
   (`fix: …` or `revert: …`).
@@ -74,6 +75,8 @@ sync commit or PR, so a running copy can be traced to a release.
 
 1. Merge PRs into `main` as usual. release-please opens or updates a
    `chore(main): release X.Y.Z` PR listing what's in it.
+   It rebuilds that PR from `main` on every push (`always-update` in
+   `release-please-config.json`), so the release PR never needs updating by hand.
 2. When you want to ship, merge that PR. The tag, GitHub Release and attached app file are
    created automatically.
 3. **Deploy:** publish the same build as the installed Cairn app, so the app people run
