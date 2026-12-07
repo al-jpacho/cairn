@@ -4,6 +4,18 @@ All notable changes to Cairn. The format follows [Keep a Changelog](https://keep
 and versions follow [Semantic Versioning](https://semver.org/). New entries are written by
 release-please from Conventional Commits on `main`; see [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
+## [0.3.1](https://github.com/al-jpacho/cairn/compare/v0.3.0...v0.3.1) (2026-12-07)
+
+
+### Fixed
+
+* **ui:** address review notes on approval cards, tabs and hints ([cd7a51d](https://github.com/al-jpacho/cairn/commit/cd7a51d98a6cc5387d56527e0fa6d9d3be25999f))
+
+
+### Docs
+
+* retake screenshots and GIFs for the review-note fixes ([efabf62](https://github.com/al-jpacho/cairn/commit/efabf62b0754777ca20836830aebbfaed3922faf))
+
 ## [0.3.0](https://github.com/al-jpacho/cairn/compare/v0.2.2...v0.3.0) (2026-12-05)
 
 
