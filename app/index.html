@@ -202,6 +202,13 @@ body.mini .vchip{height:18px;min-height:18px;padding:0 5px}body.mini #vstat{heig
 .iform button{flex:none}
 .pdone{font-size:12px;color:var(--acc);width:100%}
 .prow.pgone .ptext{color:var(--mute);text-decoration:line-through}
+.rel{display:flex;align-items:center;gap:6px;flex:none;align-self:center;width:100%;max-width:100%;margin-top:-4px;min-width:0;overflow:hidden;font-size:11px;transition:max-width .28s cubic-bezier(.2,.9,.3,1)}.rel[hidden]{display:none}
+@media(min-height:480px){body.compact:not(.mini) .rel{max-width:760px}}
+.rel .rlbl{flex:none;color:var(--mute)}
+.rel .rchip{display:inline-block;flex:0 1 auto;min-width:0;max-width:240px;min-height:20px;height:20px;line-height:18px;padding:0 7px;font-size:11px;border:1px solid var(--line);color:var(--ink);background:transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rel .rchip:hover,.rel .rchip:focus-visible{border-color:var(--acc)}.rel .rplus{color:var(--acc);font-weight:700}
+.rel .rx{flex:none;min-height:20px;height:20px;width:20px;padding:0;border:0;justify-content:center;color:var(--mute)}
+body.mini .rel,.frame:has(.md:not([hidden]))~.rel{display:none}
 .askout{overflow:auto;padding:8px 12px;min-height:140px;display:flex;flex-direction:column;gap:8px}
 .aq{align-self:flex-end;max-width:85%;border:1px solid var(--line);padding:6px 10px;font-size:13px}
 .aa{font-size:13px}.aa .wl{cursor:pointer}
@@ -380,6 +387,7 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
     <button id="mic" class="icon mic" type="button" aria-label="Dictate" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     <ul id="pop" role="listbox" hidden></ul>
     <div class="dropzone">Drop image to attach</div></div>
+  <div class="rel" id="rel" role="group" aria-label="Related notes" hidden></div>
   <div class="bar"><span id="status" hidden></span><span id="vstat">Ready</span><button id="undo" type="button" hidden>Undo</button><span class="chip" id="dateChip" hidden><span id="dateTxt"></span><button type="button" id="dateX" aria-label="Don't add this date">×</button></span><span class="slbl editlbl" id="editLbl" hidden title="This tab edits an item already in your inbox. Open a new tab (⌘T) to write a new note.">✎ Editing inbox item</span><span class="seg2" id="kind" role="group" aria-label="Save as"><span class="slbl">Save as</span><button type="button" data-k="line" aria-pressed="false">Line</button><button type="button" data-k="note" aria-pressed="false">Note</button></span><span class="hints"><kbd id="hintSave">⌘↵</kbd><span id="hintSaveL"> save</span></span><span id="hk" hidden></span><button id="fullBtn" type="button" class="icon" title="Full window  ⌘⇧M" aria-label="Full window"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 9V4h5M20 15v5h-5M15 4h5v5M9 20H4v-5"/></svg></button><button id="saveBtn" type="button" class="primary" title="Save  ⌘↵">Save</button></div>
 </main>
 <section id="agentView" class="agentv" aria-label="Agent">
@@ -672,7 +680,7 @@ $("kind").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
 $("saveBtn").onclick=()=>{save();t.focus()};
 
 // ---------- note mode: Enter adds a line once the text is a note ----------
-function syncMode(){const ed=!!tabs[cur]?.src,n=ed?tabs[cur].src.kind==="file":asNote(t.value.trim());
+function syncMode(){updateRelated();const ed=!!tabs[cur]?.src,n=ed?tabs[cur].src.kind==="file":asNote(t.value.trim());
   const m=tabs[cur]?.mode||"";$("kind").hidden=ed;$("editLbl").hidden=!ed;if(ed)$("editLbl").textContent=tabs[cur].src.path.includes("/wiki/")?"✎ Editing vault note":"✎ Editing inbox item";
   for(const b of $("kind").querySelectorAll("button")){const on=(b.dataset.k==="note")===n;b.setAttribute("aria-pressed",String(on))}$("kind").querySelector(".slbl").textContent=m?"Save as":"Save as · auto";$("kind").setAttribute("aria-label",m?"Save as":"Save as, auto");
   $("kind").title=m?`Saving as a ${m}. Click again for automatic.`:"Automatic: one line goes to INBOX.md, longer text becomes a note in inbox/. Click to choose.";document.body.classList.toggle("note",n);
@@ -741,6 +749,65 @@ async function loadTitles(){
   for(const m of idx.matchAll(/\[\[([^\]|#]+)/g))set.add(m[1].trim());
   for(const d of["wiki/notes","wiki/mocs"]){for(const e of await desktop.fs.readdir(`${vaultDir()}/${d}`).catch(()=>[]))if(e.isFile&&e.name.endsWith(".md"))set.add(e.name.slice(0,-3))}
   titles=[...set].filter(Boolean).sort((a,b)=>a.localeCompare(b));
+}
+
+// ---------- related notes: suggest [[links]] while you write ----------
+// No Claude call and no tokens. A note scores for the share of its title's words you've written, for matching
+// tags, and for rarer words its body shares (a word few notes use counts for more, like the idf in tf-idf).
+var relIdx=null,relAt=-1,relT=0,relHidden=new Set();
+const REL_STOP=new Set("the and for with that this from have has had was were are you your our not but just into about what when then than them they their there here also only some more most very will would could should can may might need want like make made get got out over under after before because which who how why all any each its been being note notes thing things today tomorrow yesterday week list project course topic type status".split(" "));
+function relWords(s){return (String(s).toLowerCase().match(/[a-z0-9][a-z0-9+#'.-]*[a-z0-9+#]/g)||[]).map(w=>w.replace(/'s$/,"")).filter(w=>w.length>=3&&!REL_STOP.has(w)&&!/^[\d.-]+$/.test(w))}
+function reEsc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}
+function relIndex(){
+  if(relIdx&&relAt===vIndexAt)return relIdx;
+  // The Read and Watch List is a queue, not a topic, so it is never suggested.
+  const docs=(vIndex||[]).filter(d=>/^wiki\/(notes|mocs)\//.test(d.rel)&&d.title!=="Read and Watch List").map(d=>({title:d.title,low:d.title.toLowerCase(),tw:new Set(relWords(d.title)),
+    tags:new Set(gTags(d.body).flatMap(x=>relWords(x.replace(/[\/_]/g," ")))),bw:new Set(relWords(d.body.replace(/^---[\s\S]*?\n---/,"")))}));
+  const df=new Map();for(const d of docs)for(const w of d.bw)df.set(w,(df.get(w)||0)+1);
+  relIdx={docs,df,n:docs.length};relAt=vIndexAt;return relIdx;
+}
+function relatedFor(text,self=""){
+  const {docs,df,n}=relIndex(),tw=new Set(relWords(text));if(!n||tw.size<2)return [];
+  const low=text.toLowerCase(),linked=new Set([...text.matchAll(/\[\[([^\]|#]+)/g)].map(m=>m[1].trim().toLowerCase()));
+  const out=[];
+  for(const d of docs){if(d.low===self||linked.has(d.low)||relHidden.has(d.low))continue;
+    let title=0,tag=0,body=0;
+    for(const w of d.tw)if(tw.has(w))title++;
+    for(const w of d.tags)if(tw.has(w)&&!d.tw.has(w))tag++;
+    for(const w of tw){const k=d.bw.has(w)?df.get(w):0;if(k&&k<=Math.max(2,n*.25))body+=Math.log((n+1)/k)}
+    const phrase=d.low.length>=4&&new RegExp(`(^|[^a-z0-9])${reEsc(d.low)}([^a-z0-9]|$)`).test(low);
+    const s=(phrase?8:0)+(d.tw.size?6*title/d.tw.size:0)+2*tag+Math.min(body,8);
+    if(phrase||title||tag?s>=5:body>=7)out.push({title:d.title,s});
+  }
+  return out.sort((a,b)=>b.s-a.s).slice(0,3);
+}
+function updateRelated(){
+  clearTimeout(relT);relT=setTimeout(async()=>{
+    const box=$("rel"),txt=t.value.trim();if(!box)return;if(!txt)relHidden.clear();
+    if(!desktop?.fs||txt.length<15){box.hidden=true;return}
+    await buildIndex().catch(()=>{});if(t.value.trim()!==txt)return;
+    const self=(tabs[cur]?.src?.path||"").split("/").pop().replace(/\.md$/,"").toLowerCase();
+    const hits=relatedFor(txt,self);box.textContent="";if(!hits.length){box.hidden=true;return}
+    box.append(el("span","rlbl","Related"));
+    for(const h of hits){const b=el("button","rchip");b.type="button";b.append(el("span","rplus","+"),document.createTextNode(" "+h.title));b.title=`Link [[${h.title}]] in this note`;
+      b.addEventListener("mousedown",e=>e.preventDefault());b.onclick=()=>addRelated(h.title);box.append(b)}
+    const x=el("button","rx","×");x.type="button";x.title="Hide these suggestions";x.setAttribute("aria-label","Hide these suggestions");x.addEventListener("mousedown",e=>e.preventDefault());
+    x.onclick=()=>{for(const h of hits)relHidden.add(h.title.toLowerCase());box.hidden=true;t.focus()};box.append(x);
+    box.hidden=false;
+  },400);
+}
+// Already written out as plain words? Link it where it stands. Otherwise add the link at the end:
+// inline for a line (a new line would turn it into a note), on a "Related:" line for a note.
+function addRelated(title){
+  const v=t.value,low=v.toLowerCase(),tl=title.toLowerCase();relHidden.add(tl);
+  const re=new RegExp(`(^|[^a-z0-9\\[|])(${reEsc(tl)})(?=[^a-z0-9\\]|]|$)`,"g");let m,at=-1;
+  while((m=re.exec(low))){const i=m.index+m[1].length;if(!/\[\[[^\]]*$/.test(v.slice(0,i))){at=i;break}}
+  if(at>=0){const orig=v.slice(at,at+tl.length);t.setSelectionRange(at,at+tl.length);insert(orig===title?`[[${title}]]`:`[[${title}|${orig}]]`)}
+  else{const trimmed=v.replace(/\s+$/,""),last=trimmed.slice(trimmed.lastIndexOf("\n")+1);
+    if(asNote(trimmed)&&/^Related: /.test(last)){t.setSelectionRange(trimmed.length,trimmed.length);insert(`, [[${title}]]`)}
+    else if(asNote(trimmed)){t.setSelectionRange(trimmed.length,v.length);insert(`\n\nRelated: [[${title}]]`)}
+    else{t.setSelectionRange(trimmed.length,v.length);insert(` [[${title}]]`)}}
+  t.dispatchEvent(new Event("input"));
 }
 
 // ---------- shared popup ----------
