@@ -4,6 +4,25 @@ All notable changes to Cairn. The format follows [Keep a Changelog](https://keep
 and versions follow [Semantic Versioning](https://semver.org/). New entries are written by
 release-please from Conventional Commits on `main`; see [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
+## [0.4.0](https://github.com/al-jpacho/cairn/compare/v0.3.0...v0.4.0) (2026-12-15)
+
+
+### Added
+
+* **editor:** suggest related notes while writing ([6252d0d](https://github.com/al-jpacho/cairn/commit/6252d0dfe94243656281a6d8945748e2d710a209))
+* **inbox:** add Do it and Dismiss to Needs you items ([cde89b1](https://github.com/al-jpacho/cairn/commit/cde89b124b7785d46da7f946f909fb4c896abef4))
+
+
+### Fixed
+
+* **ui:** address review notes on approval cards, tabs and hints ([cd7a51d](https://github.com/al-jpacho/cairn/commit/cd7a51d98a6cc5387d56527e0fa6d9d3be25999f))
+
+
+### Docs
+
+* describe Do it, Dismiss and related notes ([344e395](https://github.com/al-jpacho/cairn/commit/344e3953fb4517a4fb5d49fbb61be2de1156e9d3))
+* retake screenshots and GIFs for the review-note fixes ([efabf62](https://github.com/al-jpacho/cairn/commit/efabf62b0754777ca20836830aebbfaed3922faf))
+
 ## [0.3.0](https://github.com/al-jpacho/cairn/compare/v0.2.2...v0.3.0) (2026-12-05)
 
 
