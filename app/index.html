@@ -201,6 +201,7 @@ body.mini .vchip{height:18px;min-height:18px;padding:0 5px}body.mini #vstat{heig
 .iform input,.iform textarea{flex:1;font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--edge);padding:6px 8px;resize:vertical}
 .iform button{flex:none}
 .pdone{font-size:12px;color:var(--acc);width:100%}
+.prow.pgone .ptext{color:var(--mute);text-decoration:line-through}
 .askout{overflow:auto;padding:8px 12px;min-height:140px;display:flex;flex-direction:column;gap:8px}
 .aq{align-self:flex-end;max-width:85%;border:1px solid var(--line);padding:6px 10px;font-size:13px}
 .aa{font-size:13px}.aa .wl{cursor:pointer}
@@ -1362,7 +1363,7 @@ async function addInboxLine(line){const p=inboxPath();const c=await desktop.fs.r
 function setView(v){
   pview=v;for(const b of $("ptabs").querySelectorAll("button"))b.setAttribute("aria-selected",String(b.dataset.v===v));
   $("brwQ").hidden=v!=="waiting";$("brwList").hidden=v!=="waiting";$("pane").hidden=v==="waiting";if(v!=="waiting")$("brwEmpty").hidden=true;
-  $("bfootTxt").textContent="⌥1–6 or ⌘[ ⌘] switch tabs · "+(v==="waiting"?"↵ open to edit · esc close":v==="needs"?"Your answer goes back into the inbox for the next run":v==="run"?"Wrong place? Say where it belongs and the next run moves it":v==="audit"?"Undo a link or retire a tag; the next run is told not to redo it":v==="week"?"The last 7 days from your log and hubs":"Tick when done to add your notes");
+  $("bfootTxt").textContent="⌥1–6 or ⌘[ ⌘] switch tabs · "+(v==="waiting"?"↵ open to edit · esc close":v==="needs"?"Do it hands it to the agent · Answer goes to the next run · Dismiss takes it off the list":v==="run"?"Wrong place? Say where it belongs and the next run moves it":v==="audit"?"Undo a link or retire a tag; the next run is told not to redo it":v==="week"?"The last 7 days from your log and hubs":"Tick when done to add your notes");
   if(v==="waiting"){$("brwQ").focus();renderBrowser()}else renderPane();
 }
 $("ptabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setView(b.dataset.v)});
@@ -1390,7 +1391,14 @@ async function paneNeeds(p){
   for(const line of items){
     const row=el("div","prow");row.append(el("div","ptext",line.slice(2)));
     const go=el("button","",`Answer`);go.type="button";
-    go.onclick=()=>{go.remove();row.append(inlineForm("Your answer, e.g. for Project X, or add to my Kafka note","Send",async v=>{
+    const doit=el("button","primary","Do it");doit.type="button";doit.title="Hand it to the agent: it works out the steps and asks you to approve each change";doit.onclick=()=>doNeeds(line);
+    const dis=el("button","","Dismiss");dis.type="button";dis.title="Nothing to do: take it off the list. It's logged, and you can undo it.";
+    dis.onclick=async()=>{dis.disabled=true;
+      try{const r=await clearNeeds(line,`- needs you · dismissed: ${oneLine(needsBody(line))}`);refreshVault();
+        for(const b of [doit,go,dis])b.remove();row.classList.add("pgone");
+        const u=el("button","","Undo");u.type="button";u.onclick=async()=>{u.disabled=true;try{await r.undo();refreshVault();renderPane()}catch(e){say(e.message,"err");u.disabled=false}};
+        row.append(u,el("div","pdone","Dismissed. It's in wiki/log.md."))}catch(e){say(e.message,"err");dis.disabled=false}};
+    go.onclick=()=>{go.remove();doit.remove();dis.remove();row.append(inlineForm("Your answer, e.g. for Project X, or add to my Kafka note","Send",async v=>{
       const p=inboxPath(),c=await desktop.fs.readFile(p,"utf8");const at=c.indexOf(line+"\n")>=0?c.indexOf(line+"\n"):c.lastIndexOf(line);
       if(at<0)throw new Error("That item has already been dealt with.");
       const without=c.slice(0,at)+c.slice(at+line.length+(c[at+line.length]==="\n"?1:0));
@@ -1398,7 +1406,7 @@ async function paneNeeds(p){
       await desktop.fs.writeFile(p,placeLine(without,`- ${stamp(new Date())} · desktop · ${body} ↳ answer: ${v.replace(/\s+/g," ")}`),"utf8");
       say("Answer added. The next run will file it.","ok");refreshVault();renderPane();
     }))};
-    row.append(go);p.append(row);
+    row.append(doit,go,dis);p.append(row);
   }
 }
 function parseRuns(log){
@@ -1603,6 +1611,47 @@ function planLog(prev,entry){
   if(m){const at=m.index+m[0].length;return prev.slice(0,at)+"\n\n"+entry+"\n"+prev.slice(at).replace(/^\n+/,"")}
   return prev.replace(/\n*$/,"\n\n")+"## Log\n\n"+entry+"\n";
 }
+// A Needs you item that is done, or needs nothing: take its line out of INBOX.md and record it in wiki/log.md
+// under today's "needs you" section (the log is newest first). Returns an undo that puts both back.
+function oneLine(s){return String(s||"").replace(/\s+/g," ").trim()}
+function needsBody(line){return line.replace(/^- (\d{4}-\d{2}-\d{2} \d{2}:\d{2} · [^·]+ · )?/,"")}
+function planClearNeeds(c,line){const at=c.indexOf(line);if(at<0)throw new Error("That item has already been dealt with.");
+  let end=at+line.length;if(c[end]==="\n")end++;if(c[end]==="\n"&&(at===0||c.slice(at-2,at)==="\n\n"))end++;return c.slice(0,at)+c.slice(end)}
+function planLogNeeds(prev,entry){
+  const head=`## ${today()} · needs you`,first=prev.search(/^## /m);
+  if(first>=0&&prev.startsWith(head+"\n",first)){const at=first+head.length+1;return prev.slice(0,at)+"\n"+entry+"\n"+prev.slice(at).replace(/^\n+/,"")}
+  if(first>=0)return prev.slice(0,first)+head+"\n\n"+entry+"\n\n"+prev.slice(first);
+  return (prev?prev.replace(/\n*$/,"\n\n"):"")+head+"\n\n"+entry+"\n";
+}
+async function clearNeeds(line,entry){
+  const ip=inboxPath(),lp=`${vaultDir()}/wiki/log.md`;
+  const c=await desktop.fs.readFile(ip,"utf8"),next=planClearNeeds(c,line);
+  const lprev=await desktop.fs.readFile(lp,"utf8").catch(()=>""),lnext=planLogNeeds(lprev,entry);
+  await desktop.fs.writeFile(ip,next,"utf8");await desktop.fs.writeFile(lp,lnext,"utf8");
+  return {undo:async()=>{
+    const ci=await desktop.fs.readFile(ip,"utf8");
+    if(ci===next)await desktop.fs.writeFile(ip,c,"utf8");
+    else if(!ci.includes(line)){const m=ci.match(NEEDS_RE);
+      if(m){const at=m.index+m[0].length,rest=ci.slice(at).replace(/^\n+/,"");await desktop.fs.writeFile(ip,ci.slice(0,at)+"\n\n"+line+"\n"+(rest?"\n"+rest:""),"utf8")}
+      else await desktop.fs.writeFile(ip,ci.replace(/\n*$/,"\n\n")+"## Needs you\n\n"+line+"\n","utf8")}
+    await undoChange(lp,lprev,lnext).catch(()=>{})}};
+}
+// Do it: hand one Needs you item to the agent. The chat shows the short request; the instructions ride along unseen.
+function doNeeds(line){
+  if(!sampler){say("Do it needs Claude, which isn't available in this window.","err");return}
+  if(agentBusy){say("The agent is busy. Try again when it has finished.","err");return}
+  closeBrowser();setMode("agent");
+  runAgent(`Do this Needs you item: ${needsBody(line)}`,`Carry it out with your tools, reading any note it mentions first. If it needs something you have no tool for (a calendar, email, anything outside the vault${todoistOk?" and Todoist":""}), change nothing, leave it on the list, and tell the user in a sentence or two what they need to do themselves. Once it is fully dealt with, or if it is information only with nothing to do, call resolve_needs_you with a one-line outcome so it leaves the list.`);
+}
+// Undo one change to a file and keep later edits: if the file is as this change left it, put it back;
+// otherwise take out only what this change inserted.
+async function undoChange(p,prev,next){const c=await desktop.fs.readFile(p,"utf8");
+    if(c===next)return desktop.fs.writeFile(p,prev,"utf8");
+    let a=0;const m=Math.min(prev.length,next.length);while(a<m&&prev[a]===next[a])a++;
+    let b=0;while(b<m-a&&prev[prev.length-1-b]===next[next.length-1-b])b++;
+    const ins=next.slice(a,next.length-b),old=prev.slice(a,prev.length-b);
+    if(!ins||c.split(ins).length!==2)throw new Error("This note changed since. Undo the later change first, or edit the note by hand.");
+    return desktop.fs.writeFile(p,c.replace(ins,()=>old),"utf8")}
 function planNeeds(c,line,newLine){const at=c.indexOf(line);if(at<0)throw new Error("That item has already been dealt with.");return placeLine(c.slice(0,at)+c.slice(at+line.length+(c[at+line.length]==="\n"?1:0)),newLine)}
 let writeQ=Promise.resolve();
 const cleanReason=r=>String(r||"").replace(/\s+/g," ").trim().slice(0,200);
@@ -1614,13 +1663,7 @@ function agentTools(turn){
   // Reads happen before the card so it can show where the change lands; if a read fails the card falls back to the plain preview.
   const rd=p=>desktop.fs.readFile(p,"utf8").catch(()=>null);
   // Undo only this card's own change, so cards that wrote to the same note later keep theirs.
-  const undoOf=(p,prev,next)=>async()=>{const c=await desktop.fs.readFile(p,"utf8");
-    if(c===next)return desktop.fs.writeFile(p,prev,"utf8");
-    let a=0;const m=Math.min(prev.length,next.length);while(a<m&&prev[a]===next[a])a++;
-    let b=0;while(b<m-a&&prev[prev.length-1-b]===next[next.length-1-b])b++;
-    const ins=next.slice(a,next.length-b),old=prev.slice(a,prev.length-b);
-    if(!ins||c.split(ins).length!==2)throw new Error("This note changed since. Undo the later change first, or edit the note by hand.");
-    return desktop.fs.writeFile(p,c.replace(ins,()=>old),"utf8")};
+  const undoOf=(p,prev,next)=>()=>undoChange(p,prev,next);
   const mkCtx=(p,prev,next)=>{if(prev==null||next==null)return undefined;try{return {path:p.replace(vaultDir()+"/",""),...diffCtx(prev,next)}}catch{return undefined}};
   const REASON={reason:{type:"string",description:"One short sentence on why you are making this change. Shown to the user on the approval card."}};
   const tools=[
@@ -1646,6 +1689,10 @@ function agentTools(turn){
         const p=inboxPath(),body=line.replace(/^- (\d{4}-\d{2}-\d{2} \d{2}:\d{2} · [^·]+ · )?/,""),newLine=`- ${stamp(new Date())} · agent · ${body} ↳ answer: ${String(answer).replace(/\s+/g," ")}`;
         const cur=await rd(p);let ctx;if(cur!=null){try{ctx=mkCtx(p,cur,planNeeds(cur,line,newLine))}catch{}}
         return act("Answer a Needs you item",`${line.slice(2)}\n↳ ${answer}`,async ev=>{const c=await desktop.fs.readFile(p,"utf8");const next=planNeeds(c,line,newLine);await desktop.fs.writeFile(p,next,"utf8");ev.undo=undoOf(p,c,next)},ctx,reason)()}},
+    {name:"resolve_needs_you",description:"Take an item off Needs you once it has been dealt with, or if it is information only, and record the outcome in wiki/log.md. 'item' is the item's text (or enough of it to match one item); 'outcome' is one line on what was done. Give a one-line 'reason'.",inputSchema:{type:"object",properties:{item:{type:"string"},outcome:{type:"string"},...REASON},required:["item","outcome"]},
+      execute:async({item,outcome,reason})=>{const items=await needsItems();const line=items.find(l=>l.includes(String(item).trim()));if(!line)throw new Error("No Needs you item matches that text.");
+        const p=inboxPath(),cur=await rd(p);let ctx;if(cur!=null){try{ctx=mkCtx(p,cur,planClearNeeds(cur,line))}catch{}}
+        return act("Clear a Needs you item",`${needsBody(line)}\n↳ ${outcome}`,async ev=>{const r=await clearNeeds(line,`- needs you · done: ${oneLine(needsBody(line))} ↳ ${oneLine(outcome)}`);ev.undo=r.undo},ctx,reason)()}},
     {name:"append_to_note",description:"Append text to the end of an existing note, or under a heading in it if 'heading' is given. Give a one-line 'reason'.",inputSchema:{type:"object",properties:{title:{type:"string"},text:{type:"string"},heading:{type:"string"},...REASON},required:["title","text"]},
       execute:async({title,text,heading,reason})=>{await buildIndex();const p=notePath(title);if(!p)throw new Error("No note with that title. Use search_notes.");
         const cur=await rd(p);const ctx=cur==null?undefined:mkCtx(p,cur,planAppend(cur,text,heading));
@@ -1673,13 +1720,13 @@ function agentTools(turn){
       await mcpNs.callTool("Todoist","add-tasks",{tasks:[task]});return {done:true,note:"Todoist tasks can't be undone from here."}},undefined,reason)()});
   return tools;
 }
-async function runAgent(q){
+async function runAgent(q,extra){
   if(!sampler||agentBusy||!desktop?.fs)return;agentBusy=true;await buildIndex().catch(()=>{});
-  agentTurns.push({role:"user",text:q});const turn={role:"assistant",text:"",events:[]};agentTurns.push(turn);renderAgent();
+  agentTurns.push(extra?{role:"user",text:q,extra}:{role:"user",text:q});const turn={role:"assistant",text:"",events:[]};agentTurns.push(turn);renderAgent();
   const sys=`You are the user's second-brain agent inside their Obsidian capture app. Vault conventions: hubs are wiki/mocs/<Hub>.md with a "## Log" (newest first); knowledge notes live in wiki/notes; INBOX.md is filed daily at 8:30am. Read before you write: search and read the relevant notes first. Prefer adding to an existing note over creating one. Every write tool asks the user to approve; if one comes back skipped, accept it and move on. Pass a short 'reason' with every write so the user sees why. Keep replies short. Cite notes as [[Exact Title]]. Today is ${today()}.`;
   await compactAgent();
   const recent=agentTurns.slice(agentSum.upto,-1).slice(-KEEP_TURNS);
-  const hist=recent.map(x=>({role:x.role,content:x.text||(x.role==="assistant"?"(acted with tools)":"")})).filter(x=>x.content);
+  const hist=recent.map(x=>({role:x.role,content:x.text?(x.extra?`${x.text}\n\n${x.extra}`:x.text):(x.role==="assistant"?"(acted with tools)":"")})).filter(x=>x.content);
   hist[0]={role:"user",content:sys+(agentSum.text?`\n\nSummary of the earlier conversation:\n${agentSum.text}`:"")+"\n\n"+hist[0].content};
   agentAbort=new AbortController();
   try{const r=await sampler(hist,{tools:agentTools(turn),cache:false,signal:agentAbort.signal,onText:({text})=>{turn.text=text;renderAgent()}});turn.text=r.text||turn.text||"Done."}
@@ -2642,7 +2689,7 @@ async function paneWeek(p){
   const since=new Date();since.setDate(since.getDate()-7);const from=`${since.getFullYear()}-${pad(since.getMonth()+1)}-${pad(since.getDate())}`;
   const log=await desktop.fs.readFile(`${vaultDir()}/wiki/log.md`,"utf8").catch(()=>"");const secs=logSections(log).filter(s=>s.date>=from);
   await buildIndex().catch(()=>{});
-  const filed=[],links=[];for(const s of secs)for(const l of s.lines){if(/^- link:/.test(l))links.push(l.slice(8));else if(l.includes(" → "))filed.push({raw:l.slice(2,l.lastIndexOf(" → ")),dest:l.slice(l.lastIndexOf(" → ")+3)})}
+  const filed=[],links=[];for(const s of secs)for(const l of s.lines){if(/^- link:/.test(l))links.push(l.slice(8));else if(l.includes(" → ")&&!/^- needs you · /.test(l))filed.push({raw:l.slice(2,l.lastIndexOf(" → ")),dest:l.slice(l.lastIndexOf(" → ")+3)})}
   const hubLogs=[];for(const e of await desktop.fs.readdir(`${vaultDir()}/wiki/mocs`).catch(()=>[])){if(!e.isFile||!e.name.endsWith(".md"))continue;const c=await desktop.fs.readFile(`${vaultDir()}/wiki/mocs/${e.name}`,"utf8").catch(()=>"");const m=c.match(/^## Log\s*$/m);if(!m)continue;
     for(const l of c.slice(m.index).split(/\n## /)[0].split("\n")){const d=l.match(/^- (\d{4}-\d{2}-\d{2}):?\s*(.*)/);if(d&&d[1]>=from)hubLogs.push({hub:e.name.slice(0,-3),date:d[1],text:d[2]})}}
   const fresh=(vIndex||[]).filter(d=>d.rel.startsWith("wiki/notes/")&&((d.body.match(/^created:\s*(\d{4}-\d{2}-\d{2})/m)||[])[1]||"")>=from);
