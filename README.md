@@ -24,13 +24,16 @@ files it into the right note, project hub or task list on a schedule or when you
 - **A real editor.** Tabs that survive restarts, `/` commands, `[[` link suggestions, tables
   with Tab navigation, lists, Markdown preview, pasted images saved to `wiki/assets`, dictation,
   plain-English dates (`tomorrow 3pm` becomes a 📅 due date) and vault templates.
+- **Related notes.** As you write, up to three existing notes that look connected appear under
+  the box; one click adds the `[[link]]`. No AI call: it matches titles, tags and rarer shared words.
 - **Steer the filing.** Tags like `/task`, `/idea`, `/project`, `/learn`, `/watch`, or phrases
   like "add to my Kafka note" and "new note: …" tell the filer where things go.
 - **File now.** Runs the vault's own filing skill (`skills/skill-process-inbox.md`) in
   unattended mode with Claude, with a live animation of cards flying into the note graph.
   Every file it touches is snapshotted first, so the whole run can be undone.
 - **Inbox hub.** What's waiting, what needs you, the last run, the Read and Watch list, an
-  audit of links and tags Claude added (with undo), and a weekly summary.
+  audit of links and tags Claude added (with undo), and a weekly summary. Each Needs you item
+  has **Do it** (the agent carries it out, with your Approve) and **Dismiss** (off the list, logged, undoable).
 - **Search and ask.** `⌘K` searches the vault; Ask mode answers questions only from your notes,
   citing them as `[[links]]`.
 - **Agent.** A separate chat that can read the vault and act on it. Every write waits for your

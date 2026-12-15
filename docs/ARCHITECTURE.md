@@ -45,13 +45,14 @@ The module is split by `// ---------- section ----------` comments. In file orde
 | settings, theme | `DEF` defaults, accent colours, logo finish, light/dark |
 | saving | Decides **line or note** (the tab's choice, else by length). Lines are appended to `INBOX.md` above `## Needs you`; notes become `inbox/<stamp>-<slug>.md` |
 | note mode, slash commands, `[[` suggestions, keys, tables | The editor |
+| related notes | Suggests up to three `[[links]]` while you write, from title words, tags and rarer shared body words (idf-weighted). No Claude call |
 | images, voice, clipboard capture | Paste or drop to `wiki/assets`, dictation, `⌥⇧V` clipboard capture |
 | tabs, open existing inbox items | Drafts that survive restarts; edit a waiting line or file in place, with a conflict check if it got filed meanwhile |
 | plain-English dates, templates | `tomorrow 3pm` → `📅 YYYY-MM-DD`; `templates/*.md` become `/` commands |
 | vault search, ask my vault | In-memory index of `wiki/`; Ask mode gives Claude `search_notes` and `read_note` only |
 | mini mode, pin, window | Always-on-top and floating-everywhere window options |
-| inbox hub | Waiting, Needs you, Last run (parsed from `wiki/log.md`), Read and Watch, Audit, This week |
-| agent | Chat with read tools plus write tools that each wait for **Approve**; long chats are auto-compacted into a summary |
+| inbox hub | Waiting, Needs you (Do it hands an item to the agent; Answer; Dismiss), Last run (parsed from `wiki/log.md`), Read and Watch, Audit, This week |
+| agent | Chat with read tools plus write tools that each wait for **Approve**; long chats are auto-compacted into a summary. `resolve_needs_you` takes a dealt-with item off Needs you |
 | knowledge graph | Canvas 2D/3D graph of `[[links]]`: clusters by hub, bridges, tag map, timeline, path between two notes |
 | stats | Headline numbers, a year of activity, vault health |
 | file now (+ animation) | See below |

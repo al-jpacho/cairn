@@ -11,7 +11,7 @@ changing the app, the skill and the scripts together (see the release checklist)
 | `wiki/notes/<Title>.md` | One idea per note, frontmatter below | Filer, agent, you |
 | `wiki/mocs/<Hub>.md` | Hub or Map of Content; active hubs have `## Current focus` and `## Log` (newest first, `- YYYY-MM-DD: text`) | `build-index.py` (auto section), filer (log) |
 | `wiki/index.md` | Every note with its summary | `build-index.py` |
-| `wiki/log.md` | Dated headings; each processed raw line `→` where it went and why; `- link: [[A]] → [[B]] (relationship)` | Filer |
+| `wiki/log.md` | Dated headings; each processed raw line `→` where it went and why; `- link: [[A]] → [[B]] (relationship)`. Needs you items done or dismissed from Cairn go under `## YYYY-MM-DD · needs you` as `- needs you · done: … ↳ outcome` or `- needs you · dismissed: …` | Filer, Cairn |
 | `wiki/hot.md` | Recent Changes summary | Filer |
 | `wiki/meta/tags.md` | Vocabulary table, "Dropped as too generic", "Added by Claude" table | You, filer |
 | `wiki/meta/hubs.json` | Hub name → tag prefixes, active flag | You |
