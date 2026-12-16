@@ -77,7 +77,10 @@ The module is split by `// ---------- section ----------` comments. In file orde
 4. Before the first write to any file, its content is snapshotted (or it's marked as created),
    so **Undo** restores every file, moves created ones to the Trash and moves archived files back, while
    keeping anything captured after the run. Todoist tasks can't be undone from the app.
-5. Nothing runs on a schedule: the inbox is filed only when you press File now, so an inbox
+5. After a successful run, if the vault has `scripts/run-lint.py`, Cairn runs it itself (no AI,
+   so a clean vault costs nothing). Problems become one `· cairn · Health check:` line under
+   `## Needs you`, never a second one, and Undo takes it away with the run.
+6. Nothing runs on a schedule: the inbox is filed only when you press File now, so an inbox
    with items in it always means "not filed yet", never "a run failed". Asking Claude in chat
    to "process my inbox" follows the same skill.
 

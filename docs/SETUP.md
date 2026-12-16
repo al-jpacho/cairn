@@ -62,8 +62,8 @@ Open **Settings** (`⌘,`):
 ## 4. File on demand
 
 Filing happens when you press **File now** (`⌘⇧F`), in the inbox hub or from anywhere in the
-app. It runs `skills/skill-process-inbox.md` in unattended mode, then rebuilds the index, and
-the whole run can be undone. There is no scheduled run: captures wait in `INBOX.md` and
+app. It runs `skills/skill-process-inbox.md` in unattended mode, then rebuilds the index and, if
+the vault has `scripts/run-lint.py`, runs that health check; the whole run can be undone. There is no scheduled run: captures wait in `INBOX.md` and
 `inbox/` until you file them, so you can always tell "nothing to file" from "not filed yet".
 
 You can also ask Claude in chat (Cowork or Claude Code, in the vault folder) to
