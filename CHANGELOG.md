@@ -4,6 +4,30 @@ All notable changes to Cairn. The format follows [Keep a Changelog](https://keep
 and versions follow [Semantic Versioning](https://semver.org/). New entries are written by
 release-please from Conventional Commits on `main`; see [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
+## [0.5.0](https://github.com/al-jpacho/cairn/compare/v0.4.0...v0.5.0) (2026-12-16)
+
+
+### Added
+
+* **filing:** run the vault's health check after File now and flag problems under Needs you ([d6e0753](https://github.com/al-jpacho/cairn/commit/d6e0753138b2f2c409b9f3b193ad0170e11e5e58))
+* **inbox:** add a Next actions tab for open tasks in notes ([62ba02c](https://github.com/al-jpacho/cairn/commit/62ba02c8623302d01fcfe1df48a0f6173dea23ec))
+* **inbox:** nudge to File now when the inbox has waited ([6c9d169](https://github.com/al-jpacho/cairn/commit/6c9d16984dbd73779da442da65dcb5eeae8550e0))
+
+
+### Fixed
+
+* **app:** describe filing as on demand from File now, not a daily 8:30am run ([5d9b01c](https://github.com/al-jpacho/cairn/commit/5d9b01c7c3c71c9084acd31f9b231db96a8d8194))
+* **filing:** tell File now which log heading to write ([d728d66](https://github.com/al-jpacho/cairn/commit/d728d66f6cc2fb0c69d828ff7045dc32d5bac901))
+* **inbox:** count only filing runs as the footer's last run ([59dad0a](https://github.com/al-jpacho/cairn/commit/59dad0a89ea484f9c8db9b8f198db85fd68ff848))
+
+
+### Docs
+
+* correct the licence in the release checklist to AGPL-3.0-only ([0bc6a58](https://github.com/al-jpacho/cairn/commit/0bc6a5807ce68f0d167e0848dac8c8b8b441b2a3))
+* describe filing as on demand from File now across the docs and vault kit ([18dce5f](https://github.com/al-jpacho/cairn/commit/18dce5f8a827473427cc0a6896a486f3c0c21396))
+* describe the Next actions tab ([9d3f7d1](https://github.com/al-jpacho/cairn/commit/9d3f7d1c75859c637e344cfaf03f7692d221c8e0))
+* retake screenshots for the on-demand filing wording ([294e21c](https://github.com/al-jpacho/cairn/commit/294e21cedae4fbfaf05ae9eb5c5f4a323b94ebc8))
+
 ## [0.4.0](https://github.com/al-jpacho/cairn/compare/v0.3.0...v0.4.0) (2026-12-15)
 
 
