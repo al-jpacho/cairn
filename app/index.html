@@ -202,6 +202,11 @@ body.mini .vchip{height:18px;min-height:18px;padding:0 5px}body.mini #vstat{heig
 .iform button{flex:none}
 .pdone{font-size:12px;color:var(--acc);width:100%}
 .prow.pgone .ptext{color:var(--mute);text-decoration:line-through}
+#browse .bpanel{width:min(640px,calc(100% - 32px))}
+.nafilter{position:sticky;top:-6px;z-index:1;background:var(--panel);padding-top:6px;margin-top:-6px;padding-bottom:4px}.nafilter input{font-size:13px;padding:5px 8px}
+.pgroup.nag{display:flex;width:100%;border:0;min-height:0;padding:10px 0 2px;text-align:left}.pgroup.nag small{color:var(--mute);font-weight:400}
+.nanote{font-size:11px;padding:6px 0 0}.nadue{white-space:nowrap}.prow .ptext .nadue.late{color:var(--acc);font-weight:700}.prow.nasub{padding-left:22px}
+.naform{flex-wrap:wrap}.naform input{min-width:140px}.nawarn{font-size:11px;color:var(--mute);width:100%}
 .rel{display:flex;align-items:center;gap:6px;flex:none;align-self:center;width:100%;max-width:100%;margin-top:-4px;min-width:0;overflow:hidden;font-size:11px;transition:max-width .28s cubic-bezier(.2,.9,.3,1)}.rel[hidden]{display:none}
 @media(min-height:480px){body.compact:not(.mini) .rel{max-width:760px}}
 .rel .rlbl{flex:none;color:var(--mute)}
@@ -429,7 +434,7 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
   <div class="hhead"><strong>Shortcuts and conventions <small class="ver">version 16 Dec 20:32</small></strong><button id="helpClose" type="button" class="icon" aria-label="Close">×</button></div>
   <div id="helpGrid" class="hgrid"></div></div></div>
 <div id="browse" hidden><div class="bpanel" role="dialog" aria-label="Inbox hub">
-  <div class="ptabs" id="ptabs" role="tablist" aria-label="Inbox"><button type="button" role="tab" data-v="waiting" title="⌥1">Waiting</button><button type="button" role="tab" data-v="needs" title="⌥2">Needs you</button><span class="pgrp" aria-hidden="true">History</span><button type="button" role="tab" class="sec" data-v="run" title="⌥3" aria-describedby="pgrpD">Last run</button><button type="button" role="tab" class="sec" data-v="rw" title="⌥4" aria-describedby="pgrpD">Read and Watch</button><button type="button" role="tab" class="sec" data-v="audit" title="⌥5" aria-describedby="pgrpD">Audit</button><button type="button" role="tab" class="sec" data-v="week" title="⌥6" aria-describedby="pgrpD">This week</button><span id="pgrpD" hidden>History</span></div>
+  <div class="ptabs" id="ptabs" role="tablist" aria-label="Inbox"><button type="button" role="tab" data-v="waiting" title="⌥1">Waiting</button><button type="button" role="tab" data-v="needs" title="⌥2">Needs you</button><button type="button" role="tab" data-v="next" title="⌥3">Next actions</button><span class="pgrp" aria-hidden="true">History</span><button type="button" role="tab" class="sec" data-v="run" title="⌥4" aria-describedby="pgrpD">Last run</button><button type="button" role="tab" class="sec" data-v="rw" title="⌥5" aria-describedby="pgrpD">Read and Watch</button><button type="button" role="tab" class="sec" data-v="audit" title="⌥6" aria-describedby="pgrpD">Audit</button><button type="button" role="tab" class="sec" data-v="week" title="⌥7" aria-describedby="pgrpD">This week</button><span id="pgrpD" hidden>History</span></div>
   <div id="pane" class="pane" hidden></div>
   <input id="brwQ" placeholder="Search waiting items…" spellcheck="false" aria-label="Search inbox items">
   <ul id="brwList" role="listbox"></ul><p id="brwEmpty" hidden></p>
@@ -1400,7 +1405,7 @@ document.addEventListener("keydown",e=>{const mod=e.metaKey||e.ctrlKey;if(!mod||
 
 // ---------- shortcuts and conventions ----------
 const HELP=[
-  ["Keys",[["⌘↵","Save"],["⌥⇧N","Open from anywhere"],["⌥⇧V","Capture clipboard from anywhere (notes the app you copied from)"],["⌘T / ⌘W","New tab / close tab"],["⌘⇧T","Reopen closed tab"],["⌘1–9","Jump to tab"],["⌘J","Switch Capture / Agent"],["⌘G","Knowledge graph: click to select, double-click to open, pinch to zoom, 3 for 3D, WASD to fly"],["⌘⇧S","Stats: headline numbers, a year of activity, vault health"],["⌘⇧C","Your cairn, full screen: a stone per day of your streak, with old notes resurfacing"],["⌘K","Search vault (↵ open note, ⌥↵ link)"],["⌘E","Inbox hub (⌥1–6 or ⌘[ ⌘] for its tabs)"],["⌘P","Preview"],["⌘B / ⌘I","Bold / italic the selected text"],["⌘⇧F","File the inbox now (undoable)"],["⌘⇧M","Mini mode"],["⌘⇧P","Keep the window on top"],["⌘Z","Undo last save (empty box)"],["⌘/","This list"],["esc","Hide window"]]],
+  ["Keys",[["⌘↵","Save"],["⌥⇧N","Open from anywhere"],["⌥⇧V","Capture clipboard from anywhere (notes the app you copied from)"],["⌘T / ⌘W","New tab / close tab"],["⌘⇧T","Reopen closed tab"],["⌘1–9","Jump to tab"],["⌘J","Switch Capture / Agent"],["⌘G","Knowledge graph: click to select, double-click to open, pinch to zoom, 3 for 3D, WASD to fly"],["⌘⇧S","Stats: headline numbers, a year of activity, vault health"],["⌘⇧C","Your cairn, full screen: a stone per day of your streak, with old notes resurfacing"],["⌘K","Search vault (↵ open note, ⌥↵ link)"],["⌘E","Inbox hub (⌥1–7 or ⌘[ ⌘] for its tabs)"],["⌘P","Preview"],["⌘B / ⌘I","Bold / italic the selected text"],["⌘⇧F","File the inbox now (undoable)"],["⌘⇧M","Mini mode"],["⌘⇧P","Keep the window on top"],["⌘Z","Undo last save (empty box)"],["⌘/","This list"],["esc","Hide window"]]],
   ["Writing",[["/","Commands menu"],["[[","Link to a note"],["Tab / ⇧Tab in a table","Next / previous cell (adds a row at the end)"],["↵ in a table","New row (↵ on an empty last row leaves the table)"],["/addcol /addrow /delcol /delrow","Change the table you are in"],["/aligncenter /tidytable","Align a column, line up columns"],["↵ in a list","Continues the list"],["Tab / ⇧Tab on a bullet","Nest / un-nest it (works on several selected bullets)"],["Paste or drop image","Saved to wiki/assets"]]],
   ["Formatting",[["/h1 /h2 /h3","Headings"],["/todo /bullet /numbered","Lists"],["/table","Table"],["/quote /code /divider","Blocks"],["/link /bold","Inline"],["/date /time","Today, now"]]],
   ["Filing tags",[["/task","Todoist task"],["/idea","Idea"],["/project","Project hub update"],["/job","Job search"],["/learn /til","Learning note, today I learned"],["/content","Content idea"],["/watch","Read and Watch list"],["/health /home","Health, home and admin"]]],
@@ -1426,10 +1431,10 @@ document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&(e.key==="/"|
 // ---------- inbox hub: needs you, last run, read and watch ----------
 {const panelObs=new MutationObserver(()=>document.body.classList.toggle("panel-open",["browse","search","help"].some(id=>!$(id).hidden)||$("dlg").open));
  for(const id of["browse","search","help"])panelObs.observe($(id),{attributes:true,attributeFilter:["hidden"]});panelObs.observe($("dlg"),{attributes:true,attributeFilter:["open"]});}
-const PVIEWS=["waiting","needs","run","rw","audit","week"];
+const PVIEWS=["waiting","needs","next","run","rw","audit","week"];
 $("browse").addEventListener("keydown",e=>{
   const mod=e.metaKey||e.ctrlKey,i=PVIEWS.indexOf(pview);
-  if(e.altKey&&/^Digit[1-6]$/.test(e.code)){e.preventDefault();setView(PVIEWS[+e.code.slice(5)-1]);return}
+  if(e.altKey&&/^Digit[1-7]$/.test(e.code)){e.preventDefault();setView(PVIEWS[+e.code.slice(5)-1]);return}
   if((mod&&(e.key==="]"||e.key==="["))||(e.ctrlKey&&e.key==="Tab")){e.preventDefault();const d=e.key==="["||(e.key==="Tab"&&e.shiftKey)?-1:1;setView(PVIEWS[(i+d+PVIEWS.length)%PVIEWS.length]);return}
   if(e.target.closest&&e.target.closest("#ptabs")&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){e.preventDefault();const n=PVIEWS[(i+(e.key==="ArrowRight"?1:-1)+PVIEWS.length)%PVIEWS.length];setView(n);$("ptabs").querySelector(`[data-v=${n}]`).focus()}
   if(e.key==="Escape"&&pview!=="waiting"&&!e.target.closest("form")){e.preventDefault();closeBrowser()}
@@ -1447,7 +1452,7 @@ async function addInboxLine(line){const p=inboxPath();const c=await desktop.fs.r
 function setView(v){
   pview=v;for(const b of $("ptabs").querySelectorAll("button"))b.setAttribute("aria-selected",String(b.dataset.v===v));
   $("brwQ").hidden=v!=="waiting";$("brwList").hidden=v!=="waiting";$("pane").hidden=v==="waiting";if(v!=="waiting")$("brwEmpty").hidden=true;
-  $("bfootTxt").textContent="⌥1–6 or ⌘[ ⌘] switch tabs · "+(v==="waiting"?"↵ open to edit · esc close":v==="needs"?"Do it hands it to the agent · Answer is filed at the next File now · Dismiss takes it off the list":v==="run"?"Wrong place? Say where it belongs and the next File now moves it":v==="audit"?"Undo a link or retire a tag; the next File now is told not to redo it":v==="week"?"The last 7 days from your log and hubs":"Tick when done to add your notes");
+  $("bfootTxt").textContent="⌥1–7 or ⌘[ ⌘] switch tabs · "+(v==="waiting"?"↵ open to edit · esc close":v==="next"?"Tick when done (you can undo) · To Todoist moves it and notes where it went":v==="needs"?"Do it hands it to the agent · Answer is filed at the next File now · Dismiss takes it off the list":v==="run"?"Wrong place? Say where it belongs and the next File now moves it":v==="audit"?"Undo a link or retire a tag; the next File now is told not to redo it":v==="week"?"The last 7 days from your log and hubs":"Tick when done to add your notes");
   if(v==="waiting"){$("brwQ").focus();renderBrowser()}else renderPane();
 }
 $("ptabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setView(b.dataset.v)});
@@ -1461,7 +1466,7 @@ function inlineForm(ph,btn,onSend,multi=false){
 async function renderPane(){
   const p=$("pane");p.textContent="";p.append(el("p","empty","Loading…"));
   try{
-    if(pview==="needs")await paneNeeds(p);else if(pview==="run")await paneRun(p);else if(pview==="audit")await paneAudit(p);else if(pview==="week")await paneWeek(p);else await paneRW(p);
+    if(pview==="needs")await paneNeeds(p);else if(pview==="next")await paneNext(p);else if(pview==="run")await paneRun(p);else if(pview==="audit")await paneAudit(p);else if(pview==="week")await paneWeek(p);else await paneRW(p);
   }catch(e){p.textContent="";p.append(el("p","empty",`Couldn't read it: ${e.message}`))}
 }
 async function needsItems(){
@@ -1539,6 +1544,95 @@ async function paneRW(p){
       row.append(f,skip)};
     row.prepend(cb);row.append(txt);p.append(row);
   }
+}
+// ---------- next actions: open tasks hidden in notes ----------
+// Read-only until you act. "- [ ]" lines from wiki/notes, wiki/mocs and backlog.md, grouped by hub.
+// Ticking or moving to Todoist re-reads the file and rewrites only that exact line.
+const NA_TASK=/^(\s*[-*] )\[ \]\s+(.*?)\s*$/,NA_DUE=/📅\s*(\d{4}-\d{2}-\d{2})/;
+let naQ="",naShut=new Set();try{naShut=new Set(JSON.parse(localStorage.getItem("cairn.naShut")||"[]"))}catch{}
+const naLinks=body=>[...body.matchAll(/\[\[([^\]|#]+)/g)].map(m=>m[1].trim().toLowerCase());
+const naClean=s=>s.replace(NA_DUE,"").replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,(_,a,b)=>b||a).replace(/\s+—\s+added:.*$/,"").replace(/\*\*|__/g,"").replace(/\s+/g," ").trim();
+async function naHubRules(){try{const j=JSON.parse(await desktop.fs.readFile(`${vaultDir()}/wiki/meta/hubs.json`,"utf8"));return Object.entries(j.hubs||{}).map(([name,h])=>({name,tags:h.tags||[],active:!!h.active}))}catch{return null}}
+// Hub: the hubs.json tag rules (as scripts/build-index.py reads them), else a hub the note links to or that lists it
+// (active hubs win ties), else Other. A task inside a hub belongs to that hub.
+function naHubFor(d,hubs,rules){
+  if(/^wiki\/mocs\//.test(d.rel))return d.title;
+  if(rules){const tags=gTags(d.body),hit=rules.filter(r=>r.tags.some(p=>tags.some(t=>t===p||t.startsWith(p+"/"))));if(hit.length)return (hit.find(r=>r.active)||hit[0]).name}
+  const out=naLinks(d.body),me=d.title.toLowerCase();let best="Other",bs=0;
+  for(const h of hubs){const i=out.indexOf(h.low),s=(i>=0?2:0)+(h.links.has(me)?1:0);if(!s)continue;const sc=s+(h.active?.5:0)-(i>=0?i/1e4:0);if(sc>bs){bs=sc;best=h.title}}
+  return best;
+}
+async function naCollect(){
+  const docs=await buildIndex(),rules=await naHubRules(),rmap=new Map((rules||[]).map(r=>[r.name.toLowerCase(),r]));
+  const hubs=docs.filter(d=>/^wiki\/mocs\//.test(d.rel)).map(d=>{const low=d.title.toLowerCase(),fm=d.body.startsWith("---")?d.body.slice(0,d.body.indexOf("\n---",3)):"";
+    return {title:d.title,low,active:rmap.get(low)?.active??/^methodology_role:\s*hub\b/m.test(fm),links:new Set(naLinks(d.body))}});
+  const tasks=[],scan=(path,rel,title,body,hubOf)=>{let fence=false,sec="";body.split("\n").forEach((line,n)=>{
+    if(/^\s*(```|~~~)/.test(line)){fence=!fence;return}if(fence)return;
+    const h=line.match(/^## +(.+)/);if(h)sec=h[1].replace(/[^\p{L}\p{N}&' -]/gu,"").trim();
+    const m=line.match(NA_TASK);if(m&&m[2])tasks.push({path,rel,title,line,n,sec,sub:m[1].length>2,text:naClean(m[2])||m[2],due:(m[2].match(NA_DUE)||[])[1]||"",hub:hubOf()})})};
+  for(const d of docs){if(!/^wiki\/(notes|mocs)\//.test(d.rel)||!d.body.includes("[ ]"))continue;let hub;scan(d.p,d.rel,d.title,d.body,()=>hub??=naHubFor(d,hubs,rules))}
+  const bp=`${vaultDir()}/backlog.md`,b=await desktop.fs.readFile(bp,"utf8").catch(()=>null);if(b!=null)scan(bp,"backlog.md","backlog",b,()=>"Backlog");
+  return {tasks,active:new Set(hubs.filter(h=>h.active).map(h=>h.title))};
+}
+// Same guard rails as File now: Markdown only, never the read-only folders.
+function naWritable(rel){if(!/\.md$/.test(rel)||rel.split("/").includes("..")||/^(wiki\/mirrors|archive|\.obsidian|\.raw|skills|templates|scripts)\//.test(rel))throw new Error("Cairn doesn't write to that file.")}
+function naFind(lines,n,line){if(lines[n]===line)return n;const at=lines.flatMap((l,i)=>l===line?[i]:[]);if(at.length===1)return at[0];
+  throw new Error(at.length?"That task is in the note more than once now. Tick it in Obsidian.":"That task changed in the note since this list loaded. Open the tab again to refresh it.")}
+function naSetLine(t,next){naWritable(t.rel);
+  const run=writeQ.then(async()=>{const lines=(await desktop.fs.readFile(t.path,"utf8")).split("\n"),i=naFind(lines,t.n,t.line),prev=t.line;
+    lines[i]=next;await desktop.fs.writeFile(t.path,lines.join("\n"),"utf8");t.n=i;t.line=next;vIndex=null;return {undo:()=>naSetLine(t,prev)}});
+  writeQ=run.catch(()=>{});return run}
+async function naTodoist(t,dueString,project){
+  let projectId="inbox";if(project){const r=await mcpNs.callTool("Todoist","find-projects",{searchText:project});const pl=r?.payload;const list=pl?.projects||pl?.structuredContent?.projects||(Array.isArray(pl)?pl:[]);
+    const hit=list.find(x=>String(x.name||"").toLowerCase()===project.toLowerCase())||list[0];if(!hit?.id)throw new Error(`No Todoist project called "${project}".`);projectId=hit.id}
+  const url=`obsidian://open?vault=${encodeURIComponent(vaultDir().split("/").pop())}&file=${encodeURIComponent(t.rel.replace(/\.md$/,""))}`;
+  const task={content:t.text,projectId,description:`From [${t.title}](${url}) in Obsidian`};if(dueString)task.dueString=dueString;
+  await mcpNs.callTool("Todoist","add-tasks",{tasks:[task]});
+}
+function naRow(t,redraw){
+  const row=el("div",t.sub?"prow natask nasub":"prow natask"),cb=el("button","tick");cb.type="button";cb.title="Done: ticks it in the note";cb.setAttribute("aria-label",`Done: ${t.text}`);
+  const rf=t.refocus;t.refocus=0;if(rf&&!t.done)setTimeout(()=>cb.focus(),0);
+  const txt=el("div","ptext",t.text);if(t.due)txt.append(el("small",t.due<today()?"nadue late":"nadue",` 📅 ${t.due}`));row.append(cb,txt);
+  if(t.done){row.classList.add("pgone");cb.classList.add("on");cb.disabled=true;
+    if(t.undo){const u=el("button","","Undo");u.type="button";u.onclick=async()=>{u.disabled=true;try{await t.undo();t.done=t.undo=null;t.refocus=1;redraw()}catch(e){say(e.message,"err");u.disabled=false}};row.append(u);if(rf)setTimeout(()=>u.focus(),0)}
+    row.append(el("div","pdone",t.done));return row}
+  cb.onclick=async()=>{cb.disabled=true;try{const r=await naSetLine(t,t.line.replace("[ ]","[x]"));t.done=`Ticked in ${t.title}.`;t.undo=r.undo;t.refocus=1;redraw()}catch(e){say(e.message,"err");cb.disabled=false}};
+  if(todoistOk){const td=el("button","","To Todoist");td.type="button";td.title="Add it to Todoist and tick it here, noting where it went";
+    td.onclick=()=>{td.remove();cb.disabled=true;
+      const f=el("form","iform naform"),due=el("input"),proj=el("input"),go=el("button","primary","Add"),x=el("button","","Cancel");
+      due.placeholder="Due, e.g. friday 3pm (optional)";due.value=t.due;due.setAttribute("aria-label","Due date");proj.placeholder="Project (optional, else Inbox)";proj.setAttribute("aria-label","Todoist project");
+      go.type="submit";x.type="button";x.onclick=redraw;f.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();redraw()}});
+      f.onsubmit=async e=>{e.preventDefault();go.disabled=true;const pj=proj.value.trim();
+        try{await naTodoist(t,due.value.trim(),pj)}catch(err){say(`Todoist: ${err.message}`,"err");go.disabled=false;return}
+        try{await naSetLine(t,t.line.replace("[ ]","[x]").replace(/\s*$/,m=>` (moved to Todoist ${today()})${m}`));t.done=`In Todoist${pj?` (${pj})`:""} and ticked in ${t.title}. Delete it in Todoist if that was a mistake.`}
+        catch(err){t.done=`Added to Todoist, but the note wasn't marked: ${err.message}`}
+        redraw()};
+      f.append(due,proj,go,x);row.append(f,el("div","nawarn","Adding to Todoist can't be undone from Cairn."));setTimeout(()=>due.focus(),0)};
+    row.append(td)}
+  return row;
+}
+async function paneNext(p){
+  const {tasks,active}=await naCollect();p.textContent="";
+  if(!tasks.length){p.append(el("p","empty","No open tasks in your notes. Any \"- [ ]\" line in wiki/notes, wiki/mocs or backlog.md shows up here."));return}
+  const groups=new Map();for(const t of tasks){if(!groups.has(t.hub))groups.set(t.hub,[]);groups.get(t.hub).push(t)}
+  const rank=h=>h==="Other"?3:h==="Backlog"?2:active.has(h)?0:1,order=[...groups.keys()].sort((a,b)=>rank(a)-rank(b)||groups.get(b).length-groups.get(a).length||a.localeCompare(b));
+  const f=el("form","nafilter"),q=el("input"),head=el("div","phead"),list=el("div");f.onsubmit=e=>e.preventDefault();
+  q.type="search";q.placeholder="Filter by task, note or hub…";q.value=naQ;q.setAttribute("aria-label","Filter tasks");f.append(q);p.append(f,head,list);
+  const draw=()=>{
+    const words=naQ.toLowerCase().split(/\s+/).filter(Boolean),hit=t=>words.every(w=>`${t.text} ${t.title} ${t.hub} ${t.sec}`.toLowerCase().includes(w));
+    const open=tasks.filter(t=>!t.done),due=open.filter(t=>t.due&&t.due<=today()).length;let shown=0;list.textContent="";
+    for(const h of order){const items=groups.get(h).filter(hit);if(!items.length)continue;shown+=items.length;const shut=!words.length&&naShut.has(h);
+      const g=el("button","pgroup nag",`${shut?"▸":"▾"} ${h}`);g.type="button";g.setAttribute("aria-expanded",String(!shut));g.append(el("small","",String(items.filter(t=>!t.done).length)));
+      g.onclick=()=>{naShut.has(h)?naShut.delete(h):naShut.add(h);localStorage.setItem("cairn.naShut",JSON.stringify([...naShut]));draw()};list.append(g);if(shut)continue;
+      let last=null;for(const t of items){const k=t.rel+"|"+(t.rel==="backlog.md"?t.sec:"");
+        if(k!==last){last=k;const s=el("div","nanote"),a=el("span","plink",t.rel==="backlog.md"?`backlog${t.sec?` · ${t.sec}`:""}`:t.title);a.tabIndex=0;a.title="Open in Obsidian";a.onclick=()=>openNote(t.title);
+          a.onkeydown=e=>{if(e.key==="Enter")openNote(t.title)};s.append(a);list.append(s)}
+        list.append(naRow(t,draw))}}
+    head.textContent=`${open.length} open task${open.length===1?"":"s"} in ${new Set(open.map(t=>t.rel)).size} notes${due?` · ${due} due`:""}${words.length?` · ${shown} match${shown===1?"":"es"}`:""}`;
+    if(words.length&&!shown)list.append(el("p","empty","No tasks match."));
+  };
+  q.addEventListener("input",()=>{naQ=q.value;draw()});q.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();if(q.value){q.value=naQ="";draw()}else closeBrowser()}});
+  draw();
 }
 
 // ---------- ask my vault ----------
