@@ -36,6 +36,10 @@ and can be undone.
 - **Inbox hub.** What's waiting, what needs you, the last run, the Read and Watch list, an
   audit of links and tags Claude added (with undo), and a weekly summary. Each Needs you item
   has **Do it** (the agent carries it out, with your Approve) and **Dismiss** (off the list, logged, undoable).
+- **Next actions.** A tab in the inbox hub listing every open `- [ ]` task hidden in your notes
+  (`wiki/notes`, `wiki/mocs`) and `backlog.md`, grouped by hub, with a filter. Tick one to mark it
+  done in its note (undoable), or send it to Todoist with a due date and project; the note keeps
+  the task, ticked, with `(moved to Todoist DATE)`.
 - **Search and ask.** `⌘K` searches the vault; Ask mode answers questions only from your notes,
   citing them as `[[links]]`.
 - **Agent.** A separate chat that can read the vault and act on it. Every write waits for your
