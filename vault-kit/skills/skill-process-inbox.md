@@ -1,13 +1,13 @@
 # Skill: Process Inbox
 
 The one place raw input becomes notes, project updates and tasks. Cairn's **File now**
-button and the scheduled daily run both follow this file. Edit it to change how your vault
+button follows this file, and so does Claude when asked in chat. Edit it to change how your vault
 is filed; the app reads it fresh every run.
 
 ## Triggers
 
 - "process my inbox", "file my notes", "brain dump", "note that", "capture this".
-- The daily scheduled run (unattended mode, see below).
+- Cairn's **File now** button (unattended mode, see below). Filing only runs on demand.
 
 For a brain dump said in chat: append each item to `INBOX.md` first (one line each,
 source `chat`), then process as below, so every source follows one path and lands in the log.
@@ -113,7 +113,7 @@ Add a link only when it passes **all** of these:
 8. **Logged**: `- link: [[A]] → [[B]] (relationship)` in `wiki/log.md`, so it can be audited
    and undone in Cairn's Audit tab.
 
-## Unattended mode (scheduled run and File now)
+## Unattended mode (File now)
 
 - No questions. Anything that needs the user stays under `## Needs you`.
 - A dated task with no time gets a date only.
