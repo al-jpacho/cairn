@@ -51,7 +51,8 @@ The module is split by `// ---------- section ----------` comments. In file orde
 | plain-English dates, templates | `tomorrow 3pm` → `📅 YYYY-MM-DD`; `templates/*.md` become `/` commands |
 | vault search, ask my vault | In-memory index of `wiki/`; Ask mode gives Claude `search_notes` and `read_note` only |
 | mini mode, pin, window | Always-on-top and floating-everywhere window options |
-| inbox hub | Waiting, Needs you (Do it hands an item to the agent; Answer; Dismiss), Last run (parsed from `wiki/log.md`), Read and Watch, Audit, This week |
+| inbox hub | Waiting, Needs you (Do it hands an item to the agent; Answer; Dismiss), Next actions (see below), Last run (parsed from `wiki/log.md`), Read and Watch, Audit, This week |
+| next actions | Collects open `- [ ]` / `* [ ]` lines from `wiki/notes`, `wiki/mocs` and `backlog.md` (never `wiki/mirrors`, `archive`, `.raw` or code blocks) using the vault search index. Groups them by hub: the `wiki/meta/hubs.json` tag rules first, else a hub the note links to or that lists it (active hubs win ties), else Other. Tick rewrites that one line to `- [x]` with Undo; To Todoist calls `add-tasks`, then marks the line `(moved to Todoist DATE)` |
 | agent | Chat with read tools plus write tools that each wait for **Approve**; long chats are auto-compacted into a summary. `resolve_needs_you` takes a dealt-with item off Needs you |
 | knowledge graph | Canvas 2D/3D graph of `[[links]]`: clusters by hub, bridges, tag map, timeline, path between two notes |
 | stats | Headline numbers, a year of activity, vault health |
@@ -98,6 +99,9 @@ Both are deterministic and spend no AI tokens.
 
 - Captures only ever **append**. `INBOX.md` is re-read right before every write so a phone
   capture that landed meanwhile isn't lost.
+- Next actions is the one place the app edits a note without the agent: it re-reads the file,
+  changes only that exact task line (and fails if the line changed), writes only `.md` outside
+  the read-only folders, and offers Undo.
 - Claude's writes are confined to Markdown in allowed folders, snapshotted, logged in
   `wiki/log.md` with a reason, and undoable.
 - The agent asks for approval on every write. Ask mode is read-only.
