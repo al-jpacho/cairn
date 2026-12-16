@@ -2685,6 +2685,9 @@ async function fileNow(){
   try{const r=await sampler([{role:"user",content:sys}],{tools,cache:false,signal:agentAbort.signal,onText:({text})=>{turn.text=text;renderAgent()}});turn.text=r.text||turn.text||"Done.";ok=true}
   catch(e){turn.text=(turn.text?turn.text+"\n\n":"")+(e?.name==="AbortError"||e?.code==="aborted"?"Stopped. Anything already filed stays filed; you can undo it below.":e?.code==="rate_limited"?"Too many requests just now. Try again in a minute.":e?.code==="not_granted"?"Claude access wasn't allowed for this app.":`Filing stopped: ${e?.message||e}`)}
   finally{
+    // Before the run's INBOX.md is recorded, so Undo takes the health-check line away with the run.
+    const lint=ok?await healthCheck().catch(()=>null):null;
+    if(lint)turn.text+=`\n\nHealth check: ${lint} problem${lint===1?"":"s"} in notes or hubs, added under Needs you.`;
     const changed=[...snaps.keys(),...created];
     const inboxAfter=snaps.has("INBOX.md")?await desktop.fs.readFile(abs("INBOX.md"),"utf8").catch(()=>null):null;
     if(changed.length||moved.length||todo.length){
@@ -2705,8 +2708,24 @@ async function fileNow(){
     }
     agentBusy=false;agentAbort=null;vIndex=null;refreshVault();renderAgent();saveAgent();
     const notes_=[...created,...snaps.keys()].filter(r=>/^wiki\/(notes|mocs)\//.test(r)).length;
-    fx.finish(ok,ok?`${notes_} note${notes_===1?"":"s"} touched${moved.length?` · ${moved.length} archived`:""}${todo.length?` · ${todo.length} Todoist`:""} · details in Agent`:"Stopped. Details and Undo are in Agent.");
+    fx.finish(ok,ok?`${notes_} note${notes_===1?"":"s"} touched${moved.length?` · ${moved.length} archived`:""}${todo.length?` · ${todo.length} Todoist`:""}${lint?` · ${lint} to check in Needs you`:""} · details in Agent`:"Stopped. Details and Undo are in Agent.");
   }
+}
+// Health check after filing: the vault's own scripts/run-lint.py, when it has one. Report only, no AI,
+// so a clean vault costs nothing; problems become one Needs you line (never a second one).
+async function healthCheck(){
+  const V=vaultDir();if(!(await desktop.fs.exists(`${V}/scripts/run-lint.py`).catch(()=>false)))return null;
+  const q=V.replace(/^~(?=\/)/,"$HOME").replace(/"/g,'\\"');
+  const o=await desktop.childProcess.exec(`cd "${q}" && python3 scripts/run-lint.py`,{timeout:120000}).catch(e=>e);
+  let r;try{r=JSON.parse(o?.stdout||"")}catch{return null}
+  const probs=Object.entries(r.problems_in_notes_or_mocs||{}).map(([k,v])=>[k.replace(/_/g," "),Array.isArray(v)?v.length:0]).filter(([,n])=>n);
+  const n=probs.reduce((a,[,c])=>a+c,0);if(!n)return 0;
+  const p=inboxPath(),c=await desktop.fs.readFile(p,"utf8");if(/ · cairn · Health check:/.test(c))return n;
+  const line=`- ${stamp(new Date())} · cairn · Health check: ${n} problem${n===1?"":"s"} in notes or hubs (${probs.map(([k,x])=>`${k}: ${x}`).join(", ")}). Details in ${r.full_report||".vault-meta/last-lint.json"}`;
+  const m=c.match(NEEDS_RE);let next;
+  if(m){const at=m.index+m[0].trimEnd().length,rest=c.slice(at).replace(/^\n+/,"");next=c.slice(0,at)+"\n\n"+line+"\n"+(rest?"\n"+rest:"")}
+  else next=c.replace(/\n*$/,"\n\n")+"## Needs you\n\n"+line+"\n";
+  await desktop.fs.writeFile(p,next,"utf8");return n;
 }
 $("fileNow").onclick=fileNow;
 document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.shiftKey&&e.key.toLowerCase()==="f"){e.preventDefault();fileNow()}},true);

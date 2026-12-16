@@ -31,7 +31,8 @@ and can be undone.
   like "add to my Kafka note" and "new note: …" tell the filer where things go.
 - **File now.** The only way the inbox gets filed. Runs the vault's own filing skill (`skills/skill-process-inbox.md`) in
   unattended mode with Claude, with a live animation of cards flying into the note graph.
-  Every file it touches is snapshotted first, so the whole run can be undone.
+  Every file it touches is snapshotted first, so the whole run can be undone. Afterwards it runs
+  the vault's health check, if it has one, and puts any problems under Needs you.
 - **Inbox hub.** What's waiting, what needs you, the last run, the Read and Watch list, an
   audit of links and tags Claude added (with undo), and a weekly summary. Each Needs you item
   has **Do it** (the agent carries it out, with your Approve) and **Dismiss** (off the list, logged, undoable).

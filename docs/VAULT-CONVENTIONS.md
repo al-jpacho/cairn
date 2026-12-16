@@ -19,6 +19,7 @@ changing the app, the skill and the scripts together (see the release checklist)
 | `wiki/assets/` | Pasted and dropped images | Cairn |
 | `templates/*.md` | Offered as `/` commands | You |
 | `skills/skill-process-inbox.md` | The filing rules | You |
+| `scripts/run-lint.py` (optional) | Health check: prints JSON with `problems_in_notes_or_mocs` (lists keyed by kind, such as `dead_links`). File now runs it after a successful run and adds one `· cairn · Health check:` line under `## Needs you` when there are problems | You |
 
 Off limits to Claude's writes: `wiki/mirrors/`, `archive/`, `.obsidian/`, `skills/`,
 `templates/`, `scripts/`.
