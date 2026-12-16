@@ -1022,7 +1022,7 @@ async function refreshVault(){
     const {lines,needs,files}=inboxCounts(inbox,entries);
     const nb=$("ptabs").querySelector('[data-v=needs]');nb.textContent=needs?`Needs you (${needs})`:"Needs you";nb.classList.toggle("hot",needs>0);
     const log=await desktop.fs.readFile(`${vaultDir()}/wiki/log.md`,"utf8").catch(()=>"");
-    const h=log.match(/^## (.+)$/m);let run="";
+    const h=log.match(/^## (.*\brun\b.*)$/mi);let run="";
     if(h){const body=log.slice(log.indexOf(h[0])+h[0].length).split(/^## /m)[0];const n=(body.match(/^- /gm)||[]).length;run=`last run ${h[1].split("·")[0].trim()} filed ${n}`}
     const w=lines+files;{const mc=$("mcInbox");mc.hidden=!w;mc.textContent=w>99?"99+":String(w);const bb=$("browseBtn");bb.title=(w?`Inbox hub · ${w} waiting`:"Inbox hub")+"  ⌘E";bb.setAttribute("aria-label",w?`Inbox hub, ${w} waiting`:"Inbox hub");requestAnimationFrame(placeUline)}vInfo={w,needs,run};renderSeg();
     $("vstat").title=`${lines} line${lines===1?"":"s"} in INBOX.md, ${files} file${files===1?"":"s"} in inbox/${h?`\nLast run: ${h[1]}`:""}`;
