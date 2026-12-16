@@ -603,13 +603,18 @@ function applyLook(accent=cfg.accent,theme=cfg.theme){
   const lt=isLight(theme);document.documentElement.classList.toggle("lt",lt);C3.light=lt?1:0;
   renderLogo(accent);
 }
-let vInfo=null;function todayCount(){const d=stamp(new Date()).slice(0,10);return recent.filter(r=>r.at.startsWith(d)).length}
+// Filing is on demand, so the footer nudges once the oldest item has waited NUDGE_DAYS or NUDGE_COUNT items pile up.
+const NUDGE_DAYS=3,NUDGE_COUNT=10;let vInfo=null;function todayCount(){const d=stamp(new Date()).slice(0,10);return recent.filter(r=>r.at.startsWith(d)).length}
 function renderSeg(){const n=todayCount(),vs=$("vstat");
   if(!vInfo){vs.textContent=n?`${n} captured today`:"Ready";return}
   const kids=[];
   const chip=(v,label,hot)=>{const b=el("button","vchip"+(hot?" hot":""),label);b.type="button";b.dataset.v=v;const t=`Open ${v==="needs"?"Needs you":"Waiting"} (⌘E)`;b.title=t;b.setAttribute("aria-label",`${label}. ${t}`);return b};
   if(vInfo.needs>0)kids.push(chip("needs",`${vInfo.needs} need${vInfo.needs===1?"s":""} you`,true));
-  kids.push(chip("waiting",`${vInfo.w} waiting`,false));
+  const due=vInfo.w>0&&(vInfo.age>=NUDGE_DAYS||vInfo.w>=NUDGE_COUNT);
+  // File now goes before the waiting chip so it is the last to wrap out of sight in a narrow or mini window.
+  if(due){const f=el("button","vchip hot vfile","File now");f.type="button";f.title=`${vInfo.w} waiting${vInfo.age?`; the oldest has waited ${vInfo.age} day${vInfo.age===1?"":"s"}`:""}. File everything now  ⌘⇧F`;
+    f.setAttribute("aria-label",`File now. ${f.title}`);f.onclick=e=>{e.stopPropagation();fileNow()};kids.push(f)}
+  kids.push(chip("waiting",`${vInfo.w} waiting${due&&vInfo.age?` · oldest ${vInfo.age}d`:""}`,false));
   if(n)kids.push(el("span","vtxt",`${n} captured today`));
   if(vInfo.run)kids.push(el("span","vtxt vrun",vInfo.run));
   vs.replaceChildren(...kids)}
@@ -1012,6 +1017,18 @@ function inboxCounts(inbox,entries){
   const files=entries.filter(e=>e.isFile&&!e.name.startsWith(".")).length;
   return {lines,needs,files};
 }
+// Whole days the oldest waiting item has sat in the inbox. Lines carry their capture date; files use the
+// date at the start of their name, else their modified time. Needs you items don't count: they wait on the user.
+async function inboxAge(inbox,entries){
+  const nm=inbox.match(NEEDS_RE),main=nm?inbox.slice(0,nm.index):inbox;let first=Infinity;
+  for(const m of main.matchAll(/^- (\d{4}-\d{2}-\d{2})/gm))first=Math.min(first,Date.parse(m[1]+"T00:00"));
+  for(const e of entries){if(!e.isFile||e.name.startsWith("."))continue;const d=e.name.match(/^(\d{4}-\d{2}-\d{2})/);
+    if(d)first=Math.min(first,Date.parse(d[1]+"T00:00"));
+    else{const st=await desktop.fs.stat(`${vaultDir()}/inbox/${e.name}`).catch(()=>null);if(st?.mtimeMs)first=Math.min(first,st.mtimeMs)}}
+  if(!isFinite(first))return 0;
+  const day=x=>{const d=new Date(x);d.setHours(0,0,0,0);return d.getTime()};
+  return Math.max(0,Math.round((day(Date.now())-day(first))/864e5));
+}
 
 // ---------- vault status: waiting to be filed, last run ----------
 async function refreshVault(){
@@ -1019,13 +1036,13 @@ async function refreshVault(){
   try{
     const inbox=await desktop.fs.readFile(inboxPath(),"utf8").catch(()=>"");
     const entries=await desktop.fs.readdir(`${vaultDir()}/inbox`).catch(()=>[]);
-    const {lines,needs,files}=inboxCounts(inbox,entries);
+    const {lines,needs,files}=inboxCounts(inbox,entries),age=await inboxAge(inbox,entries);
     const nb=$("ptabs").querySelector('[data-v=needs]');nb.textContent=needs?`Needs you (${needs})`:"Needs you";nb.classList.toggle("hot",needs>0);
     const log=await desktop.fs.readFile(`${vaultDir()}/wiki/log.md`,"utf8").catch(()=>"");
     const h=log.match(/^## (.*\brun\b.*)$/mi);let run="";
     if(h){const body=log.slice(log.indexOf(h[0])+h[0].length).split(/^## /m)[0];const n=(body.match(/^- /gm)||[]).length;run=`last run ${h[1].split("·")[0].trim()} filed ${n}`}
-    const w=lines+files;{const mc=$("mcInbox");mc.hidden=!w;mc.textContent=w>99?"99+":String(w);const bb=$("browseBtn");bb.title=(w?`Inbox hub · ${w} waiting`:"Inbox hub")+"  ⌘E";bb.setAttribute("aria-label",w?`Inbox hub, ${w} waiting`:"Inbox hub");requestAnimationFrame(placeUline)}vInfo={w,needs,run};renderSeg();
-    $("vstat").title=`${lines} line${lines===1?"":"s"} in INBOX.md, ${files} file${files===1?"":"s"} in inbox/${h?`\nLast run: ${h[1]}`:""}`;
+    const w=lines+files;{const mc=$("mcInbox");mc.hidden=!w;mc.textContent=w>99?"99+":String(w);const bb=$("browseBtn");bb.title=(w?`Inbox hub · ${w} waiting`:"Inbox hub")+"  ⌘E";bb.setAttribute("aria-label",w?`Inbox hub, ${w} waiting`:"Inbox hub");requestAnimationFrame(placeUline)}vInfo={w,needs,run,age};renderSeg();
+    $("vstat").title=`${lines} line${lines===1?"":"s"} in INBOX.md, ${files} file${files===1?"":"s"} in inbox/${age?`\nOldest waiting: ${age} day${age===1?"":"s"}`:""}${h?`\nLast run: ${h[1]}`:""}`;
   }catch{}
 }
 window.addEventListener("focus",()=>refreshVault());
