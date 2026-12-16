@@ -26,7 +26,7 @@ scrubbing can go away:
 
 ## Product
 
-- [x] Licence: MIT.
+- [x] Licence: AGPL-3.0-only (see [LICENSE](../LICENSE)), with a [CLA](../CLA.md) for outside contributions.
 - [ ] Decide the distribution story: today Cairn needs the Claude desktop app's artifact
       runtime. Alternatives are an Obsidian community plugin, or a standalone Electron/Tauri
       shell with an API key.
