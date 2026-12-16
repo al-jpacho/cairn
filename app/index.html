@@ -433,7 +433,7 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
   <div id="pane" class="pane" hidden></div>
   <input id="brwQ" placeholder="Search waiting items…" spellcheck="false" aria-label="Search inbox items">
   <ul id="brwList" role="listbox"></ul><p id="brwEmpty" hidden></p>
-  <div class="bfoot"><span id="bfootTxt">↵ open to edit · esc close</span><button type="button" id="fileNow" class="primary" title="Run the 8:30am filing now  ⌘⇧F">File now</button><button type="button" id="filingPill2" class="pill" hidden title="Show the filing screen">● Filing… show</button></div></div></div>
+  <div class="bfoot"><span id="bfootTxt">↵ open to edit · esc close</span><button type="button" id="fileNow" class="primary" title="File the inbox now  ⌘⇧F">File now</button><button type="button" id="filingPill2" class="pill" hidden title="Show the filing screen">● Filing… show</button></div></div></div>
 <dialog id="dlg"><form method="dialog" id="form">
   <h2>Settings <small class="ver">version 15 Dec 19:47</small></h2>
   <span class="lbl">Accent colour</span>
@@ -634,7 +634,7 @@ async function save(){
   try{
     if(tabs[cur]?.src){await saveEdit();return}
     if(asNote(raw)){
-      // Longer note: its own file in inbox/, which the 8:30am run picks up.
+      // Longer note: its own file in inbox/, which the next File now picks up.
       const first=raw.split("\n")[0].replace(/^[#>|\s-]+/,"").replace(/[|`]/g,"").trim();
       const slug=first.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"note";
       const base=`${vaultDir()}/inbox/${stamp(now).replace(" ","-").replace(":","")}-${slug}`;
@@ -1167,7 +1167,7 @@ function findDate(text){
   return {iso,nice,label};
 }
 function withDate(raw){if(dateSkip)return raw;const f=findDate(raw);return f?`${raw} 📅 ${f.iso}`:raw}
-function updateDateChip(){const f=dateSkip||tabs[cur]?.src?null:findDate(t.value);const c=$("dateChip");c.hidden=!f;if(f){$("dateTxt").textContent=`📅 ${f.nice}`;c.title=`From "${f.label}". Saved as 📅 ${f.iso} so the 8:30am run can set a due date.`}}
+function updateDateChip(){const f=dateSkip||tabs[cur]?.src?null:findDate(t.value);const c=$("dateChip");c.hidden=!f;if(f){$("dateTxt").textContent=`📅 ${f.nice}`;c.title=`From "${f.label}". Saved as 📅 ${f.iso} so File now can set a due date.`}}
 $("dateX").onclick=()=>{dateSkip=true;updateDateChip();t.focus()};
 t.addEventListener("input",()=>{if(!t.value.trim())dateSkip=false;updateDateChip()});
 
@@ -1383,11 +1383,11 @@ document.addEventListener("keydown",e=>{const mod=e.metaKey||e.ctrlKey;if(!mod||
 
 // ---------- shortcuts and conventions ----------
 const HELP=[
-  ["Keys",[["⌘↵","Save"],["⌥⇧N","Open from anywhere"],["⌥⇧V","Capture clipboard from anywhere (notes the app you copied from)"],["⌘T / ⌘W","New tab / close tab"],["⌘⇧T","Reopen closed tab"],["⌘1–9","Jump to tab"],["⌘J","Switch Capture / Agent"],["⌘G","Knowledge graph: click to select, double-click to open, pinch to zoom, 3 for 3D, WASD to fly"],["⌘⇧S","Stats: headline numbers, a year of activity, vault health"],["⌘⇧C","Your cairn, full screen: a stone per day of your streak, with old notes resurfacing"],["⌘K","Search vault (↵ open note, ⌥↵ link)"],["⌘E","Inbox hub (⌥1–6 or ⌘[ ⌘] for its tabs)"],["⌘P","Preview"],["⌘B / ⌘I","Bold / italic the selected text"],["⌘⇧F","File the inbox now (same rules as 8:30am, undoable)"],["⌘⇧M","Mini mode"],["⌘⇧P","Keep the window on top"],["⌘Z","Undo last save (empty box)"],["⌘/","This list"],["esc","Hide window"]]],
+  ["Keys",[["⌘↵","Save"],["⌥⇧N","Open from anywhere"],["⌥⇧V","Capture clipboard from anywhere (notes the app you copied from)"],["⌘T / ⌘W","New tab / close tab"],["⌘⇧T","Reopen closed tab"],["⌘1–9","Jump to tab"],["⌘J","Switch Capture / Agent"],["⌘G","Knowledge graph: click to select, double-click to open, pinch to zoom, 3 for 3D, WASD to fly"],["⌘⇧S","Stats: headline numbers, a year of activity, vault health"],["⌘⇧C","Your cairn, full screen: a stone per day of your streak, with old notes resurfacing"],["⌘K","Search vault (↵ open note, ⌥↵ link)"],["⌘E","Inbox hub (⌥1–6 or ⌘[ ⌘] for its tabs)"],["⌘P","Preview"],["⌘B / ⌘I","Bold / italic the selected text"],["⌘⇧F","File the inbox now (undoable)"],["⌘⇧M","Mini mode"],["⌘⇧P","Keep the window on top"],["⌘Z","Undo last save (empty box)"],["⌘/","This list"],["esc","Hide window"]]],
   ["Writing",[["/","Commands menu"],["[[","Link to a note"],["Tab / ⇧Tab in a table","Next / previous cell (adds a row at the end)"],["↵ in a table","New row (↵ on an empty last row leaves the table)"],["/addcol /addrow /delcol /delrow","Change the table you are in"],["/aligncenter /tidytable","Align a column, line up columns"],["↵ in a list","Continues the list"],["Tab / ⇧Tab on a bullet","Nest / un-nest it (works on several selected bullets)"],["Paste or drop image","Saved to wiki/assets"]]],
   ["Formatting",[["/h1 /h2 /h3","Headings"],["/todo /bullet /numbered","Lists"],["/table","Table"],["/quote /code /divider","Blocks"],["/link /bold","Inline"],["/date /time","Today, now"]]],
   ["Filing tags",[["/task","Todoist task"],["/idea","Idea"],["/project","Project hub update"],["/job","Job search"],["/learn /til","Learning note, today I learned"],["/content","Content idea"],["/watch","Read and Watch list"],["/health /home","Health, home and admin"]]],
-  ["Phrases the 8:30am run follows",[["add to my Kafka note","Goes into that note"],["for Project X","Files to that hub"],["new note: …","Always a new note"],["remind me Friday …","Todoist task with a due date"],["tomorrow 3pm, on fri, 3rd dec","📅 due date"],["a bare link","Read and Watch list"]]],
+  ["Phrases File now follows",[["add to my Kafka note","Goes into that note"],["for Project X","Files to that hub"],["new note: …","Always a new note"],["remind me Friday …","Todoist task with a due date"],["tomorrow 3pm, on fri, 3rd dec","📅 due date"],["a bare link","Read and Watch list"]]],
   ["Saving",[["Line","One entry in INBOX.md"],["Note","Own file in inbox/"],["Save as · auto","Line or Note is picked by length; click one to choose yourself"]]],
 ];
 function renderHelp(){
@@ -1430,7 +1430,7 @@ async function addInboxLine(line){const p=inboxPath();const c=await desktop.fs.r
 function setView(v){
   pview=v;for(const b of $("ptabs").querySelectorAll("button"))b.setAttribute("aria-selected",String(b.dataset.v===v));
   $("brwQ").hidden=v!=="waiting";$("brwList").hidden=v!=="waiting";$("pane").hidden=v==="waiting";if(v!=="waiting")$("brwEmpty").hidden=true;
-  $("bfootTxt").textContent="⌥1–6 or ⌘[ ⌘] switch tabs · "+(v==="waiting"?"↵ open to edit · esc close":v==="needs"?"Do it hands it to the agent · Answer goes to the next run · Dismiss takes it off the list":v==="run"?"Wrong place? Say where it belongs and the next run moves it":v==="audit"?"Undo a link or retire a tag; the next run is told not to redo it":v==="week"?"The last 7 days from your log and hubs":"Tick when done to add your notes");
+  $("bfootTxt").textContent="⌥1–6 or ⌘[ ⌘] switch tabs · "+(v==="waiting"?"↵ open to edit · esc close":v==="needs"?"Do it hands it to the agent · Answer is filed at the next File now · Dismiss takes it off the list":v==="run"?"Wrong place? Say where it belongs and the next File now moves it":v==="audit"?"Undo a link or retire a tag; the next File now is told not to redo it":v==="week"?"The last 7 days from your log and hubs":"Tick when done to add your notes");
   if(v==="waiting"){$("brwQ").focus();renderBrowser()}else renderPane();
 }
 $("ptabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setView(b.dataset.v)});
@@ -1471,7 +1471,7 @@ async function paneNeeds(p){
       const without=c.slice(0,at)+c.slice(at+line.length+(c[at+line.length]==="\n"?1:0));
       const body=line.replace(/^- (\d{4}-\d{2}-\d{2} \d{2}:\d{2} · [^·]+ · )?/,"");
       await desktop.fs.writeFile(p,placeLine(without,`- ${stamp(new Date())} · desktop · ${body} ↳ answer: ${v.replace(/\s+/g," ")}`),"utf8");
-      say("Answer added. The next run will file it.","ok");refreshVault();renderPane();
+      say("Answer added. It's filed next time you press File now.","ok");refreshVault();renderPane();
     }))};
     row.append(doit,go,dis);p.append(row);
   }
@@ -1485,7 +1485,7 @@ function parseRuns(log){
 }
 async function paneRun(p){
   const log=await desktop.fs.readFile(`${vaultDir()}/wiki/log.md`,"utf8").catch(()=>"");const runs=parseRuns(log);p.textContent="";
-  if(!runs.length){p.append(el("p","empty","No inbox runs logged yet. The first one is at 8:30am."));return}
+  if(!runs.length){p.append(el("p","empty","No inbox runs logged yet. Press File now to file what's waiting."));return}
   const r=runs[0];const groups=new Map();for(const it of r.items){const k=(it.dest.match(/\[\[([^\]|]+)/)?.[1])||it.dest.replace(/\(.*\)$/,"").trim()||"Filed";if(!groups.has(k))groups.set(k,[]);groups.get(k).push(it)}
   p.append(el("div","phead",`${r.head} · ${r.items.length} item${r.items.length===1?"":"s"} filed`));
   for(const [dest,items] of groups){
@@ -1494,14 +1494,14 @@ async function paneRun(p){
       const fix=el("button","","Wrong place?");fix.type="button";if(!it.dest)fix.hidden=true;
       fix.onclick=()=>{fix.remove();row.append(inlineForm("Where should it go? e.g. my Kafka note, Project X, Todoist","Move",async v=>{
         await addInboxLine(`- ${stamp(new Date())} · desktop · fix: move "${it.raw.replace(/\s+/g," ").slice(0,200)}" (filed ${it.dest.replace(/\s+/g," ")}) to ${v.replace(/\s+/g," ")}`);
-        say("Got it. The next run will move it.","ok");refreshVault();row.querySelector("form")?.replaceWith(el("div","pdone","Queued for the next run"));
+        say("Got it. The next File now moves it.","ok");refreshVault();row.querySelector("form")?.replaceWith(el("div","pdone","Queued for the next File now"));
       }))};
       row.append(fix);p.append(row)}
   }
 }
 async function paneRW(p){
   const path=`${vaultDir()}/wiki/notes/Read and Watch List.md`;const c=await desktop.fs.readFile(path,"utf8").catch(()=>null);p.textContent="";
-  if(c===null){p.append(el("p","empty","No Read and Watch List yet. Tag a link with /watch and the next run starts it."));return}
+  if(c===null){p.append(el("p","empty","No Read and Watch List yet. Tag a link with /watch and the next File now starts it."));return}
   const items=c.split("\n").filter(l=>/^- \d{4}-\d{2}-\d{2} · /.test(l)&&!/· done\b/.test(l));
   if(!items.length){p.append(el("p","empty","Nothing waiting. Everything on the list is done."));return}
   for(const line of items){
@@ -1515,10 +1515,10 @@ async function paneRW(p){
         const now=new Date(),slug=title.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"notes";
         const base=`${vaultDir()}/inbox/${stamp(now).replace(" ","-").replace(":","")}-notes-${slug}`;let fp=base+".md",i=2;while(await desktop.fs.exists(fp))fp=`${base}-${i++}.md`;
         await desktop.fs.writeFile(fp,`# Notes: ${title}\n\nSource: ${url?`[${title}](${url})`:title}\nFrom the Read and Watch list: ${line.slice(2)}\n\n${v}\n\n_Captured ${stamp(now)} · desktop_\n`,"utf8");
-        offerUndo({kind:"file",path:fp,text:v,imgs:[]});say("Notes saved. The next run makes the note and marks it done.","ok");refreshVault();
+        offerUndo({kind:"file",path:fp,text:v,imgs:[]});say("Notes saved. The next File now makes the note and marks it done.","ok");refreshVault();
         f.replaceWith(el("div","pdone","Notes saved to inbox/"));
       },true);
-      const skip=el("button","","Done, no notes");skip.type="button";skip.onclick=async()=>{try{await addInboxLine(`- ${stamp(new Date())} · desktop · finished ${url?`[${title}](${url})`:title}, no notes. Mark it done on the Read and Watch list`);f.replaceWith(el("div","pdone","Marked done for the next run"));skip.remove();refreshVault()}catch(e){say(e.message,"err")}};
+      const skip=el("button","","Done, no notes");skip.type="button";skip.onclick=async()=>{try{await addInboxLine(`- ${stamp(new Date())} · desktop · finished ${url?`[${title}](${url})`:title}, no notes. Mark it done on the Read and Watch list`);f.replaceWith(el("div","pdone","Marked done at the next File now"));skip.remove();refreshVault()}catch(e){say(e.message,"err")}};
       row.append(f,skip)};
     row.prepend(cb);row.append(txt);p.append(row);
   }
@@ -1740,11 +1740,11 @@ function agentTools(turn){
       execute:async({title})=>{await buildIndex();const d=vIndex.find(x=>x.title.toLowerCase()===String(title).toLowerCase());if(!d)throw new Error("No note with that title. Use search_notes.");note(turn,`Read [[${d.title}]]`);return {title:d.title,path:d.rel,body:d.body.slice(0,8000)}}},
     {name:"list_inbox",description:"What's waiting: INBOX.md lines, files in inbox/, and items under Needs you.",inputSchema:{type:"object",properties:{}},
       execute:async()=>{note(turn,"Read the inbox");const w=await listInbox();return {waiting:w.map(x=>x.kind==="line"?x.orig:`file: ${x.label}`),needs_you:await needsItems()}}},
-    {name:"last_run",description:"What the latest daily run filed, and where.",inputSchema:{type:"object",properties:{}},
+    {name:"last_run",description:"What the latest filing run (File now) filed, and where.",inputSchema:{type:"object",properties:{}},
       execute:async()=>{note(turn,"Read the last run");const r=parseRuns(await desktop.fs.readFile(`${vaultDir()}/wiki/log.md`,"utf8").catch(()=>""))[0];return r||{none:true}}},
     {name:"list_hubs",description:"List hub and MOC notes in wiki/mocs.",inputSchema:{type:"object",properties:{}},
       execute:async()=>(await desktop.fs.readdir(`${vaultDir()}/wiki/mocs`).catch(()=>[])).filter(e=>e.isFile&&e.name.endsWith(".md")).map(e=>e.name.slice(0,-3))},
-    {name:"add_to_inbox",description:"Capture something into the inbox for the daily run. kind 'line' for one line in INBOX.md, 'note' for a file in inbox/. Give a one-line 'reason'.",inputSchema:{type:"object",properties:{text:{type:"string"},kind:{type:"string",enum:["line","note"]},...REASON},required:["text"]},
+    {name:"add_to_inbox",description:"Capture something into the inbox; it's filed next time the user presses File now. kind 'line' for one line in INBOX.md, 'note' for a file in inbox/. Give a one-line 'reason'.",inputSchema:{type:"object",properties:{text:{type:"string"},kind:{type:"string",enum:["line","note"]},...REASON},required:["text"]},
       execute:async({text,kind,reason})=>{const now=new Date();
         if(kind==="note"){const first=String(text).split("\n")[0].replace(/^[#\s]+/,"");const slug=first.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"note";const p=`${vaultDir()}/inbox/${stamp(now).replace(" ","-").replace(":","")}-${slug}.md`;const body=`${text}\n\n_Captured ${stamp(now)} · agent_\n`;
           return act("Add to inbox as a note",text,async ev=>{if(await desktop.fs.exists(p))throw new Error("A note with that name already exists.");await desktop.fs.writeFile(p,body,"utf8");ev.undo=()=>desktop.shell.trashItem(p);return {done:true,file:p}},mkCtx(p,"",body),reason)()}
@@ -1790,7 +1790,7 @@ function agentTools(turn){
 async function runAgent(q,extra){
   if(!sampler||agentBusy||!desktop?.fs)return;agentBusy=true;await buildIndex().catch(()=>{});
   agentTurns.push(extra?{role:"user",text:q,extra}:{role:"user",text:q});const turn={role:"assistant",text:"",events:[]};agentTurns.push(turn);renderAgent();
-  const sys=`You are the user's second-brain agent inside their Obsidian capture app. Vault conventions: hubs are wiki/mocs/<Hub>.md with a "## Log" (newest first); knowledge notes live in wiki/notes; INBOX.md is filed daily at 8:30am. Read before you write: search and read the relevant notes first. Prefer adding to an existing note over creating one. Every write tool asks the user to approve; if one comes back skipped, accept it and move on. Pass a short 'reason' with every write so the user sees why. Keep replies short. Cite notes as [[Exact Title]]. Today is ${today()}.`;
+  const sys=`You are the user's second-brain agent inside their Obsidian capture app. Vault conventions: hubs are wiki/mocs/<Hub>.md with a "## Log" (newest first); knowledge notes live in wiki/notes; INBOX.md is filed on demand, when the user presses File now. Read before you write: search and read the relevant notes first. Prefer adding to an existing note over creating one. Every write tool asks the user to approve; if one comes back skipped, accept it and move on. Pass a short 'reason' with every write so the user sees why. Keep replies short. Cite notes as [[Exact Title]]. Today is ${today()}.`;
   await compactAgent();
   const recent=agentTurns.slice(agentSum.upto,-1).slice(-KEEP_TURNS);
   const hist=recent.map(x=>({role:x.role,content:x.text?(x.extra?`${x.text}\n\n${x.extra}`:x.text):(x.role==="assistant"?"(acted with tools)":"")})).filter(x=>x.content);
@@ -2629,7 +2629,7 @@ function showFilingPill(on){for(const id of["filingPill","filingPill2"]){const b
 for(const id of["filingPill","filingPill2"])$(id).onclick=()=>{closeBrowser();curFx&&curFx.show()};
 
 // ---------- file now: run the inbox filing skill on demand ----------
-// Same rules as the 8:30am run (skills/skill-process-inbox.md, unattended mode).
+// The only way the inbox gets filed: there's no scheduled run (skills/skill-process-inbox.md, unattended mode).
 // Every file it changes is snapshotted first, so the whole run can be undone.
 async function fileNow(){
   if(!desktop?.fs){say("Filing works in the installed app.","err");return}
@@ -2680,7 +2680,7 @@ async function fileNow(){
     inputSchema:{type:"object",properties:{content:{type:"string"},dueString:{type:"string"},project:{type:"string"},description:{type:"string"}},required:["content"]},
     execute:async({content,dueString,project,description})=>{let projectId="inbox";if(project){const r=await mcpNs.callTool("Todoist","find-projects",{searchText:project});const pl=r?.payload;const list=pl?.projects||pl?.structuredContent?.projects||(Array.isArray(pl)?pl:[]);const hit=list.find(x=>String(x.name||"").toLowerCase()===project.toLowerCase())||list[0];if(hit?.id)projectId=hit.id}
       const task={content,projectId};if(dueString)task.dueString=dueString;if(description)task.description=description;await mcpNs.callTool("Todoist","add-tasks",{tasks:[task]});todo.push(content+(dueString?` (${dueString})`:""));step(`Todoist: ${content}`,"todoist");return {done:true}}});
-  const sys=`The user pressed "File now" in their Obsidian capture app. Run the skill below right now in UNATTENDED MODE, exactly as the daily 8:30am run would: no questions (anything unclear goes under "## Needs you" in INBOX.md), never delete, never send messages. Skip "Weekly upkeep" (that stays with the Sunday scheduled run). You have no web access: keep a link's URL as its title. All paths are relative to the vault root. Before you change INBOX.md, read it again and remove only the lines you processed. Today is ${today()}, now ${stamp(new Date()).slice(11)}. Finish with the short report the skill asks for.\n\n---\n${skill}`;
+  const sys=`The user pressed "File now" in their Obsidian capture app. Run the skill below right now in UNATTENDED MODE: no questions (anything unclear goes under "## Needs you" in INBOX.md), never delete, never send messages. Skip any "Weekly upkeep" section. You have no web access: keep a link's URL as its title. All paths are relative to the vault root. Before you change INBOX.md, read it again and remove only the lines you processed. Today is ${today()}, now ${stamp(new Date()).slice(11)}. Finish with the short report the skill asks for.\n\n---\n${skill}`;
   agentAbort=new AbortController();let ok=false;
   try{const r=await sampler([{role:"user",content:sys}],{tools,cache:false,signal:agentAbort.signal,onText:({text})=>{turn.text=text;renderAgent()}});turn.text=r.text||turn.text||"Done.";ok=true}
   catch(e){turn.text=(turn.text?turn.text+"\n\n":"")+(e?.name==="AbortError"||e?.code==="aborted"?"Stopped. Anything already filed stays filed; you can undo it below.":e?.code==="rate_limited"?"Too many requests just now. Try again in a minute.":e?.code==="not_granted"?"Claude access wasn't allowed for this app.":`Filing stopped: ${e?.message||e}`)}
@@ -2734,11 +2734,11 @@ async function paneAudit(p){
   p.append(el("div","pgroup","Tags Claude created"));
   if(!rows.length)p.append(el("p","empty","None yet. New tags appear here when the run creates one."));
   for(const r of rows){const key=`tag:${r.tag}`;const row=el("div","prow");const tx=el("div","ptext");tx.append(el("strong","",`#${r.tag}`),el("small","",` ${r.date} · ${r.why||""} · ${r.note||""}`));row.append(tx);
-    if(undoneAudit[key])row.append(el("span","pdone","Retired"));else{const b=el("button","","Retire");b.type="button";b.title="Remove it from the tag list and ask the next run to clean it from notes";
+    if(undoneAudit[key])row.append(el("span","pdone","Retired"));else{const b=el("button","","Retire");b.type="button";b.title="Remove it from the tag list and ask the next File now to clean it from notes";
       b.onclick=async()=>{try{const path=`${vaultDir()}/wiki/meta/tags.md`;const c=await desktop.fs.readFile(path,"utf8");
         const next=c.split("\n").filter(l=>!(l===r.line||(/^\|/.test(l)&&l.split("|")[1]?.trim().replace(/^#|`/g,"")===r.tag))).join("\n");
         await desktop.fs.writeFile(path,next,"utf8");await addInboxLine(`- ${stamp(new Date())} · desktop · retired tag #${r.tag}: remove it from notes (use the closest existing tag) and don't recreate it`);
-        undoneAudit[key]=1;saveUndone();say(`Retired #${r.tag}. The next run cleans it from notes.`,"ok");renderPane()}catch(e){say(e.message,"err")}};row.append(b)}
+        undoneAudit[key]=1;saveUndone();say(`Retired #${r.tag}. The next File now cleans it from notes.`,"ok");renderPane()}catch(e){say(e.message,"err")}};row.append(b)}
     p.append(row)}
   p.append(el("div","pgroup","Links Claude added"));
   const links=[];for(const s of secs)for(const l of s.lines){const m=l.match(/^- link: \[\[([^\]|]+)[^\]]*\]\] → \[\[([^\]|]+)[^\]]*\]\]\s*(?:\((.*)\))?/);if(m)links.push({a:m[1],b:m[2],why:m[3]||"",date:s.date})}
