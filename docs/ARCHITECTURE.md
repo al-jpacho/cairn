@@ -6,7 +6,7 @@ filing rules; it reads them from the vault at run time. That split is what makes
 on top of Obsidian rather than a replacement for it.
 
 ```
- phone / web / chat ─┐                       ┌─ scheduled run (daily, unattended)
+ phone / web / chat ─┐                       ┌─ File now (⌘⇧F, unattended)
                      ▼                       ▼
  Cairn ──► INBOX.md, inbox/ ──► Claude + skills/skill-process-inbox.md ──► wiki/notes, wiki/mocs,
  (⌥⇧N)                              │                                      Read and Watch list,
@@ -77,8 +77,9 @@ The module is split by `// ---------- section ----------` comments. In file orde
 4. Before the first write to any file, its content is snapshotted (or it's marked as created),
    so **Undo** restores every file, moves created ones to the Trash and moves archived files back, while
    keeping anything captured after the run. Todoist tasks can't be undone from the app.
-5. The scheduled daily run follows the same skill outside the app, so on-demand and scheduled
-   filing behave the same.
+5. Nothing runs on a schedule: the inbox is filed only when you press File now, so an inbox
+   with items in it always means "not filed yet", never "a run failed". Asking Claude in chat
+   to "process my inbox" follows the same skill.
 
 ## 4. Vault scripts
 

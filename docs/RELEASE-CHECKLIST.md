@@ -14,8 +14,8 @@ scrubbing can go away:
 - [ ] **Hubs and filing tags.** `/project`, `/job`, `/learn`, `/health`, `/home` and the
       example hubs are baked into the slash menu, help text and agent tool descriptions.
       Read them from `wiki/meta/hubs.json` instead.
-- [ ] **Daily run time.** "8:30am" appears in the help, tooltips and the File now prompt.
-      Make it a setting, or say "the daily run".
+- [x] **Daily run time.** Gone: filing is on demand from File now, so the app names no run
+      time.
 - [ ] **Vault layout.** `wiki/notes`, `wiki/mocs`, `wiki/log.md`, `wiki/meta/tags.md`,
       `INBOX.md` + `## Needs you`, `inbox/`, `.raw/`, the Read and Watch List path and the
       off-limits folders are string literals. Centralise them in one config object.

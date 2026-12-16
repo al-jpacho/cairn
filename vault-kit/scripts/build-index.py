@@ -4,7 +4,7 @@
 Deterministic, no AI tokens. Hub membership comes from tags, configured in
 wiki/meta/hubs.json. Text outside the <!-- auto:start --> / <!-- auto:end -->
 markers is kept, so hand-written and Claude-written sections survive.
-Run after any filing (the daily run and Cairn's "File now" both do).
+Run after any filing (Cairn's "File now" does).
 """
 import re, json, datetime
 from pathlib import Path

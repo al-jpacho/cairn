@@ -59,14 +59,15 @@ Open **Settings** (`⌘,`):
 
 `⌘/` shows every shortcut and convention.
 
-## 4. Schedule the daily run (optional)
+## 4. File on demand
 
-**File now** (`⌘⇧F`) files on demand. For a hands-off daily run, create a scheduled task in
-Claude (Cowork or Claude Code) that runs in the vault folder with a prompt like:
+Filing happens when you press **File now** (`⌘⇧F`), in the inbox hub or from anywhere in the
+app. It runs `skills/skill-process-inbox.md` in unattended mode, then rebuilds the index, and
+the whole run can be undone. There is no scheduled run: captures wait in `INBOX.md` and
+`inbox/` until you file them, so you can always tell "nothing to file" from "not filed yet".
 
-> Run `skills/skill-process-inbox.md` in unattended mode.
-
-The app's text assumes this runs at 8:30am; change the wording if you pick another time.
+You can also ask Claude in chat (Cowork or Claude Code, in the vault folder) to
+"process my inbox"; it follows the same skill.
 
 ## 5. Other capture sources
 

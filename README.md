@@ -6,8 +6,9 @@ Named after the stacked-stone trail markers: each note is a stone, and together 
 
 Cairn sits on top of an Obsidian vault. You jot a thought from anywhere with a global
 shortcut, it lands in the vault's `INBOX.md` (or as its own note in `inbox/`), and Claude
-files it into the right note, project hub or task list on a schedule or when you press
-**File now**. Every change is logged and can be undone.
+files it into the right note, project hub or task list when you press **File now**. Nothing
+files on a timer, so captures wait in the inbox until you file them. Every change is logged
+and can be undone.
 
 ![Cairn's opening animation](docs/images/screens/intro.gif)
 
@@ -28,7 +29,7 @@ files it into the right note, project hub or task list on a schedule or when you
   the box; one click adds the `[[link]]`. No AI call: it matches titles, tags and rarer shared words.
 - **Steer the filing.** Tags like `/task`, `/idea`, `/project`, `/learn`, `/watch`, or phrases
   like "add to my Kafka note" and "new note: …" tell the filer where things go.
-- **File now.** Runs the vault's own filing skill (`skills/skill-process-inbox.md`) in
+- **File now.** The only way the inbox gets filed. Runs the vault's own filing skill (`skills/skill-process-inbox.md`) in
   unattended mode with Claude, with a live animation of cards flying into the note graph.
   Every file it touches is snapshotted first, so the whole run can be undone.
 - **Inbox hub.** What's waiting, what needs you, the last run, the Read and Watch list, an
@@ -127,7 +128,7 @@ Settings at your vault folder.
 ## Docs
 
 - [Architecture](docs/ARCHITECTURE.md): how the app is put together and how filing works
-- [Setup](docs/SETUP.md): install, configure, schedule the daily run
+- [Setup](docs/SETUP.md): install, configure, file on demand
 - [Vault conventions](docs/VAULT-CONVENTIONS.md): the folder layout and file formats Cairn relies on
 - [Release checklist](docs/RELEASE-CHECKLIST.md): what's personal or hard-coded today
 - [Workflow](docs/WORKFLOW.md): branches, pull requests, versions and releases
