@@ -207,7 +207,7 @@ body.mini .vchip{height:18px;min-height:18px;padding:0 5px}body.mini #vstat{heig
 .nafilter{position:sticky;top:-6px;z-index:1;background:var(--panel);padding-top:6px;margin-top:-6px;padding-bottom:4px}.nafilter input{font-size:13px;padding:5px 8px}
 .pgroup.nag{display:flex;width:100%;border:0;min-height:0;padding:10px 0 2px;text-align:left}.pgroup.nag small{color:var(--mute);font-weight:400}
 .nanote{font-size:11px;padding:6px 0 0}.nadue{white-space:nowrap}.prow .ptext .nadue.late{color:var(--acc);font-weight:700}.prow.nasub{padding-left:22px}
-.prow.nablocked .ptext{color:var(--mute)}.prow.nablocked{opacity:.75}.nawait{font-size:11px;color:var(--mute);font-style:italic}.naprog{font-size:10px;font-weight:700;color:var(--acc);border:1px solid var(--acc);border-radius:8px;padding:0 5px;margin-right:6px;vertical-align:1px}.pgroup.nag .nakind{font-weight:400;font-size:11px;color:var(--mute);margin-left:6px}.pgroup.nag small{margin-left:auto}.nasetup{border:1px solid var(--line);padding:8px 10px;margin:4px 0 8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.nasetup p{margin:0 0 2px;width:100%;font-size:12px;color:var(--mute)}.naform{flex-wrap:wrap}.naform input{min-width:140px}.nawarn{font-size:11px;color:var(--mute);width:100%}
+.prow.nablocked .ptext{color:var(--mute)}.prow.nablocked{opacity:.75}.nawait{font-size:11px;color:var(--mute);font-style:italic}.naprog{font-size:10px;font-weight:700;color:var(--acc);border:1px solid var(--acc);border-radius:8px;padding:0 5px;margin-right:6px;vertical-align:1px}.pgroup.nag .nakind{font-weight:400;font-size:11px;color:var(--mute);margin-left:6px}.pgroup.nag small{margin-left:auto}.nasetup{border:1px solid var(--line);padding:8px 10px;margin:4px 0 8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.nasetup p{margin:0 0 2px;width:100%;font-size:12px;color:var(--mute)}.naform{flex-wrap:wrap}.naform input{min-width:140px}.nalabels{display:flex;flex-wrap:wrap;gap:4px;align-items:center;width:100%;font-size:11px;color:var(--mute)}.nalabels:empty{display:none}.nalabels button{font-size:11px;padding:1px 7px;min-height:0}.nalabels button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}.nawarn{font-size:11px;color:var(--mute);width:100%}
 .rel{display:flex;align-items:center;gap:6px;flex:none;align-self:center;width:100%;max-width:100%;margin-top:-4px;min-width:0;overflow:hidden;font-size:11px;transition:max-width .28s cubic-bezier(.2,.9,.3,1)}.rel[hidden]{display:none}
 @media(min-height:480px){body.compact:not(.mini) .rel{max-width:760px}}
 .rel .rlbl{flex:none;color:var(--mute)}
@@ -1557,13 +1557,37 @@ async function tdProjects(){if(tdCache&&Date.now()-tdCache.at<60000)return tdCac
 async function tdProject(name){const q=tdNorm(name);if(!q||q==="inbox")return {id:"inbox",name:"Inbox"};const list=await tdProjects();
   const ex=list.filter(x=>tdNorm(x.name)===q),hits=ex.length?ex:list.filter(x=>` ${tdNorm(x.name)} `.includes(` ${q} `));
   return hits.length===1?{id:hits[0].id,name:hits[0].name}:null}
-async function tdAdd({content,project,dueString,priority,description},strict){
+// The life map files a task when no project is named: its area's project (the area note's title, then each alias,
+// matched as above), and inside it the section named like the task's goal. Labels are only ever ones that exist.
+async function tdAreaProject(names){for(const n of names||[]){const hit=await tdProject(n);if(hit&&hit.id!=="inbox")return hit}return null}
+// Section ↔ goal: words without emoji or punctuation, "&" read as "and". A section matches when all its words are in
+// the goal's title ("🎯 Kafka certification" ↔ "Pass the Kafka certification"), and only if just one does.
+const tdWords=s=>String(s||"").toLowerCase().replace(/&/g," and ").replace(/[^\p{L}\p{N}]+/gu," ").trim().split(" ").filter(Boolean);
+const tdSecCache=new Map();
+async function tdSections(projectId){const c=tdSecCache.get(projectId);if(c&&Date.now()-c.at<60000)return c.list;
+  const pl=(await mcpNs.callTool("Todoist","find-sections",{projectId}))?.payload,list=pl?.sections||pl?.structuredContent?.sections||(Array.isArray(pl)?pl:[]);
+  tdSecCache.set(projectId,{at:Date.now(),list});return list}
+async function tdSection(projectId,goal){if(!goal||!projectId||projectId==="inbox")return null;const g=new Set(tdWords(goal));
+  const hits=(await tdSections(projectId).catch(()=>[])).filter(x=>{const w=tdWords(x.name);return w.length&&w.every(v=>g.has(v))});
+  return hits.length===1?{id:hits[0].id,name:hits[0].name}:null}
+let tdLabelCache=null;
+async function tdLabels(){if(tdLabelCache&&Date.now()-tdLabelCache.at<60000)return tdLabelCache.list;
+  const pl=(await mcpNs.callTool("Todoist","find-labels",{limit:200}))?.payload,nm=x=>typeof x==="string"?x:x?.name;
+  const list=[...new Set([...(pl?.labels||pl?.structuredContent?.labels||[]),...(pl?.sharedLabels||pl?.structuredContent?.sharedLabels||[])].map(nm).filter(Boolean))];
+  tdLabelCache={at:Date.now(),list};return list}
+async function tdAdd({content,project,dueString,priority,description,labels,areas,goal},strict){
   let p={id:"inbox",name:"Inbox"},missed="";
   if(project){const hit=await tdProject(project);if(hit)p=hit;else if(strict)throw new Error(`No Todoist project called "${project}".`);else missed=project}
+  else if(areas?.length){const hit=await tdAreaProject(areas);if(hit)p=hit;else missed=areas[0]}
   const task={content:String(content).replace(/\s+/g," ").trim(),projectId:p.id};if(dueString)task.dueString=dueString;if(/^p[1-4]$/.test(priority||""))task.priority=priority;if(description)task.description=description;
-  await mcpNs.callTool("Todoist","add-tasks",{tasks:[task]});return {project:p.name,missed}}
+  const sec=await tdSection(p.id,goal);if(sec)task.sectionId=sec.id;
+  // Never creates a label: names that aren't in the user's Todoist are dropped (and reported).
+  const want=[].concat(labels||[]).map(x=>String(x).trim()).filter(Boolean),have=want.length?await tdLabels().catch(()=>[]):[],kept=[],dropped=[];
+  for(const w of want){const h=have.find(x=>x.toLowerCase()===w.replace(/^@/,"").toLowerCase());if(h){if(!kept.includes(h))kept.push(h)}else dropped.push(w)}
+  if(kept.length)task.labels=kept;
+  await mcpNs.callTool("Todoist","add-tasks",{tasks:[task]});return {project:p.name,section:sec?.name||"",labels:kept,dropped,missed}}
 const tdLink=(rel,title)=>`From [${title}](obsidian://open?vault=${encodeURIComponent(vaultDir().split("/").pop())}&file=${encodeURIComponent(rel.replace(/\.md$/,""))}) in Obsidian`;
-const tdWhere=r=>r.missed?`Inbox (no project "${r.missed}")`:r.project;
+const tdWhere=r=>(r.missed?`Inbox (no project "${r.missed}")`:r.project+(r.section?` › ${r.section}`:""))+(r.labels?.length?` @${r.labels.join(" @")}`:"");
 
 // ---------- next actions: what to do now, from open tasks hidden in notes ----------
 // Read-only until you act. Open "- [ ]" and "- [/]" lines from wiki/notes, wiki/mocs and backlog.md, grouped by the
@@ -1610,7 +1634,11 @@ function naMap(docs,hubs,rules){
     const h=hubDoc.get(naHubFor(d,hubs,rules).toLowerCase());return h&&h.d!==d?h.d:null};
   const memo=new Map(),chain=d=>{if(!d)return [];if(memo.has(d))return memo.get(d);const out=[];for(let x=d;x&&!out.includes(x)&&out.length<8;x=parent(x))out.push(x);memo.set(d,out);return out};
   const excluded=d=>/^exclude$/i.test(String(P(d).cairn||"").trim());
-  return {P,type,chain,excluded,find:name=>byName.get(naKey(name))||null};
+  // Where a note sits for Todoist: its nearest goal and the area above that (or its nearest area), with the area's
+  // title and aliases as the project names to try.
+  const home=d=>{const ch=chain(d),g=ch.find(x=>type(x)==="goal"),a=ch.slice(g?ch.indexOf(g):0).find(x=>type(x)==="area");
+    return {goal:g?g.title:"",area:a?a.title:"",areaNames:a?[a.title,...[].concat(P(a).aliases||[])].filter(Boolean):[],excluded:ch.some(excluded)}};
+  return {P,type,chain,excluded,home,find:name=>byName.get(naKey(name))||null};
 }
 async function naHubs(docs){const rules=await naHubRules(),rmap=new Map((rules||[]).map(r=>[r.name.toLowerCase(),r]));
   const hubs=docs.filter(d=>/^wiki\/mocs\//.test(d.rel)).map(d=>{const low=d.title.toLowerCase(),fm=d.body.startsWith("---")?d.body.slice(0,d.body.indexOf("\n---",3)):"";
@@ -1636,6 +1664,8 @@ async function naCollect(){
     const chain=t.chain;if(chain.some(map.excluded)){hidden++;continue}
     const g=chain.find(x=>type(x)==="goal")||chain.find(x=>type(x)==="area");
     t.group=g?g.title:t.hub;t.gkind=g?type(g):"hub";t.area=g&&t.gkind==="goal"?(chain.slice(chain.indexOf(g)).find(x=>type(x)==="area")?.title||""):"";
+    const ad=t.gkind==="area"?g:t.gkind==="goal"?chain.slice(chain.indexOf(g)).find(x=>type(x)==="area"):null;
+    t.goal=t.gkind==="goal"?g.title:"";t.areaNames=ad?[ad.title,...[].concat(P(ad).aliases||[])].filter(Boolean):[];
     // Goals and projects above the task that are paused, or that depend on something not done, hold it back.
     t.hold=[];for(const x of chain){if(type(x)!=="goal"&&type(x)!=="project")continue;const st=String(P(x).status||"").toLowerCase();
       if(st==="paused"||st==="someday")t.hold.push(`${x.title} is ${st}`);
@@ -1649,6 +1679,10 @@ async function lifeMapText(){
   const rows=docs.filter(d=>/^wiki\/(notes|mocs)\//.test(d.rel)&&map.type(d)&&!map.chain(d).some(map.excluded)).sort((a,b)=>ord[map.type(a)]-ord[map.type(b)]||a.title.localeCompare(b.title));
   return rows.slice(0,80).map(d=>{const up=map.chain(d)[1],st=String(map.P(d).status||"").toLowerCase();
     return `- [[${d.title}]] (${map.type(d)}${up?`, part of [[${up.title}]]`:""}${st&&st!=="active"&&map.type(d)!=="area"?`, ${st}`:""})`}).join("\n")}
+// File now's Todoist hand-off: where a note, or a goal or area named by title, sits in the life map.
+// fresh rebuilds the index first, for notes the run has just written.
+async function lifeHome(fresh){if(fresh)vIndex=null;const docs=await buildIndex(),{hubs,rules}=await naHubs(docs),map=naMap(docs,hubs,rules);
+  return {note:rel=>{const d=docs.find(x=>x.rel===rel);return d?map.home(d):null},named:name=>{const d=name&&map.find(naLinkName(name));return d?map.home(d):null}}}
 // The open tasks a task still waits on: ⛔ ids whose task is open and not ticked in this list.
 const naBlockers=(t,ids)=>t.waits.map(i=>ids.get(i)).filter(b=>b&&b!==t&&(b.state===" "||b.state==="/")&&!b.done);
 // Same guard rails as File now: Markdown only, never the read-only folders.
@@ -1666,7 +1700,7 @@ function naLogDone(t){const h=t.hubNote;if(!h)return Promise.resolve(null);naWri
   const run=writeQ.then(async()=>{const prev=await desktop.fs.readFile(h.p,"utf8"),next=planLog(prev,entry);await desktop.fs.writeFile(h.p,next,"utf8");vIndex=null;
     return {hub:h.title,undo:()=>{const u=writeQ.then(async()=>{try{await undoChange(h.p,prev,next)}catch(e){if((await desktop.fs.readFile(h.p,"utf8").catch(()=>"")).includes(entry))throw e}});writeQ=u.catch(()=>{});return u}}});
   writeQ=run.catch(()=>{});return run}
-const naTodoist=(t,dueString,project)=>tdAdd({content:t.text,project,dueString,description:tdLink(t.rel,t.title)},true);
+const naTodoist=(t,dueString,project,labels)=>tdAdd({content:t.text,project,dueString,labels,areas:t.areaNames,goal:t.goal,description:tdLink(t.rel,t.title)},true);
 const naTick=l=>l.replace(/\[[ \/]\]/,"[x]");
 // What holds a task back, in words: the tasks it waits on (⛔), then paused or blocked goals and projects above it.
 const naWaitText=(t,ids)=>[...naBlockers(t,ids).map(b=>`waiting on "${b.text.length>60?b.text.slice(0,57)+"…":b.text}"${b.title!==t.title?` (${b.title})`:""}`),...t.hold].join("; ");
@@ -1683,15 +1717,21 @@ function naRow(t,redraw,ids){
     t.undo=async()=>{if(lg){await lg.undo();lg=null}await r.undo()};redraw()};
   if(todoistOk){const td=el("button","","To Todoist");td.type="button";td.title="Add it to Todoist and tick it here, noting where it went";
     td.onclick=()=>{td.remove();cb.disabled=true;
-      const f=el("form","iform naform"),due=el("input"),proj=el("input"),go=el("button","primary","Add"),x=el("button","","Cancel");
+      const f=el("form","iform naform"),due=el("input"),proj=el("input"),go=el("button","primary","Add"),x=el("button","","Cancel"),labs=el("div","nalabels"),picked=new Set();
       due.placeholder="Due, e.g. friday 3pm (optional)";due.value=t.due;due.setAttribute("aria-label","Due date");proj.placeholder="Project (optional, else Inbox)";proj.setAttribute("aria-label","Todoist project");
+      // The life map fills in the project (the task's area) when Todoist has one by that name; clearing it means Inbox.
+      let filled=false;if(t.areaNames?.length)tdAreaProject(t.areaNames).then(hit=>{if(hit&&!proj.value.trim()&&!go.disabled){proj.value=hit.name;filled=true;
+        proj.title=`From the life map: ${t.goal?`${t.goal}, in `:""}${t.areaNames[0]}${t.goal?". Goes in the section named like the goal, if there is one":""}`}}).catch(()=>{});
+      // Labels: only ones that already exist in Todoist, picked by toggling.
+      tdLabels().then(ls=>{if(!ls.length)return;labs.append(el("span","","Labels"));for(const n of ls){const b=el("button","",n);b.type="button";b.setAttribute("aria-pressed","false");
+        b.onclick=()=>{picked.has(n)?picked.delete(n):picked.add(n);b.setAttribute("aria-pressed",String(picked.has(n)))};labs.append(b)}}).catch(()=>{});
       go.type="submit";x.type="button";x.onclick=redraw;f.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();redraw()}});
-      f.onsubmit=async e=>{e.preventDefault();go.disabled=true;const pj=proj.value.trim();
-        let res;try{res=await naTodoist(t,due.value.trim(),pj)}catch(err){say(`Todoist: ${err.message}`,"err");go.disabled=false;return}
-        try{await naSetLine(t,naTick(t.line).replace(/\s*$/,m=>` (moved to Todoist ${today()})${m}`));t.done=`In Todoist (${res.project}) and ticked in ${t.title}. Delete it in Todoist if that was a mistake.`}
+      f.onsubmit=async e=>{e.preventDefault();go.disabled=true;const pj=proj.value.trim()||(filled?"Inbox":"");
+        let res;try{res=await naTodoist(t,due.value.trim(),pj,[...picked])}catch(err){say(`Todoist: ${err.message}`,"err");go.disabled=false;return}
+        try{await naSetLine(t,naTick(t.line).replace(/\s*$/,m=>` (moved to Todoist ${today()})${m}`));t.done=`In Todoist (${tdWhere(res)}) and ticked in ${t.title}. Delete it in Todoist if that was a mistake.`}
         catch(err){t.done=`Added to Todoist, but the note wasn't marked: ${err.message}`}
         redraw()};
-      f.append(due,proj,go,x);row.append(f,el("div","nawarn","Adding to Todoist can't be undone from Cairn."));setTimeout(()=>due.focus(),0)};
+      f.append(due,proj,go,x,labs);row.append(f,el("div","nawarn","Adding to Todoist can't be undone from Cairn."));setTimeout(()=>due.focus(),0)};
     row.append(td)}
   return row;
 }
@@ -2874,6 +2914,7 @@ async function fileNow(){
     else if(/^wiki\/(notes|mocs)\//.test(r))fx.event("fly",titleOf(r),label);
     else fx.event("pulse",null,label)};
   const snaps=new Map(),created=new Set(),moved=[],todo=[];
+  const tdLabelList=todoistOk?await tdLabels().catch(()=>[]):[];let lh=null;
   const rel=x=>{const r=String(x||"").replace(/^\/+/,"").replace(/^\.\//,"");if(!r||r.split("/").some(seg=>seg===".."||seg==="")||/^(~|[A-Za-z]:)/.test(r))throw new Error("Use a path inside the vault, like wiki/notes/Title.md.");return r};
   const abs=r=>`${V}/${r}`;
   const writable=r=>{if(!/\.md$/.test(r))throw new Error("Only .md files can be written.");if(/^(wiki\/mirrors|archive|\.obsidian|skills|templates|scripts)\//.test(r))throw new Error("That folder is off limits for filing.")};
@@ -2897,8 +2938,11 @@ async function fileNow(){
         const q=V.replace(/^~(?=\/)/,"$HOME").replace(/"/g,'\\"');const o=await desktop.childProcess.exec(`cd "${q}" && ${cmd}`,{timeout:120000});return {code:o.code,out:(o.stdout+o.stderr).slice(-3000)}}},
   ];
   if(todoistOk)tools.push({name:"add_todoist_task",description:"Add a task to the user's Todoist. dueString in natural language; project by name, optional; priority p1 only for urgent or today.",
-    inputSchema:{type:"object",properties:{content:{type:"string"},dueString:{type:"string"},project:{type:"string"},priority:{type:"string",enum:["p1","p2","p3","p4"]},description:{type:"string"}},required:["content"]},
-    execute:async({content,dueString,project,priority,description})=>({done:true,project:tdWhere(await toTodoist({content,dueString,project,priority,description}))})});
+    inputSchema:{type:"object",properties:{content:{type:"string"},dueString:{type:"string"},project:{type:"string",description:"Leave out when part_of is given: Cairn then uses that area's project."},priority:{type:"string",enum:["p1","p2","p3","p4"]},description:{type:"string"},
+      part_of:{type:"string",description:"The goal or area from the LIFE MAP this task belongs to, by title. Cairn files it in the area's project and the goal's section."},
+      labels:{type:"array",items:{type:"string"},description:tdLabelList.length?`Optional, only from: ${tdLabelList.join(", ")}. Use one when it plainly fits (energy or context).`:"Leave out: no labels could be loaded."}},required:["content"]},
+    execute:async({content,dueString,project,priority,description,part_of,labels})=>{const h=part_of?(await (lh??=lifeHome(false))).named(part_of):null,u=h&&!h.excluded?h:{};
+      const r=await toTodoist({content,dueString,project,priority,description,labels,areas:u.areaNames,goal:u.goal});return {done:true,project:tdWhere(r),...(r.dropped.length?{labels_dropped:r.dropped}:{})}}});
   const toTodoist=async(t,from)=>{const r=await tdAdd({...t,description:t.description||(from?tdLink(from,titleOf(from)):"")});
     todo.push(`${t.content}${t.dueString?` (${t.dueString})`:""} → ${tdWhere(r)}`);step(`Todoist: ${t.content}`,"todoist");return r};
   // After filing, the "- [ ]" lines the run wrote into notes are offered to Todoist. Code finds them (lines that weren't
@@ -2913,20 +2957,23 @@ async function fileNow(){
         if(had.get(line)){had.set(line,had.get(line)-1);continue}if(NA_ID.test(line)||NA_WAIT.test(line))continue;items.push({r,line,text:naClean(m[2])||m[2],due:(m[2].match(NA_DUE)||[])[1]||""})}}
     if(!items.length)return;
     const projects=(await tdProjects().catch(()=>[])).map(x=>x.name).filter(Boolean);
+    // Each line's place in the life map (the run may have just added part_of), so Todoist gets the area's project.
+    const home=await lifeHome(true).catch(()=>null);for(const it of items){const h=home?.note(it.r);it.home=h&&!h.excluded?h:{};it.out=!!h?.excluded}
     const mark=async it=>{const lines=(await desktop.fs.readFile(abs(it.r),"utf8")).split("\n"),i=lines.indexOf(it.line);if(i<0)return false;
       lines[i]=it.line.replace("[ ]","[x]").replace(/\s*$/,m=>` (moved to Todoist ${today()})${m}`);await desktop.fs.writeFile(abs(it.r),lines.join("\n"),"utf8");return true};
     const pick=n=>{const it=items[Number(n)-1];if(!it)throw new Error(`There is no item ${n}.`);if(it.sent||it.kept)throw new Error(`Item ${n} is already decided.`);return it};
     const tools2=[
       {name:"send_to_todoist",description:"Send checklist items to Todoist, by number. Cairn adds each one, linked back to its note, and ticks it in the note.",
-        inputSchema:{type:"object",properties:{items:{type:"array",items:{type:"object",properties:{n:{type:"integer"},project:{type:"string"},dueString:{type:"string"},priority:{type:"string",enum:["p1","p2","p3","p4"]}},required:["n"]}}},required:["items"]},
-        execute:async({items:xs})=>{const out=[];for(const x of xs||[]){try{const it=pick(x.n),r=await toTodoist({content:it.text,project:x.project,dueString:x.dueString||it.due,priority:x.priority},it.r);
-          it.sent=tdWhere(r);if(!(await mark(it)))it.unmarked=true;out.push({n:x.n,project:it.sent})}catch(e){out.push({n:x.n,error:e.message})}}return out}},
+        inputSchema:{type:"object",properties:{items:{type:"array",items:{type:"object",properties:{n:{type:"integer"},project:{type:"string"},dueString:{type:"string"},priority:{type:"string",enum:["p1","p2","p3","p4"]},labels:{type:"array",items:{type:"string"}}},required:["n"]}}},required:["items"]},
+        execute:async({items:xs})=>{const out=[];for(const x of xs||[]){try{const it=pick(x.n),r=await toTodoist({content:it.text,project:x.project,dueString:x.dueString||it.due,priority:x.priority,labels:x.labels,areas:it.home.areaNames,goal:it.home.goal},it.r);
+          it.sent=tdWhere(r);if(!(await mark(it)))it.unmarked=true;out.push({n:x.n,project:it.sent,...(r.dropped.length?{labels_dropped:r.dropped}:{})})}catch(e){out.push({n:x.n,error:e.message})}}return out}},
       {name:"keep_in_note",description:"Keep checklist items in their note instead of Todoist, by number, each with a short reason.",
         inputSchema:{type:"object",properties:{items:{type:"array",items:{type:"object",properties:{n:{type:"integer"},reason:{type:"string"}},required:["n"]}}},required:["items"]},
         execute:({items:xs})=>{for(const x of xs||[]){const it=items[Number(x.n)-1];if(it&&!it.sent)it.kept=String(x.reason||"kept")}return {done:true}}},
     ];
-    const list=items.map((it,i)=>`${i+1}. (${titleOf(it.r)}) ${it.text}${it.due?` 📅 ${it.due}`:""}`).join("\n");
-    const ask=`You just filed the user's inbox. The run wrote these open checklist items into notes:\n\n${list}\n\nDecide each one: send it to Todoist (send_to_todoist) or keep it in its note (keep_in_note), following the user's routing rules in the skill below. For example, startup team tasks never go to Todoist, and a line that records something rather than asking the user to do it stays in the note. Pick each project by name from this list: ${projects.length?projects.join(", "):"(it couldn't be loaded, so leave project out)"}. Leave the project out if none fits; the task then goes to the Inbox. Give a dueString only if the item names a date or time (a 📅 date is used anyway). Use priority p1 only if it says urgent or today. Decide every number once, then reply in one short line. Today is ${today()}.\n\n---\n${skill}`;
+    const where=it=>it.home.goal?` · goal: ${it.home.goal}${it.home.area?`, area: ${it.home.area}`:""}`:it.home.area?` · area: ${it.home.area}`:it.out?" · marked cairn: exclude":"";
+    const list=items.map((it,i)=>`${i+1}. (${titleOf(it.r)}${where(it)}) ${it.text}${it.due?` 📅 ${it.due}`:""}`).join("\n");
+    const ask=`You just filed the user's inbox. The run wrote these open checklist items into notes:\n\n${list}\n\nDecide each one: send it to Todoist (send_to_todoist) or keep it in its note (keep_in_note), following the user's routing rules in the skill below. For example, startup team tasks never go to Todoist, and a line that records something rather than asking the user to do it stays in the note. A line that names a goal or area sits there in the user's life map: leave its project out, and Cairn puts it in that area's project and the goal's section (or the Inbox if Todoist has no such project). For other lines, pick a project by name from this list: ${projects.length?projects.join(", "):"(it couldn't be loaded, so leave project out)"}, or leave it out if none fits; the task then goes to the Inbox.${tdLabelList.length?` Add labels only from this list, and only when one plainly fits (energy or context): ${tdLabelList.join(", ")}.`:""} Give a dueString only if the item names a date or time (a 📅 date is used anyway). Use priority p1 only if it says urgent or today. Decide every number once, then reply in one short line. Today is ${today()}.\n\n---\n${skill}`;
     step(`Checking ${items.length} checklist item${items.length===1?"":"s"} for Todoist`);
     try{await sampler([{role:"user",content:ask}],{tools:tools2,cache:false,signal:agentAbort.signal})}
     finally{const sent=items.filter(i=>i.sent),kept=items.length-sent.length,un=sent.filter(i=>i.unmarked).length;
