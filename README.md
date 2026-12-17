@@ -158,14 +158,20 @@ tools/screenshots/      demo vault + scripts that regenerate the screenshots and
 
 ## Getting started
 
-See [docs/SETUP.md](docs/SETUP.md). In short: copy `vault-kit/` into an Obsidian vault, open
-`app/index.html` as an artifact in the Claude desktop app, install it as an app, and point
-Settings at your vault folder.
+See [docs/SETUP.md](docs/SETUP.md) for every step, in order, with how to check each one works.
+In short:
+
+1. Publish `app/index.html` as an artifact in the Claude desktop app, declare its capabilities
+   (`desktop`, `sample`, `dictation`, and `mcp` for Todoist), and install it as an app.
+2. Copy `vault-kit/` into an Obsidian vault and point Settings at the vault folder. The vault
+   scripts need Python 3.
+3. Optional: open the vault in Obsidian (its name must match the folder name), connect the
+   Todoist connector in Claude, and set up your life map.
 
 ## Docs
 
 - [Architecture](docs/ARCHITECTURE.md): how the app is put together and how filing works
-- [Setup](docs/SETUP.md): install, configure, file on demand
+- [Setup](docs/SETUP.md): install, the tools Cairn connects to (Claude, the vault, Obsidian, Todoist, dictation), file on demand
 - [Vault conventions](docs/VAULT-CONVENTIONS.md): the folder layout and file formats Cairn relies on
 - [Release checklist](docs/RELEASE-CHECKLIST.md): what's personal or hard-coded today
 - [Workflow](docs/WORKFLOW.md): branches, pull requests, versions and releases
