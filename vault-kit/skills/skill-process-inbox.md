@@ -117,6 +117,8 @@ Add a link only when it passes **all** of these:
 
 - No questions. Anything that needs the user stays under `## Needs you`.
 - A dated task with no time gets a date only.
+- Leave `- [ ]` checklists inside the notes you write as they are: Cairn offers each new line
+  to Todoist after the run (startup team tasks stay in the note).
 - Never send messages, never delete.
 
 ## Rules
