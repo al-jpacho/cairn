@@ -11,10 +11,10 @@ changing the app, the skill and the scripts together (see the release checklist)
 | `wiki/notes/<Title>.md` | One idea per note, frontmatter below | Filer, agent, you |
 | `wiki/mocs/<Hub>.md` | Hub or Map of Content; active hubs have `## Current focus` and `## Log` (newest first, `- YYYY-MM-DD: text`) | `build-index.py` (auto section), filer (log) |
 | `wiki/index.md` | Every note with its summary | `build-index.py` |
-| `wiki/log.md` | Dated headings; each processed raw line `→` where it went and why; `- link: [[A]] → [[B]] (relationship)`. Needs you items done or dismissed from Cairn go under `## YYYY-MM-DD · needs you` as `- needs you · done: … ↳ outcome` or `- needs you · dismissed: …` | Filer, Cairn |
+| `wiki/log.md` | Dated headings; each processed raw line `→` where it went and why; `- link: [[A]] → [[B]] (relationship)`; `- part_of: [[Note]] → [[Goal]] (why)`; `- task link: [[A]] ⛔ id → [[B]] 🆔 id (why)`. Needs you items done or dismissed from Cairn go under `## YYYY-MM-DD · needs you` as `- needs you · done: … ↳ outcome` or `- needs you · dismissed: …` | Filer, Cairn |
 | `wiki/hot.md` | Recent Changes summary | Filer |
 | `wiki/meta/tags.md` | Vocabulary table, "Dropped as too generic", "Added by Claude" table | You, filer |
-| `wiki/meta/hubs.json` | Hub name → tag prefixes, active flag | You |
+| `wiki/meta/hubs.json` | Hub name → tag prefixes, active flag. Optional: without it Cairn groups by links. If your index script has its own rules, copy them here exactly | You |
 | `wiki/notes/Read and Watch List.md` | `- YYYY-MM-DD · [Title](url) · tag · why` | Filer; Cairn marks items done |
 | `wiki/assets/` | Pasted and dropped images | Cairn |
 | `templates/*.md` | Offered as `/` commands | You |
@@ -37,6 +37,81 @@ tags: [python/data-types, project/project-x]   # from wiki/meta/tags.md only
 source: course/some-course                      # optional
 related: ["[[Other note]]"]
 ```
+
+## Life map: areas, goals, projects and tasks
+
+The life map is the vault's notes seen as a graph of what you're working towards. It uses the
+levels of GTD's "horizons of focus", stored as ordinary note properties so Obsidian's graph,
+backlinks and Bases read them too. Cairn's Next actions groups tasks by it today; a map view comes later.
+
+| Level | What it is | Where it lives | `type` |
+|---|---|---|---|
+| **Area** | A part of life you keep up, never "done" (Health, Finance) | `wiki/notes/<Area>.md` | `area` |
+| **Goal** | A finite outcome you can finish (Pass the exam, Run a 10k) | `wiki/notes/<Goal>.md` | `goal` |
+| **Project** | A body of work towards a goal or area | Hubs in `wiki/mocs/` (they keep `type: meta`), or a note with `type: project` | `project` |
+| **Task** | One next action | A `- [ ]` line in any note, or `backlog.md` | |
+
+Knowledge notes (concepts, sources) attach to any level with an ordinary link or `part_of`.
+Use goals only where there is a real finish line; a project or task can sit straight under an area.
+
+### Properties
+
+```yaml
+type: goal                        # area | goal | project
+part_of: "[[Health & Fitness]]"   # one link, the next level up
+depends_on: ["[[Other goal]]"]    # goals and projects: can't really start until these are done
+status: active                    # goals and projects: active | paused | done | someday. Areas: active
+due: 2027-03-01                   # optional, YYYY-MM-DD
+aliases: ["Home & Admin"]         # optional; also matches backlog.md section headings
+cairn: exclude                    # optional; see below
+```
+
+Links in properties are quoted `"[[…]]"` so Obsidian treats them as links (graph, backlinks,
+rename-safe). Area and goal notes also need the usual `title`, `summary`, `created`, `updated`
+and `tags` (an empty list is fine) so the vault's lint and index stay happy.
+
+### Edges
+
+| Edge | Stored as | Meaning |
+|---|---|---|
+| part of | `part_of` | This sits under that (task → note → project → goal → area). A note without `part_of` falls back to its hub |
+| depends on | `depends_on` (goals, projects), `⛔` (tasks) | This waits until that is done |
+| supports | an ordinary `[[link]]` or `related:` from a knowledge note | Background for the work, not part of it |
+| happened | a hub's `## Log` entry, including `Done:` lines from Next actions | What got done, and when |
+
+### Tasks
+
+Task syntax follows the [Obsidian Tasks plugin](https://publish.obsidian.md/tasks/) (dependencies
+need version 6.1 or later), so installing the plugin later shows the same states and links.
+Cairn reads it itself, so the plugin is optional.
+
+| Line | State |
+|---|---|
+| `- [ ] Book flights 🆔 flights` | Open. `🆔` gives it an id other tasks can wait on |
+| `- [ ] Pack ⛔ flights` | Open, **blocked** while the task with id `flights` is open or in progress |
+| `- [ ] Pack ⛔ flights,visa` | Waits on both |
+| `- [/] Draft the plan` | In progress |
+| `- [x] Done` / `- [-] Dropped` | Done / cancelled: never blocks anything |
+
+Ids are letters, digits, `_` and `-`, unique across the vault. A `⛔` that names no known task
+doesn't block. `[/]` and `[-]` are custom statuses in the Tasks plugin: if you install it,
+check they are in its status list.
+
+### What Cairn does with it
+
+**Next actions** walks each task up its `part_of` chain (the note, then its `part_of` or hub, and
+so on) and groups it under the nearest goal, else the nearest area, else the hub as before. A
+`backlog.md` section whose heading matches an area's title or alias (emoji ignored) goes under
+that area. In each group: tasks you can do now first (in progress marked), then blocked ones
+dimmed with what they wait on. A task under a goal or project that is `paused` or `someday`, or
+that `depends_on` something not `done`, counts as blocked too.
+
+### Keeping things out: `cairn: exclude`
+
+Some notes belong in the vault as reference but aren't yours to act on, such as a team project run
+in another tool. Put `cairn: exclude` on that hub, area or note. Its tasks, and those of every note
+whose `part_of` chain or hub leads to it, are left out of Next actions (the header says how many).
+The notes stay searchable and in the graph.
 
 ## Filing tags and hints
 
