@@ -365,7 +365,7 @@ body.lmap .mapv{display:flex}body.lmap main,body.lmap .tabs-strip,body.lmap .age
 .ahead{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--mute)}
 .ahead button{min-height:24px;padding:1px 8px;font-size:11px}
 .ahead{gap:10px}.ahead span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ahead button{flex:none;white-space:nowrap}
-.drag .mark{min-width:0}
+.drag .mark{min-width:0}.drag.tight .mark{display:contents}.drag.tight .brand{grid-column:2;grid-row:1;align-self:center}.drag.tight .brand .t{display:none}.drag.tight .left,.drag.tight .right{grid-row:1;align-self:center}.drag.tight .modesw{grid-column:1/-1;grid-row:2;justify-self:center;margin-top:10px}
 @media(max-width:600px){.drag{padding-left:12px;padding-right:12px}.drag .left,.drag .right{gap:6px}button.icon{width:28px}}
 @media(max-width:470px){.modesw button{font-size:14px;padding:0 3px}}
 .alog{flex:1;min-height:0;overflow:auto;border:1px solid var(--ink);background:var(--panel);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
@@ -1891,7 +1891,10 @@ function setMode(m){
   if(m==="agent"){renderAgent();$("aIn").focus()}else if(m!=="graph"&&m!=="stats"&&m!=="map")t.focus();
 }
 // When the window is too narrow for the side buttons to sit beside the nav, the nav drops its labels (icons keep their tooltips).
-function dragFit(){const d=document.querySelector(".drag"),sw=$("modeSw"),l=d?.querySelector(".left"),r=d?.querySelector(".right");if(!d||!sw.offsetWidth)return;d.classList.remove("compact");const s=sw.getBoundingClientRect(),a=l.getBoundingClientRect(),b=r.getBoundingClientRect();d.classList.toggle("compact",b.left<s.right+16||a.right>s.left-16);placeUline()}
+// Still too narrow without labels: the nav moves to its own row under the logo and buttons.
+function dragFit(){const d=document.querySelector(".drag"),sw=$("modeSw"),l=d?.querySelector(".left"),r=d?.querySelector(".right");if(!d||!sw.offsetWidth)return;d.classList.remove("compact","tight");
+  const hit=()=>{const s=sw.getBoundingClientRect(),a=l.getBoundingClientRect(),b=r.getBoundingClientRect();return b.left<s.right+16||a.right>s.left-16};
+  if(hit()){d.classList.add("compact");if(hit())d.classList.add("tight")}placeUline()}
 new ResizeObserver(()=>dragFit()).observe(document.querySelector(".drag"));addEventListener("resize",()=>dragFit());
 function placeUline(){const sw=$("modeSw"),u=sw.querySelector(".uline"),b=sw.querySelector("button[aria-selected=true]");if(!u||!b||!b.offsetWidth){if(u)u.style.width="0";return}u.style.width=b.offsetWidth-8+"px";u.style.transform=`translateX(${b.offsetLeft+4}px)`}
 new ResizeObserver(placeUline).observe($("modeSw"));if(document.fonts)document.fonts.ready.then(placeUline);
