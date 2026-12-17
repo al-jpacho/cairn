@@ -4,6 +4,31 @@ All notable changes to Cairn. The format follows [Keep a Changelog](https://keep
 and versions follow [Semantic Versioning](https://semver.org/). New entries are written by
 release-please from Conventional Commits on `main`; see [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
+## [0.9.0](https://github.com/al-jpacho/cairn/compare/v0.8.0...v0.9.0) (2026-12-17)
+
+
+### Added
+
+* **map:** add a read-only Life map view with Now, Path, Neglected and This week lenses ([574d021](https://github.com/al-jpacho/cairn/commit/574d0211b562737b3d3f7c4b8b264e21bec3f898))
+
+
+### Fixed
+
+* **header:** put the mode tabs on their own row when the window is too narrow for them ([bd3d8c9](https://github.com/al-jpacho/cairn/commit/bd3d8c9c09b3a88dc1a49abeafa0ae957519122e))
+
+
+### Docs
+
+* **architecture:** say where capabilities are declared and that run-lint.py runs ([18571c4](https://github.com/al-jpacho/cairn/commit/18571c45ea71d0914b29233e0c7dd77ae914a0d3))
+* describe the Life map view and add its screenshots ([99c8d2a](https://github.com/al-jpacho/cairn/commit/99c8d2afbfd2b5236d623d5a029e2ab04b4d78d5))
+* describe the Life map view in the setup guide now that it has merged ([dbc5fe9](https://github.com/al-jpacho/cairn/commit/dbc5fe938642e2629376e4c69a118f65291626f0))
+* make docs and screenshots part of every pull request that changes them ([7093d2b](https://github.com/al-jpacho/cairn/commit/7093d2b136d67cfdac91a30239dcc47723457a86))
+* **readme:** point Getting started at the full setup guide ([86c7f5e](https://github.com/al-jpacho/cairn/commit/86c7f5ecb4da00815000a552f095e19844664469))
+* **readme:** stop implying Cairn sends tasks to Trello ([95aded0](https://github.com/al-jpacho/cairn/commit/95aded06e7fdac1039b2a54a6de9caea3df20eca))
+* retake every screenshot and GIF with the Map tab in the header ([4dbc936](https://github.com/al-jpacho/cairn/commit/4dbc936b6998087846bcdcc5b2ec01b58f0db1ad))
+* run the screenshot scripts from a virtual environment on macOS ([228d015](https://github.com/al-jpacho/cairn/commit/228d015790d20aef0d53196f0f052a8825b8e0b9))
+* **setup:** cover every tool Cairn connects to, in order ([52690d8](https://github.com/al-jpacho/cairn/commit/52690d8be4eaafbd07faa2787c1aab231cf44d1a))
+
 ## [0.8.0](https://github.com/al-jpacho/cairn/compare/v0.7.0...v0.8.0) (2026-12-17)
 
 
