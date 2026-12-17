@@ -37,7 +37,7 @@ and can be undone.
   capture says one waits on another; both are logged and undoable from Audit.
 - **Checklists to Todoist.** When File now writes a `- [ ]` checklist into a note (from a longer
   capture, say), Cairn offers each new line to Todoist: Claude picks the project, date and
-  priority, or keeps a line in the note (a startup team task goes to Trello, not Todoist). Sent
+  priority, or keeps a line in the note (for example, a task your team tracks in another tool). Sent
   lines are ticked with `(moved to Todoist DATE)` and link back to the note; kept ones stay in
   Next actions. Todoist projects are matched by name without their emoji, and a name that
   doesn't match goes to the Inbox rather than a guess. With a life map, a task lands in its
