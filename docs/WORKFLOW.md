@@ -42,9 +42,37 @@ every commit has to be clean.
    (`conventional-title`). Each commit feeds the version bump and the changelog.
 3. CI must pass: the personal-details check on `app/index.html`, a Python lint (ruff, errors
    only), and a run of the vault scripts on the starter vault.
-4. If the UI changed, retake screenshots (`tools/screenshots/`) in the same PR.
+4. Docs and screenshots change in the same PR as the code they describe (see below).
 5. The owner reviews and **rebase-merges** ("Rebase and merge"). `main` is protected: no
    direct pushes, linear history, no force pushes, and the checks must pass.
+
+## Keep docs and screenshots in step
+
+A pull request isn't done until the docs and screenshots match what it ships. Don't leave them
+for a follow-up.
+
+**Screenshots.** If a PR changes anything you can see (a new view, a moved button, a new tab, new
+wording on screen), retake them in the same PR:
+
+- Run `tools/screenshots/shoot.py` and `gif.py` (setup in [SYNCING.md](SYNCING.md#screenshots)),
+  and commit every image that changed, even ones the PR didn't set out to change: a new header
+  tab, say, shows in all of them.
+- A new view or lens gets its own shot: add the step to `shoot.py`, and add demo data to
+  `fake-vault.js` so the shot shows something (dates on or before 1 Dec 2026).
+- Look at the images before committing them.
+
+**Docs.** If a PR changes behaviour, update every doc that describes it:
+
+| What changed | Update |
+|---|---|
+| Something a user can do or see | `README.md` (What it does, Screenshots) and the shortcuts list in the app |
+| How the app is built: a section, a capability, a write path | `docs/ARCHITECTURE.md` (code map, safety model) |
+| A path, file format or note property Cairn reads or writes | `docs/VAULT-CONVENTIONS.md`, and the vault kit if it ships one |
+| Something needed to install or connect Cairn | `docs/SETUP.md` |
+| How we branch, review, release or take screenshots | this file, `docs/SYNCING.md`, the PR template |
+
+Put screenshots in their own `docs:` commit (or with the docs that show them) so the feature
+commit stays readable. The PR template's checklist asks for both.
 
 ## Automation
 

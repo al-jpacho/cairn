@@ -14,5 +14,6 @@
 
 - [ ] Every commit is a clean Conventional Commit (it lands on `main` as-is and drives the version and changelog)
 - [ ] Branch is rebased on `main`, no merge commits
-- [ ] Screenshots retaken with `tools/screenshots/` (if the UI changed)
+- [ ] Screenshots retaken with `tools/screenshots/` if anything on screen changed, every changed image committed, and a shot added for any new view
+- [ ] Docs updated for any change in behaviour (README, ARCHITECTURE, VAULT-CONVENTIONS, SETUP: see the table in `docs/WORKFLOW.md`)
 - [ ] No personal details: CI personal-details check passes
