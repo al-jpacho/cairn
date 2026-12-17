@@ -1599,7 +1599,7 @@ function naHubFor(d,hubs,rules){
   return best;
 }
 // The life map over the vault's notes: each note's type (area, goal, project; hubs count as projects), its part_of
-// parent (else its hub) and the chain up to the top.
+// parent (else its hub) and the chain up to the top. Shared by Next actions and File now's prompt.
 function naMap(docs,hubs,rules){
   const props=new Map(docs.map(d=>[d,naProps(d.body)])),P=d=>props.get(d)||{},byName=new Map();
   for(const d of docs)for(const a of [].concat(P(d).aliases||[]))if(a&&!byName.has(naKey(a)))byName.set(naKey(a),d);
@@ -1643,6 +1643,12 @@ async function naCollect(){
     t.hubNote=byLow.get(t.hub.toLowerCase())||null;delete t.chain;tasks.push(t)}
   return {tasks,ids,hidden,active:new Set(hubs.filter(h=>h.active).map(h=>h.title))};
 }
+// File now's view of the life map: the areas, goals and projects a new note could sit under (none that are excluded).
+async function lifeMapText(){
+  const docs=await buildIndex(),{hubs,rules}=await naHubs(docs),map=naMap(docs,hubs,rules),ord={area:0,goal:1,project:2};
+  const rows=docs.filter(d=>/^wiki\/(notes|mocs)\//.test(d.rel)&&map.type(d)&&!map.chain(d).some(map.excluded)).sort((a,b)=>ord[map.type(a)]-ord[map.type(b)]||a.title.localeCompare(b.title));
+  return rows.slice(0,80).map(d=>{const up=map.chain(d)[1],st=String(map.P(d).status||"").toLowerCase();
+    return `- [[${d.title}]] (${map.type(d)}${up?`, part of [[${up.title}]]`:""}${st&&st!=="active"&&map.type(d)!=="area"?`, ${st}`:""})`}).join("\n")}
 // The open tasks a task still waits on: ⛔ ids whose task is open and not ticked in this list.
 const naBlockers=(t,ids)=>t.waits.map(i=>ids.get(i)).filter(b=>b&&b!==t&&(b.state===" "||b.state==="/")&&!b.done);
 // Same guard rails as File now: Markdown only, never the read-only folders.
@@ -2883,13 +2889,14 @@ async function fileNow(){
     todo.push(`${t.content}${t.dueString?` (${t.dueString})`:""} → ${tdWhere(r)}`);step(`Todoist: ${t.content}`,"todoist");return r};
   // After filing, the "- [ ]" lines the run wrote into notes are offered to Todoist. Code finds them (lines that weren't
   // in the note before the run) and ticks each one it sends; Claude only decides the project, date and priority, or keeps
-  // a line in its note (a startup team task, say). Kept lines stay open and show in Next actions.
+  // a line in its note (a startup team task, say). Kept lines stay open and show in Next actions. Lines with 🆔 or ⛔
+  // belong to a chain of tasks, so they always stay in their note, where Next actions can tell what's blocked.
   const sendChecklists=async()=>{
     const items=[];
     for(const r of [...created,...snaps.keys()]){if(!/^wiki\/(notes|mocs)\//.test(r))continue;const after=await desktop.fs.readFile(abs(r),"utf8").catch(()=>null);if(after==null)continue;
       const had=new Map();for(const l of (snaps.get(r)||"").split("\n"))had.set(l,(had.get(l)||0)+1);
       let fence=false;for(const line of after.split("\n")){if(/^\s*(```|~~~)/.test(line)){fence=!fence;continue}if(fence)continue;const m=line.match(NA_TASK);if(!m||!m[2])continue;
-        if(had.get(line)){had.set(line,had.get(line)-1);continue}items.push({r,line,text:naClean(m[2])||m[2],due:(m[2].match(NA_DUE)||[])[1]||""})}}
+        if(had.get(line)){had.set(line,had.get(line)-1);continue}if(NA_ID.test(line)||NA_WAIT.test(line))continue;items.push({r,line,text:naClean(m[2])||m[2],due:(m[2].match(NA_DUE)||[])[1]||""})}}
     if(!items.length)return;
     const projects=(await tdProjects().catch(()=>[])).map(x=>x.name).filter(Boolean);
     const mark=async it=>{const lines=(await desktop.fs.readFile(abs(it.r),"utf8")).split("\n"),i=lines.indexOf(it.line);if(i<0)return false;
@@ -2910,7 +2917,8 @@ async function fileNow(){
     try{await sampler([{role:"user",content:ask}],{tools:tools2,cache:false,signal:agentAbort.signal})}
     finally{const sent=items.filter(i=>i.sent),kept=items.length-sent.length,un=sent.filter(i=>i.unmarked).length;
       turn.text+=`\n\nChecklists: ${sent.length} sent to Todoist${kept?`, ${kept} left in notes (they're in Next actions)`:""}.${un?` ${un} couldn't be ticked in the note because it changed; tick ${un===1?"it":"them"} by hand.`:""}`;renderAgent()}};
-  const sys=`The user pressed "File now" in their Obsidian capture app. Run the skill below right now in UNATTENDED MODE: no questions (anything unclear goes under "## Needs you" in INBOX.md), never delete, never send messages. Skip any "Weekly upkeep" section. Log this run in wiki/log.md under a new heading "## ${today()} · inbox run (File now)", newest first; Cairn's footer and Last run tab look for "run" in that heading. You have no web access: keep a link's URL as its title. All paths are relative to the vault root. Before you change INBOX.md, read it again and remove only the lines you processed. Leave "- [ ]" checklist lines in the notes you write as they are, and don't add them to Todoist yourself: Cairn offers them to Todoist after this run. Today is ${today()}, now ${stamp(new Date()).slice(11)}. Finish with the short report the skill asks for.\n\n---\n${skill}`;
+  const life=await lifeMapText().catch(()=>"");
+  const sys=`The user pressed "File now" in their Obsidian capture app. Run the skill below right now in UNATTENDED MODE: no questions (anything unclear goes under "## Needs you" in INBOX.md), never delete, never send messages. Skip any "Weekly upkeep" section. Log this run in wiki/log.md under a new heading "## ${today()} · inbox run (File now)", newest first; Cairn's footer and Last run tab look for "run" in that heading. You have no web access: keep a link's URL as its title. All paths are relative to the vault root. Before you change INBOX.md, read it again and remove only the lines you processed. Leave "- [ ]" checklist lines in the notes you write as they are, and don't add them to Todoist yourself: Cairn offers them to Todoist after this run.${life?`\n\nLIFE MAP. These areas (ongoing), goals (finite outcomes) and projects already exist:\n${life}\nWhen a NEW note you create plainly belongs under one of them, add part_of: "[[That note]]" to its frontmatter (one parent, the nearest level up) and log "- part_of: [[New note]] → [[Parent]] (why)" in wiki/log.md. Never add part_of to a note that already existed, and never create an area or goal.`:""}\n\nTASK LINKS. When a capture clearly says one task waits on another ("once X is done, Y"), end the first task's line with " 🆔 id" (short, lowercase letters, digits and hyphens, unique in the vault, e.g. book-flights) and the waiting one's with " ⛔ id", and log "- task link: [[Note with Y]] ⛔ id → [[Note with X]] 🆔 id (why)" in wiki/log.md. Don't link tasks on a guess. Today is ${today()}, now ${stamp(new Date()).slice(11)}. Finish with the short report the skill asks for.\n\n---\n${skill}`;
   agentAbort=new AbortController();let ok=false;
   try{const r=await sampler([{role:"user",content:sys}],{tools,cache:false,signal:agentAbort.signal,onText:({text})=>{turn.text=text;renderAgent()}});turn.text=r.text||turn.text||"Done.";ok=true;
     if(todoistOk)await sendChecklists().catch(e=>{turn.text+=e?.name==="AbortError"||e?.code==="aborted"?"\n\nStopped while sending checklists to Todoist.":`\n\nChecklists weren't sent to Todoist: ${e?.message||e}`})}
@@ -2979,6 +2987,37 @@ async function unlink(a,b){
   if(next===prev)throw new Error("That link isn't in the note any more.");
   await desktop.fs.writeFile(p,next,"utf8");return ()=>desktop.fs.writeFile(p,prev,"utf8");
 }
+// Undo a part_of that File now set: take the "part_of:" line naming b out of a's frontmatter.
+async function unPartOf(a,b){
+  await buildIndex();const p=notePath(a);if(!p)throw new Error(`Can't find [[${a}]].`);const prev=await desktop.fs.readFile(p,"utf8"),end=prev.startsWith("---")?prev.indexOf("\n---",3):-1;
+  const fm=end<0?"":prev.slice(0,end),line=fm.split("\n").find(l=>/^part_of:/.test(l)&&naLinkName(naUnq(l.slice(8))).toLowerCase()===b.toLowerCase());
+  if(!line)throw new Error(`[[${a}]] isn't part of [[${b}]] any more.`);
+  const next=fm.split("\n").filter(l=>l!==line).join("\n")+prev.slice(end);await desktop.fs.writeFile(p,next,"utf8");vIndex=null}
+// Undo a task link: drop the id from a's ⛔ list, then b's 🆔 if nothing else waits on it.
+async function unTaskLink(a,id,b){
+  const esc_=id.replace(/-/g,"\\-"),waitRe=new RegExp(`⛔\\s*(?:[\\w-]+\\s*,\\s*)*${esc_}(?![\\w-])`);
+  await buildIndex();const pa=notePath(a);if(!pa)throw new Error(`Can't find [[${a}]].`);const ta=await desktop.fs.readFile(pa,"utf8");
+  const na=ta.split("\n").map(l=>{const m=l.match(NA_WAIT);if(!m||!waitRe.test(l))return l;const rest=m[1].split(",").map(x=>x.trim()).filter(x=>x&&x!==id);
+    return l.replace(m[0],rest.length?`⛔ ${rest.join(",")}`:"").replace(/ +$/,"").replace(/(\S)  +/g,"$1 ")}).join("\n");
+  if(na===ta)throw new Error(`No task in [[${a}]] waits on ${id} any more.`);
+  await desktop.fs.writeFile(pa,na,"utf8");vIndex=null;
+  const still=body=>body.split("\n").some(l=>NA_ANY.test(l)&&waitRe.test(l)),bl=await desktop.fs.readFile(`${vaultDir()}/backlog.md`,"utf8").catch(()=>"");
+  if(still(bl)||(await buildIndex()).some(d=>/^wiki\/(notes|mocs)\//.test(d.rel)&&still(d.body)))return;
+  const pb=notePath(b);if(!pb)return;const tb=await desktop.fs.readFile(pb,"utf8"),nb=tb.replace(new RegExp(` ?🆔\\s*${esc_}(?![\\w-])`),"");
+  if(nb!==tb){await desktop.fs.writeFile(pb,nb,"utf8");vIndex=null}}
+// Structure File now suggested (part_of and task links in wiki/log.md), each with Undo.
+function auditStructure(p,secs){
+  p.append(el("div","pgroup","Structure Claude suggested"));const out=[];
+  for(const s of secs)for(const l of s.lines){let m=l.match(/^- part_of: \[\[([^\]|]+)[^\]]*\]\] → \[\[([^\]|]+)[^\]]*\]\]\s*(?:\((.*)\))?/);
+    if(m){out.push({key:`part_of:${m[1]}→${m[2]}`,a:m[1],b:m[2],what:" part of ",why:m[3]||"",date:s.date,undo:()=>unPartOf(m[1],m[2]),note:`removed part_of [[${m[1]}]] → [[${m[2]}]]: don't set it again`});continue}
+    m=l.match(/^- task link: \[\[([^\]|]+)[^\]]*\]\] ⛔ ([\w-]+) → \[\[([^\]|]+)[^\]]*\]\] 🆔 ([\w-]+)\s*(?:\((.*)\))?/);
+    if(m&&m[2]===m[4])out.push({key:`task:${m[1]}⛔${m[2]}`,a:m[1],b:m[3],what:` waits on ${m[2]} in `,why:m[5]||"",date:s.date,undo:()=>unTaskLink(m[1],m[2],m[3]),note:`removed task link ${m[2]} ([[${m[1]}]] waiting on [[${m[3]}]]): don't link them again`})}
+  if(!out.length){p.append(el("p","empty","None yet. When File now puts a new note under a goal or links two tasks, it shows here."));return}
+  for(const k of out.slice(0,80)){const row=el("div","prow"),tx=el("div","ptext"),A=el("span","plink",k.a),B=el("span","plink",k.b);A.onclick=()=>openNote(k.a);B.onclick=()=>openNote(k.b);
+    tx.append(A,k.what,B,el("small","",` ${k.why} · ${k.date}`));row.append(tx);
+    if(undoneAudit[k.key])row.append(el("span","pdone","Removed"));else{const b=el("button","","Undo");b.type="button";
+      b.onclick=async()=>{b.disabled=true;try{await k.undo();await addInboxLine(`- ${stamp(new Date())} · desktop · ${k.note}`);undoneAudit[k.key]=1;saveUndone();vIndex=null;say("Undone","ok");renderPane()}catch(e){say(e.message,"err");b.disabled=false}};row.append(b)}
+    p.append(row)}}
 async function paneAudit(p){
   const log=await desktop.fs.readFile(`${vaultDir()}/wiki/log.md`,"utf8").catch(()=>"");const secs=logSections(log);const {rows}=await addedTags();p.textContent="";
   p.append(el("div","pgroup","Tags Claude created"));
@@ -2999,6 +3038,7 @@ async function paneAudit(p){
       b.onclick=async()=>{try{await unlink(k.a,k.b);await addInboxLine(`- ${stamp(new Date())} · desktop · removed link [[${k.a}]] → [[${k.b}]]: not a real relationship, don't re-add it`);
         undoneAudit[key]=1;saveUndone();vIndex=null;say("Link removed","ok");renderPane()}catch(e){say(e.message,"err")}};row.append(b)}
     p.append(row)}
+  auditStructure(p,secs);
 }
 
 // ---------- this week: what got filed, hub logs, links, new notes ----------
