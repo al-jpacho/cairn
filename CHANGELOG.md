@@ -4,6 +4,26 @@ All notable changes to Cairn. The format follows [Keep a Changelog](https://keep
 and versions follow [Semantic Versioning](https://semver.org/). New entries are written by
 release-please from Conventional Commits on `main`; see [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
+## [0.6.0](https://github.com/al-jpacho/cairn/compare/v0.5.0...v0.6.0) (2026-12-17)
+
+
+### Added
+
+* **filing:** send checklists that File now writes into notes to Todoist ([9dba431](https://github.com/al-jpacho/cairn/commit/9dba4317ef4069f16d6680f839da4fcfe667acd9))
+* **inbox:** log ticked next actions on their hub ([9fa31b6](https://github.com/al-jpacho/cairn/commit/9fa31b6ddcdd3a7aeee444ba4584fadab0a8f974))
+
+
+### Fixed
+
+* **agent:** log hub entries below the Log section's intro text ([9e0a332](https://github.com/al-jpacho/cairn/commit/9e0a3324136b52e060a0d7caa9ad930bfab56527))
+* **todoist:** match projects without their emoji and never guess one ([155d1d8](https://github.com/al-jpacho/cairn/commit/155d1d8d88bdd62a5a1e2cc20c3fb1ded70c67e4))
+
+
+### Docs
+
+* describe logging ticked next actions on their hub ([04bd73e](https://github.com/al-jpacho/cairn/commit/04bd73eadbe9e525255702e3e6dabab14966e142))
+* describe sending File now checklists to Todoist ([c0b6556](https://github.com/al-jpacho/cairn/commit/c0b655692cf3c1651e881a78fbb98ae36b3ca849))
+
 ## [0.5.0](https://github.com/al-jpacho/cairn/compare/v0.4.0...v0.5.0) (2026-12-16)
 
 
