@@ -207,7 +207,7 @@ body.mini .vchip{height:18px;min-height:18px;padding:0 5px}body.mini #vstat{heig
 .nafilter{position:sticky;top:-6px;z-index:1;background:var(--panel);padding-top:6px;margin-top:-6px;padding-bottom:4px}.nafilter input{font-size:13px;padding:5px 8px}
 .pgroup.nag{display:flex;width:100%;border:0;min-height:0;padding:10px 0 2px;text-align:left}.pgroup.nag small{color:var(--mute);font-weight:400}
 .nanote{font-size:11px;padding:6px 0 0}.nadue{white-space:nowrap}.prow .ptext .nadue.late{color:var(--acc);font-weight:700}.prow.nasub{padding-left:22px}
-.naform{flex-wrap:wrap}.naform input{min-width:140px}.nawarn{font-size:11px;color:var(--mute);width:100%}
+.prow.nablocked .ptext{color:var(--mute)}.prow.nablocked{opacity:.75}.nawait{font-size:11px;color:var(--mute);font-style:italic}.naprog{font-size:10px;font-weight:700;color:var(--acc);border:1px solid var(--acc);border-radius:8px;padding:0 5px;margin-right:6px;vertical-align:1px}.pgroup.nag .nakind{font-weight:400;font-size:11px;color:var(--mute);margin-left:6px}.pgroup.nag small{margin-left:auto}.naform{flex-wrap:wrap}.naform input{min-width:140px}.nawarn{font-size:11px;color:var(--mute);width:100%}
 .rel{display:flex;align-items:center;gap:6px;flex:none;align-self:center;width:100%;max-width:100%;margin-top:-4px;min-width:0;overflow:hidden;font-size:11px;transition:max-width .28s cubic-bezier(.2,.9,.3,1)}.rel[hidden]{display:none}
 @media(min-height:480px){body.compact:not(.mini) .rel{max-width:760px}}
 .rel .rlbl{flex:none;color:var(--mute)}
@@ -1565,13 +1565,29 @@ async function tdAdd({content,project,dueString,priority,description},strict){
 const tdLink=(rel,title)=>`From [${title}](obsidian://open?vault=${encodeURIComponent(vaultDir().split("/").pop())}&file=${encodeURIComponent(rel.replace(/\.md$/,""))}) in Obsidian`;
 const tdWhere=r=>r.missed?`Inbox (no project "${r.missed}")`:r.project;
 
-// ---------- next actions: open tasks hidden in notes ----------
-// Read-only until you act. "- [ ]" lines from wiki/notes, wiki/mocs and backlog.md, grouped by hub.
-// Ticking or moving to Todoist re-reads the file and rewrites only that exact line.
-const NA_TASK=/^(\s*[-*] )\[ \]\s+(.*?)\s*$/,NA_DUE=/📅\s*(\d{4}-\d{2}-\d{2})/;
+// ---------- next actions: what to do now, from open tasks hidden in notes ----------
+// Read-only until you act. Open "- [ ]" and "- [/]" lines from wiki/notes, wiki/mocs and backlog.md, grouped by the
+// life map: a task's note is walked up its part_of chain (or its hub) to the nearest goal, else area, else hub.
+// Tasks you can do now come first; blocked ones (⛔ ids, a paused goal, depends_on) follow, dimmed.
+// cairn: exclude on a note, hub or area hides it and everything under it. Ticking or moving to Todoist re-reads the
+// file and rewrites only that exact line.
+const NA_TASK=/^(\s*[-*] )\[ \]\s+(.*?)\s*$/,NA_ANY=/^(\s*[-*] )\[([ \/xX-])\]\s+(.*?)\s*$/,NA_DUE=/📅\s*(\d{4}-\d{2}-\d{2})/;
+const NA_ID=/🆔\s*([\w-]+)/,NA_WAIT=/⛔\s*([\w-]+(?:\s*,\s*[\w-]+)*)/;
 let naQ="",naShut=new Set();try{naShut=new Set(JSON.parse(localStorage.getItem("cairn.naShut")||"[]"))}catch{}
 const naLinks=body=>[...body.matchAll(/\[\[([^\]|#]+)/g)].map(m=>m[1].trim().toLowerCase());
-const naClean=s=>s.replace(NA_DUE,"").replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,(_,a,b)=>b||a).replace(/\s+—\s+added:.*$/,"").replace(/\*\*|__/g,"").replace(/\s+/g," ").trim();
+// Frontmatter as plain values: "key: value", "key: [a, b]" and "key:" followed by "  - item" lines. Enough for the life-map properties.
+const naUnq=s=>s.trim().replace(/^(["'])(.*)\1$/,"$2").trim();
+function naProps(body){const o={};if(!body.startsWith("---"))return o;const end=body.indexOf("\n---",3);if(end<0)return o;let k=null;
+  for(const l of body.slice(3,end).split("\n")){const m=l.match(/^([A-Za-z_][\w-]*):\s*(.*)$/);
+    if(m){k=m[1].toLowerCase();let v=m[2].trim();if(!/^["']/.test(v))v=v.replace(/\s+#.*$/,"");
+      o[k]=/^\[(?!\[)/.test(v)?v.replace(/^\[|\]$/g,"").split(",").map(naUnq).filter(Boolean):v?naUnq(v):[];continue}
+    const li=l.match(/^\s+-\s*(.+)$/);if(li&&k&&Array.isArray(o[k]))o[k].push(naUnq(li[1]))}
+  return o}
+// "[[Folder/Title|alias]]" (or a list of them, or plain text) → "Title".
+const naLinkName=v=>{const s=Array.isArray(v)?v[0]:v;if(!s)return "";const m=String(s).match(/\[\[([^\]|#]+)/);return (m?m[1]:String(s)).trim().split("/").pop().replace(/\.md$/,"")};
+const naLinkNames=v=>(Array.isArray(v)?v:v?[v]:[]).flatMap(x=>[...String(x).matchAll(/\[\[([^\]|#]+)/g)].map(m=>m[1].trim().split("/").pop().replace(/\.md$/,"")));
+const naKey=s=>String(s||"").toLowerCase().replace(/[^\p{L}\p{N}&]+/gu," ").trim();
+const naClean=s=>s.replace(NA_DUE,"").replace(/🆔\s*[\w-]+|⛔\s*[\w-]+(?:\s*,\s*[\w-]+)*/g,"").replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,(_,a,b)=>b||a).replace(/\s+—\s+added:.*$/,"").replace(/\*\*|__/g,"").replace(/\s+/g," ").trim();
 async function naHubRules(){try{const j=JSON.parse(await desktop.fs.readFile(`${vaultDir()}/wiki/meta/hubs.json`,"utf8"));return Object.entries(j.hubs||{}).map(([name,h])=>({name,tags:h.tags||[],active:!!h.active}))}catch{return null}}
 // Hub: the hubs.json tag rules (as scripts/build-index.py reads them), else a hub the note links to or that lists it
 // (active hubs win ties), else Other. A task inside a hub belongs to that hub.
@@ -1582,19 +1598,53 @@ function naHubFor(d,hubs,rules){
   for(const h of hubs){const i=out.indexOf(h.low),s=(i>=0?2:0)+(h.links.has(me)?1:0);if(!s)continue;const sc=s+(h.active?.5:0)-(i>=0?i/1e4:0);if(sc>bs){bs=sc;best=h.title}}
   return best;
 }
-async function naCollect(){
-  const docs=await buildIndex(),rules=await naHubRules(),rmap=new Map((rules||[]).map(r=>[r.name.toLowerCase(),r]));
+// The life map over the vault's notes: each note's type (area, goal, project; hubs count as projects), its part_of
+// parent (else its hub) and the chain up to the top.
+function naMap(docs,hubs,rules){
+  const props=new Map(docs.map(d=>[d,naProps(d.body)])),P=d=>props.get(d)||{},byName=new Map();
+  for(const d of docs)for(const a of [].concat(P(d).aliases||[]))if(a&&!byName.has(naKey(a)))byName.set(naKey(a),d);
+  for(const d of docs)byName.set(naKey(d.title),d);
+  const hubDoc=new Map(hubs.map(h=>[h.low,h]));
+  const type=d=>{const t=String(P(d).type||"").toLowerCase();return t==="area"||t==="goal"||t==="project"?t:hubDoc.get(d.title.toLowerCase())?.active?"project":""};
+  const parent=d=>{const pl=naLinkName(P(d).part_of),x=pl&&byName.get(naKey(pl));if(x&&x!==d)return x;if(type(d)==="area"||type(d)==="goal")return null;
+    const h=hubDoc.get(naHubFor(d,hubs,rules).toLowerCase());return h&&h.d!==d?h.d:null};
+  const memo=new Map(),chain=d=>{if(!d)return [];if(memo.has(d))return memo.get(d);const out=[];for(let x=d;x&&!out.includes(x)&&out.length<8;x=parent(x))out.push(x);memo.set(d,out);return out};
+  const excluded=d=>/^exclude$/i.test(String(P(d).cairn||"").trim());
+  return {P,type,chain,excluded,find:name=>byName.get(naKey(name))||null};
+}
+async function naHubs(docs){const rules=await naHubRules(),rmap=new Map((rules||[]).map(r=>[r.name.toLowerCase(),r]));
   const hubs=docs.filter(d=>/^wiki\/mocs\//.test(d.rel)).map(d=>{const low=d.title.toLowerCase(),fm=d.body.startsWith("---")?d.body.slice(0,d.body.indexOf("\n---",3)):"";
-    return {title:d.title,low,p:d.p,rel:d.rel,active:rmap.get(low)?.active??/^methodology_role:\s*hub\b/m.test(fm),links:new Set(naLinks(d.body))}});
-  const tasks=[],scan=(path,rel,title,body,hubOf)=>{let fence=false,sec="";body.split("\n").forEach((line,n)=>{
+    return {d,title:d.title,low,p:d.p,rel:d.rel,active:rmap.get(low)?.active??/^methodology_role:\s*hub\b/m.test(fm),links:new Set(naLinks(d.body))}});
+  return {hubs,rules}}
+async function naCollect(){
+  const docs=await buildIndex(),{hubs,rules}=await naHubs(docs),map=naMap(docs,hubs,rules),{P,type}=map;
+  const all=[],scan=(path,rel,title,body,where)=>{let fence=false,sec="";body.split("\n").forEach((line,n)=>{
     if(/^\s*(```|~~~)/.test(line)){fence=!fence;return}if(fence)return;
     const h=line.match(/^## +(.+)/);if(h)sec=h[1].replace(/[^\p{L}\p{N}&' -]/gu,"").trim();
-    const m=line.match(NA_TASK);if(m&&m[2])tasks.push({path,rel,title,line,n,sec,sub:m[1].length>2,text:naClean(m[2])||m[2],due:(m[2].match(NA_DUE)||[])[1]||"",hub:hubOf()})})};
-  for(const d of docs){if(!/^wiki\/(notes|mocs)\//.test(d.rel)||!d.body.includes("[ ]"))continue;let hub;scan(d.p,d.rel,d.title,d.body,()=>hub??=naHubFor(d,hubs,rules))}
-  const bp=`${vaultDir()}/backlog.md`,b=await desktop.fs.readFile(bp,"utf8").catch(()=>null);if(b!=null)scan(bp,"backlog.md","backlog",b,()=>"Backlog");
-  const byLow=new Map(hubs.map(h=>[h.low,h]));for(const t of tasks)t.hubNote=byLow.get(t.hub.toLowerCase())||null;
-  return {tasks,active:new Set(hubs.filter(h=>h.active).map(h=>h.title))};
+    const m=line.match(NA_ANY);if(!m||!m[3])return;
+    const w=m[3].match(NA_WAIT);all.push({path,rel,title,line,n,sec,sub:m[1].length>2,state:m[2]==="X"?"x":m[2],text:naClean(m[3])||m[3],due:(m[3].match(NA_DUE)||[])[1]||"",
+      id:(m[3].match(NA_ID)||[])[1]||"",waits:w?w[1].split(",").map(x=>x.trim()).filter(Boolean):[],...where(sec)})})};
+  for(const d of docs){if(!/^wiki\/(notes|mocs)\//.test(d.rel)||!/\[[ \/xX-]\]/.test(d.body))continue;let hub,chain;
+    scan(d.p,d.rel,d.title,d.body,()=>({hub:hub??=naHubFor(d,hubs,rules),chain:chain??=map.chain(d)}))}
+  // backlog.md: a section whose heading is an area's title or alias ("## 🏃 Health & Fitness") goes under that area.
+  const bp=`${vaultDir()}/backlog.md`,b=await desktop.fs.readFile(bp,"utf8").catch(()=>null);
+  if(b!=null)scan(bp,"backlog.md","backlog",b,sec=>{const a=map.find(sec);return {hub:"Backlog",chain:a&&type(a)==="area"?map.chain(a):[]}});
+  // Ids are vault-wide, so a task can wait on one in a hidden or finished note.
+  const ids=new Map();for(const t of all)if(t.id&&!ids.has(t.id))ids.set(t.id,t);
+  const byLow=new Map(hubs.map(h=>[h.low,h])),tasks=[];let hidden=0;
+  for(const t of all){if(t.state!==" "&&t.state!=="/")continue;
+    const chain=t.chain;if(chain.some(map.excluded)){hidden++;continue}
+    const g=chain.find(x=>type(x)==="goal")||chain.find(x=>type(x)==="area");
+    t.group=g?g.title:t.hub;t.gkind=g?type(g):"hub";t.area=g&&t.gkind==="goal"?(chain.slice(chain.indexOf(g)).find(x=>type(x)==="area")?.title||""):"";
+    // Goals and projects above the task that are paused, or that depend on something not done, hold it back.
+    t.hold=[];for(const x of chain){if(type(x)!=="goal"&&type(x)!=="project")continue;const st=String(P(x).status||"").toLowerCase();
+      if(st==="paused"||st==="someday")t.hold.push(`${x.title} is ${st}`);
+      for(const n of naLinkNames(P(x).depends_on)){const y=map.find(n);if(y&&String(P(y).status||"").toLowerCase()!=="done")t.hold.push(`waiting on ${y.title}`)}}
+    t.hubNote=byLow.get(t.hub.toLowerCase())||null;delete t.chain;tasks.push(t)}
+  return {tasks,ids,hidden,active:new Set(hubs.filter(h=>h.active).map(h=>h.title))};
 }
+// The open tasks a task still waits on: ⛔ ids whose task is open and not ticked in this list.
+const naBlockers=(t,ids)=>t.waits.map(i=>ids.get(i)).filter(b=>b&&b!==t&&(b.state===" "||b.state==="/")&&!b.done);
 // Same guard rails as File now: Markdown only, never the read-only folders.
 function naWritable(rel){if(!/\.md$/.test(rel)||rel.split("/").includes("..")||/^(wiki\/mirrors|archive|\.obsidian|\.raw|skills|templates|scripts)\//.test(rel))throw new Error("Cairn doesn't write to that file.")}
 function naFind(lines,n,line){if(lines[n]===line)return n;const at=lines.flatMap((l,i)=>l===line?[i]:[]);if(at.length===1)return at[0];
@@ -1611,14 +1661,17 @@ function naLogDone(t){const h=t.hubNote;if(!h)return Promise.resolve(null);naWri
     return {hub:h.title,undo:()=>{const u=writeQ.then(async()=>{try{await undoChange(h.p,prev,next)}catch(e){if((await desktop.fs.readFile(h.p,"utf8").catch(()=>"")).includes(entry))throw e}});writeQ=u.catch(()=>{});return u}}});
   writeQ=run.catch(()=>{});return run}
 const naTodoist=(t,dueString,project)=>tdAdd({content:t.text,project,dueString,description:tdLink(t.rel,t.title)},true);
-function naRow(t,redraw){
-  const row=el("div",t.sub?"prow natask nasub":"prow natask"),cb=el("button","tick");cb.type="button";cb.title=t.hubNote?`Done: ticks it in the note and logs it in ${t.hubNote.title}`:"Done: ticks it in the note";cb.setAttribute("aria-label",`Done: ${t.text}`);
+const naTick=l=>l.replace(/\[[ \/]\]/,"[x]");
+// What holds a task back, in words: the tasks it waits on (⛔), then paused or blocked goals and projects above it.
+const naWaitText=(t,ids)=>[...naBlockers(t,ids).map(b=>`waiting on "${b.text.length>60?b.text.slice(0,57)+"…":b.text}"${b.title!==t.title?` (${b.title})`:""}`),...t.hold].join("; ");
+function naRow(t,redraw,ids){
+  const wait=t.done?"":naWaitText(t,ids),row=el("div",`prow natask${t.sub?" nasub":""}${wait?" nablocked":""}`),cb=el("button","tick");cb.type="button";cb.title=t.hubNote?`Done: ticks it in the note and logs it in ${t.hubNote.title}`:"Done: ticks it in the note";cb.setAttribute("aria-label",`Done: ${t.text}`);
   const rf=t.refocus;t.refocus=0;if(rf&&!t.done)setTimeout(()=>cb.focus(),0);
-  const txt=el("div","ptext",t.text);if(t.due)txt.append(el("small",t.due<today()?"nadue late":"nadue",` 📅 ${t.due}`));row.append(cb,txt);
+  const txt=el("div","ptext");if(t.state==="/")txt.append(el("span","naprog","in progress"));txt.append(t.text);if(t.due)txt.append(el("small",t.due<today()?"nadue late":"nadue",` 📅 ${t.due}`));if(wait)txt.append(el("div","nawait",wait));row.append(cb,txt);
   if(t.done){row.classList.add("pgone");cb.classList.add("on");cb.disabled=true;
     if(t.undo){const u=el("button","","Undo");u.type="button";u.onclick=async()=>{u.disabled=true;try{await t.undo();t.done=t.undo=null;t.refocus=1;redraw()}catch(e){say(e.message,"err");u.disabled=false}};row.append(u);if(rf)setTimeout(()=>u.focus(),0)}
     row.append(el("div","pdone",t.done));return row}
-  cb.onclick=async()=>{cb.disabled=true;let r;try{r=await naSetLine(t,t.line.replace("[ ]","[x]"))}catch(e){say(e.message,"err");cb.disabled=false;return}
+  cb.onclick=async()=>{cb.disabled=true;let r;try{r=await naSetLine(t,naTick(t.line))}catch(e){say(e.message,"err");cb.disabled=false;return}
     let lg=null;try{lg=await naLogDone(t)}catch(e){say(`Ticked, but not logged in ${t.hub}: ${e.message}`,"err")}
     t.done=`Ticked in ${t.title}${lg?` and logged in ${lg.hub}`:""}.`;t.refocus=1;
     t.undo=async()=>{if(lg){await lg.undo();lg=null}await r.undo()};redraw()};
@@ -1629,7 +1682,7 @@ function naRow(t,redraw){
       go.type="submit";x.type="button";x.onclick=redraw;f.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();redraw()}});
       f.onsubmit=async e=>{e.preventDefault();go.disabled=true;const pj=proj.value.trim();
         let res;try{res=await naTodoist(t,due.value.trim(),pj)}catch(err){say(`Todoist: ${err.message}`,"err");go.disabled=false;return}
-        try{await naSetLine(t,t.line.replace("[ ]","[x]").replace(/\s*$/,m=>` (moved to Todoist ${today()})${m}`));t.done=`In Todoist (${res.project}) and ticked in ${t.title}. Delete it in Todoist if that was a mistake.`}
+        try{await naSetLine(t,naTick(t.line).replace(/\s*$/,m=>` (moved to Todoist ${today()})${m}`));t.done=`In Todoist (${res.project}) and ticked in ${t.title}. Delete it in Todoist if that was a mistake.`}
         catch(err){t.done=`Added to Todoist, but the note wasn't marked: ${err.message}`}
         redraw()};
       f.append(due,proj,go,x);row.append(f,el("div","nawarn","Adding to Todoist can't be undone from Cairn."));setTimeout(()=>due.focus(),0)};
@@ -1637,23 +1690,33 @@ function naRow(t,redraw){
   return row;
 }
 async function paneNext(p){
-  const {tasks,active}=await naCollect();p.textContent="";
-  if(!tasks.length){p.append(el("p","empty","No open tasks in your notes. Any \"- [ ]\" line in wiki/notes, wiki/mocs or backlog.md shows up here."));return}
-  const groups=new Map();for(const t of tasks){if(!groups.has(t.hub))groups.set(t.hub,[]);groups.get(t.hub).push(t)}
-  const rank=h=>h==="Other"?3:h==="Backlog"?2:active.has(h)?0:1,order=[...groups.keys()].sort((a,b)=>rank(a)-rank(b)||groups.get(b).length-groups.get(a).length||a.localeCompare(b));
+  const {tasks,ids,hidden,active}=await naCollect();p.textContent="";
+  const hid=hidden?` ${hidden} more ${hidden===1?"is":"are"} hidden by cairn: exclude.`:"";
+  if(!tasks.length){p.append(el("p","empty",`No open tasks in your notes. Any "- [ ]" line in wiki/notes, wiki/mocs or backlog.md shows up here.${hid}`));return}
+  // Groups: goals first, then areas, then hubs as before (active hubs, other hubs, Backlog, Other); busiest first within each.
+  const groups=new Map();for(const t of tasks){if(!groups.has(t.group))groups.set(t.group,{kind:t.gkind,area:t.area,items:[]});groups.get(t.group).items.push(t)}
+  const ready=t=>!naBlockers(t,ids).length&&!t.hold.length;
+  const rank=h=>{const g=groups.get(h);return g.kind==="goal"?0:g.kind==="area"?1:h==="Other"?5:h==="Backlog"?4:active.has(h)?2:3};
+  const order=[...groups.keys()].sort((a,b)=>rank(a)-rank(b)||groups.get(b).items.filter(ready).length-groups.get(a).items.filter(ready).length||groups.get(b).items.length-groups.get(a).items.length||a.localeCompare(b));
   const f=el("form","nafilter"),q=el("input"),head=el("div","phead"),list=el("div");f.onsubmit=e=>e.preventDefault();
-  q.type="search";q.placeholder="Filter by task, note or hub…";q.value=naQ;q.setAttribute("aria-label","Filter tasks");f.append(q);p.append(f,head,list);
+  q.type="search";q.placeholder="Filter by task, note, goal or area…";q.value=naQ;q.setAttribute("aria-label","Filter tasks");f.append(q);p.append(f,head,list);
   const draw=()=>{
-    const words=naQ.toLowerCase().split(/\s+/).filter(Boolean),hit=t=>words.every(w=>`${t.text} ${t.title} ${t.hub} ${t.sec}`.toLowerCase().includes(w));
-    const open=tasks.filter(t=>!t.done),due=open.filter(t=>t.due&&t.due<=today()).length;let shown=0;list.textContent="";
-    for(const h of order){const items=groups.get(h).filter(hit);if(!items.length)continue;shown+=items.length;const shut=!words.length&&naShut.has(h);
-      const g=el("button","pgroup nag",`${shut?"▸":"▾"} ${h}`);g.type="button";g.setAttribute("aria-expanded",String(!shut));g.append(el("small","",String(items.filter(t=>!t.done).length)));
+    const words=naQ.toLowerCase().split(/\s+/).filter(Boolean),hit=t=>words.every(w=>`${t.text} ${t.title} ${t.hub} ${t.sec} ${t.group} ${t.area}`.toLowerCase().includes(w));
+    const open=tasks.filter(t=>!t.done),due=open.filter(t=>t.due&&t.due<=today()).length,nReady=open.filter(ready).length,nProg=open.filter(t=>t.state==="/").length;let shown=0;list.textContent="";
+    for(const h of order){const G=groups.get(h),items=G.items.filter(hit);if(!items.length)continue;shown+=items.length;const shut=!words.length&&naShut.has(h);
+      // Ready now first (in progress at the very top), then blocked; otherwise the order they have in their notes.
+      const pos=new Map(G.items.map((t,i)=>[t,i])),st=t=>t.done?1:!ready(t)?2:t.state==="/"?0:1;items.sort((a,b)=>st(a)-st(b)||pos.get(a)-pos.get(b));
+      const live=items.filter(t=>!t.done),nr=live.filter(ready).length,nb=live.length-nr;
+      const g=el("button","pgroup nag",`${shut?"▸":"▾"} ${h}`);g.type="button";g.setAttribute("aria-expanded",String(!shut));
+      if(G.kind!=="hub")g.append(el("span","nakind",G.kind==="goal"?`goal${G.area?` · ${G.area}`:""}`:"area"));
+      g.append(el("small","",`${nr}${nb?` · ${nb} blocked`:""}`));
       g.onclick=()=>{naShut.has(h)?naShut.delete(h):naShut.add(h);localStorage.setItem("cairn.naShut",JSON.stringify([...naShut]));draw()};list.append(g);if(shut)continue;
       let last=null;for(const t of items){const k=t.rel+"|"+(t.rel==="backlog.md"?t.sec:"");
         if(k!==last){last=k;const s=el("div","nanote"),a=el("span","plink",t.rel==="backlog.md"?`backlog${t.sec?` · ${t.sec}`:""}`:t.title);a.tabIndex=0;a.title="Open in Obsidian";a.onclick=()=>openNote(t.title);
           a.onkeydown=e=>{if(e.key==="Enter")openNote(t.title)};s.append(a);list.append(s)}
-        list.append(naRow(t,draw))}}
-    head.textContent=`${open.length} open task${open.length===1?"":"s"} in ${new Set(open.map(t=>t.rel)).size} notes${due?` · ${due} due`:""}${words.length?` · ${shown} match${shown===1?"":"es"}`:""}`;
+        list.append(naRow(t,draw,ids))}}
+    head.textContent=`${nReady} ready now${open.length>nReady?` · ${open.length-nReady} blocked`:""}${nProg?` · ${nProg} in progress`:""} · in ${new Set(open.map(t=>t.rel)).size} notes${due?` · ${due} due`:""}${hidden?` · ${hidden} hidden`:""}${words.length?` · ${shown} match${shown===1?"":"es"}`:""}`;
+    head.title=hidden?`${hidden} open task${hidden===1?"":"s"} under notes marked cairn: exclude`:"";
     if(words.length&&!shown)list.append(el("p","empty","No tasks match."));
   };
   q.addEventListener("input",()=>{naQ=q.value;draw()});q.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();if(q.value){q.value=naQ="";draw()}else closeBrowser()}});
