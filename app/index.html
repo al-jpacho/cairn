@@ -207,7 +207,7 @@ body.mini .vchip{height:18px;min-height:18px;padding:0 5px}body.mini #vstat{heig
 .nafilter{position:sticky;top:-6px;z-index:1;background:var(--panel);padding-top:6px;margin-top:-6px;padding-bottom:4px}.nafilter input{font-size:13px;padding:5px 8px}
 .pgroup.nag{display:flex;width:100%;border:0;min-height:0;padding:10px 0 2px;text-align:left}.pgroup.nag small{color:var(--mute);font-weight:400}
 .nanote{font-size:11px;padding:6px 0 0}.nadue{white-space:nowrap}.prow .ptext .nadue.late{color:var(--acc);font-weight:700}.prow.nasub{padding-left:22px}
-.prow.nablocked .ptext{color:var(--mute)}.prow.nablocked{opacity:.75}.nawait{font-size:11px;color:var(--mute);font-style:italic}.naprog{font-size:10px;font-weight:700;color:var(--acc);border:1px solid var(--acc);border-radius:8px;padding:0 5px;margin-right:6px;vertical-align:1px}.pgroup.nag .nakind{font-weight:400;font-size:11px;color:var(--mute);margin-left:6px}.pgroup.nag small{margin-left:auto}.naform{flex-wrap:wrap}.naform input{min-width:140px}.nawarn{font-size:11px;color:var(--mute);width:100%}
+.prow.nablocked .ptext{color:var(--mute)}.prow.nablocked{opacity:.75}.nawait{font-size:11px;color:var(--mute);font-style:italic}.naprog{font-size:10px;font-weight:700;color:var(--acc);border:1px solid var(--acc);border-radius:8px;padding:0 5px;margin-right:6px;vertical-align:1px}.pgroup.nag .nakind{font-weight:400;font-size:11px;color:var(--mute);margin-left:6px}.pgroup.nag small{margin-left:auto}.nasetup{border:1px solid var(--line);padding:8px 10px;margin:4px 0 8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.nasetup p{margin:0 0 2px;width:100%;font-size:12px;color:var(--mute)}.naform{flex-wrap:wrap}.naform input{min-width:140px}.nawarn{font-size:11px;color:var(--mute);width:100%}
 .rel{display:flex;align-items:center;gap:6px;flex:none;align-self:center;width:100%;max-width:100%;margin-top:-4px;min-width:0;overflow:hidden;font-size:11px;transition:max-width .28s cubic-bezier(.2,.9,.3,1)}.rel[hidden]{display:none}
 @media(min-height:480px){body.compact:not(.mini) .rel{max-width:760px}}
 .rel .rlbl{flex:none;color:var(--mute)}
@@ -1641,7 +1641,7 @@ async function naCollect(){
       if(st==="paused"||st==="someday")t.hold.push(`${x.title} is ${st}`);
       for(const n of naLinkNames(P(x).depends_on)){const y=map.find(n);if(y&&String(P(y).status||"").toLowerCase()!=="done")t.hold.push(`waiting on ${y.title}`)}}
     t.hubNote=byLow.get(t.hub.toLowerCase())||null;delete t.chain;tasks.push(t)}
-  return {tasks,ids,hidden,active:new Set(hubs.filter(h=>h.active).map(h=>h.title))};
+  return {tasks,ids,hidden,mapped:docs.some(d=>type(d)==="area"),active:new Set(hubs.filter(h=>h.active).map(h=>h.title))};
 }
 // File now's view of the life map: the areas, goals and projects a new note could sit under (none that are excluded).
 async function lifeMapText(){
@@ -1695,9 +1695,23 @@ function naRow(t,redraw,ids){
     row.append(td)}
   return row;
 }
+// No areas yet: offer the vault's life-map setup skill, run by the agent (every write waits for Approve).
+async function setupLifeMap(){
+  if(!sampler){say("Setting up needs Claude, which isn't available in this window.","err");return}
+  if(agentBusy){say("The agent is busy. Try again when it has finished.","err");return}
+  const skill=await desktop.fs.readFile(`${vaultDir()}/skills/skill-life-map-setup.md`,"utf8").catch(()=>null);
+  if(!skill){say("Add skills/skill-life-map-setup.md to your vault first: it's in Cairn's vault-kit.","err");return}
+  closeBrowser();setMode("agent");
+  runAgent("Set up my life map",`Follow the skill below. Ask its questions first and wait for the answers; write nothing until the user has seen every draft and said yes. Today is ${today()}.\n\n---\n${skill}`);
+}
+function naSetupCard(){
+  const c=el("div","nasetup"),go=el("button","primary","Set up your life map"),no=el("button","","Not now");go.type=no.type="button";
+  c.append(el("p","","Group these by the parts of your life you keep up and the goals you're working towards. The agent asks a few questions, drafts area and goal notes, and writes nothing until you approve."),go,no);
+  go.onclick=setupLifeMap;no.onclick=()=>{localStorage.setItem("cairn.naSetupOff","1");c.remove()};return c}
 async function paneNext(p){
-  const {tasks,ids,hidden,active}=await naCollect();p.textContent="";
+  const {tasks,ids,hidden,mapped,active}=await naCollect();p.textContent="";
   const hid=hidden?` ${hidden} more ${hidden===1?"is":"are"} hidden by cairn: exclude.`:"";
+  if(!mapped&&!localStorage.getItem("cairn.naSetupOff"))p.append(naSetupCard());
   if(!tasks.length){p.append(el("p","empty",`No open tasks in your notes. Any "- [ ]" line in wiki/notes, wiki/mocs or backlog.md shows up here.${hid}`));return}
   // Groups: goals first, then areas, then hubs as before (active hubs, other hubs, Backlog, Other); busiest first within each.
   const groups=new Map();for(const t of tasks){if(!groups.has(t.group))groups.set(t.group,{kind:t.gkind,area:t.area,items:[]});groups.get(t.group).items.push(t)}
