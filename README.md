@@ -57,6 +57,13 @@ and can be undone.
   undoable), or send it to Todoist with a due date, project and labels (the project comes filled
   in from the task's area, and a goal's task goes in the section named like the goal); the note
   keeps the task, ticked, with `(moved to Todoist DATE)`.
+- **Life map.** `⌘L` draws your areas, goals, projects and tasks as a map. It opens zoomed out
+  to one region per area; click or pinch into one to see its goals and projects as lanes, with
+  tasks left to right in the order they can happen (`⛔` and `depends_on`). Colour is status,
+  brightness is how recently anything under it was touched. Lenses: **Now** (what you can do
+  now), **Path** (everything between you and a goal, step by step), **Neglected** (areas and
+  goals untouched for N days, 7 by default) and **This week**. Read-only, except ticking a task, which works
+  as in Next actions. Keyboard and narrow windows work.
 - **Search and ask.** `⌘K` searches the vault; Ask mode answers questions only from your notes,
   citing them as `[[links]]`.
 - **Agent.** A separate chat that can read the vault and act on it. Every write waits for your
@@ -111,6 +118,14 @@ Your capture streak as a stack of stones, one per day, standing on a grid floor 
 | ![Graph](docs/images/screens/08-graph.png) | ![Clusters](docs/images/screens/09-graph-clusters.png) | ![3D](docs/images/screens/10-graph-3d.png) |
 | **Tag map** | **Timeline** | |
 | ![Tag map](docs/images/screens/09-graph-tags.png) | ![Timeline](docs/images/screens/09-graph-timeline.png) | |
+
+### Life map
+
+| Now | Path to a goal |
+|---|---|
+| ![Life map, Now lens](docs/images/screens/16-life-map-now.png) | ![Life map, Path lens](docs/images/screens/17-life-map-path.png) |
+| **Neglected** | **This week** |
+| ![Life map, Neglected lens](docs/images/screens/18-life-map-neglected.png) | ![Life map, This week lens](docs/images/screens/19-life-map-week.png) |
 
 ### Stats, settings and help
 
