@@ -4,6 +4,18 @@ All notable changes to Cairn. The format follows [Keep a Changelog](https://keep
 and versions follow [Semantic Versioning](https://semver.org/). New entries are written by
 release-please from Conventional Commits on `main`; see [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
+## [0.10.0](https://github.com/al-jpacho/cairn/compare/v0.9.0...v0.10.0) (2026-12-17)
+
+
+### Added
+
+* **map:** drop, add and edit from the Life map, with a key and four more views ([15be651](https://github.com/al-jpacho/cairn/commit/15be6510efc96d062f8232bd04699821e5a81491))
+
+
+### Docs
+
+* describe dropping, adding and the new Life map views, and retake the screenshots ([5e0900b](https://github.com/al-jpacho/cairn/commit/5e0900b55d4a32ee2bf9f8a9ad83476e232f8c7c))
+
 ## [0.9.0](https://github.com/al-jpacho/cairn/compare/v0.8.0...v0.9.0) (2026-12-17)
 
 
