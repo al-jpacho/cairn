@@ -50,6 +50,12 @@ async def main():
         await pg.click("#gC",position={"x":5,"y":5}); await pg.keyboard.press("3"); await snap(pg,"10-graph-3d",4000)
         await pg.close(); pg=await fresh(b,960,840)
         await pg.click('button[data-m="stats"]'); await snap(pg,"11-stats",2500)
+        await pg.close(); pg=await fresh(b,960,840)
+        await pg.click('button[data-m="map"]'); await pg.wait_for_timeout(900)
+        for k,name in [("2","16-life-map-now"),("4","18-life-map-neglected"),("5","19-life-map-week")]:
+            await pg.focus("#lmBoard"); await pg.keyboard.press(k); await snap(pg,name,700)
+        await pg.click('.lmreg[data-area*="Finance"] .lmrh'); await pg.keyboard.press("3")
+        await pg.select_option("#lmGoal",label="Build a three-month emergency fund · Finance"); await snap(pg,"17-life-map-path",900)
         await pg.close(); pg=await fresh(b)
         await pg.click("#settingsBtn"); await snap(pg,"12-settings")
         await pg.close(); pg=await fresh(b)
