@@ -19,7 +19,9 @@ future pull requests.
 The full workflow is in [docs/WORKFLOW.md](docs/WORKFLOW.md). In short:
 
 1. Fork the repo and create a branch from `main` named by type, for example `fix/inbox-order`.
-2. Make your change. If it changes the UI, retake the screenshots with `tools/screenshots/`.
+2. Make your change. In the same pull request, retake the screenshots if anything on screen
+   changed (`tools/screenshots/`) and update the docs that describe what changed (the table in
+   [docs/WORKFLOW.md](docs/WORKFLOW.md#keep-docs-and-screenshots-in-step) says which).
 3. Every commit must be a clean [Conventional Commit](https://www.conventionalcommits.org/),
    such as `feat: add full-screen mode` or `fix(inbox): keep Needs you at the bottom`.
    Pull requests are rebase-merged, so each commit lands on `main` as written. Tidy your
