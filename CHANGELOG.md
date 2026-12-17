@@ -4,6 +4,24 @@ All notable changes to Cairn. The format follows [Keep a Changelog](https://keep
 and versions follow [Semantic Versioning](https://semver.org/). New entries are written by
 release-please from Conventional Commits on `main`; see [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
+## [0.7.0](https://github.com/al-jpacho/cairn/compare/v0.6.0...v0.7.0) (2026-12-17)
+
+
+### Added
+
+* **filing:** let File now suggest part_of and task links, undoable in Audit ([a1c36f8](https://github.com/al-jpacho/cairn/commit/a1c36f80a4c569d103615beb308305201316b96d))
+* **inbox:** group Next actions by goal and area, ready tasks before blocked ones ([bb67a1d](https://github.com/al-jpacho/cairn/commit/bb67a1d8817edbf261067ef65baebe29efe8f78e))
+* **inbox:** offer Set up your life map in Next actions when the vault has no areas ([936fe2e](https://github.com/al-jpacho/cairn/commit/936fe2e15177e8fbb85ecb0402d7705c0ff21a82))
+* **vault-kit:** add a life-map setup skill the agent follows to draft areas and goals ([3b7100b](https://github.com/al-jpacho/cairn/commit/3b7100b30ae8024de34778aa5e208511dae4dc5c))
+* **vault-kit:** add example area and goal notes and life-map filing rules ([4702e1e](https://github.com/al-jpacho/cairn/commit/4702e1e1f3c308894503b3e7a119b509f33b567a))
+
+
+### Docs
+
+* describe setting up the life map from Next actions ([9008b2f](https://github.com/al-jpacho/cairn/commit/9008b2f9685f80ad9726649265e510e88d5d4205))
+* describe the life map in Next actions, File now and Audit ([c03fbac](https://github.com/al-jpacho/cairn/commit/c03fbac75caa6b49473e800dd9d0aa3dd0f8e33f))
+* specify the life map properties, edges and task links ([79addcc](https://github.com/al-jpacho/cairn/commit/79addcc8d4fecf5fd1c6784ca389adc973ef93e4))
+
 ## [0.6.0](https://github.com/al-jpacho/cairn/compare/v0.5.0...v0.6.0) (2026-12-17)
 
 
