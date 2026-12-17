@@ -62,8 +62,12 @@ and can be undone.
   tasks left to right in the order they can happen (`⛔` and `depends_on`). Colour is status,
   brightness is how recently anything under it was touched. Lenses: **Now** (what you can do
   now), **Path** (everything between you and a goal, step by step), **Neglected** (areas and
-  goals untouched for N days, 7 by default) and **This week**. Read-only, except ticking a task, which works
-  as in Next actions. Keyboard and narrow windows work.
+  goals untouched for N days, 7 by default) and **This week**. Five views: **Areas**, **Graph**
+  (boxes and arrows), **Timeline** (what has a due date), **Board** (tasks by state) and
+  **Outline**. Click anything to work on it: tick or **Drop** a task, set a goal's status
+  (active, paused, someday, done, dropped) or due date, add a task, or create a goal or project,
+  straight into the vault with no inbox step. Every change has Undo and is logged. **Key** (`?`)
+  explains the colours and shapes. Keyboard and narrow windows work.
 - **Search and ask.** `⌘K` searches the vault; Ask mode answers questions only from your notes,
   citing them as `[[links]]`.
 - **Agent.** A separate chat that can read the vault and act on it. Every write waits for your
@@ -126,6 +130,12 @@ Your capture streak as a stack of stones, one per day, standing on a grid floor 
 | ![Life map, Now lens](docs/images/screens/16-life-map-now.png) | ![Life map, Path lens](docs/images/screens/17-life-map-path.png) |
 | **Neglected** | **This week** |
 | ![Life map, Neglected lens](docs/images/screens/18-life-map-neglected.png) | ![Life map, This week lens](docs/images/screens/19-life-map-week.png) |
+| **Graph** | **Timeline** |
+| ![Life map as a graph](docs/images/screens/21-life-map-graph.png) | ![Life map timeline](docs/images/screens/22-life-map-timeline.png) |
+| **Board** | **Outline** |
+| ![Life map board](docs/images/screens/23-life-map-board.png) | ![Life map outline](docs/images/screens/24-life-map-outline.png) |
+| **Key** | **Status, due date and adding** |
+| ![Life map key](docs/images/screens/20-life-map-key.png) | ![Editing a goal from the map](docs/images/screens/25-life-map-edit.png) |
 
 ### Stats, settings and help
 

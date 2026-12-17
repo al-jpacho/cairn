@@ -11,7 +11,7 @@ changing the app, the skill and the scripts together (see the release checklist)
 | `wiki/notes/<Title>.md` | One idea per note, frontmatter below | Filer, agent, you |
 | `wiki/mocs/<Hub>.md` | Hub or Map of Content; active hubs have `## Current focus` and `## Log` (newest first, `- YYYY-MM-DD: text`) | `build-index.py` (auto section), filer (log) |
 | `wiki/index.md` | Every note with its summary | `build-index.py` |
-| `wiki/log.md` | Dated headings; each processed raw line `→` where it went and why; `- link: [[A]] → [[B]] (relationship)`; `- part_of: [[Note]] → [[Goal]] (why)`; `- task link: [[A]] ⛔ id → [[B]] 🆔 id (why)`. Needs you items done or dismissed from Cairn go under `## YYYY-MM-DD · needs you` as `- needs you · done: … ↳ outcome` or `- needs you · dismissed: …` | Filer, Cairn |
+| `wiki/log.md` | Dated headings; each processed raw line `→` where it went and why; `- link: [[A]] → [[B]] (relationship)`; `- part_of: [[Note]] → [[Goal]] (why)`; `- task link: [[A]] ⛔ id → [[B]] 🆔 id (why)`. Needs you items done or dismissed from Cairn go under `## YYYY-MM-DD · needs you` as `- needs you · done: … ↳ outcome` or `- needs you · dismissed: …`. Changes made from the Life map go under `## YYYY-MM-DD · life map` (`- dropped: [[Note]] active → dropped`, `- status: …`, `- due: …`, `- added task to [[Note]]: …`, `- created: [[Note]] (goal, part of [[Area]])`) | Filer, Cairn |
 | `wiki/hot.md` | Recent Changes summary | Filer |
 | `wiki/meta/tags.md` | Vocabulary table, "Dropped as too generic", "Added by Claude" table | You, filer |
 | `wiki/meta/hubs.json` | Hub name → tag prefixes, active flag. Optional: without it Cairn groups by links. If your index script has its own rules, copy them here exactly | You |
@@ -61,7 +61,7 @@ Use goals only where there is a real finish line; a project or task can sit stra
 type: goal                        # area | goal | project
 part_of: "[[Health & Fitness]]"   # one link, the next level up
 depends_on: ["[[Other goal]]"]    # goals and projects: can't really start until these are done
-status: active                    # goals and projects: active | paused | done | someday. Areas: active
+status: active                    # goals and projects: active | paused | done | someday | dropped. Areas: active
 due: 2027-03-01                   # optional, YYYY-MM-DD
 aliases: ["Home & Admin"]         # optional; also matches backlog.md section headings
 cairn: exclude                    # optional; see below
@@ -92,7 +92,7 @@ Cairn reads it itself, so the plugin is optional.
 | `- [ ] Pack ⛔ flights` | Open, **blocked** while the task with id `flights` is open or in progress |
 | `- [ ] Pack ⛔ flights,visa` | Waits on both |
 | `- [/] Draft the plan` | In progress |
-| `- [x] Done` / `- [-] Dropped` | Done / cancelled: never blocks anything |
+| `- [x] Done` / `- [-] Dropped` | Done / cancelled (dropped): never blocks anything, and leaves Next actions and the Life map |
 
 Ids are letters, digits, `_` and `-`, unique across the vault. A `⛔` that names no known task
 doesn't block. `[/]` and `[-]` are custom statuses in the Tasks plugin: if you install it,
@@ -105,7 +105,10 @@ so on) and groups it under the nearest goal, else the nearest area, else the hub
 `backlog.md` section whose heading matches an area's title or alias (emoji ignored) goes under
 that area. In each group: tasks you can do now first (in progress marked), then blocked ones
 dimmed with what they wait on. A task under a goal or project that is `paused` or `someday`, or
-that `depends_on` something not `done`, counts as blocked too.
+that `depends_on` something not `done`, counts as blocked too. A goal or project that is `done` or
+`dropped` takes its leftover tasks with it: they leave Next actions (the header counts them).
+Use `dropped` for something that no longer matters, such as a job application whose closing date
+has passed; the note stays in the vault.
 
 **Todoist.** When a task goes to Todoist (To Todoist in Next actions, or File now) and no project
 is named, Cairn uses the life map: the Todoist project named like the task's area (its title,
@@ -118,7 +121,12 @@ exist in Todoist.
 **Life map** (`⌘L`) draws the same model: areas as regions, then each area's goals and projects as
 lanes with their tasks left to right in the order they can happen. Status sets the colour; how
 recently anything under a node was touched (a note's modified time, `wiki/log.md` and hub `## Log`
-mentions) sets the brightness, so a neglected area fades. It writes nothing except a tick.
+mentions) sets the brightness, so a neglected area fades. It can also show the map as a graph, a
+timeline of due dates, a board by state or an outline. From its side panel you can tick or drop a
+task (`- [x]` / `- [-]`), set a goal's or project's `status` or `due` (and `updated`), add a task (under
+the note's `## Next actions`, or a hub's `## Current focus`, else after its last task), and create a
+goal or project note with `type`, `status: active` and `part_of` filled in. Each change can be
+undone and is logged in `wiki/log.md` under `## YYYY-MM-DD · life map`.
 
 ### Setting it up
 
