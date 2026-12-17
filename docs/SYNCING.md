@@ -21,17 +21,21 @@ refuses, add a rule to the scrub file (and update the secret) rather than editin
 (`fake-vault.js`) into the app, then drives it with Playwright and headless Chrome:
 
 ```sh
-pip install playwright
-python3 tools/screenshots/shoot.py   # every page → docs/images/screens/*.png
-python3 tools/screenshots/gif.py     # intro.gif and file-now.gif (needs ffmpeg)
+python3 -m venv /tmp/cairn-shots && /tmp/cairn-shots/bin/pip install playwright
+/tmp/cairn-shots/bin/python tools/screenshots/shoot.py   # every page → docs/images/screens/*.png
+/tmp/cairn-shots/bin/python tools/screenshots/gif.py     # intro, file-now and full-screen-cairn GIFs (needs ffmpeg)
 ```
+
+A virtual environment keeps Playwright out of the system Python (macOS's Homebrew Python refuses
+a plain `pip install`). The scripts use the Chrome you point them at, so there's no need to run
+`playwright install`.
 
 Chrome runs with SwiftShader so the WebGL logo and the 3D graph render headless. The scripts
 expect Chrome at `/usr/bin/google-chrome`; set `CAIRN_CHROME` if yours is elsewhere, for example
 on macOS:
 
 ```sh
-CAIRN_CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" python3 tools/screenshots/shoot.py
+CAIRN_CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" /tmp/cairn-shots/bin/python tools/screenshots/shoot.py
 ```
 
 The demo vault is dated late November 2026, so `fake-vault.js` pins the page clock to
