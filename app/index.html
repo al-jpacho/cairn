@@ -1784,10 +1784,13 @@ function planAppend(prev,text,heading){
     const after=m.index+m[0].length;const nextH=prev.slice(after).search(/^#{1,6} /m);const end=nextH<0?prev.length:after+nextH;const sec=prev.slice(0,end).replace(/\n+$/,"");return sec+"\n"+text+"\n\n"+prev.slice(end).replace(/^\n+/,"")}
   return prev.replace(/\n*$/,"\n\n")+text+"\n";
 }
+// Newest first: above the first entry, and below any intro text the hub keeps under the heading ("Newest first. …").
 function planLog(prev,entry){
-  const m=prev.match(/^## Log\s*$/m);
-  if(m){const at=m.index+m[0].length;return prev.slice(0,at)+"\n\n"+entry+"\n"+prev.slice(at).replace(/^\n+/,"")}
-  return prev.replace(/\n*$/,"\n\n")+"## Log\n\n"+entry+"\n";
+  const m=prev.match(/^## Log[ \t]*$/m);
+  if(!m)return prev.replace(/\n*$/,"\n\n")+"## Log\n\n"+entry+"\n";
+  const at=m.index+m[0].length,rest=prev.slice(at),end=rest.search(/^(#{1,6} |<!-- auto:start)/m),sec=end<0?rest:rest.slice(0,end),first=sec.search(/^[-*] /m);
+  if(first>=0)return prev.slice(0,at+first)+entry+"\n"+prev.slice(at+first);
+  return prev.slice(0,at)+sec.replace(/\s+$/,"")+"\n\n"+entry+"\n"+(end<0?"":"\n"+rest.slice(end));
 }
 // A Needs you item that is done, or needs nothing: take its line out of INBOX.md and record it in wiki/log.md
 // under today's "needs you" section (the log is newest first). Returns an undo that puts both back.
