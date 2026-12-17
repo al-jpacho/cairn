@@ -4,6 +4,18 @@ All notable changes to Cairn. The format follows [Keep a Changelog](https://keep
 and versions follow [Semantic Versioning](https://semver.org/). New entries are written by
 release-please from Conventional Commits on `main`; see [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
+## [0.8.0](https://github.com/al-jpacho/cairn/compare/v0.7.0...v0.8.0) (2026-12-17)
+
+
+### Added
+
+* **todoist:** file tasks by the life map: area project, goal section and labels ([8d36058](https://github.com/al-jpacho/cairn/commit/8d36058d840fa65f937ea5e415fb9decf629c411))
+
+
+### Docs
+
+* describe how tasks reach Todoist by area, goal section and labels ([d51c175](https://github.com/al-jpacho/cairn/commit/d51c175e066bf2934d5561e5be5d09fda0d4acc1))
+
 ## [0.7.0](https://github.com/al-jpacho/cairn/compare/v0.6.0...v0.7.0) (2026-12-17)
 
 
