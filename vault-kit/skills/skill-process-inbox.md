@@ -113,6 +113,21 @@ Add a link only when it passes **all** of these:
 8. **Logged**: `- link: [[A]] → [[B]] (relationship)` in `wiki/log.md`, so it can be audited
    and undone in Cairn's Audit tab.
 
+## Life map (part_of and task links)
+
+Areas (`type: area`), goals (`type: goal`) and projects (hubs, `type: project`) are listed in
+`wiki/index.md`. Suggest structure only where the capture makes it clear:
+
+1. **`part_of`**: when a new note plainly belongs to one existing goal, project or area, set
+   `part_of: "[[That note]]"` in its frontmatter. One parent, the nearest level up. Never invent
+   an area or goal, and never change `part_of` on a note that already has one.
+2. **Task links**: when a capture says one task waits on another ("after I book flights, pack"),
+   give the first task `🆔 id` (short, lowercase, unique, e.g. `flights`) and the waiting one
+   `⛔ id`. Don't link tasks on a hunch.
+3. **Logged**: `- part_of: [[Note]] → [[Goal]] (why)` and
+   `- task link: [[Note A]] ⛔ id → [[Note B]] 🆔 id (why)` in `wiki/log.md`, so they can be
+   undone in Cairn's Audit tab.
+
 ## Unattended mode (File now)
 
 - No questions. Anything that needs the user stays under `## Needs you`.
