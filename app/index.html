@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cairn</title>
+<meta name="claude:search" content="Cairn, a quick-capture window for an Obsidian vault. Jot thoughts into an inbox, then File now has Claude sort them into notes, project hubs and Todoist tasks. It also has vault search and ask, an agent chat, a knowledge graph and an inbox hub with next actions. A compact dark or light window, like a notes inbox or capture launcher.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access","shortcuts","menu-bar","overlay"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -431,7 +432,7 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
   <ul id="sList" class="slist" role="listbox"></ul><p id="sEmpty" class="empty" hidden></p>
   <div id="askOut" class="askout" hidden></div><div class="bfoot" id="sFoot">↵ open note · ⌥↵ insert link · ⌘↵ open in Obsidian</div></div></div>
 <div id="help" class="overlay" hidden><div class="bpanel hpanel" role="dialog" aria-label="Shortcuts and conventions">
-  <div class="hhead"><strong>Shortcuts and conventions <small class="ver">version 16 Dec 20:51</small></strong><button id="helpClose" type="button" class="icon" aria-label="Close">×</button></div>
+  <div class="hhead"><strong>Shortcuts and conventions <small class="ver">version 17 Dec 13:36</small></strong><button id="helpClose" type="button" class="icon" aria-label="Close">×</button></div>
   <div id="helpGrid" class="hgrid"></div></div></div>
 <div id="browse" hidden><div class="bpanel" role="dialog" aria-label="Inbox hub">
   <div class="ptabs" id="ptabs" role="tablist" aria-label="Inbox"><button type="button" role="tab" data-v="waiting" title="⌥1">Waiting</button><button type="button" role="tab" data-v="needs" title="⌥2">Needs you</button><button type="button" role="tab" data-v="next" title="⌥3">Next actions</button><span class="pgrp" aria-hidden="true">History</span><button type="button" role="tab" class="sec" data-v="run" title="⌥4" aria-describedby="pgrpD">Last run</button><button type="button" role="tab" class="sec" data-v="rw" title="⌥5" aria-describedby="pgrpD">Read and Watch</button><button type="button" role="tab" class="sec" data-v="audit" title="⌥6" aria-describedby="pgrpD">Audit</button><button type="button" role="tab" class="sec" data-v="week" title="⌥7" aria-describedby="pgrpD">This week</button><span id="pgrpD" hidden>History</span></div>
@@ -440,7 +441,7 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
   <ul id="brwList" role="listbox"></ul><p id="brwEmpty" hidden></p>
   <div class="bfoot"><span id="bfootTxt">↵ open to edit · esc close</span><button type="button" id="fileNow" class="primary" title="File the inbox now  ⌘⇧F">File now</button><button type="button" id="filingPill2" class="pill" hidden title="Show the filing screen">● Filing… show</button></div></div></div>
 <dialog id="dlg"><form method="dialog" id="form">
-  <h2>Settings <small class="ver">version 16 Dec 20:51</small></h2>
+  <h2>Settings <small class="ver">version 17 Dec 13:36</small></h2>
   <span class="lbl">Accent colour</span>
   <div class="sw" id="swatches"></div>
   <span class="lbl">Appearance</span>
@@ -2812,11 +2813,11 @@ async function fileNow(){
         for(const r of ["wiki/index.md"])await snap(r).catch(()=>{});step(`Ran ${script}`,"wiki/index.md");
         const q=V.replace(/^~(?=\/)/,"$HOME").replace(/"/g,'\\"');const o=await desktop.childProcess.exec(`cd "${q}" && ${cmd}`,{timeout:120000});return {code:o.code,out:(o.stdout+o.stderr).slice(-3000)}}},
   ];
-  const toTodoist=async(t,from)=>{const r=await tdAdd({...t,description:t.description||(from?tdLink(from,titleOf(from)):"")});
-    todo.push(`${t.content}${t.dueString?` (${t.dueString})`:""} → ${tdWhere(r)}`);step(`Todoist: ${t.content}`,"todoist");return r};
   if(todoistOk)tools.push({name:"add_todoist_task",description:"Add a task to the user's Todoist. dueString in natural language; project by name, optional; priority p1 only for urgent or today.",
     inputSchema:{type:"object",properties:{content:{type:"string"},dueString:{type:"string"},project:{type:"string"},priority:{type:"string",enum:["p1","p2","p3","p4"]},description:{type:"string"}},required:["content"]},
     execute:async({content,dueString,project,priority,description})=>({done:true,project:tdWhere(await toTodoist({content,dueString,project,priority,description}))})});
+  const toTodoist=async(t,from)=>{const r=await tdAdd({...t,description:t.description||(from?tdLink(from,titleOf(from)):"")});
+    todo.push(`${t.content}${t.dueString?` (${t.dueString})`:""} → ${tdWhere(r)}`);step(`Todoist: ${t.content}`,"todoist");return r};
   // After filing, the "- [ ]" lines the run wrote into notes are offered to Todoist. Code finds them (lines that weren't
   // in the note before the run) and ticks each one it sends; Claude only decides the project, date and priority, or keeps
   // a line in its note (a startup team task, say). Kept lines stay open and show in Next actions.
