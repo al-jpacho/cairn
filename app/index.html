@@ -238,7 +238,7 @@ body.agent .agentv{display:flex}body.agent main{display:none}
 body.graph .graphv{display:flex}body.graph main,body.graph .tabs-strip,body.graph .agentv{display:none!important}
 .statsv{display:none;flex:1;flex-direction:column;min-height:0;padding:2px 18px 14px;gap:10px;overflow:auto}
 body.stats .statsv{display:flex}body.stats main,body.stats .tabs-strip,body.stats .agentv,body.stats .graphv{display:none!important}
-.mapv{display:none;flex:1;flex-direction:column;min-height:0;padding:2px 18px 14px;gap:8px;--lm-ready:light-dark(#157a42,#3ddc84);--lm-prog:light-dark(#1f5fbf,#4cc9f0);--lm-blocked:light-dark(#b45309,#f8961e);--lm-active:light-dark(#157a42,#3ddc84);--lm-paused:light-dark(#9a6a00,#f9c74f);--lm-someday:light-dark(#6d4fc2,#b79cff);--lm-done:var(--mute)}
+.mapv{display:none;flex:1;flex-direction:column;min-height:0;padding:2px 18px 14px;gap:8px;--lm-ready:light-dark(#157a42,#3ddc84);--lm-prog:light-dark(#1f5fbf,#4cc9f0);--lm-blocked:light-dark(#c62828,#ff6b6b);--lm-active:light-dark(#157a42,#3ddc84);--lm-paused:light-dark(#9a6a00,#f9c74f);--lm-someday:light-dark(#6d4fc2,#b79cff);--lm-done:var(--mute)}
 body.lmap .mapv{display:flex}body.lmap main,body.lmap .tabs-strip,body.lmap .agentv{display:none!important}
 .lmhead{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .lmcrumb{display:flex;align-items:center;gap:2px;flex:1;min-width:120px;overflow:hidden}.lmcrumb button{border:0;padding:0 3px;min-height:26px;font:700 15px/1 "Space Grotesk",sans-serif;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lmcrumb button[aria-current]{color:var(--ink)}.lmcrumb .lmsep{color:var(--mute)}
@@ -250,7 +250,7 @@ body.lmap .mapv{display:flex}body.lmap main,body.lmap .tabs-strip,body.lmap .age
 .lmboard.zin{animation:lmIn .22s ease-out}.lmboard.zout{animation:lmOut .22s ease-out}@keyframes lmIn{from{opacity:.3;transform:scale(.97)}}@keyframes lmOut{from{opacity:.3;transform:scale(1.03)}}@media(prefers-reduced-motion:reduce){.lmboard.zin,.lmboard.zout{animation:none}}
 .lmedges{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}.lmedges path{fill:none;stroke:var(--edge);stroke-width:1.4}.lmedges path.dim{opacity:.2}.lmedges marker path{fill:var(--edge);stroke:none}
 .lmn{opacity:var(--f,1);transition:opacity .2s}.lmn.dim{opacity:calc(var(--f,1)*.22)}.lmn.lit{opacity:1}.lmn.sel{outline:2px solid var(--ink);outline-offset:1px}.lmn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.s-active{--sc:var(--lm-active)}.s-paused{--sc:var(--lm-paused)}.s-someday{--sc:var(--lm-someday)}.s-done{--sc:var(--lm-done)}.t-ready{--sc:var(--lm-ready)}.t-prog{--sc:var(--lm-prog)}.t-blocked{--sc:var(--lm-blocked)}.t-done{--sc:var(--lm-done)}
+.s-dropped{--sc:var(--lm-done)}.lmchip.s-dropped .lmct{text-decoration:line-through;color:var(--mute)}.s-active{--sc:var(--lm-active)}.s-paused{--sc:var(--lm-paused)}.s-someday{--sc:var(--lm-someday)}.s-done{--sc:var(--lm-done)}.t-ready{--sc:var(--lm-ready)}.t-prog{--sc:var(--lm-prog)}.t-blocked{--sc:var(--lm-blocked)}.t-done{--sc:var(--lm-done)}
 .lmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;align-items:start}
 .lmreg{border:1px solid var(--line);padding:8px 10px 10px;display:flex;flex-direction:column;gap:7px;min-width:0}.lmreg.lit{border-color:var(--acc)}
 .lmrh{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;border:0;padding:0;min-height:0;text-align:left}.lmrh b{font:700 15px/1.2 "Space Grotesk",sans-serif;color:var(--ink)}.lmrh small{font-size:10px;color:var(--mute)}
@@ -275,8 +275,21 @@ body.lmap .mapv{display:flex}body.lmap main,body.lmap .tabs-strip,body.lmap .age
 .lmlist{display:flex;flex-direction:column;align-items:flex-start}.lmlink{border:0;padding:2px 0;min-height:0;font-size:12px;color:var(--ink);text-align:left;cursor:pointer;display:block}.lmlink:hover{color:var(--acc)}.lmlink small{color:var(--mute);font-size:10px}
 .lmside .prow .ptext{min-width:150px}.lmnotes summary{cursor:pointer;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-top:8px}
 .lmempty{max-width:440px;margin:30px auto;display:flex;flex-direction:column;gap:10px;align-items:flex-start;font-size:13px}
-.lmfoot{display:flex;gap:4px 14px;font-size:10px;color:var(--mute);flex-wrap:wrap;align-items:center}.lmfoot #lmStat{flex:1;min-width:200px}.lmkey{display:inline-flex;gap:10px;flex-wrap:wrap}.lmkey i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--sc);margin-right:3px;vertical-align:middle}
-@container lm (max-width:640px){.lmside{position:absolute;left:0;right:0;bottom:0;width:auto;max-height:62%;border-left:0;border-top:1px solid var(--ink);z-index:3;box-shadow:0 -6px 18px #0004}.lmlane{grid-template-columns:1fr!important}.lmlane.lmcolh,.lmedges{display:none}.lmlh{flex-direction:row;flex-wrap:wrap;align-items:center}.lmgrid{grid-template-columns:1fr}.lmstrip{flex-direction:column;gap:5px}.lmcol{max-width:none;width:100%}}
+.lmfoot{display:flex;gap:4px 14px;font-size:10px;color:var(--mute);flex-wrap:wrap;align-items:center}.lmfoot #lmStat{flex:1;min-width:200px}.lmkey{display:inline-flex;gap:4px;flex-wrap:wrap;align-items:center}.lmkicon{display:inline-block;width:10px;height:10px;min-height:10px;vertical-align:middle;margin-left:4px}.lmkbar{display:inline-block;width:4px;height:12px;background:var(--sc);vertical-align:middle;margin-left:4px}
+.lmlbl{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.lmhead [hidden]{display:none}.lmundo{display:inline-flex;gap:8px;align-items:center;color:var(--ink)}.lmundo button{min-height:22px;padding:0 8px;font-size:11px}
+.lmcrow{display:flex;align-items:center;gap:6px;min-width:0}.lmcrow .lmchip{flex:1 1 auto;width:auto}.lmcrow>.lmdots{flex:none;max-width:45%}.lmother{margin-top:2px}.lmolbl{font-size:10px;color:var(--mute);flex:none}
+.lmkrow{display:grid;grid-template-columns:16px auto 1fr;gap:2px 8px;align-items:center}.lmkrow .lmcm{grid-column:2/-1}.lmkrow .lmkicon,.lmkrow .lmkbar{margin:0}
+.lmstat{display:flex;gap:6px;align-items:center;font-size:12px;flex-wrap:wrap}.lmstat select,.lmstat input,.lmadd input,.lmadd select{font:inherit;font-size:12px;color:var(--ink);background:var(--panel);border:1px solid var(--edge);padding:3px 6px;min-height:26px}
+.lmadd{display:flex;gap:4px;flex-wrap:wrap}.lmadd input:not([type=date]){flex:1;min-width:140px}.lmadd button{min-height:26px;padding:0 10px}.lmerr{color:var(--lm-blocked);font-size:12px;margin:0}
+.lmrow .lmdrop{min-height:22px;padding:0 7px;font-size:11px;color:var(--mute)}
+.lmedges path.po{stroke:var(--line);stroke-width:1.2}.lmedges path.dep{stroke:var(--lm-blocked);stroke-dasharray:4 3}
+.lmgraph{position:relative;min-height:60px}.lmgn{position:absolute;width:195px;height:32px}.lmgn.lmtask,.lmgn.lmchip{flex-wrap:nowrap;align-items:center;overflow:hidden}.lmgn .lmct,.lmgn .lmtt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lmgn .lmcm{display:none}.lmgarea{border:0;padding:0;min-height:0;font:700 14px/1.2 "Space Grotesk",sans-serif;color:var(--ink);text-align:left;width:190px}
+.lmtime{position:relative;padding-top:22px}.lmtaxis{position:absolute;top:0;left:0;height:18px;font-size:10px;color:var(--mute)}.lmtaxis span{position:absolute;white-space:nowrap;border-left:1px solid var(--line);padding-left:3px}.lmtoday{position:absolute;top:0;bottom:0;width:0;border-left:2px solid var(--acc);z-index:1}
+.lmtlane{position:relative;border-top:1px solid var(--line);min-height:42px}.lmtlab{position:absolute;left:0;top:6px;width:140px;font:700 12px/1.2 "Space Grotesk",sans-serif;overflow:hidden;text-overflow:ellipsis}.lmtitem{position:absolute;margin-top:6px;white-space:nowrap;overflow:hidden}.lmtitem .lmtt,.lmtitem .lmct{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lmtitem .lmcm{display:none}.lmtitem.late{border-color:var(--lm-blocked)}
+.lmboardv{display:grid;grid-template-columns:repeat(4,minmax(170px,1fr));gap:10px;align-items:start}.lmbcol{display:flex;flex-direction:column;gap:6px;border-top:3px solid var(--sc);padding-top:6px;min-width:0}.lmbcol h4{margin:0;font:700 13px "Space Grotesk",sans-serif}.lmlogged{cursor:default}
+.lmoutline{display:flex;flex-direction:column;gap:3px;max-width:760px}.lmorow{min-width:0}.lmorow .lmtask{width:auto}.lmoarea{display:flex;align-items:baseline;gap:6px;border:0;padding:8px 0 2px;min-height:0;text-align:left;font:700 15px "Space Grotesk",sans-serif}.lmoarea small{font:400 10px "Space Mono",monospace;color:var(--mute)}
+@container lm (max-width:640px){.lmboardv{grid-template-columns:1fr}.lmcrow>.lmdots{max-width:40%}}
+@container lm (max-width:640px){.lmhead .lmlbl{display:none}.lmside{position:absolute;left:0;right:0;bottom:0;width:auto;max-height:62%;border-left:0;border-top:1px solid var(--ink);z-index:3;box-shadow:0 -6px 18px #0004}.lmlane{grid-template-columns:1fr!important}.lmlane.lmcolh,.lmedges{display:none}.lmlh{flex-direction:row;flex-wrap:wrap;align-items:center}.lmgrid{grid-template-columns:1fr}.lmstrip{flex-direction:column;gap:5px}.lmcol{max-width:none;width:100%}}
 @media(max-width:640px){.lmkey{display:none}}
 .shead{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute)}.shead .grow{flex:1}.shead button{min-height:26px;padding:2px 10px;font-size:12px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
@@ -452,12 +465,14 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
 </section>
 <section id="mapView" class="mapv" aria-label="Life map">
   <div class="lmhead"><nav id="lmCrumb" class="lmcrumb" aria-label="Where you are on the map"></nav>
-    <span class="lmseg" id="lmLens" role="group" aria-label="Lens"><button type="button" data-l="all" title="Everything  1">All</button><button type="button" data-l="now" title="Tasks you can do now  2">Now</button><button type="button" data-l="path" title="What stands between you and a goal  3">Path</button><button type="button" data-l="neglect" title="Areas and goals nothing has touched lately  4">Neglected</button><button type="button" data-l="week" title="What moved in the last 7 days  5">This week</button></span>
+    <span class="lmseg" id="lmViews" role="group" aria-label="View"><button type="button" data-v="regions" title="One box per area; click one to zoom in">Areas</button><button type="button" data-v="graph" title="Everything as boxes and arrows">Graph</button><button type="button" data-v="timeline" title="What has a due date, on a calendar">Timeline</button><button type="button" data-v="board" title="Tasks in columns by state">Board</button><button type="button" data-v="outline" title="An indented list">Outline</button></span>
+    <button type="button" id="lmKeyBtn" title="What the colours and shapes mean, and how to use the map  ?">Key</button><button type="button" id="lmRefresh" title="Read the vault again  r">Refresh</button></div>
+  <div class="lmhead"><span class="lmlbl">Highlight</span><span class="lmseg" id="lmLens" role="group" aria-label="Lens"><button type="button" data-l="all" title="No highlighting  1">All</button><button type="button" data-l="now" title="Tasks you can do now  2">Now</button><button type="button" data-l="path" title="What stands between you and a goal  3">Path</button><button type="button" data-l="neglect" title="Areas and goals nothing has touched lately  4">Neglected</button><button type="button" data-l="week" title="What moved in the last 7 days  5">This week</button></span>
     <select id="lmGoal" aria-label="Goal to find the path to" hidden></select>
     <select id="lmDays" aria-label="Neglected after" hidden><option value="7">7+ days</option><option value="14">14+ days</option><option value="21">21+ days</option><option value="30">30+ days</option><option value="60">60+ days</option></select>
-    <label class="lmchk" title="Show knowledge notes beside goals and projects"><input type="checkbox" id="lmNotes"> Notes</label><button type="button" id="lmRefresh" title="Read the vault again  r">Refresh</button></div>
+    <label class="lmchk" id="lmNotesW" title="Show knowledge notes beside goals and projects (when zoomed into an area)"><input type="checkbox" id="lmNotes"> Notes</label><label class="lmchk" title="Show goals and projects marked dropped"><input type="checkbox" id="lmDropped"> Dropped</label></div>
   <div class="lmwrap"><div id="lmBoard" class="lmboard" tabindex="-1" aria-label="Life map. Arrow keys move between areas, goals, projects and tasks; Enter selects or zooms in; minus zooms out; 1 to 5 switch lens."></div><aside id="lmSide" class="lmside" aria-label="Details" hidden></aside></div>
-  <div class="lmfoot"><span id="lmStat"></span><span class="lmkey" aria-hidden="true"><span class="t-ready"><i></i>ready</span><span class="t-prog"><i></i>in progress</span><span class="t-blocked"><i></i>blocked</span><span class="s-paused"><i></i>paused</span><span class="s-someday"><i></i>someday</span><span>faded: not touched lately</span></span><span id="lmLive" class="sr" aria-live="polite"></span></div>
+  <div class="lmfoot"><span id="lmStat"></span><span id="lmUndo" class="lmundo" hidden></span><span class="lmkey" aria-hidden="true">Tasks: <span class="lmdot lmkicon t-ready"></span>ready <span class="lmdot lmkicon t-prog"></span>in progress <span class="lmdot lmkicon t-blocked"></span>blocked · Goals: <span class="lmkbar s-active"></span>active <span class="lmkbar s-paused"></span>paused <span class="lmkbar s-someday"></span>someday · faded = not touched lately</span><span id="lmLive" class="sr" aria-live="polite"></span></div>
 </section>
 <section id="statsView" class="statsv" aria-label="Stats">
   <div class="shead"><span id="sUpd">Stats</span><span class="grow"></span><button type="button" id="sRefresh" title="Read the vault again">Refresh</button></div>
@@ -1455,7 +1470,7 @@ document.addEventListener("keydown",e=>{const mod=e.metaKey||e.ctrlKey;if(!mod||
 
 // ---------- shortcuts and conventions ----------
 const HELP=[
-  ["Keys",[["⌘↵","Save"],["⌥⇧N","Open from anywhere"],["⌥⇧V","Capture clipboard from anywhere (notes the app you copied from)"],["⌘T / ⌘W","New tab / close tab"],["⌘⇧T","Reopen closed tab"],["⌘1–9","Jump to tab"],["⌘J","Switch Capture / Agent"],["⌘G","Knowledge graph: click to select, double-click to open, pinch to zoom, 3 for 3D, WASD to fly"],["⌘L","Life map: areas, goals, projects and tasks. Arrows move, ↵ zooms in, − zooms out, 1–5 lenses (All, Now, Path, Neglected, This week)"],["⌘⇧S","Stats: headline numbers, a year of activity, vault health"],["⌘⇧C","Your cairn, full screen: a stone per day of your streak, with old notes resurfacing"],["⌘K","Search vault (↵ open note, ⌥↵ link)"],["⌘E","Inbox hub (⌥1–7 or ⌘[ ⌘] for its tabs)"],["⌘P","Preview"],["⌘B / ⌘I","Bold / italic the selected text"],["⌘⇧F","File the inbox now (undoable)"],["⌘⇧M","Mini mode"],["⌘⇧P","Keep the window on top"],["⌘Z","Undo last save (empty box)"],["⌘/","This list"],["esc","Hide window"]]],
+  ["Keys",[["⌘↵","Save"],["⌥⇧N","Open from anywhere"],["⌥⇧V","Capture clipboard from anywhere (notes the app you copied from)"],["⌘T / ⌘W","New tab / close tab"],["⌘⇧T","Reopen closed tab"],["⌘1–9","Jump to tab"],["⌘J","Switch Capture / Agent"],["⌘G","Knowledge graph: click to select, double-click to open, pinch to zoom, 3 for 3D, WASD to fly"],["⌘L","Life map: areas, goals, projects and tasks as areas, a graph, a timeline, a board or an outline. Click anything to tick, drop, change status or add to it. Arrows move, ↵ zooms in, − zooms out, 1–5 lenses, ? the key"],["⌘⇧S","Stats: headline numbers, a year of activity, vault health"],["⌘⇧C","Your cairn, full screen: a stone per day of your streak, with old notes resurfacing"],["⌘K","Search vault (↵ open note, ⌥↵ link)"],["⌘E","Inbox hub (⌥1–7 or ⌘[ ⌘] for its tabs)"],["⌘P","Preview"],["⌘B / ⌘I","Bold / italic the selected text"],["⌘⇧F","File the inbox now (undoable)"],["⌘⇧M","Mini mode"],["⌘⇧P","Keep the window on top"],["⌘Z","Undo last save (empty box)"],["⌘/","This list"],["esc","Hide window"]]],
   ["Writing",[["/","Commands menu"],["[[","Link to a note"],["Tab / ⇧Tab in a table","Next / previous cell (adds a row at the end)"],["↵ in a table","New row (↵ on an empty last row leaves the table)"],["/addcol /addrow /delcol /delrow","Change the table you are in"],["/aligncenter /tidytable","Align a column, line up columns"],["↵ in a list","Continues the list"],["Tab / ⇧Tab on a bullet","Nest / un-nest it (works on several selected bullets)"],["Paste or drop image","Saved to wiki/assets"]]],
   ["Formatting",[["/h1 /h2 /h3","Headings"],["/todo /bullet /numbered","Lists"],["/table","Table"],["/quote /code /divider","Blocks"],["/link /bold","Inline"],["/date /time","Today, now"]]],
   ["Filing tags",[["/task","Todoist task"],["/idea","Idea"],["/project","Project hub update"],["/job","Job search"],["/learn /til","Learning note, today I learned"],["/content","Content idea"],["/watch","Read and Watch list"],["/health /home","Health, home and admin"]]],
@@ -1502,7 +1517,7 @@ async function addInboxLine(line){const p=inboxPath();const c=await desktop.fs.r
 function setView(v){
   pview=v;for(const b of $("ptabs").querySelectorAll("button"))b.setAttribute("aria-selected",String(b.dataset.v===v));
   $("brwQ").hidden=v!=="waiting";$("brwList").hidden=v!=="waiting";$("pane").hidden=v==="waiting";if(v!=="waiting")$("brwEmpty").hidden=true;
-  $("bfootTxt").textContent="⌥1–7 or ⌘[ ⌘] switch tabs · "+(v==="waiting"?"↵ open to edit · esc close":v==="next"?"Tick when done: it goes on its hub's log too (you can undo) · To Todoist moves it and notes where it went":v==="needs"?"Do it hands it to the agent · Answer is filed at the next File now · Dismiss takes it off the list":v==="run"?"Wrong place? Say where it belongs and the next File now moves it":v==="audit"?"Undo a link or retire a tag; the next File now is told not to redo it":v==="week"?"The last 7 days from your log and hubs":"Tick when done to add your notes");
+  $("bfootTxt").textContent="⌥1–7 or ⌘[ ⌘] switch tabs · "+(v==="waiting"?"↵ open to edit · esc close":v==="next"?"Tick when done: it goes on its hub's log too · Drop if it no longer matters · both can be undone · To Todoist moves it and notes where it went":v==="needs"?"Do it hands it to the agent · Answer is filed at the next File now · Dismiss takes it off the list":v==="run"?"Wrong place? Say where it belongs and the next File now moves it":v==="audit"?"Undo a link or retire a tag; the next File now is told not to redo it":v==="week"?"The last 7 days from your log and hubs":"Tick when done to add your notes");
   if(v==="waiting"){$("brwQ").focus();renderBrowser()}else renderPane();
 }
 $("ptabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setView(b.dataset.v)});
@@ -1708,9 +1723,11 @@ async function naCollect(){
   if(b!=null)scan(bp,"backlog.md","backlog",b,sec=>{const a=map.find(sec);return {hub:"Backlog",chain:a&&type(a)==="area"?map.chain(a):[]}});
   // Ids are vault-wide, so a task can wait on one in a hidden or finished note.
   const ids=new Map();for(const t of all)if(t.id&&!ids.has(t.id))ids.set(t.id,t);
-  const byLow=new Map(hubs.map(h=>[h.low,h])),tasks=[];let hidden=0;
+  const byLow=new Map(hubs.map(h=>[h.low,h])),tasks=[];let hidden=0,closed=0;
   for(const t of all){if(t.state!==" "&&t.state!=="/")continue;
     const chain=t.chain;if(chain.some(map.excluded)){hidden++;continue}
+    // A goal or project that is done or dropped takes its leftover tasks with it.
+    if(chain.some(x=>(type(x)==="goal"||type(x)==="project")&&/^(done|dropped)$/i.test(String(P(x).status||"").trim()))){closed++;continue}
     const g=chain.find(x=>type(x)==="goal")||chain.find(x=>type(x)==="area");
     t.group=g?g.title:t.hub;t.gkind=g?type(g):"hub";t.area=g&&t.gkind==="goal"?(chain.slice(chain.indexOf(g)).find(x=>type(x)==="area")?.title||""):"";
     const ad=t.gkind==="area"?g:t.gkind==="goal"?chain.slice(chain.indexOf(g)).find(x=>type(x)==="area"):null;
@@ -1720,7 +1737,7 @@ async function naCollect(){
       if(st==="paused"||st==="someday")t.hold.push(`${x.title} is ${st}`);
       for(const n of naLinkNames(P(x).depends_on)){const y=map.find(n);if(y&&String(P(y).status||"").toLowerCase()!=="done")t.hold.push(`waiting on ${y.title}`)}}
     t.hubNote=byLow.get(t.hub.toLowerCase())||null;delete t.chain;tasks.push(t)}
-  return {tasks,ids,hidden,mapped:docs.some(d=>type(d)==="area"),active:new Set(hubs.filter(h=>h.active).map(h=>h.title))};
+  return {tasks,ids,hidden,closed,mapped:docs.some(d=>type(d)==="area"),active:new Set(hubs.filter(h=>h.active).map(h=>h.title))};
 }
 // File now's view of the life map: the areas, goals and projects a new note could sit under (none that are excluded).
 async function lifeMapText(){
@@ -1751,6 +1768,8 @@ function naLogDone(t){const h=t.hubNote;if(!h)return Promise.resolve(null);naWri
   writeQ=run.catch(()=>{});return run}
 const naTodoist=(t,dueString,project,labels)=>tdAdd({content:t.text,project,dueString,labels,areas:t.areaNames,goal:t.goal,description:tdLink(t.rel,t.title)},true);
 const naTick=l=>l.replace(/\[[ \/]\]/,"[x]");
+// Dropping a task: "- [-]" is cancelled in the Obsidian Tasks plugin, so it never blocks anything and leaves every list.
+const naDrop=l=>l.replace(/\[[ \/]\]/,"[-]");
 // What holds a task back, in words: the tasks it waits on (⛔), then paused or blocked goals and projects above it.
 const naWaitText=(t,ids)=>[...naBlockers(t,ids).map(b=>`waiting on "${b.text.length>60?b.text.slice(0,57)+"…":b.text}"${b.title!==t.title?` (${b.title})`:""}`),...t.hold].join("; ");
 function naRow(t,redraw,ids){
@@ -1764,8 +1783,10 @@ function naRow(t,redraw,ids){
     let lg=null;try{lg=await naLogDone(t)}catch(e){say(`Ticked, but not logged in ${t.hub}: ${e.message}`,"err")}
     t.done=`Ticked in ${t.title}${lg?` and logged in ${lg.hub}`:""}.`;t.refocus=1;
     t.undo=async()=>{if(lg){await lg.undo();lg=null}await r.undo()};redraw()};
+  const dr=el("button","","Drop");dr.type="button";dr.title="It no longer matters: marks it - [-] (cancelled) in the note";dr.setAttribute("aria-label",`Drop: ${t.text}`);
+  dr.onclick=async()=>{dr.disabled=cb.disabled=true;let r;try{r=await naSetLine(t,naDrop(t.line))}catch(e){say(e.message,"err");dr.disabled=cb.disabled=false;return}t.done=`Dropped in ${t.title}.`;t.refocus=1;t.undo=()=>r.undo();redraw()};row.append(dr);
   if(todoistOk){const td=el("button","","To Todoist");td.type="button";td.title="Add it to Todoist and tick it here, noting where it went";
-    td.onclick=()=>{td.remove();cb.disabled=true;
+    td.onclick=()=>{td.remove();dr.remove();cb.disabled=true;
       const f=el("form","iform naform"),due=el("input"),proj=el("input"),go=el("button","primary","Add"),x=el("button","","Cancel"),labs=el("div","nalabels"),picked=new Set();
       due.placeholder="Due, e.g. friday 3pm (optional)";due.value=t.due;due.setAttribute("aria-label","Due date");proj.placeholder="Project (optional, else Inbox)";proj.setAttribute("aria-label","Todoist project");
       // The life map fills in the project (the task's area) when Todoist has one by that name; clearing it means Inbox.
@@ -1798,7 +1819,7 @@ function naSetupCard(){
   c.append(el("p","","Group these by the parts of your life you keep up and the goals you're working towards. The agent asks a few questions, drafts area and goal notes, and writes nothing until you approve."),go,no);
   go.onclick=setupLifeMap;no.onclick=()=>{localStorage.setItem("cairn.naSetupOff","1");c.remove()};return c}
 async function paneNext(p){
-  const {tasks,ids,hidden,mapped,active}=await naCollect();p.textContent="";
+  const {tasks,ids,hidden,closed,mapped,active}=await naCollect();p.textContent="";
   const hid=hidden?` ${hidden} more ${hidden===1?"is":"are"} hidden by cairn: exclude.`:"";
   if(!mapped&&!localStorage.getItem("cairn.naSetupOff"))p.append(naSetupCard());
   if(!tasks.length){p.append(el("p","empty",`No open tasks in your notes. Any "- [ ]" line in wiki/notes, wiki/mocs or backlog.md shows up here.${hid}`));return}
@@ -1824,7 +1845,7 @@ async function paneNext(p){
         if(k!==last){last=k;const s=el("div","nanote"),a=el("span","plink",t.rel==="backlog.md"?`backlog${t.sec?` · ${t.sec}`:""}`:t.title);a.tabIndex=0;a.title="Open in Obsidian";a.onclick=()=>openNote(t.title);
           a.onkeydown=e=>{if(e.key==="Enter")openNote(t.title)};s.append(a);list.append(s)}
         list.append(naRow(t,draw,ids))}}
-    head.textContent=`${nReady} ready now${open.length>nReady?` · ${open.length-nReady} blocked`:""}${nProg?` · ${nProg} in progress`:""} · in ${new Set(open.map(t=>t.rel)).size} notes${due?` · ${due} due`:""}${hidden?` · ${hidden} hidden`:""}${words.length?` · ${shown} match${shown===1?"":"es"}`:""}`;
+    head.textContent=`${nReady} ready now${open.length>nReady?` · ${open.length-nReady} blocked`:""}${nProg?` · ${nProg} in progress`:""} · in ${new Set(open.map(t=>t.rel)).size} notes${due?` · ${due} due`:""}${hidden?` · ${hidden} hidden`:""}${closed?` · ${closed} under done or dropped`:""}${words.length?` · ${shown} match${shown===1?"":"es"}`:""}`;
     head.title=hidden?`${hidden} open task${hidden===1?"":"s"} under notes marked cairn: exclude`:"";
     if(words.length&&!shown)list.append(el("p","empty","No tasks match."));
   };
@@ -2848,12 +2869,14 @@ function gPick(ev){const c=$("gC"),r=c.getBoundingClientRect(),{W,H}=gSize();con
 // vault always draws the same picture. Areas sit in title order; goals and projects run left to right by depends_on,
 // tasks by ⛔. Colour is status; brightness is how lately anything under a node was touched: a note's modified time
 // (not hubs', which build-index rewrites on every File now), and its mentions in wiki/log.md and hub "## Log" entries.
-const LM={on:false,data:null,at:0,area:null,lens:"now",goal:"",days:7,notes:false,sel:null,focus:null,sideOff:false,zacc:0,zt:0};
-try{const s=JSON.parse(localStorage.getItem("cairn.lm")||"{}");for(const k of ["lens","goal","days","notes"])if(k in s)LM[k]=s[k]}catch{}
+const LM={on:false,data:null,at:0,area:null,lens:"now",goal:"",days:7,notes:false,view:"regions",showDropped:false,keyOn:false,undo:null,sel:null,focus:null,sideOff:false,zacc:0,zt:0};
+try{const s=JSON.parse(localStorage.getItem("cairn.lm")||"{}");for(const k of ["lens","goal","days","notes","view","showDropped"])if(k in s)LM[k]=s[k]}catch{}
 // Neglected defaults to 7 days for the two-week trial: at 21, nothing written when the life map was set up could fade in time.
-const lmSave=()=>{try{localStorage.setItem("cairn.lm",JSON.stringify({lens:LM.lens,goal:LM.goal,days:LM.days,notes:LM.notes}))}catch{}};
+const lmSave=()=>{try{localStorage.setItem("cairn.lm",JSON.stringify({lens:LM.lens,goal:LM.goal,days:LM.days,notes:LM.notes,view:LM.view,showDropped:LM.showDropped}))}catch{}};
 const LM_LENS=[["all","All"],["now","Now"],["path","Path"],["neglect","Neglected"],["week","This week"]];
-const lmStatus=v=>{const s=String(v||"").toLowerCase().trim();return ["active","paused","someday","done"].includes(s)?s:"active"};
+const LM_VIEWS=[["regions","Areas"],["graph","Graph"],["timeline","Timeline"],["board","Board"],["outline","Outline"]];
+const LM_ST=["active","paused","someday","done","dropped"];
+const lmStatus=v=>{const s=String(v||"").toLowerCase().trim();return LM_ST.includes(s)?s:"active"};
 const lmDays=ms=>ms?Math.max(0,Math.floor((Date.now()-ms)/864e5)):Infinity;
 const lmAgo=ms=>{const d=lmDays(ms);return d===Infinity?"not touched yet":d===0?"today":d===1?"yesterday":`${d} days ago`};
 // Fully bright for three days, then fading to a floor over about six weeks.
@@ -2861,7 +2884,7 @@ const lmFresh=ms=>{const d=lmDays(ms);return d===Infinity?.4:Math.max(.4,Math.mi
 const lmTS=t=>t.done?"done":naBlockers(t,LM.data.ids).length||t.hold.length?"blocked":t.state==="/"?"prog":"ready";
 const LM_TS={ready:"ready",prog:"in progress",blocked:"blocked",done:"done"};
 async function lmBuild(){
-  const docs=await buildIndex(),{hubs,rules}=await naHubs(docs),map=naMap(docs,hubs,rules),{P,type}=map,{tasks,ids,hidden}=await naCollect();
+  const docs=await buildIndex(),{hubs,rules}=await naHubs(docs),map=naMap(docs,hubs,rules),{P,type}=map,{tasks,ids,hidden,closed}=await naCollect();
   const byRel=new Map(docs.map(d=>[d.rel,d])),N=new Map(),inMap=d=>/^wiki\/(notes|mocs)\//.test(d.rel)&&!map.chain(d).some(map.excluded);
   for(const d of docs){const k=type(d);if(!k||!inMap(d))continue;const due=String(P(d).due||"");
     N.set(d,{k:"n:"+d.rel,d,title:d.title,kind:k,status:k==="area"?"active":lmStatus(P(d).status),due:/^\d{4}-\d{2}-\d{2}$/.test(due)?due:"",up:null,kids:[],tasks:[],notes:[],sat:[],deps:[],needed:[]})}
@@ -2877,20 +2900,22 @@ async function lmBuild(){
   for(const n of N.values())if(n.kind!=="area")for(const l of new Set(naLinks(n.d.body))){const d=map.find(l);if(d&&!N.has(d)&&/^wiki\/notes\//.test(d.rel)&&inMap(d)&&!n.sat.includes(d))n.sat.push(d)}
   // Last touched.
   const touch=new Map(),hit=(d,ms,how)=>{if(!d||!ms)return;const o=touch.get(d);if(!o||ms>o.ms)touch.set(d,{ms,how,title:d.title})};
-  const day=s=>Date.parse(s+"T12:00:00"),log=byRel.get("wiki/log.md");
+  const day=s=>Date.parse(s+"T12:00:00"),log=byRel.get("wiki/log.md"),doneWeek=[];
   if(log){let at="";for(const l of log.body.split("\n")){const h=l.match(/^#{2,3}\s+(\d{4}-\d{2}-\d{2})/);if(h){at=h[1];continue}if(at)for(const m of l.matchAll(/\[\[([^\]|#]+)/g))hit(map.find(m[1]),day(at),"in wiki/log.md")}}
   for(const d of docs){if(!/^wiki\/mocs\//.test(d.rel))continue;const i=d.body.search(/^## Log\s*$/m);if(i<0)continue;
     for(const l of d.body.slice(i).split("\n").slice(1)){if(/^#{1,2} |^<!--/.test(l))break;const m=l.match(/^\s*[-*]\s+(\d{4}-\d{2}-\d{2})\b/);if(!m)continue;
-      hit(d,day(m[1]),"in its log");for(const x of l.matchAll(/\[\[([^\]|#]+)/g))hit(map.find(x[1]),day(m[1]),`in ${d.title}'s log`)}}
+      hit(d,day(m[1]),"in its log");const dn=l.match(/\bDone:\s*(.+)$/);if(dn&&Date.now()-day(m[1])<7.5*864e5)doneWeek.push({date:m[1],text:dn[1].replace(/\s*\(from \[\[[^\]]*\]\]\)\s*$/,""),hub:d.title});for(const x of l.matchAll(/\[\[([^\]|#]+)/g))hit(map.find(x[1]),day(m[1]),`in ${d.title}'s log`)}}
   const need=new Set([...N.keys(),...T.map(t=>t.doc),...[...N.values()].flatMap(n=>n.notes)].filter(d=>d&&!/^wiki\/mocs\//.test(d.rel)));
   await Promise.all([...need].map(async d=>{const s=await desktop.fs.stat(d.p).catch(()=>null);if(s?.mtimeMs)hit(d,s.mtimeMs,"edited")}));
   const none={ms:0,how:"",title:""},own=d=>d&&touch.get(d)||none;for(const t of T)t.touch=own(t.doc);
   const roll=n=>{if(n.touch)return n.touch;n.touch=none;let b=own(n.d);const up=o=>{if(o.ms>b.ms)b=o};for(const t of n.tasks)up(t.touch);for(const d of n.notes)up(own(d));for(const k of n.kids)up(roll(k));return n.touch=b};
   const nodes=[...N.values()];nodes.forEach(roll);
+  // Dropped: the node or one above it has status: dropped. Hidden unless "Dropped" is ticked; Next actions hides their tasks.
+  for(const n of nodes){n.allKids=n.kids;n.gone=false;for(let x=n,i=0;x&&i<8;x=x.up,i++)if(x.status==="dropped"){n.gone=true;break}}
   const areaOf=n=>{let x=n;while(x.up)x=x.up;return x.kind==="area"?x:null};for(const n of nodes)n.area=areaOf(n);for(const t of T)t.area=t.node?t.node.area:null;
   const areas=nodes.filter(n=>n.kind==="area").sort((a,b)=>naKey(a.title).localeCompare(naKey(b.title))||a.title.localeCompare(b.title));
   const byK=new Map([...nodes.map(n=>[n.k,n]),...T.map(t=>[t.k,t])]);
-  return {nodes,areas,T,ids,hidden,byK,loose:{k:"n:~loose",title:"Not on the map",kind:"loose",status:"active",touch:none,kids:[],tasks:[],notes:[],sat:[],deps:[],needed:[]}};
+  return {all:nodes,nodes,areas,T,ids,hidden,closed,doneWeek,byK,loose:{k:"n:~loose",title:"Not on the map",kind:"loose",status:"active",touch:none,kids:[],tasks:[],notes:[],sat:[],deps:[],needed:[]}};
 }
 // Order within a level: by depends_on depth (left to right), then goals before projects, then title.
 function lmDepth(list,edges){const memo=new Map(),go=(x,st)=>{if(memo.has(x))return memo.get(x);if(st.has(x))return 0;st.add(x);
@@ -2921,13 +2946,15 @@ function lmN(tag,cls,x,lit,label){const e=el(tag,"lmn "+cls);if(tag==="button")e
 const lmNodeLabel=n=>`${n.title}, ${n.kind}${n.kind!=="area"?`, ${n.status}`:""}${n.due?`, due ${n.due}`:""}, touched ${lmAgo(n.touch.ms)}`;
 const lmTaskLabel=t=>`Task: ${t.text}, ${LM_TS[lmTS(t)]}${t.due?`, due ${t.due}`:""}`;
 function lmChip(n,lit,big){const b=lmN("button",`lmchip s-${n.status}${big?" big":""}`,n,lit,lmNodeLabel(n));
-  b.append(el("span","lmglyph",{paused:"Ⅱ",someday:"…",done:"✓"}[n.status]||"●"),el("span","lmct",n.title));
+  b.append(el("span","lmglyph",{paused:"Ⅱ",someday:"…",done:"✓",dropped:"✕"}[n.status]||"●"),el("span","lmct",n.title));
   if(n.due)b.append(el("small",n.due<today()&&n.status!=="done"?"lmdue late":"lmdue",n.due));
   if(big){const open=n.tasks.filter(t=>!t.done),r=open.filter(t=>lmTS(t)!=="blocked").length;b.append(el("small","lmcm",`${n.kind}${n.status!=="active"?` · ${n.status}`:""} · ${r} ready${open.length>r?` · ${open.length-r} blocked`:""}`))}
   b.onclick=()=>lmSelect(n);return b}
+// Dots for a list of tasks: open ones (and ones ticked or dropped here), in note order.
+const lmDotsOf=ts=>ts.filter(t=>!t.done||t.undo).sort((x,y)=>x.rel.localeCompare(y.rel)||x.n-y.n);
 function lmDot(t,lit){const s=lmTS(t),b=lmN("button",`lmdot t-${s}`,t,lit,lmTaskLabel(t));b.title=`${t.text} (${LM_TS[s]})`;b.onclick=()=>lmSelect(t);return b}
 function lmTaskCard(t,lit){const s=lmTS(t),b=lmN("button",`lmtask t-${s}`,t,lit,lmTaskLabel(t));
-  b.append(el("span","lmglyph",{prog:"◐",blocked:"⛔",done:"✓"}[s]||"○"),el("span","lmtt",t.text));
+  b.append(el("span","lmglyph",{prog:"◐",blocked:"⛔",done:t.dropped?"✕":"✓"}[s]||"○"),el("span","lmtt",t.text));
   const m=[];if(t.due)m.push(`📅 ${t.due}`);if(t.via)m.push(t.via);if(m.length)b.append(el("small",t.due&&t.due<today()&&!t.done?"lmcm late":"lmcm",m.join(" · ")));
   const out=naBlockers(t,LM.data.ids).filter(x=>!x.k||x.area!==t.area);if(out.length||t.hold.length)b.append(el("small","lmcm",[...out.map(x=>`waits on ${x.k?`${x.text.slice(0,40)} (${x.area?.title||"not on the map"})`:"a hidden task"}`),...t.hold].join("; ")));
   b.onclick=()=>lmSelect(t);return b}
@@ -2935,17 +2962,21 @@ function lmTaskCard(t,lit){const s=lmTS(t),b=lmN("button",`lmtask t-${s}`,t,lit,
 function lmStrip(nodes,lit,big,edges){const dep=lmDepth(nodes,lmNodeDeps),cols=[];
   const path=n=>{const p=[];for(let x=n;x&&x.kind!=="area";x=x.up)p.unshift(x.title);return p.join("\u0000")};
   // Zoomed out there is no room for columns: one column in the same order, each later step indented under the first.
-  for(const n of [...nodes].sort((a,b)=>dep.get(a)-dep.get(b)||path(a).localeCompare(path(b))||lmTitleSort(a,b))){const c=big?dep.get(n):0,ch=lmChip(n,lit,big);if(!big&&dep.get(n))ch.style.marginLeft=Math.min(3,dep.get(n))*14+"px";(cols[c]||(cols[c]=el("div","lmcol"))).append(ch)}
+  for(const n of [...nodes].sort((a,b)=>dep.get(a)-dep.get(b)||path(a).localeCompare(path(b))||lmTitleSort(a,b))){const c=big?dep.get(n):0,ch=lmChip(n,lit,big);let it=ch;
+    if(!big){it=el("div","lmcrow");it.append(ch);const ts=lmDotsOf(n.tasks);if(ts.length){const ds=el("span","lmdots");for(const t of ts)ds.append(lmDot(t,lit));it.append(ds)}if(dep.get(n))it.style.marginLeft=Math.min(3,dep.get(n))*14+"px"}
+    (cols[c]||(cols[c]=el("div","lmcol"))).append(it)}
   const s=el("div","lmstrip");s.append(...cols.filter(Boolean));for(const n of nodes)for(const d of lmNodeDeps(n))if(nodes.includes(d))edges.push([d.k,n.k]);return s}
 function lmRegion(a,lit,edges){const D=LM.data,loose=a.kind==="loose";
   const nodes=D.nodes.filter(n=>n.kind!=="area"&&(loose?!n.area:n.area===a)),tasks=D.T.filter(t=>loose?!t.area:t.area===a);
   const r=el("section","lmreg"+(lit&&lit.has(a)?" lit":""));r.dataset.area=a.k;r.setAttribute("aria-label",a.title);
   const open=tasks.filter(t=>!t.done),rd=open.filter(t=>lmTS(t)!=="blocked").length;
   const h=loose?el("button","lmn lmrh"):lmN("button","lmrh",a,lit,`${lmNodeLabel(a)}. ${rd} ready. Enter to zoom in`);if(loose){h.type="button";h.tabIndex=-1;h.dataset.k=a.k}
-  h.append(el("b","",a.title),el("small","",`${rd} ready${open.length>rd?` · ${open.length-rd} blocked`:""}${loose?"":` · ${lmAgo(a.touch.ms)}`}${LM.notes&&!loose?` · ${a.notes.length+nodes.reduce((s,n)=>s+n.notes.length,0)} notes`:""}`));
+  h.append(el("b","",a.title),el("small","",`${rd} ready${open.length>rd?` · ${open.length-rd} blocked`:""}${loose?"":` · touched ${lmAgo(a.touch.ms)}`}${LM.notes&&!loose?` · ${a.notes.length+nodes.reduce((s,n)=>s+n.notes.length,0)} notes`:""}`));
   h.onclick=()=>lmZoom(a.k);h.title="Zoom in  ↵";r.append(h);
   if(nodes.length)r.append(lmStrip(nodes,lit,false,edges));
-  if(open.length){const ds=el("div","lmdots");for(const t of [...tasks].sort((x,y)=>(x.node?.title||"").localeCompare(y.node?.title||"")||x.rel.localeCompare(y.rel)||x.n-y.n))ds.append(lmDot(t,lit));r.append(ds)}
+  // Tasks not on a goal or project row above: straight under the area, or in notes outside the map.
+  const other=lmDotsOf(tasks.filter(t=>!t.node||t.node===a||!nodes.includes(t.node)));
+  if(other.length){const row=el("div","lmcrow lmother");row.append(el("span","lmolbl",loose||!nodes.length?"Tasks":"Other tasks"));const ds=el("span","lmdots");for(const t of other)ds.append(lmDot(t,lit));row.append(ds);r.append(row)}
   if(!nodes.length&&!open.length)r.append(el("small","lmnone",loose?"":"Nothing open here."));
   return r}
 function lmArea(a,lit,edges){const D=LM.data,loose=a.kind==="loose",box=el("div","lmarea");
@@ -2975,12 +3006,16 @@ function lmArea(a,lit,edges){const D=LM.data,loose=a.kind==="loose",box=el("div"
 function lmEdges(pairs){const b=$("lmBoard"),svg=b.querySelector(".lmedges");if(!svg)return;svg.textContent="";const br=b.getBoundingClientRect();
   svg.setAttribute("width",b.scrollWidth);svg.setAttribute("height",b.scrollHeight);const NS="http://www.w3.org/2000/svg";
   const pt=(e,side)=>{const r=e.getBoundingClientRect();return [(side?r.right:r.left)-br.left+b.scrollLeft,r.top+r.height/2-br.top+b.scrollTop,r]};
-  for(const [from,to] of pairs){const A=b.querySelector(`[data-k="${CSS.escape(from)}"]`),B=b.querySelector(`[data-k="${CSS.escape(to)}"]`);if(!A||!B||!A.offsetParent||!B.offsetParent)continue;
+  for(const [from,to,kind] of pairs){const A=b.querySelector(`[data-k="${CSS.escape(from)}"]`),B=b.querySelector(`[data-k="${CSS.escape(to)}"]`);if(!A||!B||!A.offsetParent||!B.offsetParent)continue;
     const [x1,y1,ra]=pt(A,1),[x2,y2,rb]=pt(B,0);const back=x2<x1+6,p=document.createElementNS(NS,"path");
     const oy=b.scrollTop-br.top,ox=b.scrollLeft-br.left,d=back?`M${ra.left+ox+7} ${ra.bottom+oy} V${y2} H${rb.left+ox}`:`M${x1} ${y1} C${x1+(x2-x1)/2} ${y1},${x2-(x2-x1)/2} ${y2},${x2} ${y2}`;
-    p.setAttribute("d",d);p.setAttribute("marker-end","url(#lmArrow)");const dim=A.classList.contains("dim")||B.classList.contains("dim");p.setAttribute("class",dim?"dim":"");svg.append(p)}}
+    p.setAttribute("d",d);p.setAttribute("marker-end","url(#lmArrow)");const dim=A.classList.contains("dim")||B.classList.contains("dim");p.setAttribute("class",(dim?"dim ":"")+(kind||"dep"));svg.append(p)}}
 function lmRender(){
   const b=$("lmBoard"),D=LM.data;if(!D)return;const had=b.contains(document.activeElement);b.textContent="";const edges=[];
+  const vis=n=>LM.showDropped||!n.gone;D.nodes=D.all.filter(vis);for(const n of D.all)n.kids=n.allKids.filter(vis);
+  for(const x of $("lmViews").querySelectorAll("button"))x.setAttribute("aria-pressed",String(x.dataset.v===LM.view));$("lmDropped").checked=!!LM.showDropped;
+  $("lmNotesW").hidden=LM.view!=="regions";b.dataset.view=LM.view;
+  const u=$("lmUndo");u.hidden=!LM.undo;if(LM.undo){u.textContent="";u.append(el("span","",LM.undo.label),Object.assign(el("button","","Undo"),{type:"button",onclick:lmUndo}))}
   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("class","lmedges");svg.setAttribute("aria-hidden","true");
   svg.innerHTML='<defs><marker id="lmArrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z"/></marker></defs>';b.append(svg);
   for(const x of $("lmLens").querySelectorAll("button"))x.setAttribute("aria-pressed",String(x.dataset.l===LM.lens));
@@ -2993,23 +3028,138 @@ function lmRender(){
   if(!D.areas.length){const e=el("div","lmempty");e.append(el("p","","No life map yet. Areas are notes with type: area; goals and projects sit under them with part_of."));
     const go=el("button","primary","Set it up in Next actions");go.type="button";go.onclick=()=>{localStorage.removeItem("cairn.naSetupOff");setMode("capture");openBrowser("next")};
     e.append(go,el("p","lmcm","It's a card in Next actions: the agent asks a few questions and drafts the notes, writing nothing until you approve."));b.append(e)}
+  else if(LM.view==="graph")b.append(lmGraph(area,lit,edges));
+  else if(LM.view==="timeline")b.append(lmTimeline(area,lit));
+  else if(LM.view==="board")b.append(lmBoardView(area,lit));
+  else if(LM.view==="outline")b.append(lmOutline(area,lit));
   else if(!area){const g=el("div","lmgrid");for(const a of D.areas)g.append(lmRegion(a,lit,edges));if(D.nodes.some(n=>n.kind!=="area"&&!n.area)||D.T.some(t=>!t.area))g.append(lmRegion(D.loose,lit,edges));b.append(g)}
   else b.append(lmArea(area,lit,edges));
   const open=D.T.filter(t=>!t.done),st=open.map(lmTS),nR=st.filter(s=>s==="ready").length,nP=st.filter(s=>s==="prog").length,nB=st.filter(s=>s==="blocked").length,nL=open.filter(t=>!t.area).length;
   const cnt=k=>D.nodes.filter(n=>n.kind===k).length,ln={now:`${nR+nP} you can do now`,neglect:`${lit?[...lit].length:0} not touched in ${LM.days}+ days`,week:`${lit?[...lit].filter(x=>x.text==null).length:0} areas, goals or projects moved this week`,path:lit?`${[...lit].filter(x=>x.text).length} tasks between you and it`:"pick a goal"}[LM.lens];
-  $("lmStat").textContent=`${sPl(cnt("area"),"area")} · ${sPl(cnt("goal"),"goal")} · ${sPl(cnt("project"),"project")} · ${sPl(open.length,"task")}: ${nR} ready${nP?`, ${nP} in progress`:""}${nB?`, ${nB} blocked`:""}${nL?` · ${nL} not on the map`:""}${D.hidden?` · ${D.hidden} hidden by cairn: exclude`:""}${ln?` · ${ln}`:""}`;
+  $("lmStat").textContent=`${sPl(cnt("area"),"area")} · ${sPl(cnt("goal"),"goal")} · ${sPl(cnt("project"),"project")} · ${sPl(open.length,"task")}: ${nR} ready${nP?`, ${nP} in progress`:""}${nB?`, ${nB} blocked`:""}${nL?` · ${nL} not on the map`:""}${D.hidden?` · ${D.hidden} hidden by cairn: exclude`:""}${D.closed?` · ${D.closed} under done or dropped`:""}${ln?` · ${ln}`:""}`;
   if(!D.areas.length)$("lmStat").textContent=`No areas yet · ${sPl(open.length,"open task")}`;
   lmSide();
   const f=LM.focus&&b.querySelector(`[data-k="${CSS.escape(LM.focus)}"]`)||b.querySelector(".lmn");if(f){f.tabIndex=0;if(had)f.focus({preventScroll:true})}
   requestAnimationFrame(()=>lmEdges(edges));LM.edges=edges;
 }
-// The side panel: the selected node or task, else what the lens found.
+// ---- writing from the map: status, new tasks, new goals and projects. Each change is one undoable step, logged in
+// wiki/log.md under "## DATE · life map" so recency and the audit trail see it.
+function lmEdit(p,fn,missingOk){const rel=p.slice(vaultDir().length+1);naWritable(rel);
+  const run=writeQ.then(async()=>{const prev=await desktop.fs.readFile(p,"utf8").catch(e=>{if(missingOk)return "";throw e}),next=fn(prev);if(next===prev)return {undo:async()=>{}};
+    await desktop.fs.writeFile(p,next,"utf8");vIndex=null;return {undo:()=>{const u=writeQ.then(()=>undoChange(p,prev,next));writeQ=u.catch(()=>{});return u}}});
+  writeQ=run.catch(()=>{});return run}
+function lmPlanLog(prev,entry){const head=`## ${today()} · life map`,first=prev.search(/^## /m);
+  if(first>=0&&prev.startsWith(head+"\n",first)){const at=first+head.length+1;return prev.slice(0,at)+"\n"+entry+"\n"+prev.slice(at).replace(/^\n+/,"")}
+  if(first>=0)return prev.slice(0,first)+head+"\n\n"+entry+"\n\n"+prev.slice(first);
+  return (prev?prev.replace(/\n*$/,"\n\n"):"")+head+"\n\n"+entry+"\n"}
+const lmLog=entry=>lmEdit(`${vaultDir()}/wiki/log.md`,prev=>lmPlanLog(prev,entry),true);
+// Sets one frontmatter property (adding it if missing) and bumps updated: when the note has one.
+function lmSetProp(text,key,val){if(!text.startsWith("---"))throw new Error("That note has no properties block.");const end=text.indexOf("\n---",3);if(end<0)throw new Error("That note's properties block isn't closed.");
+  let fm=text.slice(0,end);const re=new RegExp(`^${key}:.*$`,"m");fm=re.test(fm)?fm.replace(re,`${key}: ${val}`):fm+`\n${key}: ${val}`;
+  if(key!=="updated"&&/^updated:/m.test(fm))fm=fm.replace(/^updated:.*$/m,`updated: ${today()}`);return fm+text.slice(end)}
+async function lmSetDue(n,v){const a=await lmEdit(n.d.p,t=>v?lmSetProp(t,"due",v):t.replace(/^due:.*\n/m,"")),b=await lmLog(`- due: [[${n.title}]] ${n.due||"none"} → ${v||"none"} (Life map)`);return async()=>{await b.undo();await a.undo()}}
+async function lmSetStatus(n,v){const was=n.status,a=await lmEdit(n.d.p,t=>lmSetProp(t,"status",v)),b=await lmLog(`- ${v==="dropped"?"dropped":"status"}: [[${n.title}]] ${was} → ${v} (Life map)`);
+  return async()=>{await b.undo();await a.undo()}}
+// A task goes under the note's "## Next actions" (a hub's "## Current focus"), after its last task. With no such heading it
+// goes after the note's last task, and only a note with no tasks at all gets a "## Next actions" heading.
+function lmPlanTask(prev,line){const L=prev.split("\n");let h=L.findIndex(l=>/^## +(Next actions|Current focus)\s*$/i.test(l));
+  if(h<0){let fence=false,last=-1;L.forEach((l,i)=>{if(/^\s*(```|~~~)/.test(l))fence=!fence;else if(!fence&&/^[-*] \[.\]/.test(l))last=i});if(last>=0){L.splice(last+1,0,line);return L.join("\n")}
+    let at=L.findIndex(l=>/^<!-- auto:start/.test(l));if(at<0)at=L.length;while(at>0&&L[at-1].trim()==="")at--;L.splice(at,0,"","## Next actions","",line,...(at<L.length?[""]:[]));return L.join("\n").replace(/\n*$/,"\n")}
+  let end=L.findIndex((l,i)=>i>h&&/^(#{1,2} |<!-- )/.test(l));if(end<0)end=L.length;let last=-1;for(let i=h+1;i<end;i++)if(/^\s*[-*] \[.\]/.test(L[i]))last=i;
+  if(last>=0)L.splice(last+1,0,line);else{let i=h+1;while(i<end&&L[i].trim()==="")i++;L.splice(h+1,i-h-1,"",line,...(i<end?[""]:[]))}return L.join("\n")}
+async function lmAddTask(n,text,due){const t=text.replace(/\s+/g," ").trim();if(!t)throw new Error("Write the task first.");const line=`- [ ] ${t}${due?` 📅 ${due}`:""}`;
+  const a=await lmEdit(n.d.p,prev=>lmPlanTask(prev,line)),b=await lmLog(`- added task to [[${n.title}]]: ${t} (Life map)`);return async()=>{await b.undo();await a.undo()}}
+async function lmNewNote(kind,title,parent,due){const t=title.replace(/[\\/:*?"<>|#^[\]]/g,"").replace(/\s+/g," ").trim();if(!t)throw new Error("Give it a title.");
+  if((vIndex||await buildIndex()).some(d=>d.title.toLowerCase()===t.toLowerCase()))throw new Error(`There's already a note called ${t}.`);
+  const p=`${vaultDir()}/wiki/notes/${t}.md`;naWritable(`wiki/notes/${t}.md`);if(await desktop.fs.exists(p))throw new Error(`There's already a note called ${t}.`);
+  const body=`---\ntype: ${kind}\ntitle: "${t}"\nsummary: "${kind==="goal"?"Goal":"Project"} under ${parent.title.replace(/"/g,"'")}."\ncreated: ${today()}\nupdated: ${today()}\nstatus: active\npart_of: "[[${parent.title}]]"\n${due?`due: ${due}\n`:""}tags: []\n---\n# ${t}\n\n## Next actions\n\n`;
+  const run=writeQ.then(()=>desktop.fs.writeFile(p,body,"utf8"));writeQ=run.catch(()=>{});await run;vIndex=null;const b=await lmLog(`- created: [[${t}]] (${kind}, part of [[${parent.title}]]) (Life map)`);
+  return async()=>{await b.undo();const c=await desktop.fs.readFile(p,"utf8").catch(()=>null);if(c==null)return;if(c!==body)throw new Error(`${t} changed since it was created. Delete it in Obsidian if you don't want it.`);await desktop.shell.trashItem(p)}}
+// Runs one change, keeps its Undo in the footer, and reads the vault again so the map shows it.
+async function lmAct(label,fn,ctl){if(ctl)ctl.disabled=true;try{const undo=await fn();LM.undo={label,undo};lmNote(label);await lmLoad(true)}catch(e){lmNote(e.message);if(ctl)ctl.disabled=false;alertSoft(e.message)}}
+function alertSoft(m){const s=$("lmSide");if(s.hidden)return;const p=el("p","lmerr",m);s.prepend(p)}
+async function lmUndo(){const u=LM.undo;if(!u)return;LM.undo=null;try{await u.undo();lmNote(`Undone: ${u.label}`)}catch(e){LM.undo=u;lmNote(e.message);alertSoft(e.message)}await lmLoad(true)}
+function lmAddForms(s,x){
+  const f=el("form","lmadd"),inp=el("input"),due=el("input"),go=el("button","","Add");inp.placeholder=`Add a task to ${x.title}…`;inp.setAttribute("aria-label",`New task in ${x.title}`);due.type="date";due.setAttribute("aria-label","Due date (optional)");go.type="submit";
+  f.onsubmit=e=>{e.preventDefault();if(!inp.value.trim()){inp.focus();return}lmAct(`Added "${inp.value.trim()}" to ${x.title}.`,()=>lmAddTask(x,inp.value,due.value),go)};
+  f.append(inp,due,go);s.append(el("div","lmsh","Add"),f,el("p","lmcm",`Goes straight into ${x.title}'s note under Next actions. No inbox, no File now.`));
+  if(x.kind==="project")return;
+  const g=el("form","lmadd"),kind=el("select"),t=el("input"),d2=el("input"),mk=el("button","","Create");for(const [v,l] of x.kind==="area"?[["goal","New goal"],["project","New project"]]:[["project","New project"],["goal","New sub-goal"]])kind.append(new Option(l,v));
+  kind.setAttribute("aria-label","Kind of note");t.placeholder="Title";t.setAttribute("aria-label","Title of the new note");d2.type="date";d2.setAttribute("aria-label","Due date (optional)");mk.type="submit";
+  g.onsubmit=e=>{e.preventDefault();if(!t.value.trim()){t.focus();return}lmAct(`Created ${t.value.trim()} under ${x.title}.`,()=>lmNewNote(kind.value,t.value,x,d2.value),mk)};
+  g.append(kind,t,d2,mk);s.append(g,el("p","lmcm","Creates a note in wiki/notes with type, status: active and part_of filled in."))}
+// ---- the key: what the shapes and colours mean, and how to use the map. Shown the first time the map opens.
+function lmKeyPanel(s){const row=(icon,label,desc)=>{const r=el("div","lmkrow");r.append(icon,el("b","",label),el("span","lmcm",desc));return r};
+  const dot=c=>el("span","lmdot lmkicon "+c),bar=c=>el("span","lmkbar "+c);
+  s.append(el("h3","","How to read the map"),
+    el("div","lmsh","Tasks are dots"),row(dot("t-ready"),"Ready","You can do it now."),row(dot("t-prog"),"In progress","Marked - [/] in its note."),
+    row(dot("t-blocked"),"Blocked","Waits on another task (⛔), or its goal or project is paused, someday, or waits on another goal."),
+    el("div","lmsh","Goals and projects are bars"),row(bar("s-active"),"Active","Being worked on."),row(bar("s-paused"),"Paused","On hold: its tasks count as blocked."),
+    row(bar("s-someday"),"Someday","Not now: its tasks count as blocked."),row(bar("s-done"),"Done","Finished."),row(bar("s-dropped"),"Dropped","No longer relevant. Hidden unless Dropped is ticked."),
+    el("div","lmsh","Brightness"),el("p","lmcm","Bright means something under it changed in the last few days (a note edited, a log entry, a task ticked). It fades over about six weeks of nothing happening, so neglected areas look dim."),
+    el("div","lmsh","Lenses light up part of the map"),el("p","lmcm","Now: tasks you can do now. Path: everything between you and one goal, in order. Neglected: areas and goals nothing has touched for a while. This week: what moved in the last 7 days. All: no highlighting."),
+    el("div","lmsh","Views"),el("p","lmcm","Areas: one box per area; click one to zoom in. Graph: everything as boxes and arrows. Timeline: what has a due date, on a calendar. Board: tasks in columns by state. Outline: an indented list."),
+    el("div","lmsh","Using it"),el("p","lmcm","Click any dot or bar for details. From there you can tick a task, drop it, change a goal's status, or add a task or a new goal straight into the vault; every change has Undo. Keys: arrows move, Enter opens or zooms in, − zooms out, 1–5 switch lens, ? shows this key."))}
+// ---- other views. All of them use the same model, lens highlighting and side panel; zooming into an area filters them to it.
+function lmScope(area){const D=LM.data;if(!area)return {nodes:D.nodes.filter(n=>n.kind!=="area"),tasks:D.T,areas:[...D.areas,...(D.nodes.some(n=>n.kind!=="area"&&!n.area)||D.T.some(t=>!t.area)?[D.loose]:[])]};
+  const inA=x=>area.kind==="loose"?!x.area:x.area===area;return {nodes:D.nodes.filter(n=>n.kind!=="area"&&inA(n)),tasks:D.T.filter(inA),areas:[area]}}
+const lmAreaOf=x=>x.kind==="area"?x:x.area||LM.data.loose;
+// Siblings in depends_on order (what must happen first comes first), then goals before projects, then title.
+const lmKids=list=>{const d=lmDepth(list,lmNodeDeps);return [...list].sort((a,b)=>d.get(a)-d.get(b)||lmTitleSort(a,b))};
+// Graph: a layered tree, left to right (area, goals, projects, then tasks in columns by ⛔), with part_of and ⛔ arrows.
+function lmGraph(area,lit,edges){const {nodes,tasks,areas}=lmScope(area),box=el("div","lmgraph"),GX=215,RH=40,shown=new Set(nodes);
+  const depthOf=n=>{let d=0;for(let x=n;x.up&&x.up.kind!=="area"&&d<8;x=x.up)d++;return d};const cols=Math.max(0,...nodes.map(depthOf).map(d=>d+1));
+  const tdep=lmDepth(tasks,lmTaskDeps);let row=0,maxc=0;
+  const put=(x,col,y,cls,mk)=>{const e=mk();e.classList.add("lmgn",...cls.split(" ").filter(Boolean));e.style.left=col*GX+"px";e.style.top=y*RH+"px";box.append(e);maxc=Math.max(maxc,col)};
+  const taskRows=ts=>{for(const t of ts.sort((p,q)=>tdep.get(p)-tdep.get(q)||p.rel.localeCompare(q.rel)||p.n-q.n)){put(t,1+cols+tdep.get(t),row++,"",()=>{const c=lmTaskCard(t,lit);c.title=t.text;return c});for(const b of lmTaskDeps(t))if(tasks.includes(b))edges.push([b.k,t.k,"dep"]);if(t.node&&t.node.kind!=="area")edges.push([t.node.k,t.k,"po"])}};
+  const walk=(n,col)=>{const y0=row;for(const k of lmKids(n.kids.filter(k=>shown.has(k)))){walk(k,col+1);edges.push([n.k,k.k,"po"])}taskRows(lmDotsOf(n.tasks).filter(t=>tasks.includes(t)));if(row===y0)row++;
+    put(n,col,y0+Math.floor((row-1-y0)/2),"",()=>{const c=lmChip(n,lit,false);c.title=n.title;return c});for(const d of lmNodeDeps(n))if(shown.has(d))edges.push([d.k,n.k,"dep"])};
+  for(const a of areas){const y0=row;if(a.kind==="loose"){for(const n of nodes.filter(n=>!n.area&&!(n.up&&shown.has(n.up))))walk(n,1);taskRows(lmDotsOf(tasks.filter(t=>!t.node)))}
+    else{for(const k of lmKids(a.kids.filter(k=>shown.has(k)))){walk(k,1);edges.push([a.k,k.k,"po"])}taskRows(lmDotsOf(a.tasks))}
+    if(row===y0)row++;const h=a.kind==="loose"?Object.assign(el("button","lmn lmgarea"),{type:"button"}):lmN("button","lmgarea",a,lit,lmNodeLabel(a));if(a.kind==="loose"){h.tabIndex=-1;h.dataset.k=a.k}
+    h.textContent=a.title;h.onclick=()=>a.kind==="loose"?lmZoom(a.k):lmSelect(a);h.style.left="0px";h.style.top=y0*RH+"px";h.classList.add("lmgn");box.append(h);row++}
+  box.style.height=row*RH+"px";box.style.width=(maxc+1)*GX+"px";
+  if(!nodes.length&&!tasks.length)box.append(el("p","empty","Nothing open here."));return box}
+// Timeline: whatever has a due date, on a calendar, one lane per area. Today is marked; overdue items are red.
+function lmTimeline(area,lit){const {nodes,tasks,areas}=lmScope(area),box=el("div","lmtime"),T0=today();
+  const items=[...nodes.filter(n=>n.due&&n.status!=="dropped").map(n=>({x:n,d:n.due})),...lmDotsOf(tasks).filter(t=>t.due).map(t=>({x:t,d:t.due}))];
+  if(!items.length){box.append(el("p","empty","Nothing here has a due date yet. Set a due date on a goal or project from its panel, or add a task with a date. Tasks dated with 📅 in their notes show here too."));return box}
+  const dn=s=>Math.round(Date.parse(s+"T12:00:00")/864e5),t0=dn(T0),lo=Math.min(t0-7,...items.map(i=>dn(i.d)))-3,hi=Math.max(t0+30,...items.map(i=>dn(i.d)))+10;
+  const W=Math.max(400,($("lmBoard").clientWidth||800)-190),px=Math.max(5,Math.min(40,W/(hi-lo))),L=150,X=s=>L+(dn(s)-lo)*px,width=L+(hi-lo)*px+20;box.style.width=width+"px";
+  const axis=el("div","lmtaxis");axis.style.width=width+"px";for(let d=lo;d<=hi;d++){const dt=new Date(d*864e5);if(dt.getUTCDate()!==1&&d!==lo)continue;const m=el("span","",dt.toLocaleString(undefined,{month:"short",...(dt.getUTCMonth()===0||d===lo?{year:"numeric"}:{})}));m.style.left=L+(d-lo)*px+"px";axis.append(m)}box.append(axis);
+  const tl=el("div","lmtoday");tl.style.left=X(T0)+"px";tl.title=`Today, ${T0}`;box.append(tl);
+  for(const a of areas){const its=items.filter(i=>lmAreaOf(i.x)===a).sort((p,q)=>p.d.localeCompare(q.d));if(!its.length)continue;const lane=el("div","lmtlane"),lab=el("div","lmtlab",a.title);lane.append(lab);const rows=[];
+    for(const i of its){const left=X(i.d),w=Math.min(190,40+(i.x.text??i.x.title).length*6.5);let r=rows.findIndex(e=>e<left-4);if(r<0){r=rows.length;rows.push(0)}rows[r]=left+w;
+      const e=i.x.text!=null?lmTaskCard(i.x,lit):lmChip(i.x,lit,false);e.classList.add("lmtitem");if(i.d<T0&&!(i.x.done||i.x.status==="done"))e.classList.add("late");e.style.left=left+"px";e.style.top=r*34+"px";e.style.width=w+"px";e.title=`${i.x.text||i.x.title}: due ${i.d}`;lane.append(e)}
+    lane.style.height=Math.max(1,rows.length)*34+8+"px";box.append(lane)}
+  return box}
+// Board: tasks in columns by state, grouped by area; the last column is what got done this week.
+function lmBoardView(area,lit){const {tasks,areas}=lmScope(area),D=LM.data,box=el("div","lmboardv");
+  const col=(title,ts,cls)=>{const c=el("section","lmbcol "+cls);c.append(el("h4","",`${title} · ${ts.length}`));for(const a of areas){const its=ts.filter(t=>lmAreaOf(t)===a);if(!its.length)continue;c.append(el("div","lmsh",a.title));for(const t of its.sort((p,q)=>p.rel.localeCompare(q.rel)||p.n-q.n))c.append(lmTaskCard(t,lit))}if(!ts.length)c.append(el("p","lmcm","Nothing here."));return c};
+  const open=tasks.filter(t=>!t.done);
+  box.append(col("Ready",open.filter(t=>lmTS(t)==="ready"),"t-ready"),col("In progress",open.filter(t=>lmTS(t)==="prog"),"t-prog"),col("Blocked",open.filter(t=>lmTS(t)==="blocked"),"t-blocked"));
+  const d=el("section","lmbcol t-done"),here=tasks.filter(t=>t.done&&!t.dropped),logs=area?[]:D.doneWeek;d.append(el("h4","",`Done this week · ${here.length+logs.length}`));for(const t of here)d.append(lmTaskCard(t,lit));
+  for(const x of logs){const c=el("div","lmtask t-done lmlogged");c.append(el("span","lmglyph","✓"),el("span","lmtt",x.text),el("small","lmcm",`${x.date} · ${x.hub}`));d.append(c)}
+  if(!here.length&&!logs.length)d.append(el("p","lmcm","Ticks logged in hub logs in the last 7 days show here."));box.append(d);return box}
+// Outline: area › goal › project › task as an indented list.
+function lmOutline(area,lit){const {nodes,tasks,areas}=lmScope(area),box=el("div","lmoutline"),shown=new Set(nodes);
+  const item=(e,lv)=>{const li=el("div","lmorow");li.style.paddingLeft=lv*18+"px";li.append(e);box.append(li)};
+  const ts=(list,lv)=>{for(const t of lmDotsOf(list).filter(t=>tasks.includes(t)))item(lmTaskCard(t,lit),lv)};
+  const walk=(n,lv)=>{item(lmChip(n,lit,false),lv);ts(n.tasks,lv+1);for(const k of lmKids(n.kids.filter(k=>shown.has(k))))walk(k,lv+1)};
+  for(const a of areas){const open=tasks.filter(t=>!t.done&&lmAreaOf(t)===a),rd=open.filter(t=>lmTS(t)!=="blocked").length;
+    const h=a.kind==="loose"?Object.assign(el("button","lmn lmoarea"),{type:"button"}):lmN("button","lmoarea",a,lit,lmNodeLabel(a));if(a.kind==="loose"){h.tabIndex=-1;h.dataset.k=a.k}
+    h.append(el("b","",a.title),el("small","",` ${rd} ready${open.length>rd?` · ${open.length-rd} blocked`:""}`));h.onclick=()=>a.kind==="loose"?lmZoom(a.k):lmSelect(a);box.append(h);
+    if(a.kind==="loose"){for(const n of nodes.filter(n=>!n.area&&!(n.up&&shown.has(n.up))))walk(n,1);ts(tasks.filter(t=>!t.node),1)}else{for(const k of lmKids(a.kids.filter(k=>shown.has(k))))walk(k,1);ts(a.tasks,1)}}
+  return box}
+// The side panel: the key, the selected node or task, else what the lens found.
 function lmSide(){const s=$("lmSide"),D=LM.data,x=LM.sel;s.textContent="";
-  const close=el("button","lmx","×");close.type="button";close.setAttribute("aria-label","Close panel");close.onclick=()=>{if(LM.sel){LM.sel=null}else LM.sideOff=true;lmRender();$("lmBoard").querySelector(".lmn[tabindex='0']")?.focus()};
+  const close=el("button","lmx","×");close.type="button";close.setAttribute("aria-label","Close panel");close.onclick=()=>{if(LM.keyOn){LM.keyOn=false;localStorage.setItem("cairn.lmKey","1")}else if(LM.sel){LM.sel=null}else LM.sideOff=true;lmRender();$("lmBoard").querySelector(".lmn[tabindex='0']")?.focus()};
+  if(LM.keyOn){s.append(close);lmKeyPanel(s);s.hidden=false;return}
   const link=(n,pre="")=>{const b=el("button","lmlink",pre+n.title);b.type="button";b.onclick=()=>{lmSelect(n);if(n.area&&LM.area&&LM.area!==n.area.k)lmZoom(n.area.k)};return b};
   const list=(h,items,f)=>{if(!items.length)return;s.append(el("div","lmsh",h));const w=el("div","lmlist");for(const i of items)w.append(f(i));s.append(w)};
   if(x&&x.text!=null){const st=lmTS(x);s.append(close,el("div",`lmkind t-${st}`,`task · ${LM_TS[st]}`),el("h3","",x.text));
     const o=el("button","",x.rel==="backlog.md"?"Open backlog in Obsidian":`Open ${x.title} in Obsidian`);o.type="button";o.onclick=()=>openNote(x.rel==="backlog.md"?"backlog":x.title);s.append(el("div","lmbtns"),lmRow(x));s.querySelector(".lmbtns").append(o);
+    if(!x.done)s.append(el("p","lmcm","Tick it when it's done. Drop it if it no longer matters: it becomes - [-] (cancelled) in its note and leaves the map and Next actions."));
     const ups=[];for(let n=x.node;n;n=n.up)ups.unshift(n);list("Part of",ups,n=>link(n));if(!ups.length)s.append(el("p","lmcm","Not on the map: its note has no part_of chain or hub that leads to an area, goal or project."));
     list("Waits on",naBlockers(x,D.ids),b=>{if(!b.k)return el("span","lmcm","a task under cairn: exclude");const e=el("button","lmlink",b.text);e.type="button";e.onclick=()=>lmSelect(b);return e});
     list("Held back by",x.hold,h=>el("span","lmcm",h));
@@ -3019,13 +3169,17 @@ function lmSide(){const s=$("lmSide"),D=LM.data,x=LM.sel;s.textContent="";
     s.append(el("p","lmcm",`Last touched ${lmAgo(x.touch.ms)}${x.touch.ms?`: ${x.touch.how}${x.touch.title&&x.touch.title!==x.title?` (${x.touch.title})`:""}`:""}.`));
     const bt=el("div","lmbtns"),o=el("button","primary","Open in Obsidian");o.type="button";o.onclick=()=>openNote(x.title);bt.append(o);
     if(x.kind==="area"&&LM.area!==x.k){const z=el("button","","Zoom in");z.type="button";z.onclick=()=>lmZoom(x.k);bt.append(z)}
-    if(x.kind==="goal"&&x.status!=="done"){const p=el("button","","Path to it");p.type="button";p.onclick=()=>{LM.goal=x.k;lmSetLens("path")};bt.append(p)}s.append(bt);
+    if(x.kind==="goal"&&x.status!=="done"&&x.status!=="dropped"){const p=el("button","","Path to it");p.type="button";p.onclick=()=>{LM.goal=x.k;lmSetLens("path")};bt.append(p)}s.append(bt);
+    if(x.kind!=="area"){const w=el("label","lmstat");w.append("Status ");const sel=el("select");sel.setAttribute("aria-label",`Status of ${x.title}`);for(const v of LM_ST)sel.append(new Option(v,v));sel.value=x.status;
+      sel.onchange=()=>lmAct(`${x.title}: ${x.status} → ${sel.value}.`,()=>lmSetStatus(x,sel.value),sel);w.append(sel);const dw=el("label","lmstat");dw.append("Due ");const di=el("input");di.type="date";di.value=x.due;di.setAttribute("aria-label",`Due date of ${x.title}`);
+      di.onchange=()=>lmAct(di.value?`${x.title} due ${di.value}.`:`${x.title}: due date cleared.`,()=>lmSetDue(x,di.value),di);dw.append(di);s.append(w,dw,el("p","lmcm",{dropped:"Dropped: it and everything under it leave the map and Next actions. Tick Dropped above to see it again.",done:"Done: its leftover tasks leave Next actions.",paused:"Paused: its tasks show as blocked until it's active again.",someday:"Someday: its tasks show as blocked until it's active.",active:"Change this when the plan changes: dropped takes it off the map."}[x.status]))}
     const ups=[];for(let n=x.up;n;n=n.up)ups.unshift(n);list("Part of",ups,n=>link(n));
     list("Goals and projects",[...x.kids].sort(lmTitleSort),n=>link(n,n.kind==="goal"?"🎯 ":""));
     list("Depends on",x.deps,n=>link(n,n.status==="done"?"✓ ":""));list("Needed by",x.needed,n=>link(n));
     const ts=[...x.tasks].sort((a,b)=>({prog:0,ready:1,blocked:2,done:3}[lmTS(a)]-{prog:0,ready:1,blocked:2,done:3}[lmTS(b)])||a.n-b.n);
-    if(ts.length){s.append(el("div","lmsh",`Tasks (${ts.filter(t=>!t.done).length})`));for(const t of ts)s.append(lmRow(t))}else if(x.kind!=="area"&&!lmUnder(x).length)s.append(el("p","lmcm","No open tasks: what's the next action?"));
+    if(ts.length){s.append(el("div","lmsh",`Tasks (${ts.filter(t=>!t.done).length})`));for(const t of ts)s.append(lmRow(t))}else if(x.kind!=="area"&&x.status!=="done"&&x.status!=="dropped"&&!lmUnder(x).length)s.append(el("p","lmcm","No open tasks: what's the next action?"));
     if(x.sat.length){const d=el("details","lmnotes");d.append(el("summary","",`Notes (${x.sat.length})`));const w=el("div","lmlist");for(const n of x.sat.slice(0,40)){const b=el("button","lmlink",n.title);b.type="button";b.title="Open in Obsidian";b.onclick=()=>openNote(n.title);w.append(b)}d.append(w);s.append(d)}
+    if(x.status!=="dropped")lmAddForms(s,x);
     s.hidden=false;return}
   // Nothing selected: what the lens found.
   if(LM.sideOff||!D.areas.length||LM.lens==="all"){s.hidden=true;return}s.hidden=false;s.append(close);
@@ -3048,15 +3202,18 @@ function lmSide(){const s=$("lmSide"),D=LM.data,x=LM.sel;s.textContent="";
 function lmRow(t){const st=lmTS(t),row=el("div",`prow natask lmrow${st==="blocked"?" nablocked":""}`);row.dataset.t=t.k;const cb=el("button","tick");cb.type="button";cb.setAttribute("aria-label",`Done: ${t.text}`);cb.title=t.hubNote?`Done: ticks it in the note and logs it in ${t.hubNote.title}`:"Done: ticks it in the note";
   const tx=el("div","ptext");if(t.state==="/"&&!t.done)tx.append(el("span","naprog","in progress"));const a=el("span","lmlink",t.text);a.tabIndex=0;a.onclick=()=>lmSelect(t);a.onkeydown=e=>{if(e.key==="Enter")lmSelect(t)};tx.append(a);
   if(t.due)tx.append(el("small",t.due<today()&&!t.done?"nadue late":"nadue",` 📅 ${t.due}`));const w=t.done?"":naWaitText(t,LM.data.ids);if(w)tx.append(el("div","nawait",w));row.append(cb,tx);
-  if(t.done){row.classList.add("pgone");cb.classList.add("on");cb.disabled=true;if(t.undo){const u=el("button","","Undo");u.type="button";u.onclick=async()=>{u.disabled=true;try{await t.undo();t.done=t.undo=null;lmNote("Undone.");lmRender();lmRefocus(t)}catch(e){lmNote(e.message);u.disabled=false}};row.append(u)}row.append(el("div","pdone",t.done));return row}
+  if(t.done){row.classList.add("pgone");cb.classList.add("on");cb.disabled=true;if(t.undo){const u=el("button","","Undo");u.type="button";u.onclick=async()=>{u.disabled=true;try{await t.undo();t.done=t.undo=null;t.dropped=false;lmNote("Undone.");lmRender();lmRefocus(t)}catch(e){lmNote(e.message);u.disabled=false}};row.append(u)}row.append(el("div","pdone",t.done));return row}
   cb.onclick=async()=>{cb.disabled=true;let r;try{r=await naSetLine(t,naTick(t.line))}catch(e){lmNote(e.message);cb.disabled=false;return}
     let lg=null;try{lg=await naLogDone(t)}catch(e){lmNote(`Ticked, but not logged in ${t.hub}: ${e.message}`)}
     t.done=`Ticked in ${t.title}${lg?` and logged in ${lg.hub}`:""}.`;t.undo=async()=>{if(lg){await lg.undo();lg=null}await r.undo()};lmNote(t.done);lmRender();lmRefocus(t)};
-  return row}
+  const dr=el("button","lmdrop","Drop");dr.type="button";dr.title="It no longer matters: marks it - [-] (cancelled) in its note";dr.setAttribute("aria-label",`Drop: ${t.text}`);
+  dr.onclick=async()=>{dr.disabled=cb.disabled=true;let r;try{r=await naSetLine(t,naDrop(t.line))}catch(e){lmNote(e.message);dr.disabled=cb.disabled=false;return}
+    t.done=`Dropped in ${t.title}.`;t.dropped=true;t.undo=()=>r.undo();lmNote(t.done);lmRender();lmRefocus(t)};
+  row.append(dr);return row}
 // After a tick or undo the panel is redrawn: put focus back on that task's row.
 function lmRefocus(t){$("lmSide").querySelector(`[data-t="${CSS.escape(t.k)}"] button:not(:disabled)`)?.focus()}
 function lmNote(m){$("lmLive").textContent=m}
-function lmSelect(x){LM.sel=x;LM.sideOff=false;if(x?.k)LM.focus=x.k;lmRender()}
+function lmSelect(x){if(LM.keyOn){LM.keyOn=false;localStorage.setItem("cairn.lmKey","1")}LM.sel=x;LM.sideOff=false;if(x?.k)LM.focus=x.k;lmRender()}
 function lmZoom(k){const was=LM.area;LM.area=k;LM.focus=k||was;const b=$("lmBoard");b.classList.remove("zin","zout");void b.offsetWidth;b.classList.add(k?"zin":"zout");b.scrollTo(0,0);lmRender();$("lmBoard").querySelector(".lmn[tabindex='0']")?.focus({preventScroll:true})}
 function lmSetLens(l){LM.lens=l;LM.sideOff=false;LM.sel=null;lmSave();lmRender()}
 function lmFocus(e){for(const x of $("lmBoard").querySelectorAll(".lmn[tabindex='0']"))x.tabIndex=-1;e.tabIndex=0;e.focus();e.scrollIntoView({block:"nearest",inline:"nearest"});LM.focus=e.dataset.k}
@@ -3068,7 +3225,7 @@ function lmMove(dir){const all=[...$("lmBoard").querySelectorAll(".lmn")].filter
 async function lmLoad(force){const b=$("lmBoard");if(!desktop?.fs){b.textContent="";b.append(el("p","empty","The life map works in the installed app."));return}
   if(force)vIndex=null;if(!LM.data)$("lmStat").textContent="Reading your vault…";
   try{const sel=LM.sel?.k;LM.data=await lmBuild();LM.at=Date.now();LM.sel=sel&&LM.data.byK.get(sel)||null}catch(e){$("lmStat").textContent=`Couldn't read the life map: ${e.message}`;return}lmRender()}
-async function startLifeMap(){LM.on=true;if(!LM.data||Date.now()-LM.at>60000)await lmLoad();else lmRender();if(LM.on)($("lmBoard").querySelector(".lmn[tabindex='0']")||$("lmBoard")).focus({preventScroll:true})}
+async function startLifeMap(){LM.on=true;if(!localStorage.getItem("cairn.lmKey"))LM.keyOn=true;if(!LM.data||Date.now()-LM.at>60000)await lmLoad();else lmRender();if(LM.on)($("lmBoard").querySelector(".lmn[tabindex='0']")||$("lmBoard")).focus({preventScroll:true})}
 function stopLifeMap(){LM.on=false}
 {const b=$("lmBoard");
  $("lmLens").addEventListener("click",e=>{const x=e.target.closest("button");if(x)lmSetLens(x.dataset.l)});
@@ -3076,15 +3233,19 @@ function stopLifeMap(){LM.on=false}
  $("lmDays").onchange=e=>{LM.days=+e.target.value||7;lmSave();lmRender()};
  $("lmNotes").onchange=e=>{LM.notes=e.target.checked;lmSave();lmRender()};
  $("lmRefresh").onclick=()=>lmLoad(true);
+ $("lmViews").addEventListener("click",e=>{const x=e.target.closest("button");if(!x)return;LM.view=x.dataset.v;LM.edges=null;lmSave();$("lmBoard").scrollTo(0,0);lmRender()});
+ $("lmDropped").onchange=e=>{LM.showDropped=e.target.checked;lmSave();lmRender()};
+ $("lmKeyBtn").onclick=()=>{LM.keyOn=!LM.keyOn;if(!LM.keyOn)localStorage.setItem("cairn.lmKey","1");lmRender()};
  b.addEventListener("focusin",e=>{const x=e.target.closest(".lmn");if(x){for(const y of b.querySelectorAll(".lmn[tabindex='0']"))if(y!==x)y.tabIndex=-1;x.tabIndex=0;LM.focus=x.dataset.k}});
  b.addEventListener("keydown",e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key,cur=e.target.closest?.(".lmn");
    if(k.startsWith("Arrow")){e.preventDefault();lmMove(k);return}
    if((k==="+"||k==="=")&&cur&&!LM.area){e.preventDefault();const r=cur.closest(".lmreg");if(r)lmZoom(r.dataset.area);return}
    if((k==="-"||k==="Backspace")&&LM.area){e.preventDefault();lmZoom(null);return}
    if(/^[1-5]$/.test(k)){e.preventDefault();lmSetLens(LM_LENS[+k-1][0]);return}
-   if(k==="r"){e.preventDefault();lmLoad(true);return}});
+   if(k==="r"){e.preventDefault();lmLoad(true);return}
+   if(k==="?"){e.preventDefault();LM.keyOn=!LM.keyOn;lmRender();return}});
  $("mapView").addEventListener("keydown",e=>{if(e.key!=="Escape"||/SELECT/.test(e.target.tagName))return;e.preventDefault();e.stopPropagation();
-   if(LM.sel){LM.sel=null;lmRender()}else if(LM.area)lmZoom(null);else if(!$("lmSide").hidden){LM.sideOff=true;lmRender()}else setMode("capture");($("lmBoard").querySelector(".lmn[tabindex='0']")||$("lmBoard")).focus({preventScroll:true})});
+   if(LM.keyOn){LM.keyOn=false;localStorage.setItem("cairn.lmKey","1");lmRender()}else if(LM.sel){LM.sel=null;lmRender()}else if(LM.area)lmZoom(null);else if(!$("lmSide").hidden){LM.sideOff=true;lmRender()}else setMode("capture");($("lmBoard").querySelector(".lmn[tabindex='0']")||$("lmBoard")).focus({preventScroll:true})});
  // Pinch (or ⌘ scroll) over an area zooms into it; the other way zooms back out. One step per gesture.
  b.addEventListener("wheel",e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();const now=performance.now();if(now-LM.zt>450)LM.zacc=0;LM.zt=now;LM.zacc+=e.deltaY;
    if(LM.zacc<-40&&!LM.area){const r=e.target.closest(".lmreg");if(r){LM.zacc=-1e5;lmZoom(r.dataset.area)}}else if(LM.zacc>40&&LM.area){LM.zacc=1e5;lmZoom(null)}},{passive:false});
