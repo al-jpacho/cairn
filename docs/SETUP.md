@@ -267,8 +267,10 @@ section. The format is in [VAULT-CONVENTIONS.md](VAULT-CONVENTIONS.md#life-map-a
 **Not now** on the card hides it for good on that Mac; the agent request above still works.
 
 The **Life map view** (`⌘L`) draws the map itself: one region per area, then each area's goals
-and projects with their tasks in the order they can happen. It needs no extra setup. With no area
-notes it shows a button that opens Next actions on the card above.
+and projects with their tasks in the order they can happen, or as a graph, timeline, board or
+outline. From it you can add tasks and new goals or projects straight into the vault, and drop
+what no longer matters. It needs no extra setup. With no area notes it shows a button that opens
+Next actions on the card above. The first time it opens, its **Key** explains the colours.
 
 **Check it works.** Next actions shows group headings named after your goals and areas, and a
 **To Todoist** project comes filled in from the task's area.
