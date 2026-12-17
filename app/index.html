@@ -1452,7 +1452,7 @@ async function addInboxLine(line){const p=inboxPath();const c=await desktop.fs.r
 function setView(v){
   pview=v;for(const b of $("ptabs").querySelectorAll("button"))b.setAttribute("aria-selected",String(b.dataset.v===v));
   $("brwQ").hidden=v!=="waiting";$("brwList").hidden=v!=="waiting";$("pane").hidden=v==="waiting";if(v!=="waiting")$("brwEmpty").hidden=true;
-  $("bfootTxt").textContent="⌥1–7 or ⌘[ ⌘] switch tabs · "+(v==="waiting"?"↵ open to edit · esc close":v==="next"?"Tick when done (you can undo) · To Todoist moves it and notes where it went":v==="needs"?"Do it hands it to the agent · Answer is filed at the next File now · Dismiss takes it off the list":v==="run"?"Wrong place? Say where it belongs and the next File now moves it":v==="audit"?"Undo a link or retire a tag; the next File now is told not to redo it":v==="week"?"The last 7 days from your log and hubs":"Tick when done to add your notes");
+  $("bfootTxt").textContent="⌥1–7 or ⌘[ ⌘] switch tabs · "+(v==="waiting"?"↵ open to edit · esc close":v==="next"?"Tick when done: it goes on its hub's log too (you can undo) · To Todoist moves it and notes where it went":v==="needs"?"Do it hands it to the agent · Answer is filed at the next File now · Dismiss takes it off the list":v==="run"?"Wrong place? Say where it belongs and the next File now moves it":v==="audit"?"Undo a link or retire a tag; the next File now is told not to redo it":v==="week"?"The last 7 days from your log and hubs":"Tick when done to add your notes");
   if(v==="waiting"){$("brwQ").focus();renderBrowser()}else renderPane();
 }
 $("ptabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setView(b.dataset.v)});
@@ -1565,13 +1565,14 @@ function naHubFor(d,hubs,rules){
 async function naCollect(){
   const docs=await buildIndex(),rules=await naHubRules(),rmap=new Map((rules||[]).map(r=>[r.name.toLowerCase(),r]));
   const hubs=docs.filter(d=>/^wiki\/mocs\//.test(d.rel)).map(d=>{const low=d.title.toLowerCase(),fm=d.body.startsWith("---")?d.body.slice(0,d.body.indexOf("\n---",3)):"";
-    return {title:d.title,low,active:rmap.get(low)?.active??/^methodology_role:\s*hub\b/m.test(fm),links:new Set(naLinks(d.body))}});
+    return {title:d.title,low,p:d.p,rel:d.rel,active:rmap.get(low)?.active??/^methodology_role:\s*hub\b/m.test(fm),links:new Set(naLinks(d.body))}});
   const tasks=[],scan=(path,rel,title,body,hubOf)=>{let fence=false,sec="";body.split("\n").forEach((line,n)=>{
     if(/^\s*(```|~~~)/.test(line)){fence=!fence;return}if(fence)return;
     const h=line.match(/^## +(.+)/);if(h)sec=h[1].replace(/[^\p{L}\p{N}&' -]/gu,"").trim();
     const m=line.match(NA_TASK);if(m&&m[2])tasks.push({path,rel,title,line,n,sec,sub:m[1].length>2,text:naClean(m[2])||m[2],due:(m[2].match(NA_DUE)||[])[1]||"",hub:hubOf()})})};
   for(const d of docs){if(!/^wiki\/(notes|mocs)\//.test(d.rel)||!d.body.includes("[ ]"))continue;let hub;scan(d.p,d.rel,d.title,d.body,()=>hub??=naHubFor(d,hubs,rules))}
   const bp=`${vaultDir()}/backlog.md`,b=await desktop.fs.readFile(bp,"utf8").catch(()=>null);if(b!=null)scan(bp,"backlog.md","backlog",b,()=>"Backlog");
+  const byLow=new Map(hubs.map(h=>[h.low,h]));for(const t of tasks)t.hubNote=byLow.get(t.hub.toLowerCase())||null;
   return {tasks,active:new Set(hubs.filter(h=>h.active).map(h=>h.title))};
 }
 // Same guard rails as File now: Markdown only, never the read-only folders.
@@ -1582,6 +1583,13 @@ function naSetLine(t,next){naWritable(t.rel);
   const run=writeQ.then(async()=>{const lines=(await desktop.fs.readFile(t.path,"utf8")).split("\n"),i=naFind(lines,t.n,t.line),prev=t.line;
     lines[i]=next;await desktop.fs.writeFile(t.path,lines.join("\n"),"utf8");t.n=i;t.line=next;vIndex=null;return {undo:()=>naSetLine(t,prev)}});
   writeQ=run.catch(()=>{});return run}
+// A ticked task goes on its hub's "## Log" too (newest first), so the hub records what got done.
+// Only when the hub has a note in wiki/mocs: Backlog and Other have no log. Undo takes the entry out, unless it is already gone.
+function naLogDone(t){const h=t.hubNote;if(!h)return Promise.resolve(null);naWritable(h.rel);
+  const entry=`- ${today()}: Done: ${t.text.replace(/\s+/g," ")}${h.p===t.path?"":` (from [[${t.title}]])`}`;
+  const run=writeQ.then(async()=>{const prev=await desktop.fs.readFile(h.p,"utf8"),next=planLog(prev,entry);await desktop.fs.writeFile(h.p,next,"utf8");vIndex=null;
+    return {hub:h.title,undo:()=>{const u=writeQ.then(async()=>{try{await undoChange(h.p,prev,next)}catch(e){if((await desktop.fs.readFile(h.p,"utf8").catch(()=>"")).includes(entry))throw e}});writeQ=u.catch(()=>{});return u}}});
+  writeQ=run.catch(()=>{});return run}
 async function naTodoist(t,dueString,project){
   let projectId="inbox";if(project){const r=await mcpNs.callTool("Todoist","find-projects",{searchText:project});const pl=r?.payload;const list=pl?.projects||pl?.structuredContent?.projects||(Array.isArray(pl)?pl:[]);
     const hit=list.find(x=>String(x.name||"").toLowerCase()===project.toLowerCase())||list[0];if(!hit?.id)throw new Error(`No Todoist project called "${project}".`);projectId=hit.id}
@@ -1590,13 +1598,16 @@ async function naTodoist(t,dueString,project){
   await mcpNs.callTool("Todoist","add-tasks",{tasks:[task]});
 }
 function naRow(t,redraw){
-  const row=el("div",t.sub?"prow natask nasub":"prow natask"),cb=el("button","tick");cb.type="button";cb.title="Done: ticks it in the note";cb.setAttribute("aria-label",`Done: ${t.text}`);
+  const row=el("div",t.sub?"prow natask nasub":"prow natask"),cb=el("button","tick");cb.type="button";cb.title=t.hubNote?`Done: ticks it in the note and logs it in ${t.hubNote.title}`:"Done: ticks it in the note";cb.setAttribute("aria-label",`Done: ${t.text}`);
   const rf=t.refocus;t.refocus=0;if(rf&&!t.done)setTimeout(()=>cb.focus(),0);
   const txt=el("div","ptext",t.text);if(t.due)txt.append(el("small",t.due<today()?"nadue late":"nadue",` 📅 ${t.due}`));row.append(cb,txt);
   if(t.done){row.classList.add("pgone");cb.classList.add("on");cb.disabled=true;
     if(t.undo){const u=el("button","","Undo");u.type="button";u.onclick=async()=>{u.disabled=true;try{await t.undo();t.done=t.undo=null;t.refocus=1;redraw()}catch(e){say(e.message,"err");u.disabled=false}};row.append(u);if(rf)setTimeout(()=>u.focus(),0)}
     row.append(el("div","pdone",t.done));return row}
-  cb.onclick=async()=>{cb.disabled=true;try{const r=await naSetLine(t,t.line.replace("[ ]","[x]"));t.done=`Ticked in ${t.title}.`;t.undo=r.undo;t.refocus=1;redraw()}catch(e){say(e.message,"err");cb.disabled=false}};
+  cb.onclick=async()=>{cb.disabled=true;let r;try{r=await naSetLine(t,t.line.replace("[ ]","[x]"))}catch(e){say(e.message,"err");cb.disabled=false;return}
+    let lg=null;try{lg=await naLogDone(t)}catch(e){say(`Ticked, but not logged in ${t.hub}: ${e.message}`,"err")}
+    t.done=`Ticked in ${t.title}${lg?` and logged in ${lg.hub}`:""}.`;t.refocus=1;
+    t.undo=async()=>{if(lg){await lg.undo();lg=null}await r.undo()};redraw()};
   if(todoistOk){const td=el("button","","To Todoist");td.type="button";td.title="Add it to Todoist and tick it here, noting where it went";
     td.onclick=()=>{td.remove();cb.disabled=true;
       const f=el("form","iform naform"),due=el("input"),proj=el("input"),go=el("button","primary","Add"),x=el("button","","Cancel");
