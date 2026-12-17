@@ -16,7 +16,7 @@ on top of Obsidian rather than a replacement for it.
 
 ## 1. Runtime
 
-`app/index.html` is one file: HTML, CSS and a single ES module, around 2,200 lines with no
+`app/index.html` is one file: HTML, CSS and a single ES module, around 3,500 lines with no
 dependencies besides two Google Fonts. It runs inside the Claude desktop app's artifact
 runtime, installed as a Mac app. The page manifest asks for `full-access`, `shortcuts`,
 `menu-bar` and `overlay` permissions.
@@ -55,6 +55,7 @@ The module is split by `// ---------- section ----------` comments. In file orde
 | next actions | Collects open `- [ ]` and in-progress `- [/]` lines from `wiki/notes`, `wiki/mocs` and `backlog.md` (never `wiki/mirrors`, `archive`, `.raw` or code blocks) using the vault search index, and groups them by the **life map** (see [VAULT-CONVENTIONS.md](VAULT-CONVENTIONS.md#life-map-areas-goals-projects-and-tasks)): each note is walked up its `part_of` chain, else its hub, to the nearest goal, else area. Without those it groups by hub as before: the `wiki/meta/hubs.json` tag rules first, else a hub the note links to or that lists it (active hubs win ties), else Other; a `backlog.md` section goes under the area its heading names. Ready tasks come first, then blocked ones dimmed with what they wait on (`⛔` ids, a `paused` or `someday` goal, `depends_on`). `cairn: exclude` hides a branch. With no area notes yet, a card offers **Set up your life map**, which hands `skills/skill-life-map-setup.md` to the agent (every write needs Approve). Tick rewrites that one line to `- [x]` and, when the hub has a note in `wiki/mocs`, adds a dated `Done:` entry to its `## Log` (via `planLog`, below any intro text); Undo reverts both. To Todoist prefills the project from the task's area (clear it for the Inbox), offers the labels that exist in Todoist, calls `add-tasks` through `tdAdd` (with the goal's section when one matches), then marks the line `(moved to Todoist DATE)` |
 | agent | Chat with read tools plus write tools that each wait for **Approve**; long chats are auto-compacted into a summary. `resolve_needs_you` takes a dealt-with item off Needs you |
 | knowledge graph | Canvas 2D/3D graph of `[[links]]`: clusters by hub, bridges, tag map, timeline, path between two notes |
+| life map | `⌘L`, its own mode. Builds on Next actions' model (`naMap`, `naCollect`, `naBlockers`), so `cairn: exclude` hides the same things. Areas are regions in title order; zooming into one shows its goals and projects as lanes (tree order, then `depends_on`) with tasks in columns by depth in the `⛔` and `depends_on` graph. Drawn as DOM, not a simulation: the same vault gives the same picture, every box is a focusable button (arrow keys move by position), and a container query stacks it for narrow windows. Colour is status; brightness is "last touched": the newest of a note's modified time (except hubs, which `build-index.py` rewrites), its mentions in `wiki/log.md` and in hub `## Log` entries, rolled up from tasks, notes and children. Lenses: Now, Path (a goal's open tasks, their `⛔` blockers in any area, and the goals it depends on), Neglected (areas and goals untouched for N days, default 7 for now: the life map is new, so a longer default would show nothing for weeks), This week. Its only write is the tick, through `naSetLine` and `naLogDone` |
 | stats | Headline numbers, a year of activity, vault health |
 | file now (+ animation) | See below |
 | audit | Lists links and tags Claude added, and the `part_of` and task links File now suggested, with per-item undo |
@@ -113,7 +114,7 @@ Both are deterministic and spend no AI tokens.
 
 - Captures only ever **append**. `INBOX.md` is re-read right before every write so a phone
   capture that landed meanwhile isn't lost.
-- Next actions is the one place the app edits notes without the agent: it re-reads the file,
+- Next actions (and the life map, which reuses its tick) is the one place the app edits notes without the agent: it re-reads the file,
   changes only that exact task line (and fails if the line changed), adds one entry to the
   hub's `## Log`, writes only `.md` outside the read-only folders, and offers Undo for both.
 - Claude's writes are confined to Markdown in allowed folders, snapshotted, logged in

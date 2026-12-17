@@ -43,7 +43,7 @@ related: ["[[Other note]]"]
 
 The life map is the vault's notes seen as a graph of what you're working towards. It uses the
 levels of GTD's "horizons of focus", stored as ordinary note properties so Obsidian's graph,
-backlinks and Bases read them too. Cairn's Next actions groups tasks by it today; a map view comes later.
+backlinks and Bases read them too. Cairn's Next actions groups tasks by it, and the Life map (`⌘L`) draws it.
 
 | Level | What it is | Where it lives | `type` |
 |---|---|---|---|
@@ -114,6 +114,11 @@ and inside it the section named like the task's goal. A section matches when all
 in the goal's title (`&` reads as "and"), and only if just one does: `🎯 Kafka certification`
 matches the goal *Pass the Kafka certification*. Labels are only ever ones that already
 exist in Todoist.
+
+**Life map** (`⌘L`) draws the same model: areas as regions, then each area's goals and projects as
+lanes with their tasks left to right in the order they can happen. Status sets the colour; how
+recently anything under a node was touched (a note's modified time, `wiki/log.md` and hub `## Log`
+mentions) sets the brightness, so a neglected area fades. It writes nothing except a tick.
 
 ### Setting it up
 
