@@ -266,8 +266,9 @@ section. The format is in [VAULT-CONVENTIONS.md](VAULT-CONVENTIONS.md#life-map-a
 
 **Not now** on the card hides it for good on that Mac; the agent request above still works.
 
-A **Life map view** (`⌘L`) that shows the map itself is in review
-([al-jpacho/cairn#46](https://github.com/al-jpacho/cairn/pull/46)) and not in a release yet.
+The **Life map view** (`⌘L`) draws the map itself: one region per area, then each area's goals
+and projects with their tasks in the order they can happen. It needs no extra setup. With no area
+notes it shows a button that opens Next actions on the card above.
 
 **Check it works.** Next actions shows group headings named after your goals and areas, and a
 **To Todoist** project comes filled in from the task's area.
