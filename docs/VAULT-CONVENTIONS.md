@@ -107,6 +107,14 @@ that area. In each group: tasks you can do now first (in progress marked), then 
 dimmed with what they wait on. A task under a goal or project that is `paused` or `someday`, or
 that `depends_on` something not `done`, counts as blocked too.
 
+**Todoist.** When a task goes to Todoist (To Todoist in Next actions, or File now) and no project
+is named, Cairn uses the life map: the Todoist project named like the task's area (its title,
+then each alias, emoji and punctuation ignored; no match means the Inbox, and Cairn says so),
+and inside it the section named like the task's goal. A section matches when all its words are
+in the goal's title (`&` reads as "and"), and only if just one does: `🎯 Kafka certification`
+matches the goal *Pass the Kafka certification*. Labels are only ever ones that already
+exist in Todoist.
+
 ### Setting it up
 
 You can write area and goal notes by hand. Or, while the vault has no area notes, Next actions
