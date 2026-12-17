@@ -48,7 +48,8 @@ and can be undone.
   task hidden in your notes (`wiki/notes`, `wiki/mocs`) and `backlog.md`, grouped by the goal or
   area it serves (through `part_of`, else by hub), with tasks you can do now first and blocked
   ones (Obsidian Tasks `⛔` dependencies, paused goals) dimmed with what they wait on. Mark a
-  team hub `cairn: exclude` to keep its tasks out. With a filter. Tick one to mark it
+  team hub `cairn: exclude` to keep its tasks out. With a filter. **Set up your life map** has the
+  agent ask a few questions and draft your area and goal notes, writing each only when you approve. Tick one to mark it
   done in its note and add `- DATE: Done: task (from [[Note]])` to its hub's `## Log` (both
   undoable), or send it to Todoist with a due date and project; the note keeps the task, ticked,
   with `(moved to Todoist DATE)`.
