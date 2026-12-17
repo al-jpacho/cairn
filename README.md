@@ -38,8 +38,9 @@ and can be undone.
   has **Do it** (the agent carries it out, with your Approve) and **Dismiss** (off the list, logged, undoable).
 - **Next actions.** A tab in the inbox hub listing every open `- [ ]` task hidden in your notes
   (`wiki/notes`, `wiki/mocs`) and `backlog.md`, grouped by hub, with a filter. Tick one to mark it
-  done in its note (undoable), or send it to Todoist with a due date and project; the note keeps
-  the task, ticked, with `(moved to Todoist DATE)`.
+  done in its note and add `- DATE: Done: task (from [[Note]])` to its hub's `## Log` (both
+  undoable), or send it to Todoist with a due date and project; the note keeps the task, ticked,
+  with `(moved to Todoist DATE)`.
 - **Search and ask.** `⌘K` searches the vault; Ask mode answers questions only from your notes,
   citing them as `[[links]]`.
 - **Agent.** A separate chat that can read the vault and act on it. Every write waits for your
