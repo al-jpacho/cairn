@@ -27,7 +27,7 @@ Capabilities come from `claude.use(...)`:
 |---|---|
 | `desktop` | `fs` (read, write, readdir, mkdir, rename, exists, stat), `globalShortcut`, `tray`, `window` (always-on-top, all Spaces, mini mode), `Menu`, `app.dock.setIcon`, `shell.trashItem`, `childProcess.exec` (open `obsidian://` links, `pbpaste`, the vault scripts), `permissions`, `install` |
 | `sample` | Claude completions with tool use: Ask mode, the agent, File now, chat compaction |
-| `mcp` | Optional connector calls; today only Todoist (`find-projects`, `add-tasks`), all through one helper (`tdAdd`) that matches project names without their emoji and never guesses |
+| `mcp` | Optional connector calls; today only Todoist (`find-projects`, `find-sections`, `find-labels`, `add-tasks`), all through one helper (`tdAdd`) that matches project names without their emoji and never guesses. With no project named, it files a task by the life map: the area's project (its title, then its aliases), the section named like its goal, and only labels that already exist (unknown ones are dropped, never created). The installed artifact declares these four Todoist tools in its `mcp` capability; a tool it doesn't declare can't be called |
 | `dictation` | Voice capture |
 
 Opened as a plain artifact (not installed), `desktop.fs` is missing, so the app shows an
@@ -52,7 +52,7 @@ The module is split by `// ---------- section ----------` comments. In file orde
 | vault search, ask my vault | In-memory index of `wiki/`; Ask mode gives Claude `search_notes` and `read_note` only |
 | mini mode, pin, window | Always-on-top and floating-everywhere window options |
 | inbox hub | Waiting, Needs you (Do it hands an item to the agent; Answer; Dismiss), Next actions (see below), Last run (parsed from `wiki/log.md`), Read and Watch, Audit, This week |
-| next actions | Collects open `- [ ]` and in-progress `- [/]` lines from `wiki/notes`, `wiki/mocs` and `backlog.md` (never `wiki/mirrors`, `archive`, `.raw` or code blocks) using the vault search index, and groups them by the **life map** (see [VAULT-CONVENTIONS.md](VAULT-CONVENTIONS.md#life-map-areas-goals-projects-and-tasks)): each note is walked up its `part_of` chain, else its hub, to the nearest goal, else area. Without those it groups by hub as before: the `wiki/meta/hubs.json` tag rules first, else a hub the note links to or that lists it (active hubs win ties), else Other; a `backlog.md` section goes under the area its heading names. Ready tasks come first, then blocked ones dimmed with what they wait on (`⛔` ids, a `paused` or `someday` goal, `depends_on`). `cairn: exclude` hides a branch. With no area notes yet, a card offers **Set up your life map**, which hands `skills/skill-life-map-setup.md` to the agent (every write needs Approve). Tick rewrites that one line to `- [x]` and, when the hub has a note in `wiki/mocs`, adds a dated `Done:` entry to its `## Log` (via `planLog`, below any intro text); Undo reverts both. To Todoist calls `add-tasks` through `tdAdd`, then marks the line `(moved to Todoist DATE)` |
+| next actions | Collects open `- [ ]` and in-progress `- [/]` lines from `wiki/notes`, `wiki/mocs` and `backlog.md` (never `wiki/mirrors`, `archive`, `.raw` or code blocks) using the vault search index, and groups them by the **life map** (see [VAULT-CONVENTIONS.md](VAULT-CONVENTIONS.md#life-map-areas-goals-projects-and-tasks)): each note is walked up its `part_of` chain, else its hub, to the nearest goal, else area. Without those it groups by hub as before: the `wiki/meta/hubs.json` tag rules first, else a hub the note links to or that lists it (active hubs win ties), else Other; a `backlog.md` section goes under the area its heading names. Ready tasks come first, then blocked ones dimmed with what they wait on (`⛔` ids, a `paused` or `someday` goal, `depends_on`). `cairn: exclude` hides a branch. With no area notes yet, a card offers **Set up your life map**, which hands `skills/skill-life-map-setup.md` to the agent (every write needs Approve). Tick rewrites that one line to `- [x]` and, when the hub has a note in `wiki/mocs`, adds a dated `Done:` entry to its `## Log` (via `planLog`, below any intro text); Undo reverts both. To Todoist prefills the project from the task's area (clear it for the Inbox), offers the labels that exist in Todoist, calls `add-tasks` through `tdAdd` (with the goal's section when one matches), then marks the line `(moved to Todoist DATE)` |
 | agent | Chat with read tools plus write tools that each wait for **Approve**; long chats are auto-compacted into a summary. `resolve_needs_you` takes a dealt-with item off Needs you |
 | knowledge graph | Canvas 2D/3D graph of `[[links]]`: clusters by hub, bridges, tag map, timeline, path between two notes |
 | stats | Headline numbers, a year of activity, vault health |
@@ -73,7 +73,7 @@ The module is split by `// ---------- section ----------` comments. In file orde
    | `write_file` | `.md` only; never in `wiki/mirrors`, `archive`, `.obsidian`, `skills`, `templates`, `scripts` |
    | `move_to_raw` | Only from `inbox/` to `.raw/`; never overwrites; nothing is ever deleted |
    | `run_script` | Only `build-index` or `normalize-tags` |
-   | `add_todoist_task` | Only when the Todoist connector is available; a project that doesn't match goes to the Inbox, and the result says so |
+   | `add_todoist_task` | Only when the Todoist connector is available; a project that doesn't match goes to the Inbox, and the result says so. `part_of` (a goal or area) files it by the life map instead; `labels` only from those that exist |
 
 4. Before the first write to any file, its content is snapshotted (or it's marked as created),
    so **Undo** restores every file, moves created ones to the Trash and moves archived files back, while
@@ -87,10 +87,11 @@ The module is split by `// ---------- section ----------` comments. In file orde
    `- task link: …`) and can be undone from the Audit tab.
 7. **Checklists.** With Todoist connected, after a successful run Cairn collects the `- [ ]`
    lines the run added to `wiki/notes` and `wiki/mocs` (a line-by-line diff against the
-   snapshots; code blocks skipped). One more Claude call sees only those numbered lines, the
-   Todoist project names and the skill, and has two tools: `send_to_todoist` (project, date,
-   priority per line) and `keep_in_note` (with a reason). Code adds each sent task with a link
-   back to its note, uses a line's `📅` date, and ticks the line `(moved to Todoist DATE)`.
+   snapshots; code blocks skipped). One more Claude call sees only those numbered lines (each with the goal and area its note sits under), the
+   Todoist project and label names and the skill, and has two tools: `send_to_todoist` (project, date,
+   priority, labels per line) and `keep_in_note` (with a reason). Code adds each sent task with a link
+   back to its note, uses a line's `📅` date, and ticks the line `(moved to Todoist DATE)`. A line
+   sent without a project goes to its area's project and its goal's section.
    The filing call is told to leave checklists alone, so nothing is sent twice. Lines with `🆔`
    or `⛔` stay in their note, since they're part of a chain of tasks. Claude decides;
    code finds, sends and marks.
