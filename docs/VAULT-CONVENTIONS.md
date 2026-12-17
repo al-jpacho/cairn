@@ -19,6 +19,7 @@ changing the app, the skill and the scripts together (see the release checklist)
 | `wiki/assets/` | Pasted and dropped images | Cairn |
 | `templates/*.md` | Offered as `/` commands | You |
 | `skills/skill-process-inbox.md` | The filing rules | You |
+| `skills/skill-life-map-setup.md` (optional) | How the agent sets up areas and goals when you press **Set up your life map** in Next actions | You |
 | `scripts/run-lint.py` (optional) | Health check: prints JSON with `problems_in_notes_or_mocs` (lists keyed by kind, such as `dead_links`). File now runs it after a successful run and adds one `· cairn · Health check:` line under `## Needs you` when there are problems | You |
 
 Off limits to Claude's writes: `wiki/mirrors/`, `archive/`, `.obsidian/`, `skills/`,
@@ -105,6 +106,14 @@ so on) and groups it under the nearest goal, else the nearest area, else the hub
 that area. In each group: tasks you can do now first (in progress marked), then blocked ones
 dimmed with what they wait on. A task under a goal or project that is `paused` or `someday`, or
 that `depends_on` something not `done`, counts as blocked too.
+
+### Setting it up
+
+You can write area and goal notes by hand. Or, while the vault has no area notes, Next actions
+offers **Set up your life map**: the agent follows `skills/skill-life-map-setup.md` (in the
+vault kit). It asks which parts of life you keep up, what has a finish line, and which hubs are
+tracked elsewhere, then drafts the notes and `part_of` lines and writes each one only when you
+approve it. Running it again only adds.
 
 ### Keeping things out: `cairn: exclude`
 
