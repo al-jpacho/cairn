@@ -33,6 +33,11 @@ Capabilities come from `claude.use(...)`:
 Opened as a plain artifact (not installed), `desktop.fs` is missing, so the app shows an
 "Install as app" banner and does nothing else.
 
+The four capabilities are declared for the artifact itself, stored with it rather than in the
+page's manifest, which lists only the desktop permissions. A capability or connector tool that
+isn't declared resolves to nothing; [SETUP.md](SETUP.md#2-install-cairn-as-a-mac-app) has the
+declaration Cairn expects.
+
 State that isn't in the vault lives in `localStorage`: settings (`cfg`), open tabs, recent
 captures and the agent chat with its rolling summary.
 
@@ -121,4 +126,4 @@ Both are deterministic and spend no AI tokens.
   `wiki/log.md` with a reason, and undoable.
 - The agent asks for approval on every write. Ask mode is read-only.
 - Shell access is limited to fixed commands (`open` for `obsidian://` and `https://` links,
-  `pbpaste`, `lsappinfo`, and the two scripts).
+  `pbpaste`, `lsappinfo`, the two vault scripts, and `scripts/run-lint.py` when the vault has one).
