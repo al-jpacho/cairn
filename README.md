@@ -33,6 +33,8 @@ and can be undone.
   unattended mode with Claude, with a live animation of cards flying into the note graph.
   Every file it touches is snapshotted first, so the whole run can be undone. Afterwards it runs
   the vault's health check, if it has one, and puts any problems under Needs you.
+  It can also put a new note under one of your goals or areas (`part_of`) and link tasks where a
+  capture says one waits on another; both are logged and undoable from Audit.
 - **Checklists to Todoist.** When File now writes a `- [ ]` checklist into a note (from a longer
   capture, say), Cairn offers each new line to Todoist: Claude picks the project, date and
   priority, or keeps a line in the note (a startup team task goes to Trello, not Todoist). Sent
@@ -40,10 +42,13 @@ and can be undone.
   Next actions. Todoist projects are matched by name without their emoji, and a name that
   doesn't match goes to the Inbox rather than a guess.
 - **Inbox hub.** What's waiting, what needs you, the last run, the Read and Watch list, an
-  audit of links and tags Claude added (with undo), and a weekly summary. Each Needs you item
+  audit of links, tags and life-map structure Claude added (with undo), and a weekly summary. Each Needs you item
   has **Do it** (the agent carries it out, with your Approve) and **Dismiss** (off the list, logged, undoable).
-- **Next actions.** A tab in the inbox hub listing every open `- [ ]` task hidden in your notes
-  (`wiki/notes`, `wiki/mocs`) and `backlog.md`, grouped by hub, with a filter. Tick one to mark it
+- **Next actions.** A tab in the inbox hub that answers "what do I do now": every open `- [ ]`
+  task hidden in your notes (`wiki/notes`, `wiki/mocs`) and `backlog.md`, grouped by the goal or
+  area it serves (through `part_of`, else by hub), with tasks you can do now first and blocked
+  ones (Obsidian Tasks `⛔` dependencies, paused goals) dimmed with what they wait on. Mark a
+  team hub `cairn: exclude` to keep its tasks out. With a filter. Tick one to mark it
   done in its note and add `- DATE: Done: task (from [[Note]])` to its hub's `## Log` (both
   undoable), or send it to Todoist with a due date and project; the note keeps the task, ticked,
   with `(moved to Todoist DATE)`.

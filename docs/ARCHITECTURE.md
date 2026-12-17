@@ -52,12 +52,12 @@ The module is split by `// ---------- section ----------` comments. In file orde
 | vault search, ask my vault | In-memory index of `wiki/`; Ask mode gives Claude `search_notes` and `read_note` only |
 | mini mode, pin, window | Always-on-top and floating-everywhere window options |
 | inbox hub | Waiting, Needs you (Do it hands an item to the agent; Answer; Dismiss), Next actions (see below), Last run (parsed from `wiki/log.md`), Read and Watch, Audit, This week |
-| next actions | Collects open `- [ ]` / `* [ ]` lines from `wiki/notes`, `wiki/mocs` and `backlog.md` (never `wiki/mirrors`, `archive`, `.raw` or code blocks) using the vault search index. Groups them by hub: the `wiki/meta/hubs.json` tag rules first, else a hub the note links to or that lists it (active hubs win ties), else Other. Tick rewrites that one line to `- [x]` and, when the hub has a note in `wiki/mocs`, adds a dated `Done:` entry to its `## Log` (via `planLog`, below any intro text); Undo reverts both. To Todoist calls `add-tasks`, then marks the line `(moved to Todoist DATE)` |
+| next actions | Collects open `- [ ]` and in-progress `- [/]` lines from `wiki/notes`, `wiki/mocs` and `backlog.md` (never `wiki/mirrors`, `archive`, `.raw` or code blocks) using the vault search index, and groups them by the **life map** (see [VAULT-CONVENTIONS.md](VAULT-CONVENTIONS.md#life-map-areas-goals-projects-and-tasks)): each note is walked up its `part_of` chain, else its hub, to the nearest goal, else area. Without those it groups by hub as before: the `wiki/meta/hubs.json` tag rules first, else a hub the note links to or that lists it (active hubs win ties), else Other; a `backlog.md` section goes under the area its heading names. Ready tasks come first, then blocked ones dimmed with what they wait on (`⛔` ids, a `paused` or `someday` goal, `depends_on`). `cairn: exclude` hides a branch. Tick rewrites that one line to `- [x]` and, when the hub has a note in `wiki/mocs`, adds a dated `Done:` entry to its `## Log` (via `planLog`, below any intro text); Undo reverts both. To Todoist calls `add-tasks` through `tdAdd`, then marks the line `(moved to Todoist DATE)` |
 | agent | Chat with read tools plus write tools that each wait for **Approve**; long chats are auto-compacted into a summary. `resolve_needs_you` takes a dealt-with item off Needs you |
 | knowledge graph | Canvas 2D/3D graph of `[[links]]`: clusters by hub, bridges, tag map, timeline, path between two notes |
 | stats | Headline numbers, a year of activity, vault health |
 | file now (+ animation) | See below |
-| audit | Lists links and tags Claude added, with per-item undo |
+| audit | Lists links and tags Claude added, and the `part_of` and task links File now suggested, with per-item undo |
 | boot | Opening animation, then `claude.use("desktop")`, window options, menu, permissions, global shortcut |
 
 ## 3. Filing ("File now")
@@ -81,15 +81,20 @@ The module is split by `// ---------- section ----------` comments. In file orde
 5. After a successful run, if the vault has `scripts/run-lint.py`, Cairn runs it itself (no AI,
    so a clean vault costs nothing). Problems become one `· cairn · Health check:` line under
    `## Needs you`, never a second one, and Undo takes it away with the run.
-6. **Checklists.** With Todoist connected, after a successful run Cairn collects the `- [ ]`
+6. **Life map.** The prompt lists the vault's areas, goals and projects (none under `cairn: exclude`).
+   The filer may set `part_of` on a note it creates, and link tasks with `🆔`/`⛔` where a capture
+   clearly says one waits on another. Each is logged in `wiki/log.md` (`- part_of: …`,
+   `- task link: …`) and can be undone from the Audit tab.
+7. **Checklists.** With Todoist connected, after a successful run Cairn collects the `- [ ]`
    lines the run added to `wiki/notes` and `wiki/mocs` (a line-by-line diff against the
    snapshots; code blocks skipped). One more Claude call sees only those numbered lines, the
    Todoist project names and the skill, and has two tools: `send_to_todoist` (project, date,
    priority per line) and `keep_in_note` (with a reason). Code adds each sent task with a link
    back to its note, uses a line's `📅` date, and ticks the line `(moved to Todoist DATE)`.
-   The filing call is told to leave checklists alone, so nothing is sent twice. Claude decides;
+   The filing call is told to leave checklists alone, so nothing is sent twice. Lines with `🆔`
+   or `⛔` stay in their note, since they're part of a chain of tasks. Claude decides;
    code finds, sends and marks.
-7. Nothing runs on a schedule: the inbox is filed only when you press File now, so an inbox
+8. Nothing runs on a schedule: the inbox is filed only when you press File now, so an inbox
    with items in it always means "not filed yet", never "a run failed". Asking Claude in chat
    to "process my inbox" follows the same skill.
 
