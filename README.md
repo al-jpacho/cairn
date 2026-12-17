@@ -33,6 +33,12 @@ and can be undone.
   unattended mode with Claude, with a live animation of cards flying into the note graph.
   Every file it touches is snapshotted first, so the whole run can be undone. Afterwards it runs
   the vault's health check, if it has one, and puts any problems under Needs you.
+- **Checklists to Todoist.** When File now writes a `- [ ]` checklist into a note (from a longer
+  capture, say), Cairn offers each new line to Todoist: Claude picks the project, date and
+  priority, or keeps a line in the note (a startup team task goes to Trello, not Todoist). Sent
+  lines are ticked with `(moved to Todoist DATE)` and link back to the note; kept ones stay in
+  Next actions. Todoist projects are matched by name without their emoji, and a name that
+  doesn't match goes to the Inbox rather than a guess.
 - **Inbox hub.** What's waiting, what needs you, the last run, the Read and Watch list, an
   audit of links and tags Claude added (with undo), and a weekly summary. Each Needs you item
   has **Do it** (the agent carries it out, with your Approve) and **Dismiss** (off the list, logged, undoable).

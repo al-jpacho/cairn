@@ -27,7 +27,7 @@ Capabilities come from `claude.use(...)`:
 |---|---|
 | `desktop` | `fs` (read, write, readdir, mkdir, rename, exists, stat), `globalShortcut`, `tray`, `window` (always-on-top, all Spaces, mini mode), `Menu`, `app.dock.setIcon`, `shell.trashItem`, `childProcess.exec` (open `obsidian://` links, `pbpaste`, the vault scripts), `permissions`, `install` |
 | `sample` | Claude completions with tool use: Ask mode, the agent, File now, chat compaction |
-| `mcp` | Optional connector calls; today only Todoist (`find-projects`, `add-tasks`) |
+| `mcp` | Optional connector calls; today only Todoist (`find-projects`, `add-tasks`), all through one helper (`tdAdd`) that matches project names without their emoji and never guesses |
 | `dictation` | Voice capture |
 
 Opened as a plain artifact (not installed), `desktop.fs` is missing, so the app shows an
@@ -73,7 +73,7 @@ The module is split by `// ---------- section ----------` comments. In file orde
    | `write_file` | `.md` only; never in `wiki/mirrors`, `archive`, `.obsidian`, `skills`, `templates`, `scripts` |
    | `move_to_raw` | Only from `inbox/` to `.raw/`; never overwrites; nothing is ever deleted |
    | `run_script` | Only `build-index` or `normalize-tags` |
-   | `add_todoist_task` | Only when the Todoist connector is available |
+   | `add_todoist_task` | Only when the Todoist connector is available; a project that doesn't match goes to the Inbox, and the result says so |
 
 4. Before the first write to any file, its content is snapshotted (or it's marked as created),
    so **Undo** restores every file, moves created ones to the Trash and moves archived files back, while
@@ -81,7 +81,15 @@ The module is split by `// ---------- section ----------` comments. In file orde
 5. After a successful run, if the vault has `scripts/run-lint.py`, Cairn runs it itself (no AI,
    so a clean vault costs nothing). Problems become one `· cairn · Health check:` line under
    `## Needs you`, never a second one, and Undo takes it away with the run.
-6. Nothing runs on a schedule: the inbox is filed only when you press File now, so an inbox
+6. **Checklists.** With Todoist connected, after a successful run Cairn collects the `- [ ]`
+   lines the run added to `wiki/notes` and `wiki/mocs` (a line-by-line diff against the
+   snapshots; code blocks skipped). One more Claude call sees only those numbered lines, the
+   Todoist project names and the skill, and has two tools: `send_to_todoist` (project, date,
+   priority per line) and `keep_in_note` (with a reason). Code adds each sent task with a link
+   back to its note, uses a line's `📅` date, and ticks the line `(moved to Todoist DATE)`.
+   The filing call is told to leave checklists alone, so nothing is sent twice. Claude decides;
+   code finds, sends and marks.
+7. Nothing runs on a schedule: the inbox is filed only when you press File now, so an inbox
    with items in it always means "not filed yet", never "a run failed". Asking Claude in chat
    to "process my inbox" follows the same skill.
 

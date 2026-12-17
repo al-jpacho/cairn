@@ -43,6 +43,7 @@ related: ["[[Other note]]"]
 | In a capture | Goes to |
 |---|---|
 | `/task`, "remind me Friday …", `📅 YYYY-MM-DD` | Todoist (dated) or `backlog.md` |
+| A `- [ ]` checklist in a longer capture | Stays in its note; after File now, each line is offered to Todoist |
 | `/idea` | New note, `status: seed` |
 | `/project`, "for Project X: …" | That hub's `## Log` |
 | `/learn`, `/til` | Learning hub log or a new note |
