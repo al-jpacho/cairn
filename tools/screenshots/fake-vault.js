@@ -35,6 +35,10 @@ files[V+"notes/Strength routine.md"]=fm("project","Strength routine","part_of: \
 Object.assign(mtimes,{[V+"notes/Hobbies.md"]:"2026-10-20T19:00:00",[V+"notes/Home & Admin.md"]:"2026-11-02T10:00:00",[V+"notes/Renovate the kitchen.md"]:"2026-10-01T10:00:00",
  [V+"notes/Finance.md"]:"2026-11-30T21:00:00",[V+"notes/Clear the credit card.md"]:"2026-11-30T21:05:00",[V+"notes/Build a three-month emergency fund.md"]:"2026-11-20T09:00:00",
  [V+"notes/Run a 10k.md"]:"2026-12-01T07:30:00",[V+"notes/Strength routine.md"]:"2026-11-12T18:00:00",[V+"notes/Career.md"]:"2026-11-20T12:00:00",[V+"notes/Health & Fitness.md"]:"2026-11-20T12:00:00"});
+// A project whose moment has passed (drop it from the map), and a tick logged this week (the Board's Done column).
+files[V+"notes/Apply for the Acme data role.md"]=fm("project","Apply for the Acme data role","part_of: \"[[Career]]\"\ndue: 2026-11-15\n")+"\n## Next actions\n\n- [ ] Tailor the CV to the role\n- [ ] Ask Sam for a referral\n";
+files[V+"mocs/Lighthouse.md"]=files[V+"mocs/Lighthouse.md"].replace("- 2026-11-28: Pricing","- 2026-11-30: Done: Pull last quarter's usage numbers (from [[Lighthouse Pricing Plan]])\n- 2026-11-28: Pricing");
+mtimes[V+"notes/Apply for the Acme data role.md"]="2026-11-10T09:00:00";
 files[V+"log.md"]=files[V+"log.md"].replace("# Wiki Log\n\n","# Wiki Log\n\n## 2026-11-30 · inbox run (File now)\n\n- 2026-11-30 08:10 · phone · kafka cert: book exam once the CDC demo works → appended to [[Kafka Study Plan]] (your hint)\n- part_of: [[Kafka Study Plan]] → [[Pass the Kafka certification]] (the study plan for this goal)\n- task link: [[Kafka Study Plan]] ⛔ cdc-demo → [[Kafka Study Plan]] 🆔 cdc-demo (the write-up needs the demo first)\n\n");
 })();const ok=async()=>{};
 const desktop={fs,permissions:{state:async()=>({"full-access":"granted",shortcuts:"denied","menu-bar":"denied"})},window:{setOptions:ok,show:ok,hide:ok},app:{dock:{setIcon:ok}},Menu:{setApplicationMenu:ok},shell:{trashItem:async p=>{delete files[p]}},childProcess:{exec:async c=>c==="pbpaste"?{stdout:"Article: why CDC beats batch, read by friday"}:{stdout:""}},install:{state:async()=>"installed"}};

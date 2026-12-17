@@ -52,10 +52,15 @@ async def main():
         await pg.click('button[data-m="stats"]'); await snap(pg,"11-stats",2500)
         await pg.close(); pg=await fresh(b,960,840)
         await pg.click('button[data-m="map"]'); await pg.wait_for_timeout(900)
+        await snap(pg,"20-life-map-key",300); await pg.click("#lmKeyBtn")
         for k,name in [("2","16-life-map-now"),("4","18-life-map-neglected"),("5","19-life-map-week")]:
             await pg.focus("#lmBoard"); await pg.keyboard.press(k); await snap(pg,name,700)
         await pg.click('.lmreg[data-area*="Finance"] .lmrh'); await pg.keyboard.press("3")
         await pg.select_option("#lmGoal",label="Build a three-month emergency fund · Finance"); await snap(pg,"17-life-map-path",900)
+        await pg.click("#lmCrumb button"); await pg.focus("#lmBoard"); await pg.keyboard.press("1")
+        for v,name in [("graph","21-life-map-graph"),("timeline","22-life-map-timeline"),("board","23-life-map-board"),("outline","24-life-map-outline")]:
+            await pg.click(f'#lmViews button[data-v="{v}"]'); await snap(pg,name,700)
+        await pg.click('#lmViews button[data-v="regions"]'); await pg.click('.lmreg[data-area*="Finance"] .lmchip'); await snap(pg,"25-life-map-edit",600)
         await pg.close(); pg=await fresh(b)
         await pg.click("#settingsBtn"); await snap(pg,"12-settings")
         await pg.close(); pg=await fresh(b)
