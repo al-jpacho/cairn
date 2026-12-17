@@ -2817,9 +2817,39 @@ async function fileNow(){
   if(todoistOk)tools.push({name:"add_todoist_task",description:"Add a task to the user's Todoist. dueString in natural language; project by name, optional; priority p1 only for urgent or today.",
     inputSchema:{type:"object",properties:{content:{type:"string"},dueString:{type:"string"},project:{type:"string"},priority:{type:"string",enum:["p1","p2","p3","p4"]},description:{type:"string"}},required:["content"]},
     execute:async({content,dueString,project,priority,description})=>({done:true,project:tdWhere(await toTodoist({content,dueString,project,priority,description}))})});
-  const sys=`The user pressed "File now" in their Obsidian capture app. Run the skill below right now in UNATTENDED MODE: no questions (anything unclear goes under "## Needs you" in INBOX.md), never delete, never send messages. Skip any "Weekly upkeep" section. Log this run in wiki/log.md under a new heading "## ${today()} · inbox run (File now)", newest first; Cairn's footer and Last run tab look for "run" in that heading. You have no web access: keep a link's URL as its title. All paths are relative to the vault root. Before you change INBOX.md, read it again and remove only the lines you processed. Today is ${today()}, now ${stamp(new Date()).slice(11)}. Finish with the short report the skill asks for.\n\n---\n${skill}`;
+  // After filing, the "- [ ]" lines the run wrote into notes are offered to Todoist. Code finds them (lines that weren't
+  // in the note before the run) and ticks each one it sends; Claude only decides the project, date and priority, or keeps
+  // a line in its note (a startup team task, say). Kept lines stay open and show in Next actions.
+  const sendChecklists=async()=>{
+    const items=[];
+    for(const r of [...created,...snaps.keys()]){if(!/^wiki\/(notes|mocs)\//.test(r))continue;const after=await desktop.fs.readFile(abs(r),"utf8").catch(()=>null);if(after==null)continue;
+      const had=new Map();for(const l of (snaps.get(r)||"").split("\n"))had.set(l,(had.get(l)||0)+1);
+      let fence=false;for(const line of after.split("\n")){if(/^\s*(```|~~~)/.test(line)){fence=!fence;continue}if(fence)continue;const m=line.match(NA_TASK);if(!m||!m[2])continue;
+        if(had.get(line)){had.set(line,had.get(line)-1);continue}items.push({r,line,text:naClean(m[2])||m[2],due:(m[2].match(NA_DUE)||[])[1]||""})}}
+    if(!items.length)return;
+    const projects=(await tdProjects().catch(()=>[])).map(x=>x.name).filter(Boolean);
+    const mark=async it=>{const lines=(await desktop.fs.readFile(abs(it.r),"utf8")).split("\n"),i=lines.indexOf(it.line);if(i<0)return false;
+      lines[i]=it.line.replace("[ ]","[x]").replace(/\s*$/,m=>` (moved to Todoist ${today()})${m}`);await desktop.fs.writeFile(abs(it.r),lines.join("\n"),"utf8");return true};
+    const pick=n=>{const it=items[Number(n)-1];if(!it)throw new Error(`There is no item ${n}.`);if(it.sent||it.kept)throw new Error(`Item ${n} is already decided.`);return it};
+    const tools2=[
+      {name:"send_to_todoist",description:"Send checklist items to Todoist, by number. Cairn adds each one, linked back to its note, and ticks it in the note.",
+        inputSchema:{type:"object",properties:{items:{type:"array",items:{type:"object",properties:{n:{type:"integer"},project:{type:"string"},dueString:{type:"string"},priority:{type:"string",enum:["p1","p2","p3","p4"]}},required:["n"]}}},required:["items"]},
+        execute:async({items:xs})=>{const out=[];for(const x of xs||[]){try{const it=pick(x.n),r=await toTodoist({content:it.text,project:x.project,dueString:x.dueString||it.due,priority:x.priority},it.r);
+          it.sent=tdWhere(r);if(!(await mark(it)))it.unmarked=true;out.push({n:x.n,project:it.sent})}catch(e){out.push({n:x.n,error:e.message})}}return out}},
+      {name:"keep_in_note",description:"Keep checklist items in their note instead of Todoist, by number, each with a short reason.",
+        inputSchema:{type:"object",properties:{items:{type:"array",items:{type:"object",properties:{n:{type:"integer"},reason:{type:"string"}},required:["n"]}}},required:["items"]},
+        execute:({items:xs})=>{for(const x of xs||[]){const it=items[Number(x.n)-1];if(it&&!it.sent)it.kept=String(x.reason||"kept")}return {done:true}}},
+    ];
+    const list=items.map((it,i)=>`${i+1}. (${titleOf(it.r)}) ${it.text}${it.due?` 📅 ${it.due}`:""}`).join("\n");
+    const ask=`You just filed the user's inbox. The run wrote these open checklist items into notes:\n\n${list}\n\nDecide each one: send it to Todoist (send_to_todoist) or keep it in its note (keep_in_note), following the user's routing rules in the skill below. For example, startup team tasks never go to Todoist, and a line that records something rather than asking the user to do it stays in the note. Pick each project by name from this list: ${projects.length?projects.join(", "):"(it couldn't be loaded, so leave project out)"}. Leave the project out if none fits; the task then goes to the Inbox. Give a dueString only if the item names a date or time (a 📅 date is used anyway). Use priority p1 only if it says urgent or today. Decide every number once, then reply in one short line. Today is ${today()}.\n\n---\n${skill}`;
+    step(`Checking ${items.length} checklist item${items.length===1?"":"s"} for Todoist`);
+    try{await sampler([{role:"user",content:ask}],{tools:tools2,cache:false,signal:agentAbort.signal})}
+    finally{const sent=items.filter(i=>i.sent),kept=items.length-sent.length,un=sent.filter(i=>i.unmarked).length;
+      turn.text+=`\n\nChecklists: ${sent.length} sent to Todoist${kept?`, ${kept} left in notes (they're in Next actions)`:""}.${un?` ${un} couldn't be ticked in the note because it changed; tick ${un===1?"it":"them"} by hand.`:""}`;renderAgent()}};
+  const sys=`The user pressed "File now" in their Obsidian capture app. Run the skill below right now in UNATTENDED MODE: no questions (anything unclear goes under "## Needs you" in INBOX.md), never delete, never send messages. Skip any "Weekly upkeep" section. Log this run in wiki/log.md under a new heading "## ${today()} · inbox run (File now)", newest first; Cairn's footer and Last run tab look for "run" in that heading. You have no web access: keep a link's URL as its title. All paths are relative to the vault root. Before you change INBOX.md, read it again and remove only the lines you processed. Leave "- [ ]" checklist lines in the notes you write as they are, and don't add them to Todoist yourself: Cairn offers them to Todoist after this run. Today is ${today()}, now ${stamp(new Date()).slice(11)}. Finish with the short report the skill asks for.\n\n---\n${skill}`;
   agentAbort=new AbortController();let ok=false;
-  try{const r=await sampler([{role:"user",content:sys}],{tools,cache:false,signal:agentAbort.signal,onText:({text})=>{turn.text=text;renderAgent()}});turn.text=r.text||turn.text||"Done.";ok=true}
+  try{const r=await sampler([{role:"user",content:sys}],{tools,cache:false,signal:agentAbort.signal,onText:({text})=>{turn.text=text;renderAgent()}});turn.text=r.text||turn.text||"Done.";ok=true;
+    if(todoistOk)await sendChecklists().catch(e=>{turn.text+=e?.name==="AbortError"||e?.code==="aborted"?"\n\nStopped while sending checklists to Todoist.":`\n\nChecklists weren't sent to Todoist: ${e?.message||e}`})}
   catch(e){turn.text=(turn.text?turn.text+"\n\n":"")+(e?.name==="AbortError"||e?.code==="aborted"?"Stopped. Anything already filed stays filed; you can undo it below.":e?.code==="rate_limited"?"Too many requests just now. Try again in a minute.":e?.code==="not_granted"?"Claude access wasn't allowed for this app.":`Filing stopped: ${e?.message||e}`)}
   finally{
     // Before the run's INBOX.md is recorded, so Undo takes the health-check line away with the run.
