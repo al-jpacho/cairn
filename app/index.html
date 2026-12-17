@@ -1545,6 +1545,25 @@ async function paneRW(p){
     row.prepend(cb);row.append(txt);p.append(row);
   }
 }
+// ---------- todoist: the one way the app adds a task ----------
+// Projects are matched by name without the emoji in front ("Day Job" finds "💼 Day Job"). No match, or two, is never
+// a guess: strict callers (the user typed the name) get an error, the others put the task in the Inbox and say so.
+const tdNorm=s=>String(s||"").toLowerCase().replace(/[^\p{L}\p{N}&]+/gu," ").trim();
+let tdCache=null;
+async function tdProjects(){if(tdCache&&Date.now()-tdCache.at<60000)return tdCache.list;
+  const pl=(await mcpNs.callTool("Todoist","find-projects",{limit:200}))?.payload,list=pl?.projects||pl?.structuredContent?.projects||(Array.isArray(pl)?pl:[]);
+  tdCache={at:Date.now(),list};return list}
+async function tdProject(name){const q=tdNorm(name);if(!q||q==="inbox")return {id:"inbox",name:"Inbox"};const list=await tdProjects();
+  const ex=list.filter(x=>tdNorm(x.name)===q),hits=ex.length?ex:list.filter(x=>` ${tdNorm(x.name)} `.includes(` ${q} `));
+  return hits.length===1?{id:hits[0].id,name:hits[0].name}:null}
+async function tdAdd({content,project,dueString,priority,description},strict){
+  let p={id:"inbox",name:"Inbox"},missed="";
+  if(project){const hit=await tdProject(project);if(hit)p=hit;else if(strict)throw new Error(`No Todoist project called "${project}".`);else missed=project}
+  const task={content:String(content).replace(/\s+/g," ").trim(),projectId:p.id};if(dueString)task.dueString=dueString;if(/^p[1-4]$/.test(priority||""))task.priority=priority;if(description)task.description=description;
+  await mcpNs.callTool("Todoist","add-tasks",{tasks:[task]});return {project:p.name,missed}}
+const tdLink=(rel,title)=>`From [${title}](obsidian://open?vault=${encodeURIComponent(vaultDir().split("/").pop())}&file=${encodeURIComponent(rel.replace(/\.md$/,""))}) in Obsidian`;
+const tdWhere=r=>r.missed?`Inbox (no project "${r.missed}")`:r.project;
+
 // ---------- next actions: open tasks hidden in notes ----------
 // Read-only until you act. "- [ ]" lines from wiki/notes, wiki/mocs and backlog.md, grouped by hub.
 // Ticking or moving to Todoist re-reads the file and rewrites only that exact line.
@@ -1590,13 +1609,7 @@ function naLogDone(t){const h=t.hubNote;if(!h)return Promise.resolve(null);naWri
   const run=writeQ.then(async()=>{const prev=await desktop.fs.readFile(h.p,"utf8"),next=planLog(prev,entry);await desktop.fs.writeFile(h.p,next,"utf8");vIndex=null;
     return {hub:h.title,undo:()=>{const u=writeQ.then(async()=>{try{await undoChange(h.p,prev,next)}catch(e){if((await desktop.fs.readFile(h.p,"utf8").catch(()=>"")).includes(entry))throw e}});writeQ=u.catch(()=>{});return u}}});
   writeQ=run.catch(()=>{});return run}
-async function naTodoist(t,dueString,project){
-  let projectId="inbox";if(project){const r=await mcpNs.callTool("Todoist","find-projects",{searchText:project});const pl=r?.payload;const list=pl?.projects||pl?.structuredContent?.projects||(Array.isArray(pl)?pl:[]);
-    const hit=list.find(x=>String(x.name||"").toLowerCase()===project.toLowerCase())||list[0];if(!hit?.id)throw new Error(`No Todoist project called "${project}".`);projectId=hit.id}
-  const url=`obsidian://open?vault=${encodeURIComponent(vaultDir().split("/").pop())}&file=${encodeURIComponent(t.rel.replace(/\.md$/,""))}`;
-  const task={content:t.text,projectId,description:`From [${t.title}](${url}) in Obsidian`};if(dueString)task.dueString=dueString;
-  await mcpNs.callTool("Todoist","add-tasks",{tasks:[task]});
-}
+const naTodoist=(t,dueString,project)=>tdAdd({content:t.text,project,dueString,description:tdLink(t.rel,t.title)},true);
 function naRow(t,redraw){
   const row=el("div",t.sub?"prow natask nasub":"prow natask"),cb=el("button","tick");cb.type="button";cb.title=t.hubNote?`Done: ticks it in the note and logs it in ${t.hubNote.title}`:"Done: ticks it in the note";cb.setAttribute("aria-label",`Done: ${t.text}`);
   const rf=t.refocus;t.refocus=0;if(rf&&!t.done)setTimeout(()=>cb.focus(),0);
@@ -1614,8 +1627,8 @@ function naRow(t,redraw){
       due.placeholder="Due, e.g. friday 3pm (optional)";due.value=t.due;due.setAttribute("aria-label","Due date");proj.placeholder="Project (optional, else Inbox)";proj.setAttribute("aria-label","Todoist project");
       go.type="submit";x.type="button";x.onclick=redraw;f.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();redraw()}});
       f.onsubmit=async e=>{e.preventDefault();go.disabled=true;const pj=proj.value.trim();
-        try{await naTodoist(t,due.value.trim(),pj)}catch(err){say(`Todoist: ${err.message}`,"err");go.disabled=false;return}
-        try{await naSetLine(t,t.line.replace("[ ]","[x]").replace(/\s*$/,m=>` (moved to Todoist ${today()})${m}`));t.done=`In Todoist${pj?` (${pj})`:""} and ticked in ${t.title}. Delete it in Todoist if that was a mistake.`}
+        let res;try{res=await naTodoist(t,due.value.trim(),pj)}catch(err){say(`Todoist: ${err.message}`,"err");go.disabled=false;return}
+        try{await naSetLine(t,t.line.replace("[ ]","[x]").replace(/\s*$/,m=>` (moved to Todoist ${today()})${m}`));t.done=`In Todoist (${res.project}) and ticked in ${t.title}. Delete it in Todoist if that was a mistake.`}
         catch(err){t.done=`Added to Todoist, but the note wasn't marked: ${err.message}`}
         redraw()};
       f.append(due,proj,go,x);row.append(f,el("div","nawarn","Adding to Todoist can't be undone from Cairn."));setTimeout(()=>due.focus(),0)};
@@ -1904,12 +1917,10 @@ function agentTools(turn){
         return act(`Log to [[${safeTitle(hub)}]]`,entry,async ev=>{const prev=await desktop.fs.readFile(p,"utf8");
           const next=planLog(prev,entry);await desktop.fs.writeFile(p,next,"utf8");ev.undo=undoOf(p,prev,next)},cur==null?undefined:mkCtx(p,cur,planLog(cur,entry)),reason)()}},
   ];
-  if(todoistOk)tools.push({name:"add_todoist_task",description:"Add a task to the user's Todoist. dueString in natural language, project by name (optional, default Inbox). Give a one-line 'reason'.",
-    inputSchema:{type:"object",properties:{content:{type:"string"},dueString:{type:"string"},project:{type:"string"},description:{type:"string"},...REASON},required:["content"]},
-    execute:({content,dueString,project,description,reason})=>act("Add Todoist task",[content,dueString&&`Due: ${dueString}`,project&&`Project: ${project}`,description].filter(Boolean).join("\n"),async()=>{
-      let projectId="inbox";if(project){const r=await mcpNs.callTool("Todoist","find-projects",{searchText:project});const pl=r?.payload;const list=pl?.projects||pl?.structuredContent?.projects||(Array.isArray(pl)?pl:[]);const hit=list.find(x=>String(x.name||"").toLowerCase()===project.toLowerCase())||list[0];if(hit?.id)projectId=hit.id}
-      const task={content};if(dueString)task.dueString=dueString;if(description)task.description=description;task.projectId=projectId;
-      await mcpNs.callTool("Todoist","add-tasks",{tasks:[task]});return {done:true,note:"Todoist tasks can't be undone from here."}},undefined,reason)()});
+  if(todoistOk)tools.push({name:"add_todoist_task",description:"Add a task to the user's Todoist. dueString in natural language, project by name (optional, default Inbox), priority p1 only for urgent or today. Give a one-line 'reason'.",
+    inputSchema:{type:"object",properties:{content:{type:"string"},dueString:{type:"string"},project:{type:"string"},priority:{type:"string",enum:["p1","p2","p3","p4"]},description:{type:"string"},...REASON},required:["content"]},
+    execute:({content,dueString,project,priority,description,reason})=>act("Add Todoist task",[content,dueString&&`Due: ${dueString}`,project&&`Project: ${project}`,priority&&`Priority: ${priority}`,description].filter(Boolean).join("\n"),async()=>{
+      const r=await tdAdd({content,project,dueString,priority,description});return {done:true,project:tdWhere(r),note:"Todoist tasks can't be undone from here."}},undefined,reason)()});
   return tools;
 }
 async function runAgent(q,extra){
@@ -2801,10 +2812,11 @@ async function fileNow(){
         for(const r of ["wiki/index.md"])await snap(r).catch(()=>{});step(`Ran ${script}`,"wiki/index.md");
         const q=V.replace(/^~(?=\/)/,"$HOME").replace(/"/g,'\\"');const o=await desktop.childProcess.exec(`cd "${q}" && ${cmd}`,{timeout:120000});return {code:o.code,out:(o.stdout+o.stderr).slice(-3000)}}},
   ];
-  if(todoistOk)tools.push({name:"add_todoist_task",description:"Add a task to the user's Todoist. dueString in natural language; project by name, optional.",
-    inputSchema:{type:"object",properties:{content:{type:"string"},dueString:{type:"string"},project:{type:"string"},description:{type:"string"}},required:["content"]},
-    execute:async({content,dueString,project,description})=>{let projectId="inbox";if(project){const r=await mcpNs.callTool("Todoist","find-projects",{searchText:project});const pl=r?.payload;const list=pl?.projects||pl?.structuredContent?.projects||(Array.isArray(pl)?pl:[]);const hit=list.find(x=>String(x.name||"").toLowerCase()===project.toLowerCase())||list[0];if(hit?.id)projectId=hit.id}
-      const task={content,projectId};if(dueString)task.dueString=dueString;if(description)task.description=description;await mcpNs.callTool("Todoist","add-tasks",{tasks:[task]});todo.push(content+(dueString?` (${dueString})`:""));step(`Todoist: ${content}`,"todoist");return {done:true}}});
+  const toTodoist=async(t,from)=>{const r=await tdAdd({...t,description:t.description||(from?tdLink(from,titleOf(from)):"")});
+    todo.push(`${t.content}${t.dueString?` (${t.dueString})`:""} → ${tdWhere(r)}`);step(`Todoist: ${t.content}`,"todoist");return r};
+  if(todoistOk)tools.push({name:"add_todoist_task",description:"Add a task to the user's Todoist. dueString in natural language; project by name, optional; priority p1 only for urgent or today.",
+    inputSchema:{type:"object",properties:{content:{type:"string"},dueString:{type:"string"},project:{type:"string"},priority:{type:"string",enum:["p1","p2","p3","p4"]},description:{type:"string"}},required:["content"]},
+    execute:async({content,dueString,project,priority,description})=>({done:true,project:tdWhere(await toTodoist({content,dueString,project,priority,description}))})});
   const sys=`The user pressed "File now" in their Obsidian capture app. Run the skill below right now in UNATTENDED MODE: no questions (anything unclear goes under "## Needs you" in INBOX.md), never delete, never send messages. Skip any "Weekly upkeep" section. Log this run in wiki/log.md under a new heading "## ${today()} · inbox run (File now)", newest first; Cairn's footer and Last run tab look for "run" in that heading. You have no web access: keep a link's URL as its title. All paths are relative to the vault root. Before you change INBOX.md, read it again and remove only the lines you processed. Today is ${today()}, now ${stamp(new Date()).slice(11)}. Finish with the short report the skill asks for.\n\n---\n${skill}`;
   agentAbort=new AbortController();let ok=false;
   try{const r=await sampler([{role:"user",content:sys}],{tools,cache:false,signal:agentAbort.signal,onText:({text})=>{turn.text=text;renderAgent()}});turn.text=r.text||turn.text||"Done.";ok=true}
