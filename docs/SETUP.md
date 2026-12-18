@@ -60,7 +60,8 @@ the desktop app, in a chat or a Claude Code session that can see this repo:
 
 > Publish `app/index.html` as an artifact called Cairn, then declare these capabilities for it:
 > `desktop`, `sample`, `dictation`, and `mcp` with the Todoist connector's `find-projects`,
-> `find-sections`, `find-labels` and `add-tasks` tools.
+> `find-sections`, `find-labels`, `add-tasks`, `find-completed-tasks`, `find-activity` and
+> `user-info` tools.
 
 The declaration Cairn expects is:
 
@@ -71,7 +72,7 @@ The declaration Cairn expects is:
   "dictation": {},
   "mcp": {
     "servers": [
-      { "server": "Todoist", "tools": ["find-projects", "find-sections", "find-labels", "add-tasks"] }
+      { "server": "Todoist", "tools": ["find-projects", "find-sections", "find-labels", "add-tasks", "find-completed-tasks", "find-activity", "user-info"] }
     ]
   }
 }
@@ -210,11 +211,13 @@ its settings, check that **In Progress** (`/`) and **Cancelled** (`-`) are in th
 ## 6. Todoist (optional)
 
 **What it's for.** Sending tasks to Todoist: **To Todoist** in Next actions, dated tasks from
-File now, checklist lines after File now, and the agent's **Add Todoist task**. Todoist tasks
+File now, checklist lines after File now, and the agent's **Add Todoist task**. And bringing
+what you complete in Todoist back into the vault on File now, so your notes and the Life map
+know about it. Todoist tasks
 can't be undone from Cairn.
 
-**What Cairn calls.** Only these four tools of the Todoist connector, all through one helper
-(`tdAdd`):
+**What Cairn calls.** Only these tools of the Todoist connector. Sending goes through one
+helper (`tdAdd`); reading back runs only inside File now (`tdReadBack`) and only reads:
 
 | Tool | Used for |
 |---|---|
@@ -222,6 +225,13 @@ can't be undone from Cairn.
 | `find-sections` | Finding the section named like a task's goal |
 | `find-labels` | Offering, and checking, labels that already exist. Cairn never creates one |
 | `add-tasks` | Adding the task, with a link back to its note in Obsidian |
+| `find-completed-tasks` | Reading back: one-off tasks completed since the last File now (at most 14 days), with their project and section |
+| `find-activity` | Reading back: your "completed" events, which include each occurrence of a recurring task (the free plan keeps 7 days) |
+| `user-info` | Reading back: your user id, so only completions by you are read |
+
+The three read tools let Cairn **read** your Todoist tasks, not only add them. Leave them out of
+the declaration and Cairn sends tasks as before; File now then says completions weren't read.
+With `find-completed-tasks` alone, one-off tasks come back but recurring ones aren't counted.
 
 **Set it up.**
 
@@ -240,9 +250,12 @@ can't be undone from Cairn.
 
 **Check it works.** Open the inbox hub's **Next actions** tab: each open task has a
 **To Todoist** button. Send one; it appears in Todoist with "From … in Obsidian", and the line
-in the note becomes `- [x] … (moved to Todoist DATE)`.
+in the note becomes `- [ ] … (in Todoist DATE)`, shown as **in Todoist**. Complete it in
+Todoist and press **File now**: the line is ticked (`✅ DATE`), the report says
+"Todoist: 1 completion logged, 1 note ticked, 0 unmatched", and Undo takes it back.
 
-**Without it.** No To Todoist button, and the agent and File now have no Todoist tool. The
+**Without it.** No To Todoist button, the agent and File now have no Todoist tool, and nothing
+is read back. The
 filing skill puts dated tasks in `backlog.md` instead, and checklist lines stay in their notes,
 where Next actions shows them.
 

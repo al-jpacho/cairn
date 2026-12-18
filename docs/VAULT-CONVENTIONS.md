@@ -14,6 +14,7 @@ changing the app, the skill and the scripts together (see the release checklist)
 | `wiki/log.md` | Dated headings; each processed raw line `→` where it went and why; `- link: [[A]] → [[B]] (relationship)`; `- part_of: [[Note]] → [[Goal]] (why)`; `- task link: [[A]] ⛔ id → [[B]] 🆔 id (why)`. Needs you items done or dismissed from Cairn go under `## YYYY-MM-DD · needs you` as `- needs you · done: … ↳ outcome` or `- needs you · dismissed: …`. Changes made from the Life map go under `## YYYY-MM-DD · life map` (`- dropped: [[Note]] active → dropped`, `- status: …`, `- due: …`, `- added task to [[Note]]: …`, `- created: [[Note]] (goal, part of [[Area]])`) | Filer, Cairn |
 | `wiki/hot.md` | Recent Changes summary | Filer |
 | `wiki/meta/tags.md` | Vocabulary table, "Dropped as too generic", "Added by Claude" table | You, filer |
+| `wiki/meta/todoist-sync.json` | JSON: `cursor` (when Todoist was last read) and `seen` (Todoist task and recurring-occurrence ids already logged, with their day; kept 60 days). Delete it to start over: the last 14 days are read again | Cairn (File now) |
 | `wiki/meta/hubs.json` | Hub name → tag prefixes, active flag. Optional: without it Cairn groups by links. If your index script has its own rules, copy them here exactly | You |
 | `wiki/notes/Read and Watch List.md` | `- YYYY-MM-DD · [Title](url) · tag · why` | Filer; Cairn marks items done |
 | `wiki/assets/` | Pasted and dropped images | Cairn |
@@ -78,7 +79,7 @@ and `tags` (an empty list is fine) so the vault's lint and index stay happy.
 | part of | `part_of` | This sits under that (task → note → project → goal → area). A note without `part_of` falls back to its hub |
 | depends on | `depends_on` (goals, projects), `⛔` (tasks) | This waits until that is done |
 | supports | an ordinary `[[link]]` or `related:` from a knowledge note | Background for the work, not part of it |
-| happened | a hub's `## Log` entry, including `Done:` lines from Next actions | What got done, and when |
+| happened | a `## Log` entry on a hub, area, goal or project, including `Done:` lines from Next actions and Todoist, and weekly `- 2026-W51: Workout 3` lines for recurring Todoist tasks | What got done, and when |
 
 ### Tasks
 
@@ -93,6 +94,8 @@ Cairn reads it itself, so the plugin is optional.
 | `- [ ] Pack ⛔ flights,visa` | Waits on both |
 | `- [/] Draft the plan` | In progress |
 | `- [x] Done` / `- [-] Dropped` | Done / cancelled (dropped): never blocks anything, and leaves Next actions and the Life map |
+| `- [ ] Book flights (in Todoist 2026-12-10)` | Sent to Todoist on that day and still open there: shown as **in Todoist**, not as work to do here |
+| `- [x] Book flights (in Todoist 2026-12-10) ✅ 2026-12-12` | Completed in Todoist; File now ticked it (`✅` is the Tasks plugin's done date) |
 
 Ids are letters, digits, `_` and `-`, unique across the vault. A `⛔` that names no known task
 doesn't block. `[/]` and `[-]` are custom statuses in the Tasks plugin: if you install it,
@@ -116,11 +119,19 @@ then each alias, emoji and punctuation ignored; no match means the Inbox, and Ca
 and inside it the section named like the task's goal. A section matches when all its words are
 in the goal's title (`&` reads as "and"), and only if just one does: `🎯 Kafka certification`
 matches the goal *Pass the Kafka certification*. Labels are only ever ones that already
-exist in Todoist.
+exist in Todoist. The line stays open in the note, marked `(in Todoist DATE)`.
+
+**Back from Todoist.** Each File now reads what you completed in Todoist since the last one and
+writes it here, by the same name matching: a task from a note is ticked in it (`✅ DATE`) and
+logged on its hub, else its goal, else its area; a task made in Todoist under a `🎯` section is
+logged in that goal's `## Log`, else in its project's area; a recurring task adds to its area's
+line for the week (`- 2026-W51: Workout 3 · Reading 2`). Entries are dated with the day it was
+completed. What matches no area is listed in File now's report and not written anywhere, and
+nothing under `cairn: exclude` is written to.
 
 **Life map** (`⌘L`) draws the same model: areas as regions, then each area's goals and projects as
 lanes with their tasks left to right in the order they can happen. Status sets the colour; how
-recently anything under a node was touched (a note's modified time, `wiki/log.md` and hub `## Log`
+recently anything under a node was touched (a note's modified time, `wiki/log.md` and `## Log`
 mentions) sets the brightness, so a neglected area fades. It can also show the map as a graph, a
 timeline of due dates, a board by state or an outline. From its side panel you can tick or drop a
 task (`- [x]` / `- [-]`), set a goal's or project's `status` or `due` (and `updated`), add a task (under

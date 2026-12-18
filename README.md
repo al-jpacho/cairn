@@ -38,12 +38,20 @@ and can be undone.
 - **Checklists to Todoist.** When File now writes a `- [ ]` checklist into a note (from a longer
   capture, say), Cairn offers each new line to Todoist: Claude picks the project, date and
   priority, or keeps a line in the note (for example, a task your team tracks in another tool). Sent
-  lines are ticked with `(moved to Todoist DATE)` and link back to the note; kept ones stay in
+  lines stay open, marked `(in Todoist DATE)`, and the task links back to the note; kept ones stay in
   Next actions. Todoist projects are matched by name without their emoji, and a name that
   doesn't match goes to the Inbox rather than a guess. With a life map, a task lands in its
   area's project (`💼 Day Job` for the area *Day Job*) and in the section named like its goal
   (`🎯 Pass the exam`), and Claude can add your existing labels (`deep`, `errand`); it never
   creates a label.
+- **Completions come back from Todoist.** Every File now (even with nothing to file) reads what you
+  completed in Todoist since the last one and writes it into the vault, with no Claude call: a task
+  sent from a note is ticked there (`✅ DATE`) and logged on its hub or goal; a task you created in
+  Todoist is logged on the goal its `🎯` section names, else on the area its project names; a
+  recurring one (workout, reading) adds to one line a week on its area, such as
+  `- 2026-W51: Workout 3`. Anything it can't place is listed in the run report, never guessed, and
+  areas marked `cairn: exclude` are never written to. Running it twice logs nothing twice, and Undo
+  takes it back with the run. So the Life map's Neglected and This week lenses see work done in Todoist.
 - **Inbox hub.** What's waiting, what needs you, the last run, the Read and Watch list, an
   audit of links, tags and life-map structure Claude added (with undo), and a weekly summary. Each Needs you item
   has **Do it** (the agent carries it out, with your Approve) and **Dismiss** (off the list, logged, undoable).
@@ -56,7 +64,8 @@ and can be undone.
   done in its note and add `- DATE: Done: task (from [[Note]])` to its hub's `## Log` (both
   undoable), or send it to Todoist with a due date, project and labels (the project comes filled
   in from the task's area, and a goal's task goes in the section named like the goal); the note
-  keeps the task, ticked, with `(moved to Todoist DATE)`.
+  keeps the task, open and marked `(in Todoist DATE)`, shown as **in Todoist** until File now
+  brings its completion back.
 - **Life map.** `⌘L` draws your areas, goals, projects and tasks as a map. It opens zoomed out
   to one region per area; click or pinch into one to see its goals and projects as lanes, with
   tasks left to right in the order they can happen (`⛔` and `depends_on`). Colour is status,
@@ -106,6 +115,8 @@ Your capture streak as a stack of stones, one per day, standing on a grid floor 
 | ![Waiting](docs/images/screens/03-hub-1-waiting.png) | ![Needs you](docs/images/screens/03-hub-2-needs.png) | ![Last run](docs/images/screens/03-hub-3-run.png) |
 | **Read and Watch** | **Audit** | **This week** |
 | ![Read and Watch](docs/images/screens/03-hub-4-rw.png) | ![Audit](docs/images/screens/03-hub-5-audit.png) | ![This week](docs/images/screens/03-hub-6-week.png) |
+| **Next actions** | | |
+| ![Next actions, with tasks waiting in Todoist](docs/images/screens/26-next-actions.png) | | |
 
 ### Search, Ask and Agent
 
