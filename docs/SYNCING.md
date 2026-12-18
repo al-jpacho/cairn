@@ -15,6 +15,20 @@ committed: keep it at `tools/scrub.local.json` (gitignored), pass `--scrub PATH`
 refuses, add a rule to the scrub file (and update the secret) rather than editing
 `app/index.html` by hand. Generic checks for home paths and personal email addresses always run.
 
+## CodeMirror
+
+The capture box is CodeMirror 6, carried inline in `app/index.html` as `<script id="cm6">`.
+To update it, change the pinned versions in `tools/vendor/codemirror/package.json` (a release
+at least two weeks old), then:
+
+```sh
+cd tools/vendor/codemirror && npm install --package-lock-only && cd -
+python3 tools/vendor/codemirror/build.py     # npm ci + esbuild, rewrites the cm6 block
+```
+
+Commit `package.json`, `package-lock.json` and `app/index.html` together. Never edit the block by
+hand; what the app uses from CodeMirror is listed in `tools/vendor/codemirror/entry.js`.
+
 ## Screenshots
 
 `tools/screenshots/` injects a demo vault and stand-ins for the Claude APIs

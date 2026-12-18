@@ -165,7 +165,7 @@ Your capture streak as a stack of stones, one per day, standing on a grid floor 
 
 ## How it's built
 
-Cairn is a **single self-contained HTML file** (`app/index.html`, no build step) that runs as an
+Cairn is a **single self-contained HTML file** (`app/index.html`, no build step for the app itself) that runs as an
 installed Mac app through the Claude desktop app's artifact runtime. That runtime gives it file
 access to the vault, a global shortcut, a tray icon, window control and access to Claude for
 filing, search answers and the agent. The vault side is plain Markdown plus two small Python
@@ -181,6 +181,7 @@ vault-kit/              a starter vault layout Cairn expects (copy into your vau
   templates/              note templates offered as / commands
 docs/                   architecture, setup, vault conventions, release checklist
 tools/sync_app.py       copies the working build in and strips personal details
+tools/vendor/codemirror/ pinned CodeMirror 6 and the script that writes it into app/index.html
 tools/screenshots/      demo vault + scripts that regenerate the screenshots and GIFs
 ```
 
@@ -218,6 +219,9 @@ licence.
 **Commercial licence:** if you want to build Cairn into a closed-source or paid product
 without the AGPL's obligations, a separate commercial licence is available on request. Open
 an issue or contact the owner through GitHub.
+
+The capture box is [CodeMirror 6](https://codemirror.net/) (MIT License), carried inside
+`app/index.html` with its notice at the top of the `<script id="cm6">` block.
 
 Contributions are accepted under the [Contributor Licence Agreement](CLA.md), which keeps
 that dual licensing possible. See [CONTRIBUTING.md](CONTRIBUTING.md).

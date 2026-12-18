@@ -13,4 +13,6 @@ same PR as the code.
   [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) maps them. Check the module with
   `node --check` on the extracted `<script type="module">`, and run
   `python3 tools/sync_app.py app/index.html --check` (the personal-details check CI runs).
+- The `<script id="cm6">` block in `app/index.html` is CodeMirror 6, built by
+  `tools/vendor/codemirror/build.py` (see [docs/SYNCING.md](docs/SYNCING.md#codemirror)). Never edit it by hand.
 - Never commit real vault content, personal names, paths or email addresses.

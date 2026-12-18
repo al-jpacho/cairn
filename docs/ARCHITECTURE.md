@@ -16,8 +16,12 @@ on top of Obsidian rather than a replacement for it.
 
 ## 1. Runtime
 
-`app/index.html` is one file: HTML, CSS and a single ES module, around 3,500 lines with no
-dependencies besides two Google Fonts. It runs inside the Claude desktop app's artifact
+`app/index.html` is one file: HTML, CSS and a single ES module, around 4,000 lines, plus one
+dependency carried inline: [CodeMirror 6](https://codemirror.net/) (state, view and commands, MIT,
+about 260 KB minified) in a `<script id="cm6">` block that sets `window.CM`. It's built from the
+versions pinned in `tools/vendor/codemirror/` by `python3 tools/vendor/codemirror/build.py`, never
+edited by hand, and inline rather than from a CDN so capture works offline and a release stays
+one file. Fonts come from Google Fonts. It runs inside the Claude desktop app's artifact
 runtime, installed as a Mac app. The page manifest asks for `full-access`, `shortcuts`,
 `menu-bar` and `overlay` permissions.
 
@@ -47,6 +51,7 @@ The module is split by `// ---------- section ----------` comments. In file orde
 
 | Section | What it does |
 |---|---|
+| editor | `makeEditor`: the capture box is a CodeMirror `EditorView` behind `t`, an object shaped like the old `<textarea>` (`value`, `selectionStart`/`End`, `setSelectionRange`, `setRangeText`, `focus`, `scrollTop`, `addEventListener`), so the editor code below reads as it did. `t.insertText` replaces `execCommand("insertText")` and is undoable. Cairn's `keydown`, `paste` and `drop` handlers are attached in the capture phase, so they run first, and CodeMirror skips any event one of them prevented. `input` fires after each edit except `t.value = …` (which, like a textarea, also clears undo). Enter inserts a plain newline; ⌘Z and the Edit menu undo through CodeMirror's history |
 | settings, theme | `DEF` defaults, accent colours, logo finish, light/dark |
 | saving | Decides **line or note** (the tab's choice, else by length). Lines are appended to `INBOX.md` above `## Needs you`; notes become `inbox/<stamp>-<slug>.md` |
 | note mode, slash commands, `[[` suggestions, keys, tables | The editor |
