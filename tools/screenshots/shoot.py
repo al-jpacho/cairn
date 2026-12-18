@@ -33,6 +33,7 @@ async def main():
         await pg.click("#browseBtn")
         for i,v in enumerate(["waiting","needs","run","rw","audit","week"]):
             await pg.click(f'#ptabs button[data-v="{v}"]'); await snap(pg,f"03-hub-{i+1}-{v}",900)
+        await pg.click('#ptabs button[data-v="next"]'); await snap(pg,"26-next-actions",900)
         await pg.keyboard.press("Escape"); await pg.wait_for_timeout(300)
         await pg.close(); pg=await fresh(b)
         await pg.click("#searchBtn"); await pg.keyboard.type("kafka",delay=20); await snap(pg,"04-search",900)
