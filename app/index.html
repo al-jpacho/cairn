@@ -207,7 +207,7 @@ body.mini .vchip{height:18px;min-height:18px;padding:0 5px}body.mini #vstat{heig
 .nafilter{position:sticky;top:-6px;z-index:1;background:var(--panel);padding-top:6px;margin-top:-6px;padding-bottom:4px}.nafilter input{font-size:13px;padding:5px 8px}
 .pgroup.nag{display:flex;width:100%;border:0;min-height:0;padding:10px 0 2px;text-align:left}.pgroup.nag small{color:var(--mute);font-weight:400}
 .nanote{font-size:11px;padding:6px 0 0}.nadue{white-space:nowrap}.prow .ptext .nadue.late{color:var(--acc);font-weight:700}.prow.nasub{padding-left:22px}
-.prow.nablocked .ptext{color:var(--mute)}.prow.nablocked{opacity:.75}.nawait{font-size:11px;color:var(--mute);font-style:italic}.naprog{font-size:10px;font-weight:700;color:var(--acc);border:1px solid var(--acc);border-radius:8px;padding:0 5px;margin-right:6px;vertical-align:1px}.pgroup.nag .nakind{font-weight:400;font-size:11px;color:var(--mute);margin-left:6px}.pgroup.nag small{margin-left:auto}.nasetup{border:1px solid var(--line);padding:8px 10px;margin:4px 0 8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.nasetup p{margin:0 0 2px;width:100%;font-size:12px;color:var(--mute)}.naform{flex-wrap:wrap}.naform input{min-width:140px}.nalabels{display:flex;flex-wrap:wrap;gap:4px;align-items:center;width:100%;font-size:11px;color:var(--mute)}.nalabels:empty{display:none}.nalabels button{font-size:11px;padding:1px 7px;min-height:0}.nalabels button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}.nawarn{font-size:11px;color:var(--mute);width:100%}
+.prow.nablocked .ptext{color:var(--mute)}.prow.nablocked{opacity:.75}.natdbox{border:1px dashed var(--mute);border-radius:3px;box-sizing:border-box}.natd{font-size:10px;font-weight:700;color:var(--mute);border:1px dashed var(--mute);border-radius:8px;padding:0 5px;margin-right:6px;vertical-align:1px}.nawait{font-size:11px;color:var(--mute);font-style:italic}.naprog{font-size:10px;font-weight:700;color:var(--acc);border:1px solid var(--acc);border-radius:8px;padding:0 5px;margin-right:6px;vertical-align:1px}.pgroup.nag .nakind{font-weight:400;font-size:11px;color:var(--mute);margin-left:6px}.pgroup.nag small{margin-left:auto}.nasetup{border:1px solid var(--line);padding:8px 10px;margin:4px 0 8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.nasetup p{margin:0 0 2px;width:100%;font-size:12px;color:var(--mute)}.naform{flex-wrap:wrap}.naform input{min-width:140px}.nalabels{display:flex;flex-wrap:wrap;gap:4px;align-items:center;width:100%;font-size:11px;color:var(--mute)}.nalabels:empty{display:none}.nalabels button{font-size:11px;padding:1px 7px;min-height:0}.nalabels button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}.nawarn{font-size:11px;color:var(--mute);width:100%}
 .rel{display:flex;align-items:center;gap:6px;flex:none;align-self:center;width:100%;max-width:100%;margin-top:-4px;min-width:0;overflow:hidden;font-size:11px;transition:max-width .28s cubic-bezier(.2,.9,.3,1)}.rel[hidden]{display:none}
 @media(min-height:480px){body.compact:not(.mini) .rel{max-width:760px}}
 .rel .rlbl{flex:none;color:var(--mute)}
@@ -250,7 +250,7 @@ body.lmap .mapv{display:flex}body.lmap main,body.lmap .tabs-strip,body.lmap .age
 .lmboard.zin{animation:lmIn .22s ease-out}.lmboard.zout{animation:lmOut .22s ease-out}@keyframes lmIn{from{opacity:.3;transform:scale(.97)}}@keyframes lmOut{from{opacity:.3;transform:scale(1.03)}}@media(prefers-reduced-motion:reduce){.lmboard.zin,.lmboard.zout{animation:none}}
 .lmedges{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}.lmedges path{fill:none;stroke:var(--edge);stroke-width:1.4}.lmedges path.dim{opacity:.2}.lmedges marker path{fill:var(--edge);stroke:none}
 .lmn{opacity:var(--f,1);transition:opacity .2s}.lmn.dim{opacity:calc(var(--f,1)*.22)}.lmn.lit{opacity:1}.lmn.sel{outline:2px solid var(--ink);outline-offset:1px}.lmn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.s-dropped{--sc:var(--lm-done)}.lmchip.s-dropped .lmct{text-decoration:line-through;color:var(--mute)}.s-active{--sc:var(--lm-active)}.s-paused{--sc:var(--lm-paused)}.s-someday{--sc:var(--lm-someday)}.s-done{--sc:var(--lm-done)}.t-ready{--sc:var(--lm-ready)}.t-prog{--sc:var(--lm-prog)}.t-blocked{--sc:var(--lm-blocked)}.t-done{--sc:var(--lm-done)}
+.s-dropped{--sc:var(--lm-done)}.lmchip.s-dropped .lmct{text-decoration:line-through;color:var(--mute)}.s-active{--sc:var(--lm-active)}.s-paused{--sc:var(--lm-paused)}.s-someday{--sc:var(--lm-someday)}.s-done{--sc:var(--lm-done)}.t-ready{--sc:var(--lm-ready)}.t-prog{--sc:var(--lm-prog)}.t-blocked{--sc:var(--lm-blocked)}.t-done{--sc:var(--lm-done)}.t-todoist{--sc:var(--mute)}
 .lmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;align-items:start}
 .lmreg{border:1px solid var(--line);padding:8px 10px 10px;display:flex;flex-direction:column;gap:7px;min-width:0}.lmreg.lit{border-color:var(--acc)}
 .lmrh{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;border:0;padding:0;min-height:0;text-align:left}.lmrh b{font:700 15px/1.2 "Space Grotesk",sans-serif;color:var(--ink)}.lmrh small{font-size:10px;color:var(--mute)}
@@ -258,14 +258,14 @@ body.lmap .mapv{display:flex}body.lmap main,body.lmap .tabs-strip,body.lmap .age
 .lmchip{display:flex;align-items:center;gap:5px;width:100%;min-width:0;min-height:24px;padding:2px 6px;border:1px solid var(--line);border-left:3px solid var(--sc);font-size:12px;text-align:left;flex-wrap:wrap}
 .lmchip .lmglyph{color:var(--sc);font-size:10px;flex:none}.lmchip .lmct{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lmchip.big{padding:5px 8px}.lmchip.big .lmct{white-space:normal;font-weight:700}.lmchip .lmcm{width:100%}
 .lmdue{font-size:10px;color:var(--mute);white-space:nowrap}.lmdue.late,.lmcm.late{color:var(--lm-blocked);font-weight:700}
-.lmdots{display:flex;flex-wrap:wrap;gap:5px}.lmdot{width:13px;height:13px;min-height:13px;padding:0;border-radius:50%;border:2px solid var(--sc);background:var(--sc)}.lmdot.t-blocked{background:transparent;border-style:dashed}.lmdot.t-prog{background:linear-gradient(90deg,var(--sc) 50%,transparent 50%)}.lmdot.t-done{background:transparent}
+.lmdots{display:flex;flex-wrap:wrap;gap:5px}.lmdot{width:13px;height:13px;min-height:13px;padding:0;border-radius:50%;border:2px solid var(--sc);background:var(--sc)}.lmdot.t-blocked{background:transparent;border-style:dashed}.lmdot.t-prog{background:linear-gradient(90deg,var(--sc) 50%,transparent 50%)}.lmdot.t-done{background:transparent}.lmdot.t-todoist{background:transparent;border-style:dotted}
 .lmnone{font-size:11px;color:var(--mute)}
 .lmarea{display:flex;flex-direction:column;gap:8px;min-width:0}.lmahead{display:flex;flex-direction:column;align-items:flex-start;border:0;padding:0;min-height:0;text-align:left}.lmahead b{font:700 18px/1.2 "Space Grotesk",sans-serif}.lmahead small{font-size:11px;color:var(--mute)}
 .lmsec{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-top:6px}
 .lmlane{display:grid;gap:6px 14px;align-items:start;padding:8px 0;border-top:1px solid var(--line);min-width:0}.lmlane.lmcolh{border:0;padding:0;font-size:10px;color:var(--mute)}
 .lmlh{display:flex;flex-direction:column;gap:3px;min-width:0}.lmlh .lmchip .lmct{white-space:normal}.lmlh .lmchip .lmdue{width:100%;padding-left:13px}.lmlh0{font-size:12px;color:var(--mute);font-style:italic}.lmtc{display:flex;flex-direction:column;gap:6px;min-width:0}
 .lmtask{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;width:100%;min-height:0;padding:5px 7px;border:1px solid var(--line);border-left:3px solid var(--sc);font-size:12px;line-height:1.35;text-align:left;white-space:normal}
-.lmtask .lmglyph{color:var(--sc);flex:none;font-size:11px}.lmtask .lmtt{flex:1;min-width:0;overflow-wrap:anywhere}.lmtask.t-blocked{border-left-style:dashed}.lmtask.t-blocked .lmtt{color:var(--mute)}.lmtask.t-done .lmtt{text-decoration:line-through;color:var(--mute)}
+.lmtask .lmglyph{color:var(--sc);flex:none;font-size:11px}.lmtask .lmtt{flex:1;min-width:0;overflow-wrap:anywhere}.lmtask.t-blocked{border-left-style:dashed}.lmtask.t-blocked .lmtt{color:var(--mute)}.lmtask.t-done .lmtt{text-decoration:line-through;color:var(--mute)}.lmtask.t-todoist{border-left-style:dotted}.lmtask.t-todoist .lmtt{color:var(--mute)}
 .lmcm{display:block;font-size:10px;color:var(--mute);font-weight:400;width:100%}
 .lmsats{display:flex;flex-wrap:wrap;gap:3px}.lmsat{min-height:18px;padding:0 6px;font-size:10px;border-color:var(--line);color:var(--mute);border-radius:9px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 .lmside{flex:none;width:min(330px,42%);border-left:1px solid var(--line);background:var(--bg);overflow:auto;padding:10px 12px 14px;font-size:12px;display:flex;flex-direction:column;gap:6px;position:relative}.lmside[hidden]{display:none}
@@ -286,9 +286,9 @@ body.lmap .mapv{display:flex}body.lmap main,body.lmap .tabs-strip,body.lmap .age
 .lmgraph{position:relative;min-height:60px}.lmgn{position:absolute;width:195px;height:32px}.lmgn.lmtask,.lmgn.lmchip{flex-wrap:nowrap;align-items:center;overflow:hidden}.lmgn .lmct,.lmgn .lmtt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lmgn .lmcm{display:none}.lmgarea{border:0;padding:0;min-height:0;font:700 14px/1.2 "Space Grotesk",sans-serif;color:var(--ink);text-align:left;width:190px}
 .lmtime{position:relative;padding-top:22px}.lmtaxis{position:absolute;top:0;left:0;height:18px;font-size:10px;color:var(--mute)}.lmtaxis span{position:absolute;white-space:nowrap;border-left:1px solid var(--line);padding-left:3px}.lmtoday{position:absolute;top:0;bottom:0;width:0;border-left:2px solid var(--acc);z-index:1}
 .lmtlane{position:relative;border-top:1px solid var(--line);min-height:42px}.lmtlab{position:absolute;left:0;top:6px;width:140px;font:700 12px/1.2 "Space Grotesk",sans-serif;overflow:hidden;text-overflow:ellipsis}.lmtitem{position:absolute;margin-top:6px;white-space:nowrap;overflow:hidden}.lmtitem .lmtt,.lmtitem .lmct{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lmtitem .lmcm{display:none}.lmtitem.late{border-color:var(--lm-blocked)}
-.lmboardv{display:grid;grid-template-columns:repeat(4,minmax(170px,1fr));gap:10px;align-items:start}.lmbcol{display:flex;flex-direction:column;gap:6px;border-top:3px solid var(--sc);padding-top:6px;min-width:0}.lmbcol h4{margin:0;font:700 13px "Space Grotesk",sans-serif}.lmlogged{cursor:default}
+.lmboardv{display:grid;grid-template-columns:repeat(4,minmax(170px,1fr));gap:10px;align-items:start}.lmboardv.c5{grid-template-columns:repeat(5,minmax(140px,1fr))}.lmbcol{display:flex;flex-direction:column;gap:6px;border-top:3px solid var(--sc);padding-top:6px;min-width:0}.lmbcol h4{margin:0;font:700 13px "Space Grotesk",sans-serif}.lmlogged{cursor:default}
 .lmoutline{display:flex;flex-direction:column;gap:3px;max-width:760px}.lmorow{min-width:0}.lmorow .lmtask{width:auto}.lmoarea{display:flex;align-items:baseline;gap:6px;border:0;padding:8px 0 2px;min-height:0;text-align:left;font:700 15px "Space Grotesk",sans-serif}.lmoarea small{font:400 10px "Space Mono",monospace;color:var(--mute)}
-@container lm (max-width:640px){.lmboardv{grid-template-columns:1fr}.lmcrow>.lmdots{max-width:40%}}
+@container lm (max-width:640px){.lmboardv,.lmboardv.c5{grid-template-columns:1fr}.lmcrow>.lmdots{max-width:40%}}
 @container lm (max-width:640px){.lmhead .lmlbl{display:none}.lmside{position:absolute;left:0;right:0;bottom:0;width:auto;max-height:62%;border-left:0;border-top:1px solid var(--ink);z-index:3;box-shadow:0 -6px 18px #0004}.lmlane{grid-template-columns:1fr!important}.lmlane.lmcolh,.lmedges{display:none}.lmlh{flex-direction:row;flex-wrap:wrap;align-items:center}.lmgrid{grid-template-columns:1fr}.lmstrip{flex-direction:column;gap:5px}.lmcol{max-width:none;width:100%}}
 @media(max-width:640px){.lmkey{display:none}}
 .shead{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute)}.shead .grow{flex:1}.shead button{min-height:26px;padding:2px 10px;font-size:12px}
@@ -472,7 +472,7 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
     <select id="lmDays" aria-label="Neglected after" hidden><option value="7">7+ days</option><option value="14">14+ days</option><option value="21">21+ days</option><option value="30">30+ days</option><option value="60">60+ days</option></select>
     <label class="lmchk" id="lmNotesW" title="Show knowledge notes beside goals and projects (when zoomed into an area)"><input type="checkbox" id="lmNotes"> Notes</label><label class="lmchk" title="Show goals and projects marked dropped"><input type="checkbox" id="lmDropped"> Dropped</label></div>
   <div class="lmwrap"><div id="lmBoard" class="lmboard" tabindex="-1" aria-label="Life map. Arrow keys move between areas, goals, projects and tasks; Enter selects or zooms in; minus zooms out; 1 to 5 switch lens."></div><aside id="lmSide" class="lmside" aria-label="Details" hidden></aside></div>
-  <div class="lmfoot"><span id="lmStat"></span><span id="lmUndo" class="lmundo" hidden></span><span class="lmkey" aria-hidden="true">Tasks: <span class="lmdot lmkicon t-ready"></span>ready <span class="lmdot lmkicon t-prog"></span>in progress <span class="lmdot lmkicon t-blocked"></span>blocked · Goals: <span class="lmkbar s-active"></span>active <span class="lmkbar s-paused"></span>paused <span class="lmkbar s-someday"></span>someday · faded = not touched lately</span><span id="lmLive" class="sr" aria-live="polite"></span></div>
+  <div class="lmfoot"><span id="lmStat"></span><span id="lmUndo" class="lmundo" hidden></span><span class="lmkey" aria-hidden="true">Tasks: <span class="lmdot lmkicon t-ready"></span>ready <span class="lmdot lmkicon t-prog"></span>in progress <span class="lmdot lmkicon t-blocked"></span>blocked <span class="lmdot lmkicon t-todoist"></span>in Todoist · Goals: <span class="lmkbar s-active"></span>active <span class="lmkbar s-paused"></span>paused <span class="lmkbar s-someday"></span>someday · faded = not touched lately</span><span id="lmLive" class="sr" aria-live="polite"></span></div>
 </section>
 <section id="statsView" class="statsv" aria-label="Stats">
   <div class="shead"><span id="sUpd">Stats</span><span class="grow"></span><button type="button" id="sRefresh" title="Read the vault again">Refresh</button></div>
@@ -1470,7 +1470,7 @@ document.addEventListener("keydown",e=>{const mod=e.metaKey||e.ctrlKey;if(!mod||
 
 // ---------- shortcuts and conventions ----------
 const HELP=[
-  ["Keys",[["⌘↵","Save"],["⌥⇧N","Open from anywhere"],["⌥⇧V","Capture clipboard from anywhere (notes the app you copied from)"],["⌘T / ⌘W","New tab / close tab"],["⌘⇧T","Reopen closed tab"],["⌘1–9","Jump to tab"],["⌘J","Switch Capture / Agent"],["⌘G","Knowledge graph: click to select, double-click to open, pinch to zoom, 3 for 3D, WASD to fly"],["⌘L","Life map: areas, goals, projects and tasks as areas, a graph, a timeline, a board or an outline. Click anything to tick, drop, change status or add to it. Arrows move, ↵ zooms in, − zooms out, 1–5 lenses, ? the key"],["⌘⇧S","Stats: headline numbers, a year of activity, vault health"],["⌘⇧C","Your cairn, full screen: a stone per day of your streak, with old notes resurfacing"],["⌘K","Search vault (↵ open note, ⌥↵ link)"],["⌘E","Inbox hub (⌥1–7 or ⌘[ ⌘] for its tabs)"],["⌘P","Preview"],["⌘B / ⌘I","Bold / italic the selected text"],["⌘⇧F","File the inbox now (undoable)"],["⌘⇧M","Mini mode"],["⌘⇧P","Keep the window on top"],["⌘Z","Undo last save (empty box)"],["⌘/","This list"],["esc","Hide window"]]],
+  ["Keys",[["⌘↵","Save"],["⌥⇧N","Open from anywhere"],["⌥⇧V","Capture clipboard from anywhere (notes the app you copied from)"],["⌘T / ⌘W","New tab / close tab"],["⌘⇧T","Reopen closed tab"],["⌘1–9","Jump to tab"],["⌘J","Switch Capture / Agent"],["⌘G","Knowledge graph: click to select, double-click to open, pinch to zoom, 3 for 3D, WASD to fly"],["⌘L","Life map: areas, goals, projects and tasks as areas, a graph, a timeline, a board or an outline. Click anything to tick, drop, change status or add to it. Arrows move, ↵ zooms in, − zooms out, 1–5 lenses, ? the key"],["⌘⇧S","Stats: headline numbers, a year of activity, vault health"],["⌘⇧C","Your cairn, full screen: a stone per day of your streak, with old notes resurfacing"],["⌘K","Search vault (↵ open note, ⌥↵ link)"],["⌘E","Inbox hub (⌥1–7 or ⌘[ ⌘] for its tabs)"],["⌘P","Preview"],["⌘B / ⌘I","Bold / italic the selected text"],["⌘⇧F","File the inbox now, and bring back what you completed in Todoist (undoable)"],["⌘⇧M","Mini mode"],["⌘⇧P","Keep the window on top"],["⌘Z","Undo last save (empty box)"],["⌘/","This list"],["esc","Hide window"]]],
   ["Writing",[["/","Commands menu"],["[[","Link to a note"],["Tab / ⇧Tab in a table","Next / previous cell (adds a row at the end)"],["↵ in a table","New row (↵ on an empty last row leaves the table)"],["/addcol /addrow /delcol /delrow","Change the table you are in"],["/aligncenter /tidytable","Align a column, line up columns"],["↵ in a list","Continues the list"],["Tab / ⇧Tab on a bullet","Nest / un-nest it (works on several selected bullets)"],["Paste or drop image","Saved to wiki/assets"]]],
   ["Formatting",[["/h1 /h2 /h3","Headings"],["/todo /bullet /numbered","Lists"],["/table","Table"],["/quote /code /divider","Blocks"],["/link /bold","Inline"],["/date /time","Today, now"]]],
   ["Filing tags",[["/task","Todoist task"],["/idea","Idea"],["/project","Project hub update"],["/job","Job search"],["/learn /til","Learning note, today I learned"],["/content","Content idea"],["/watch","Read and Watch list"],["/health /home","Health, home and admin"]]],
@@ -1517,7 +1517,7 @@ async function addInboxLine(line){const p=inboxPath();const c=await desktop.fs.r
 function setView(v){
   pview=v;for(const b of $("ptabs").querySelectorAll("button"))b.setAttribute("aria-selected",String(b.dataset.v===v));
   $("brwQ").hidden=v!=="waiting";$("brwList").hidden=v!=="waiting";$("pane").hidden=v==="waiting";if(v!=="waiting")$("brwEmpty").hidden=true;
-  $("bfootTxt").textContent="⌥1–7 or ⌘[ ⌘] switch tabs · "+(v==="waiting"?"↵ open to edit · esc close":v==="next"?"Tick when done: it goes on its hub's log too · Drop if it no longer matters · both can be undone · To Todoist moves it and notes where it went":v==="needs"?"Do it hands it to the agent · Answer is filed at the next File now · Dismiss takes it off the list":v==="run"?"Wrong place? Say where it belongs and the next File now moves it":v==="audit"?"Undo a link or retire a tag; the next File now is told not to redo it":v==="week"?"The last 7 days from your log and hubs":"Tick when done to add your notes");
+  $("bfootTxt").textContent="⌥1–7 or ⌘[ ⌘] switch tabs · "+(v==="waiting"?"↵ open to edit · esc close":v==="next"?"Tick when done: it goes on its hub's log too · Drop if it no longer matters · both can be undone · To Todoist sends it; File now ticks it here once it's done there":v==="needs"?"Do it hands it to the agent · Answer is filed at the next File now · Dismiss takes it off the list":v==="run"?"Wrong place? Say where it belongs and the next File now moves it":v==="audit"?"Undo a link or retire a tag; the next File now is told not to redo it":v==="week"?"The last 7 days from your log and hubs":"Tick when done to add your notes");
   if(v==="waiting"){$("brwQ").focus();renderBrowser()}else renderPane();
 }
 $("ptabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setView(b.dataset.v)});
@@ -1675,7 +1675,10 @@ function naProps(body){const o={};if(!body.startsWith("---"))return o;const end=
 const naLinkName=v=>{const s=Array.isArray(v)?v[0]:v;if(!s)return "";const m=String(s).match(/\[\[([^\]|#]+)/);return (m?m[1]:String(s)).trim().split("/").pop().replace(/\.md$/,"")};
 const naLinkNames=v=>(Array.isArray(v)?v:v?[v]:[]).flatMap(x=>[...String(x).matchAll(/\[\[([^\]|#]+)/g)].map(m=>m[1].trim().split("/").pop().replace(/\.md$/,"")));
 const naKey=s=>String(s||"").toLowerCase().replace(/[^\p{L}\p{N}&]+/gu," ").trim();
-const naClean=s=>s.replace(NA_DUE,"").replace(/🆔\s*[\w-]+|⛔\s*[\w-]+(?:\s*,\s*[\w-]+)*/g,"").replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,(_,a,b)=>b||a).replace(/\s+—\s+added:.*$/,"").replace(/\*\*|__/g,"").replace(/\s+/g," ").trim();
+// " (in Todoist DATE)" marks a line sent to Todoist and still open there; "(moved to Todoist DATE)" is the old,
+// ticked-on-send form. Neither is part of the task's text, nor is a "✅ DATE" done date.
+const NA_TD=/\s*\(in Todoist (\d{4}-\d{2}-\d{2})\)/;
+const naClean=s=>s.replace(NA_TD,"").replace(/\s*\(moved to Todoist [^)]*\)/,"").replace(/\s*✅\s*\d{4}-\d{2}-\d{2}/,"").replace(NA_DUE,"").replace(/🆔\s*[\w-]+|⛔\s*[\w-]+(?:\s*,\s*[\w-]+)*/g,"").replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,(_,a,b)=>b||a).replace(/\s+—\s+added:.*$/,"").replace(/\*\*|__/g,"").replace(/\s+/g," ").trim();
 async function naHubRules(){try{const j=JSON.parse(await desktop.fs.readFile(`${vaultDir()}/wiki/meta/hubs.json`,"utf8"));return Object.entries(j.hubs||{}).map(([name,h])=>({name,tags:h.tags||[],active:!!h.active}))}catch{return null}}
 // Hub: the hubs.json tag rules (as scripts/build-index.py reads them), else a hub the note links to or that lists it
 // (active hubs win ties), else Other. A task inside a hub belongs to that hub.
@@ -1714,7 +1717,7 @@ async function naCollect(){
     if(/^\s*(```|~~~)/.test(line)){fence=!fence;return}if(fence)return;
     const h=line.match(/^## +(.+)/);if(h)sec=h[1].replace(/[^\p{L}\p{N}&' -]/gu,"").trim();
     const m=line.match(NA_ANY);if(!m||!m[3])return;
-    const w=m[3].match(NA_WAIT);all.push({path,rel,title,line,n,sec,sub:m[1].length>2,state:m[2]==="X"?"x":m[2],text:naClean(m[3])||m[3],due:(m[3].match(NA_DUE)||[])[1]||"",
+    const w=m[3].match(NA_WAIT);all.push({path,rel,title,line,n,sec,sub:m[1].length>2,state:m[2]==="X"?"x":m[2],text:naClean(m[3])||m[3],due:(m[3].match(NA_DUE)||[])[1]||"",todoist:(m[3].match(NA_TD)||[])[1]||"",
       id:(m[3].match(NA_ID)||[])[1]||"",waits:w?w[1].split(",").map(x=>x.trim()).filter(Boolean):[],...where(sec)})})};
   for(const d of docs){if(!/^wiki\/(notes|mocs)\//.test(d.rel)||!/\[[ \/xX-]\]/.test(d.body))continue;let hub,chain;
     scan(d.p,d.rel,d.title,d.body,()=>({hub:hub??=naHubFor(d,hubs,rules),chain:chain??=map.chain(d)}))}
@@ -1768,11 +1771,16 @@ function naLogDone(t){const h=t.hubNote;if(!h)return Promise.resolve(null);naWri
   writeQ=run.catch(()=>{});return run}
 const naTodoist=(t,dueString,project,labels)=>tdAdd({content:t.text,project,dueString,labels,areas:t.areaNames,goal:t.goal,description:tdLink(t.rel,t.title)},true);
 const naTick=l=>l.replace(/\[[ \/]\]/,"[x]");
+// Sent to Todoist: the line stays open, marked with the day it went. File now ticks it when Todoist says it's done.
+const naInTodoist=l=>l.replace(/\s*$/,m=>` (in Todoist ${today()})${m}`);
 // Dropping a task: "- [-]" is cancelled in the Obsidian Tasks plugin, so it never blocks anything and leaves every list.
 const naDrop=l=>l.replace(/\[[ \/]\]/,"[-]");
 // What holds a task back, in words: the tasks it waits on (⛔), then paused or blocked goals and projects above it.
 const naWaitText=(t,ids)=>[...naBlockers(t,ids).map(b=>`waiting on "${b.text.length>60?b.text.slice(0,57)+"…":b.text}"${b.title!==t.title?` (${b.title})`:""}`),...t.hold].join("; ");
 function naRow(t,redraw,ids){
+  if(t.todoist&&!t.done){const row=el("div",`prow natask nablocked${t.sub?" nasub":""}`),txt=el("div","ptext");row.append(el("span","tick natdbox"),txt);
+    txt.append(el("span","natd","in Todoist"),t.text);if(t.due)txt.append(el("small",t.due<today()?"nadue late":"nadue",` 📅 ${t.due}`));
+    txt.append(el("div","nawait",`Sent ${t.todoist}. Complete it in Todoist: the next File now ticks it here.`));return row}
   const wait=t.done?"":naWaitText(t,ids),row=el("div",`prow natask${t.sub?" nasub":""}${wait?" nablocked":""}`),cb=el("button","tick");cb.type="button";cb.title=t.hubNote?`Done: ticks it in the note and logs it in ${t.hubNote.title}`:"Done: ticks it in the note";cb.setAttribute("aria-label",`Done: ${t.text}`);
   const rf=t.refocus;t.refocus=0;if(rf&&!t.done)setTimeout(()=>cb.focus(),0);
   const txt=el("div","ptext");if(t.state==="/")txt.append(el("span","naprog","in progress"));txt.append(t.text);if(t.due)txt.append(el("small",t.due<today()?"nadue late":"nadue",` 📅 ${t.due}`));if(wait)txt.append(el("div","nawait",wait));row.append(cb,txt);
@@ -1785,7 +1793,7 @@ function naRow(t,redraw,ids){
     t.undo=async()=>{if(lg){await lg.undo();lg=null}await r.undo()};redraw()};
   const dr=el("button","","Drop");dr.type="button";dr.title="It no longer matters: marks it - [-] (cancelled) in the note";dr.setAttribute("aria-label",`Drop: ${t.text}`);
   dr.onclick=async()=>{dr.disabled=cb.disabled=true;let r;try{r=await naSetLine(t,naDrop(t.line))}catch(e){say(e.message,"err");dr.disabled=cb.disabled=false;return}t.done=`Dropped in ${t.title}.`;t.refocus=1;t.undo=()=>r.undo();redraw()};row.append(dr);
-  if(todoistOk){const td=el("button","","To Todoist");td.type="button";td.title="Add it to Todoist and tick it here, noting where it went";
+  if(todoistOk){const td=el("button","","To Todoist");td.type="button";td.title="Add it to Todoist. It stays here, marked in Todoist, until you complete it there and press File now";
     td.onclick=()=>{td.remove();dr.remove();cb.disabled=true;
       const f=el("form","iform naform"),due=el("input"),proj=el("input"),go=el("button","primary","Add"),x=el("button","","Cancel"),labs=el("div","nalabels"),picked=new Set();
       due.placeholder="Due, e.g. friday 3pm (optional)";due.value=t.due;due.setAttribute("aria-label","Due date");proj.placeholder="Project (optional, else Inbox)";proj.setAttribute("aria-label","Todoist project");
@@ -1798,7 +1806,7 @@ function naRow(t,redraw,ids){
       go.type="submit";x.type="button";x.onclick=redraw;f.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();redraw()}});
       f.onsubmit=async e=>{e.preventDefault();go.disabled=true;const pj=proj.value.trim()||(filled?"Inbox":"");
         let res;try{res=await naTodoist(t,due.value.trim(),pj,[...picked])}catch(err){say(`Todoist: ${err.message}`,"err");go.disabled=false;return}
-        try{await naSetLine(t,naTick(t.line).replace(/\s*$/,m=>` (moved to Todoist ${today()})${m}`));t.done=`In Todoist (${tdWhere(res)}) and ticked in ${t.title}. Delete it in Todoist if that was a mistake.`}
+        try{await naSetLine(t,naInTodoist(t.line));t.done=`In Todoist (${tdWhere(res)}). It stays open in ${t.title} until you complete it there and press File now. Delete it in Todoist if that was a mistake.`}
         catch(err){t.done=`Added to Todoist, but the note wasn't marked: ${err.message}`}
         redraw()};
       f.append(due,proj,go,x,labs);row.append(f,el("div","nawarn","Adding to Todoist can't be undone from Cairn."));setTimeout(()=>due.focus(),0)};
@@ -1825,27 +1833,27 @@ async function paneNext(p){
   if(!tasks.length){p.append(el("p","empty",`No open tasks in your notes. Any "- [ ]" line in wiki/notes, wiki/mocs or backlog.md shows up here.${hid}`));return}
   // Groups: goals first, then areas, then hubs as before (active hubs, other hubs, Backlog, Other); busiest first within each.
   const groups=new Map();for(const t of tasks){if(!groups.has(t.group))groups.set(t.group,{kind:t.gkind,area:t.area,items:[]});groups.get(t.group).items.push(t)}
-  const ready=t=>!naBlockers(t,ids).length&&!t.hold.length;
+  const ready=t=>!t.todoist&&!naBlockers(t,ids).length&&!t.hold.length;
   const rank=h=>{const g=groups.get(h);return g.kind==="goal"?0:g.kind==="area"?1:h==="Other"?5:h==="Backlog"?4:active.has(h)?2:3};
   const order=[...groups.keys()].sort((a,b)=>rank(a)-rank(b)||groups.get(b).items.filter(ready).length-groups.get(a).items.filter(ready).length||groups.get(b).items.length-groups.get(a).items.length||a.localeCompare(b));
   const f=el("form","nafilter"),q=el("input"),head=el("div","phead"),list=el("div");f.onsubmit=e=>e.preventDefault();
   q.type="search";q.placeholder="Filter by task, note, goal or area…";q.value=naQ;q.setAttribute("aria-label","Filter tasks");f.append(q);p.append(f,head,list);
   const draw=()=>{
     const words=naQ.toLowerCase().split(/\s+/).filter(Boolean),hit=t=>words.every(w=>`${t.text} ${t.title} ${t.hub} ${t.sec} ${t.group} ${t.area}`.toLowerCase().includes(w));
-    const open=tasks.filter(t=>!t.done),due=open.filter(t=>t.due&&t.due<=today()).length,nReady=open.filter(ready).length,nProg=open.filter(t=>t.state==="/").length;let shown=0;list.textContent="";
+    const open=tasks.filter(t=>!t.done),inTd=open.filter(t=>t.todoist).length,due=open.filter(t=>!t.todoist&&t.due&&t.due<=today()).length,nReady=open.filter(ready).length,nProg=open.filter(t=>t.state==="/"&&!t.todoist).length;let shown=0;list.textContent="";
     for(const h of order){const G=groups.get(h),items=G.items.filter(hit);if(!items.length)continue;shown+=items.length;const shut=!words.length&&naShut.has(h);
       // Ready now first (in progress at the very top), then blocked; otherwise the order they have in their notes.
-      const pos=new Map(G.items.map((t,i)=>[t,i])),st=t=>t.done?1:!ready(t)?2:t.state==="/"?0:1;items.sort((a,b)=>st(a)-st(b)||pos.get(a)-pos.get(b));
-      const live=items.filter(t=>!t.done),nr=live.filter(ready).length,nb=live.length-nr;
+      const pos=new Map(G.items.map((t,i)=>[t,i])),st=t=>t.done?1:t.todoist?3:!ready(t)?2:t.state==="/"?0:1;items.sort((a,b)=>st(a)-st(b)||pos.get(a)-pos.get(b));
+      const live=items.filter(t=>!t.done),nr=live.filter(ready).length,nt=live.filter(t=>t.todoist).length,nb=live.length-nr-nt;
       const g=el("button","pgroup nag",`${shut?"▸":"▾"} ${h}`);g.type="button";g.setAttribute("aria-expanded",String(!shut));
       if(G.kind!=="hub")g.append(el("span","nakind",G.kind==="goal"?`goal${G.area?` · ${G.area}`:""}`:"area"));
-      g.append(el("small","",`${nr}${nb?` · ${nb} blocked`:""}`));
+      g.append(el("small","",`${nr}${nb?` · ${nb} blocked`:""}${nt?` · ${nt} in Todoist`:""}`));
       g.onclick=()=>{naShut.has(h)?naShut.delete(h):naShut.add(h);localStorage.setItem("cairn.naShut",JSON.stringify([...naShut]));draw()};list.append(g);if(shut)continue;
       let last=null;for(const t of items){const k=t.rel+"|"+(t.rel==="backlog.md"?t.sec:"");
         if(k!==last){last=k;const s=el("div","nanote"),a=el("span","plink",t.rel==="backlog.md"?`backlog${t.sec?` · ${t.sec}`:""}`:t.title);a.tabIndex=0;a.title="Open in Obsidian";a.onclick=()=>openNote(t.title);
           a.onkeydown=e=>{if(e.key==="Enter")openNote(t.title)};s.append(a);list.append(s)}
         list.append(naRow(t,draw,ids))}}
-    head.textContent=`${nReady} ready now${open.length>nReady?` · ${open.length-nReady} blocked`:""}${nProg?` · ${nProg} in progress`:""} · in ${new Set(open.map(t=>t.rel)).size} notes${due?` · ${due} due`:""}${hidden?` · ${hidden} hidden`:""}${closed?` · ${closed} under done or dropped`:""}${words.length?` · ${shown} match${shown===1?"":"es"}`:""}`;
+    head.textContent=`${nReady} ready now${open.length-inTd>nReady?` · ${open.length-inTd-nReady} blocked`:""}${inTd?` · ${inTd} in Todoist`:""}${nProg?` · ${nProg} in progress`:""} · in ${new Set(open.map(t=>t.rel)).size} notes${due?` · ${due} due`:""}${hidden?` · ${hidden} hidden`:""}${closed?` · ${closed} under done or dropped`:""}${words.length?` · ${shown} match${shown===1?"":"es"}`:""}`;
     head.title=hidden?`${hidden} open task${hidden===1?"":"s"} under notes marked cairn: exclude`:"";
     if(words.length&&!shown)list.append(el("p","empty","No tasks match."));
   };
@@ -2868,7 +2876,8 @@ function gPick(ev){const c=$("gC"),r=c.getBoundingClientRect(),{W,H}=gSize();con
 // actions (naMap, naCollect), so nothing under cairn: exclude appears. The layout is computed, not simulated: the same
 // vault always draws the same picture. Areas sit in title order; goals and projects run left to right by depends_on,
 // tasks by ⛔. Colour is status; brightness is how lately anything under a node was touched: a note's modified time
-// (not hubs', which build-index rewrites on every File now), and its mentions in wiki/log.md and hub "## Log" entries.
+// (not hubs', which build-index rewrites on every File now), and its mentions in wiki/log.md and "## Log" entries of
+// hubs, areas, goals and projects (Todoist completions are logged there by File now).
 const LM={on:false,data:null,at:0,area:null,lens:"now",goal:"",days:7,notes:false,view:"regions",showDropped:false,keyOn:false,undo:null,sel:null,focus:null,sideOff:false,zacc:0,zt:0};
 try{const s=JSON.parse(localStorage.getItem("cairn.lm")||"{}");for(const k of ["lens","goal","days","notes","view","showDropped"])if(k in s)LM[k]=s[k]}catch{}
 // Neglected defaults to 7 days for the two-week trial: at 21, nothing written when the life map was set up could fade in time.
@@ -2881,8 +2890,8 @@ const lmDays=ms=>ms?Math.max(0,Math.floor((Date.now()-ms)/864e5)):Infinity;
 const lmAgo=ms=>{const d=lmDays(ms);return d===Infinity?"not touched yet":d===0?"today":d===1?"yesterday":`${d} days ago`};
 // Fully bright for three days, then fading to a floor over about six weeks.
 const lmFresh=ms=>{const d=lmDays(ms);return d===Infinity?.4:Math.max(.4,Math.min(1,1-(d-3)/42))};
-const lmTS=t=>t.done?"done":naBlockers(t,LM.data.ids).length||t.hold.length?"blocked":t.state==="/"?"prog":"ready";
-const LM_TS={ready:"ready",prog:"in progress",blocked:"blocked",done:"done"};
+const lmTS=t=>t.done?"done":t.todoist?"todoist":naBlockers(t,LM.data.ids).length||t.hold.length?"blocked":t.state==="/"?"prog":"ready";
+const LM_TS={ready:"ready",prog:"in progress",blocked:"blocked",todoist:"in Todoist",done:"done"};
 async function lmBuild(){
   const docs=await buildIndex(),{hubs,rules}=await naHubs(docs),map=naMap(docs,hubs,rules),{P,type}=map,{tasks,ids,hidden,closed}=await naCollect();
   const byRel=new Map(docs.map(d=>[d.rel,d])),N=new Map(),inMap=d=>/^wiki\/(notes|mocs)\//.test(d.rel)&&!map.chain(d).some(map.excluded);
@@ -2902,7 +2911,7 @@ async function lmBuild(){
   const touch=new Map(),hit=(d,ms,how)=>{if(!d||!ms)return;const o=touch.get(d);if(!o||ms>o.ms)touch.set(d,{ms,how,title:d.title})};
   const day=s=>Date.parse(s+"T12:00:00"),log=byRel.get("wiki/log.md"),doneWeek=[];
   if(log){let at="";for(const l of log.body.split("\n")){const h=l.match(/^#{2,3}\s+(\d{4}-\d{2}-\d{2})/);if(h){at=h[1];continue}if(at)for(const m of l.matchAll(/\[\[([^\]|#]+)/g))hit(map.find(m[1]),day(at),"in wiki/log.md")}}
-  for(const d of docs){if(!/^wiki\/mocs\//.test(d.rel))continue;const i=d.body.search(/^## Log\s*$/m);if(i<0)continue;
+  for(const d of docs){if(!/^wiki\/mocs\//.test(d.rel)&&!N.has(d))continue;const i=d.body.search(/^## Log\s*$/m);if(i<0)continue;
     for(const l of d.body.slice(i).split("\n").slice(1)){if(/^#{1,2} |^<!--/.test(l))break;const m=l.match(/^\s*[-*]\s+(\d{4}-\d{2}-\d{2})\b/);if(!m)continue;
       hit(d,day(m[1]),"in its log");const dn=l.match(/\bDone:\s*(.+)$/);if(dn&&Date.now()-day(m[1])<7.5*864e5)doneWeek.push({date:m[1],text:dn[1].replace(/\s*\(from \[\[[^\]]*\]\]\)\s*$/,""),hub:d.title});for(const x of l.matchAll(/\[\[([^\]|#]+)/g))hit(map.find(x[1]),day(m[1]),`in ${d.title}'s log`)}}
   const need=new Set([...N.keys(),...T.map(t=>t.doc),...[...N.values()].flatMap(n=>n.notes)].filter(d=>d&&!/^wiki\/mocs\//.test(d.rel)));
@@ -2948,13 +2957,13 @@ const lmTaskLabel=t=>`Task: ${t.text}, ${LM_TS[lmTS(t)]}${t.due?`, due ${t.due}`
 function lmChip(n,lit,big){const b=lmN("button",`lmchip s-${n.status}${big?" big":""}`,n,lit,lmNodeLabel(n));
   b.append(el("span","lmglyph",{paused:"Ⅱ",someday:"…",done:"✓",dropped:"✕"}[n.status]||"●"),el("span","lmct",n.title));
   if(n.due)b.append(el("small",n.due<today()&&n.status!=="done"?"lmdue late":"lmdue",n.due));
-  if(big){const open=n.tasks.filter(t=>!t.done),r=open.filter(t=>lmTS(t)!=="blocked").length;b.append(el("small","lmcm",`${n.kind}${n.status!=="active"?` · ${n.status}`:""} · ${r} ready${open.length>r?` · ${open.length-r} blocked`:""}`))}
+  if(big){const open=n.tasks.filter(t=>!t.done&&!t.todoist),r=open.filter(t=>lmTS(t)!=="blocked").length;b.append(el("small","lmcm",`${n.kind}${n.status!=="active"?` · ${n.status}`:""} · ${r} ready${open.length>r?` · ${open.length-r} blocked`:""}`))}
   b.onclick=()=>lmSelect(n);return b}
 // Dots for a list of tasks: open ones (and ones ticked or dropped here), in note order.
 const lmDotsOf=ts=>ts.filter(t=>!t.done||t.undo).sort((x,y)=>x.rel.localeCompare(y.rel)||x.n-y.n);
 function lmDot(t,lit){const s=lmTS(t),b=lmN("button",`lmdot t-${s}`,t,lit,lmTaskLabel(t));b.title=`${t.text} (${LM_TS[s]})`;b.onclick=()=>lmSelect(t);return b}
 function lmTaskCard(t,lit){const s=lmTS(t),b=lmN("button",`lmtask t-${s}`,t,lit,lmTaskLabel(t));
-  b.append(el("span","lmglyph",{prog:"◐",blocked:"⛔",done:t.dropped?"✕":"✓"}[s]||"○"),el("span","lmtt",t.text));
+  b.append(el("span","lmglyph",{prog:"◐",blocked:"⛔",todoist:"↗",done:t.dropped?"✕":"✓"}[s]||"○"),el("span","lmtt",t.text));
   const m=[];if(t.due)m.push(`📅 ${t.due}`);if(t.via)m.push(t.via);if(m.length)b.append(el("small",t.due&&t.due<today()&&!t.done?"lmcm late":"lmcm",m.join(" · ")));
   const out=naBlockers(t,LM.data.ids).filter(x=>!x.k||x.area!==t.area);if(out.length||t.hold.length)b.append(el("small","lmcm",[...out.map(x=>`waits on ${x.k?`${x.text.slice(0,40)} (${x.area?.title||"not on the map"})`:"a hidden task"}`),...t.hold].join("; ")));
   b.onclick=()=>lmSelect(t);return b}
@@ -2969,7 +2978,7 @@ function lmStrip(nodes,lit,big,edges){const dep=lmDepth(nodes,lmNodeDeps),cols=[
 function lmRegion(a,lit,edges){const D=LM.data,loose=a.kind==="loose";
   const nodes=D.nodes.filter(n=>n.kind!=="area"&&(loose?!n.area:n.area===a)),tasks=D.T.filter(t=>loose?!t.area:t.area===a);
   const r=el("section","lmreg"+(lit&&lit.has(a)?" lit":""));r.dataset.area=a.k;r.setAttribute("aria-label",a.title);
-  const open=tasks.filter(t=>!t.done),rd=open.filter(t=>lmTS(t)!=="blocked").length;
+  const open=tasks.filter(t=>!t.done&&!t.todoist),rd=open.filter(t=>lmTS(t)!=="blocked").length;
   const h=loose?el("button","lmn lmrh"):lmN("button","lmrh",a,lit,`${lmNodeLabel(a)}. ${rd} ready. Enter to zoom in`);if(loose){h.type="button";h.tabIndex=-1;h.dataset.k=a.k}
   h.append(el("b","",a.title),el("small","",`${rd} ready${open.length>rd?` · ${open.length-rd} blocked`:""}${loose?"":` · touched ${lmAgo(a.touch.ms)}`}${LM.notes&&!loose?` · ${a.notes.length+nodes.reduce((s,n)=>s+n.notes.length,0)} notes`:""}`));
   h.onclick=()=>lmZoom(a.k);h.title="Zoom in  ↵";r.append(h);
@@ -3034,9 +3043,9 @@ function lmRender(){
   else if(LM.view==="outline")b.append(lmOutline(area,lit));
   else if(!area){const g=el("div","lmgrid");for(const a of D.areas)g.append(lmRegion(a,lit,edges));if(D.nodes.some(n=>n.kind!=="area"&&!n.area)||D.T.some(t=>!t.area))g.append(lmRegion(D.loose,lit,edges));b.append(g)}
   else b.append(lmArea(area,lit,edges));
-  const open=D.T.filter(t=>!t.done),st=open.map(lmTS),nR=st.filter(s=>s==="ready").length,nP=st.filter(s=>s==="prog").length,nB=st.filter(s=>s==="blocked").length,nL=open.filter(t=>!t.area).length;
+  const open=D.T.filter(t=>!t.done),st=open.map(lmTS),nR=st.filter(s=>s==="ready").length,nP=st.filter(s=>s==="prog").length,nB=st.filter(s=>s==="blocked").length,nT=st.filter(s=>s==="todoist").length,nL=open.filter(t=>!t.area).length;
   const cnt=k=>D.nodes.filter(n=>n.kind===k).length,ln={now:`${nR+nP} you can do now`,neglect:`${lit?[...lit].length:0} not touched in ${LM.days}+ days`,week:`${lit?[...lit].filter(x=>x.text==null).length:0} areas, goals or projects moved this week`,path:lit?`${[...lit].filter(x=>x.text).length} tasks between you and it`:"pick a goal"}[LM.lens];
-  $("lmStat").textContent=`${sPl(cnt("area"),"area")} · ${sPl(cnt("goal"),"goal")} · ${sPl(cnt("project"),"project")} · ${sPl(open.length,"task")}: ${nR} ready${nP?`, ${nP} in progress`:""}${nB?`, ${nB} blocked`:""}${nL?` · ${nL} not on the map`:""}${D.hidden?` · ${D.hidden} hidden by cairn: exclude`:""}${D.closed?` · ${D.closed} under done or dropped`:""}${ln?` · ${ln}`:""}`;
+  $("lmStat").textContent=`${sPl(cnt("area"),"area")} · ${sPl(cnt("goal"),"goal")} · ${sPl(cnt("project"),"project")} · ${sPl(open.length,"task")}: ${nR} ready${nP?`, ${nP} in progress`:""}${nB?`, ${nB} blocked`:""}${nT?`, ${nT} in Todoist`:""}${nL?` · ${nL} not on the map`:""}${D.hidden?` · ${D.hidden} hidden by cairn: exclude`:""}${D.closed?` · ${D.closed} under done or dropped`:""}${ln?` · ${ln}`:""}`;
   if(!D.areas.length)$("lmStat").textContent=`No areas yet · ${sPl(open.length,"open task")}`;
   lmSide();
   const f=LM.focus&&b.querySelector(`[data-k="${CSS.escape(LM.focus)}"]`)||b.querySelector(".lmn");if(f){f.tabIndex=0;if(had)f.focus({preventScroll:true})}
@@ -3094,6 +3103,7 @@ function lmKeyPanel(s){const row=(icon,label,desc)=>{const r=el("div","lmkrow");
   s.append(el("h3","","How to read the map"),
     el("div","lmsh","Tasks are dots"),row(dot("t-ready"),"Ready","You can do it now."),row(dot("t-prog"),"In progress","Marked - [/] in its note."),
     row(dot("t-blocked"),"Blocked","Waits on another task (⛔), or its goal or project is paused, someday, or waits on another goal."),
+    row(dot("t-todoist"),"In Todoist","Sent to Todoist. Complete it there: the next File now ticks it here and logs it."),
     el("div","lmsh","Goals and projects are bars"),row(bar("s-active"),"Active","Being worked on."),row(bar("s-paused"),"Paused","On hold: its tasks count as blocked."),
     row(bar("s-someday"),"Someday","Not now: its tasks count as blocked."),row(bar("s-done"),"Done","Finished."),row(bar("s-dropped"),"Dropped","No longer relevant. Hidden unless Dropped is ticked."),
     el("div","lmsh","Brightness"),el("p","lmcm","Bright means something under it changed in the last few days (a note edited, a log entry, a task ticked). It fades over about six weeks of nothing happening, so neglected areas look dim."),
@@ -3138,6 +3148,8 @@ function lmBoardView(area,lit){const {tasks,areas}=lmScope(area),D=LM.data,box=e
   const col=(title,ts,cls)=>{const c=el("section","lmbcol "+cls);c.append(el("h4","",`${title} · ${ts.length}`));for(const a of areas){const its=ts.filter(t=>lmAreaOf(t)===a);if(!its.length)continue;c.append(el("div","lmsh",a.title));for(const t of its.sort((p,q)=>p.rel.localeCompare(q.rel)||p.n-q.n))c.append(lmTaskCard(t,lit))}if(!ts.length)c.append(el("p","lmcm","Nothing here."));return c};
   const open=tasks.filter(t=>!t.done);
   box.append(col("Ready",open.filter(t=>lmTS(t)==="ready"),"t-ready"),col("In progress",open.filter(t=>lmTS(t)==="prog"),"t-prog"),col("Blocked",open.filter(t=>lmTS(t)==="blocked"),"t-blocked"));
+  // Sent to Todoist and still open there: a column of its own, only when there are any.
+  const inTd=open.filter(t=>lmTS(t)==="todoist");if(inTd.length){box.append(col("In Todoist",inTd,"t-todoist"));box.classList.add("c5")}
   const d=el("section","lmbcol t-done"),here=tasks.filter(t=>t.done&&!t.dropped),logs=area?[]:D.doneWeek;d.append(el("h4","",`Done this week · ${here.length+logs.length}`));for(const t of here)d.append(lmTaskCard(t,lit));
   for(const x of logs){const c=el("div","lmtask t-done lmlogged");c.append(el("span","lmglyph","✓"),el("span","lmtt",x.text),el("small","lmcm",`${x.date} · ${x.hub}`));d.append(c)}
   if(!here.length&&!logs.length)d.append(el("p","lmcm","Ticks logged in hub logs in the last 7 days show here."));box.append(d);return box}
@@ -3146,7 +3158,7 @@ function lmOutline(area,lit){const {nodes,tasks,areas}=lmScope(area),box=el("div
   const item=(e,lv)=>{const li=el("div","lmorow");li.style.paddingLeft=lv*18+"px";li.append(e);box.append(li)};
   const ts=(list,lv)=>{for(const t of lmDotsOf(list).filter(t=>tasks.includes(t)))item(lmTaskCard(t,lit),lv)};
   const walk=(n,lv)=>{item(lmChip(n,lit,false),lv);ts(n.tasks,lv+1);for(const k of lmKids(n.kids.filter(k=>shown.has(k))))walk(k,lv+1)};
-  for(const a of areas){const open=tasks.filter(t=>!t.done&&lmAreaOf(t)===a),rd=open.filter(t=>lmTS(t)!=="blocked").length;
+  for(const a of areas){const open=tasks.filter(t=>!t.done&&!t.todoist&&lmAreaOf(t)===a),rd=open.filter(t=>lmTS(t)!=="blocked").length;
     const h=a.kind==="loose"?Object.assign(el("button","lmn lmoarea"),{type:"button"}):lmN("button","lmoarea",a,lit,lmNodeLabel(a));if(a.kind==="loose"){h.tabIndex=-1;h.dataset.k=a.k}
     h.append(el("b","",a.title),el("small","",` ${rd} ready${open.length>rd?` · ${open.length-rd} blocked`:""}`));h.onclick=()=>a.kind==="loose"?lmZoom(a.k):lmSelect(a);box.append(h);
     if(a.kind==="loose"){for(const n of nodes.filter(n=>!n.area&&!(n.up&&shown.has(n.up))))walk(n,1);ts(tasks.filter(t=>!t.node),1)}else{for(const k of lmKids(a.kids.filter(k=>shown.has(k))))walk(k,1);ts(a.tasks,1)}}
@@ -3202,6 +3214,8 @@ function lmSide(){const s=$("lmSide"),D=LM.data,x=LM.sel;s.textContent="";
 function lmRow(t){const st=lmTS(t),row=el("div",`prow natask lmrow${st==="blocked"?" nablocked":""}`);row.dataset.t=t.k;const cb=el("button","tick");cb.type="button";cb.setAttribute("aria-label",`Done: ${t.text}`);cb.title=t.hubNote?`Done: ticks it in the note and logs it in ${t.hubNote.title}`:"Done: ticks it in the note";
   const tx=el("div","ptext");if(t.state==="/"&&!t.done)tx.append(el("span","naprog","in progress"));const a=el("span","lmlink",t.text);a.tabIndex=0;a.onclick=()=>lmSelect(t);a.onkeydown=e=>{if(e.key==="Enter")lmSelect(t)};tx.append(a);
   if(t.due)tx.append(el("small",t.due<today()&&!t.done?"nadue late":"nadue",` 📅 ${t.due}`));const w=t.done?"":naWaitText(t,LM.data.ids);if(w)tx.append(el("div","nawait",w));row.append(cb,tx);
+  // In Todoist: done there, not here. The next File now ticks it and logs it.
+  if(st==="todoist"){row.classList.add("nablocked");cb.disabled=true;cb.classList.add("natdbox");cb.title="In Todoist: complete it there";tx.prepend(el("span","natd","in Todoist"));tx.append(el("div","nawait",`Sent ${t.todoist}. Complete it in Todoist: the next File now ticks it here.`));return row}
   if(t.done){row.classList.add("pgone");cb.classList.add("on");cb.disabled=true;if(t.undo){const u=el("button","","Undo");u.type="button";u.onclick=async()=>{u.disabled=true;try{await t.undo();t.done=t.undo=null;t.dropped=false;lmNote("Undone.");lmRender();lmRefocus(t)}catch(e){lmNote(e.message);u.disabled=false}};row.append(u)}row.append(el("div","pdone",t.done));return row}
   cb.onclick=async()=>{cb.disabled=true;let r;try{r=await naSetLine(t,naTick(t.line))}catch(e){lmNote(e.message);cb.disabled=false;return}
     let lg=null;try{lg=await naLogDone(t)}catch(e){lmNote(`Ticked, but not logged in ${t.hub}: ${e.message}`)}
@@ -3352,6 +3366,118 @@ let curFx=null;
 function showFilingPill(on){for(const id of["filingPill","filingPill2"]){const b=$(id);if(b)b.hidden=!on}$("fileNow").hidden=on}
 for(const id of["filingPill","filingPill2"])$(id).onclick=()=>{closeBrowser();curFx&&curFx.show()};
 
+// ---------- todoist read-back: completions come back into the notes on File now ----------
+// Plain code, no Claude call: matching is exact, and anything it can't place is listed, never guessed.
+// It reads what was completed since the last sync (the first time, the last 14 days) from two Todoist tools:
+// find-completed-tasks (finished one-off tasks, with their section) and find-activity (every completion, including
+// each occurrence of a recurring task; the free plan keeps 7 days of it). Then, for each completion:
+// - From a note (its description links back, or its text is exactly an "(in Todoist DATE)" line): tick that line with
+//   "✅ date" and log "Done:" on its hub, else its goal, else its area.
+// - Born in Todoist: its project names an area and its 🎯 section a goal (matched as when sending); a "Done:" line goes
+//   in the goal's "## Log", else the area's. No area means it's listed as unmatched.
+// - Recurring: never a line per occurrence. One line per area per ISO week, "- 2026-W51: Workout 3 · Reading 2",
+//   updated in place.
+// Notes under cairn: exclude are never written to. What has been logged is kept in wiki/meta/todoist-sync.json, in the
+// vault so a second machine doesn't log it again. All writes go through File now's snapshot, so Undo takes them back
+// (the sync file too, so the next run logs them again).
+const TD_SYNC="wiki/meta/todoist-sync.json",TD_FIRST_DAYS=14,TD_KEEP_DAYS=60;
+const tdDay=iso=>stamp(new Date(iso)).slice(0,10);
+// ISO 8601 week of a YYYY-MM-DD day: "2026-W51".
+function tdWeek(day){const [y,m,d]=day.split("-").map(Number),t=new Date(Date.UTC(y,m-1,d)),dn=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-dn+3);
+  const Y=t.getUTCFullYear(),j4=new Date(Date.UTC(Y,0,4)),w=1+Math.round(((t-j4)/864e5-3+(j4.getUTCDay()+6)%7)/7);return `${Y}-W${String(w).padStart(2,"0")}`}
+// The note a task's description links back to ("From [Title](obsidian://open?vault=…&file=wiki%2Fnotes%2FTitle) in Obsidian").
+const tdLinkRel=desc=>{const m=String(desc||"").match(/obsidian:\/\/open\?[^)\s]*?[?&]file=([^&)\s]+)/);if(!m)return "";try{return decodeURIComponent(m[1])+".md"}catch{return ""}};
+const tdText=s=>naClean(String(s||"")).replace(/\s+/g," ").trim();
+// A "## Log" entry in date order (newest first): above the first entry older than it, else after the last one.
+function planLogAt(prev,entry,day){const m=prev.match(/^## Log[ \t]*$/m);if(!m)return planLog(prev,entry);
+  const at=m.index+m[0].length,rest=prev.slice(at),end=rest.search(/^(#{1,6} |<!-- auto:start)/m),sec=end<0?rest:rest.slice(0,end);
+  let last=-1;for(const x of sec.matchAll(/^[-*] (\S+).*$/gm)){const d=(x[1].match(/^\d{4}-\d{2}-\d{2}/)||[])[0];if(d&&d<day)return prev.slice(0,at+x.index)+entry+"\n"+prev.slice(at+x.index);last=x.index+x[0].length}
+  if(last<0)return planLog(prev,entry);return prev.slice(0,at+last)+"\n"+entry+prev.slice(at+last)}
+// The week's line for recurring tasks, counts added to what's there: "- 2026-W51: Workout 3 · Reading 2".
+function planWeek(prev,week,add){const m=prev.match(new RegExp(`^[-*] ${week}: (.*)$`,"m")),cur=new Map();
+  if(m)for(const part of m[1].split(" · ")){const x=part.match(/^(.*\S)\s+(\d+)$/);cur.set(x?x[1]:part,(x?+x[2]:0))}
+  for(const [n,k] of add)cur.set(n,(cur.get(n)||0)+k);
+  const line=`- ${week}: ${[...cur].map(([n,k])=>k?`${n} ${k}`:n).join(" · ")}`;return m?prev.replace(m[0],()=>line):planLog(prev,line)}
+async function tdPages(tool,args,key){const out=[];let cursor;
+  for(let i=0;i<10;i++){const pl=(await mcpNs.callTool("Todoist",tool,{...args,...(cursor?{cursor}:{})}))?.payload||{},o=pl.structuredContent||pl;
+    out.push(...(Array.isArray(o[key])?o[key]:[]));cursor=o.nextCursor||o.cursor;if(!o.hasMore||!cursor)break}
+  return out}
+// snap(rel) is File now's snapshot (call before the first write to a file); step(label,rel) shows progress.
+async function tdReadBack({snap,step}){
+  const V=vaultDir(),abs=r=>`${V}/${r}`,R={logged:0,ticked:0,weekly:0,unmatched:[],excluded:0,lines:[]},now=new Date();
+  let state={};try{state=JSON.parse(await desktop.fs.readFile(abs(TD_SYNC),"utf8"))}catch{}
+  const seen=state.seen&&typeof state.seen==="object"?{...state.seen}:{},first=now.getTime()-TD_FIRST_DAYS*864e5;
+  // Two days of overlap with the last sync, so late completions aren't missed; seen ids keep it from logging twice.
+  const from=new Date(Math.max(first,Date.parse(state.cursor||"")-2*864e5||first));
+  // One-off tasks first: they say which tasks aren't recurring. Without this tool nothing is read.
+  let done;try{done=await tdPages("find-completed-tasks",{since:from.toISOString(),until:now.toISOString(),limit:200},"tasks")}
+  catch(e){return {off:true,why:e?.message||String(e)}}
+  let acts=[],noActs="";try{const me=(await mcpNs.callTool("Todoist","user-info",{}))?.payload||{},id=String((me.structuredContent||me).userId||"");
+    if(!id)throw new Error("no user id");acts=await tdPages("find-activity",{objectType:"task",eventType:"completed",initiatorId:id,dateFrom:from.toISOString(),dateTo:new Date(now.getTime()+864e5).toISOString(),limit:100},"events")}
+  catch(e){noActs=e?.message||String(e)}
+  // Completions: an activity event for a task that isn't among the completed tasks is an occurrence of a recurring one.
+  const byId=new Map(done.map(t=>[String(t.id),t])),items=[],evIds=new Set();
+  for(const e of acts){const id=String(e.objectId||"");if(!id||!e.eventDate)continue;evIds.add(id);const x=e.extraData||{},t=byId.get(id);
+    items.push({key:t?id:`${id}@${e.eventDate}`,id,content:t?.content||x.content||"",description:t?.description??x.description??"",projectId:String(t?.projectId||e.parentProjectId||""),sectionId:t?.sectionId?String(t.sectionId):"",day:tdDay(t?.completedAt||e.eventDate),recurring:!t})}
+  for(const t of done){const id=String(t.id);if(evIds.has(id)||!t.completedAt)continue;items.push({key:id,id,content:t.content||"",description:t.description||"",projectId:String(t.projectId||""),sectionId:t.sectionId?String(t.sectionId):"",day:tdDay(t.completedAt),recurring:false})}
+  const todo=[],keys=new Set();for(const it of items)if(!seen[it.key]&&!keys.has(it.key)){keys.add(it.key);todo.push(it)}
+  // The vault as Next actions sees it, and every task line (open or not) in wiki/notes, wiki/mocs and backlog.md.
+  vIndex=null;const docs=await buildIndex(),{hubs,rules}=await naHubs(docs),map=naMap(docs,hubs,rules),{type,P}=map,lines=[];
+  const scan=(rel,body)=>{let fence=false,sec="";body.split("\n").forEach(line=>{if(/^\s*(```|~~~)/.test(line)){fence=!fence;return}if(fence)return;
+    const h=line.match(/^## +(.+)/);if(h)sec=h[1].trim();const m=line.match(NA_ANY);if(!m||!m[3])return;
+    lines.push({rel,line,sec,open:m[2]===" "||m[2]==="/",inTd:NA_TD.test(m[3]),text:tdText(m[3])})})};
+  for(const d of docs)if(/^wiki\/(notes|mocs)\//.test(d.rel)&&/\[[ \/xX-]\]/.test(d.body))scan(d.rel,d.body);
+  const bl=await desktop.fs.readFile(abs("backlog.md"),"utf8").catch(()=>null);if(bl!=null)scan("backlog.md",bl);
+  const pName=new Map((await tdProjects().catch(()=>[])).map(p=>[String(p.id),p.name]));
+  const areas=docs.filter(d=>type(d)==="area"),under=(d,a)=>map.chain(d).includes(a);
+  const areaNamed=name=>{const q=tdNorm(name);if(!q)return null;const hit=areas.filter(a=>[a.title,...[].concat(P(a).aliases||[])].some(n=>tdNorm(n)===q));return hit.length===1?hit[0]:null};
+  const goalIn=(area,sec)=>{if(!/🎯/u.test(sec))return null;const w=tdWords(sec);if(!w.length)return null;
+    const hit=docs.filter(d=>type(d)==="goal"&&under(d,area)&&(g=>w.every(v=>g.has(v)))(new Set(tdWords(d.title))));return hit.length===1?hit[0]:null};
+  const out=d=>!d||map.chain(d).some(map.excluded);
+  // Where a note's completed task is logged: its hub (as Next actions does), else its goal, else its area.
+  const homeOf=(rel,sec)=>{if(rel==="backlog.md"){const a=map.find(sec);return a&&type(a)==="area"?{doc:null,chain:map.chain(a),log:a}:null}
+    const d=docs.find(x=>x.rel===rel);if(!d)return null;const ch=map.chain(d),hub=hubs.find(h=>h.low===naHubFor(d,hubs,rules).toLowerCase());
+    return {doc:d,chain:ch,log:hub?.d||ch.find(x=>type(x)==="goal")||ch.find(x=>type(x)==="area")||null}};
+  const write=async(rel,fn)=>{const p=abs(rel),prev=await desktop.fs.readFile(p,"utf8"),next=fn(prev);if(next===prev)return false;await snap(rel);await desktop.fs.writeFile(p,next,"utf8");return true};
+  const logDone=(d,entry,day)=>write(d.rel,c=>c.includes(entry)?c:planLogAt(c,entry,day));
+  const weeks=new Map();// area → week → name → count
+  for(const it of todo){const text=tdText(it.content),pn=it.projectId?pName.get(it.projectId)||"":"",where=pn||"Inbox";
+    try{
+      const rel=tdLinkRel(it.description);
+      if(it.recurring){const h=rel?homeOf(rel,""):null,a=areaNamed(pn)||h?.chain.find(x=>type(x)==="area")||null;
+        if(!a){R.unmatched.push(`${text} (recurring, ${where})`);seen[it.key]=it.day;continue}
+        if(out(a)){R.excluded++;seen[it.key]=it.day;continue}
+        const w=tdWeek(it.day),aw=weeks.get(a)||new Map(),n=aw.get(w)||new Map(),nm=text.replace(/ · /g," - ");n.set(nm,(n.get(nm)||0)+1);aw.set(w,n);weeks.set(a,aw);seen[it.key]=it.day;continue}
+      // From a note: the line its link points to (one open "(in Todoist)" line, else one open line, else the only line with
+      // that text), else the only "(in Todoist)" line in the vault with exactly that text.
+      let ln=null;if(rel){const here=lines.filter(l=>l.rel===rel&&l.text===text),op=here.filter(l=>l.open),td=op.filter(l=>l.inTd);
+        ln=td.length===1?td[0]:op.length===1?op[0]:here.length===1?here[0]:null}
+      if(!ln){const any=lines.filter(l=>l.inTd&&l.text===text);if(any.length===1)ln=any[0]}
+      const h=ln?homeOf(ln.rel,ln.sec):rel?homeOf(rel,""):null;
+      if(ln||h){if(h&&(h.chain.some(map.excluded)||h.log&&out(h.log))){R.excluded++;seen[it.key]=it.day;continue}
+        const title=(ln?.rel||rel)==="backlog.md"?"backlog":(h?.doc?.title||(ln?.rel||rel).split("/").pop().replace(/\.md$/,""));
+        if(ln?.open&&await write(ln.rel,c=>{const ls=c.split("\n"),i=ls.indexOf(ln.line);if(i<0)return c;ls[i]=naTick(ln.line).replace(/\s*$/,m=>` ✅ ${it.day}${m}`);return ls.join("\n")})){ln.open=false;R.ticked++;step(`Todoist: ticked "${text}" in ${title}`,ln.rel)}
+        if(h?.log){await logDone(h.log,`- ${it.day}: Done: ${text}${h.doc&&h.doc!==h.log?` (from [[${h.doc.title}]])`:""}`,it.day);R.logged++;R.lines.push(`${text} → ${h.log.title}`);step(`Todoist: logged "${text}" in ${h.log.title}`,h.log.rel)}
+        else{R.logged++;R.lines.push(`${text} → ticked in ${title}; no hub, goal or area to log it on`)}
+        seen[it.key]=it.day;continue}
+      // Born in Todoist: project → area, 🎯 section → goal.
+      const a=areaNamed(pn);if(!a){const x=pn&&map.find(pn);if(x&&out(x))R.excluded++;else R.unmatched.push(`${text} (${where})`);seen[it.key]=it.day;continue}
+      if(out(a)){R.excluded++;seen[it.key]=it.day;continue}
+      const sn=it.sectionId?((await tdSections(it.projectId).catch(()=>[])).find(x=>String(x.id)===it.sectionId)?.name||""):"",g=sn?goalIn(a,sn):null,tgt=g&&!out(g)?g:a;
+      await logDone(tgt,`- ${it.day}: Done: ${text} (Todoist)`,it.day);R.logged++;R.lines.push(`${text} → ${tgt.title}${sn&&!g?` (section "${sn}" names no goal)`:""}`);step(`Todoist: logged "${text}" in ${tgt.title}`,tgt.rel);seen[it.key]=it.day}
+    catch(e){R.lines.push(`${text}: not logged (${e?.message||e})`)}}
+  for(const [a,aw] of weeks)for(const [w,n] of [...aw].sort((x,y)=>x[0].localeCompare(y[0]))){
+    try{await write(a.rel,c=>planWeek(c,w,n));const k=[...n.values()].reduce((s,x)=>s+x,0);R.logged+=k;R.weekly+=k;R.lines.push(`${[...n].map(([x,c])=>`${x} ${c}`).join(", ")} → ${a.title}, ${w}`);step(`Todoist: ${w} in ${a.title}`,a.rel)}
+    catch(e){R.lines.push(`${a.title} ${w}: not logged (${e?.message||e})`)}}
+  // Forget ids old enough that no window reaches them again.
+  const keep=stamp(new Date(now.getTime()-TD_KEEP_DAYS*864e5)).slice(0,10);for(const k of Object.keys(seen))if(!(seen[k]>=keep))delete seen[k];
+  // Written only when something was read, so a run with nothing new changes nothing (the window stays within 14 days).
+  if(todo.length){await snap(TD_SYNC);await desktop.fs.mkdir(abs("wiki/meta"),{recursive:true}).catch(()=>{});
+  await desktop.fs.writeFile(abs(TD_SYNC),JSON.stringify({about:"Cairn: Todoist completions already logged in this vault. Delete to start over (the last 14 days are read again).",cursor:now.toISOString(),seen},null,1)+"\n","utf8")}
+  R.read=todo.length;R.noRecurring=noActs;R.from=from;return R}
+// "Todoist: 4 completions logged, 1 note ticked, 2 unmatched"
+const tdReadBackLine=R=>R.off?"":!R.read?"Todoist: nothing new completed":`Todoist: ${sPl(R.logged,"completion")} logged, ${sPl(R.ticked,"note")} ticked, ${R.unmatched.length} unmatched${R.excluded?`, ${R.excluded} under cairn: exclude left alone`:""}`;
+
 // ---------- file now: run the inbox filing skill on demand ----------
 // The only way the inbox gets filed: there's no scheduled run (skills/skill-process-inbox.md, unattended mode).
 // Every file it changes is snapshotted first, so the whole run can be undone.
@@ -3365,11 +3491,12 @@ async function fileNow(){
   const skill=await desktop.fs.readFile(`${V}/skills/skill-process-inbox.md`,"utf8").catch(()=>null);
   if(!skill){say("Can't find skills/skill-process-inbox.md in your vault.","err");return}
   const waiting=await listInbox().catch(()=>[]);
-  if(!waiting.length){say("Nothing waiting to file.","ok");return}
+  // Nothing to file still checks Todoist for completions (no Claude call for that).
+  if(!waiting.length&&!todoistOk){say("Nothing waiting to file.","ok");return}
   agentBusy=true;await buildIndex().catch(()=>{});
-  agentTurns.push({role:"user",text:`File now (${waiting.length} waiting)`});const turn={role:"assistant",text:"",events:[]};agentTurns.push(turn);renderAgent();
+  agentTurns.push({role:"user",text:waiting.length?`File now (${waiting.length} waiting)`:"File now (nothing waiting: checking Todoist)"});const turn={role:"assistant",text:"",events:[]};agentTurns.push(turn);renderAgent();
   $("filingT").textContent="Filing into your second brain";$("filingCap").textContent="Reading your inbox…";
-  const fx=filingFx(waiting);
+  const fx=waiting.length?filingFx(waiting):{note(){},event(){},finish(ok,msg){say(msg,ok?"ok":"err")}};
   const titleOf=r=>r.split("/").pop().replace(/\.md$/,"");
   const step=(label,r)=>{note(turn,label);
     if(!r){fx.note(label);return}
@@ -3410,7 +3537,7 @@ async function fileNow(){
   const toTodoist=async(t,from)=>{const r=await tdAdd({...t,description:t.description||(from?tdLink(from,titleOf(from)):"")});
     todo.push(`${t.content}${t.dueString?` (${t.dueString})`:""} → ${tdWhere(r)}`);step(`Todoist: ${t.content}`,"todoist");return r};
   // After filing, the "- [ ]" lines the run wrote into notes are offered to Todoist. Code finds them (lines that weren't
-  // in the note before the run) and ticks each one it sends; Claude only decides the project, date and priority, or keeps
+  // in the note before the run) and marks each one it sends "(in Todoist DATE)"; Claude only decides the project, date and priority, or keeps
   // a line in its note (a startup team task, say). Kept lines stay open and show in Next actions. Lines with 🆔 or ⛔
   // belong to a chain of tasks, so they always stay in their note, where Next actions can tell what's blocked.
   const sendChecklists=async()=>{
@@ -3418,16 +3545,16 @@ async function fileNow(){
     for(const r of [...created,...snaps.keys()]){if(!/^wiki\/(notes|mocs)\//.test(r))continue;const after=await desktop.fs.readFile(abs(r),"utf8").catch(()=>null);if(after==null)continue;
       const had=new Map();for(const l of (snaps.get(r)||"").split("\n"))had.set(l,(had.get(l)||0)+1);
       let fence=false;for(const line of after.split("\n")){if(/^\s*(```|~~~)/.test(line)){fence=!fence;continue}if(fence)continue;const m=line.match(NA_TASK);if(!m||!m[2])continue;
-        if(had.get(line)){had.set(line,had.get(line)-1);continue}if(NA_ID.test(line)||NA_WAIT.test(line))continue;items.push({r,line,text:naClean(m[2])||m[2],due:(m[2].match(NA_DUE)||[])[1]||""})}}
+        if(had.get(line)){had.set(line,had.get(line)-1);continue}if(NA_ID.test(line)||NA_WAIT.test(line)||NA_TD.test(line))continue;items.push({r,line,text:naClean(m[2])||m[2],due:(m[2].match(NA_DUE)||[])[1]||""})}}
     if(!items.length)return;
     const projects=(await tdProjects().catch(()=>[])).map(x=>x.name).filter(Boolean);
     // Each line's place in the life map (the run may have just added part_of), so Todoist gets the area's project.
     const home=await lifeHome(true).catch(()=>null);for(const it of items){const h=home?.note(it.r);it.home=h&&!h.excluded?h:{};it.out=!!h?.excluded}
     const mark=async it=>{const lines=(await desktop.fs.readFile(abs(it.r),"utf8")).split("\n"),i=lines.indexOf(it.line);if(i<0)return false;
-      lines[i]=it.line.replace("[ ]","[x]").replace(/\s*$/,m=>` (moved to Todoist ${today()})${m}`);await desktop.fs.writeFile(abs(it.r),lines.join("\n"),"utf8");return true};
+      lines[i]=naInTodoist(it.line);await desktop.fs.writeFile(abs(it.r),lines.join("\n"),"utf8");return true};
     const pick=n=>{const it=items[Number(n)-1];if(!it)throw new Error(`There is no item ${n}.`);if(it.sent||it.kept)throw new Error(`Item ${n} is already decided.`);return it};
     const tools2=[
-      {name:"send_to_todoist",description:"Send checklist items to Todoist, by number. Cairn adds each one, linked back to its note, and ticks it in the note.",
+      {name:"send_to_todoist",description:"Send checklist items to Todoist, by number. Cairn adds each one, linked back to its note, and marks it in the note as in Todoist.",
         inputSchema:{type:"object",properties:{items:{type:"array",items:{type:"object",properties:{n:{type:"integer"},project:{type:"string"},dueString:{type:"string"},priority:{type:"string",enum:["p1","p2","p3","p4"]},labels:{type:"array",items:{type:"string"}}},required:["n"]}}},required:["items"]},
         execute:async({items:xs})=>{const out=[];for(const x of xs||[]){try{const it=pick(x.n),r=await toTodoist({content:it.text,project:x.project,dueString:x.dueString||it.due,priority:x.priority,labels:x.labels,areas:it.home.areaNames,goal:it.home.goal},it.r);
           it.sent=tdWhere(r);if(!(await mark(it)))it.unmarked=true;out.push({n:x.n,project:it.sent,...(r.dropped.length?{labels_dropped:r.dropped}:{})})}catch(e){out.push({n:x.n,error:e.message})}}return out}},
@@ -3444,18 +3571,24 @@ async function fileNow(){
       turn.text+=`\n\nChecklists: ${sent.length} sent to Todoist${kept?`, ${kept} left in notes (they're in Next actions)`:""}.${un?` ${un} couldn't be ticked in the note because it changed; tick ${un===1?"it":"them"} by hand.`:""}`;renderAgent()}};
   const life=await lifeMapText().catch(()=>"");
   const sys=`The user pressed "File now" in their Obsidian capture app. Run the skill below right now in UNATTENDED MODE: no questions (anything unclear goes under "## Needs you" in INBOX.md), never delete, never send messages. Skip any "Weekly upkeep" section. Log this run in wiki/log.md under a new heading "## ${today()} · inbox run (File now)", newest first; Cairn's footer and Last run tab look for "run" in that heading. You have no web access: keep a link's URL as its title. All paths are relative to the vault root. Before you change INBOX.md, read it again and remove only the lines you processed. Leave "- [ ]" checklist lines in the notes you write as they are, and don't add them to Todoist yourself: Cairn offers them to Todoist after this run.${life?`\n\nLIFE MAP. These areas (ongoing), goals (finite outcomes) and projects already exist:\n${life}\nWhen a NEW note you create plainly belongs under one of them, add part_of: "[[That note]]" to its frontmatter (one parent, the nearest level up) and log "- part_of: [[New note]] → [[Parent]] (why)" in wiki/log.md. Never add part_of to a note that already existed, and never create an area or goal.`:""}\n\nTASK LINKS. When a capture clearly says one task waits on another ("once X is done, Y"), end the first task's line with " 🆔 id" (short, lowercase letters, digits and hyphens, unique in the vault, e.g. book-flights) and the waiting one's with " ⛔ id", and log "- task link: [[Note with Y]] ⛔ id → [[Note with X]] 🆔 id (why)" in wiki/log.md. Don't link tasks on a guess. Today is ${today()}, now ${stamp(new Date()).slice(11)}. Finish with the short report the skill asks for.\n\n---\n${skill}`;
-  agentAbort=new AbortController();let ok=false;
-  try{const r=await sampler([{role:"user",content:sys}],{tools,cache:false,signal:agentAbort.signal,onText:({text})=>{turn.text=text;renderAgent()}});turn.text=r.text||turn.text||"Done.";ok=true;
-    if(todoistOk)await sendChecklists().catch(e=>{turn.text+=e?.name==="AbortError"||e?.code==="aborted"?"\n\nStopped while sending checklists to Todoist.":`\n\nChecklists weren't sent to Todoist: ${e?.message||e}`})}
+  agentAbort=new AbortController();let ok=false,rb=null;
+  try{if(waiting.length){const r=await sampler([{role:"user",content:sys}],{tools,cache:false,signal:agentAbort.signal,onText:({text})=>{turn.text=text;renderAgent()}});turn.text=r.text||turn.text||"Done.";}
+    ok=true;
+    if(todoistOk&&waiting.length)await sendChecklists().catch(e=>{turn.text+=e?.name==="AbortError"||e?.code==="aborted"?"\n\nStopped while sending checklists to Todoist.":`\n\nChecklists weren't sent to Todoist: ${e?.message||e}`});
+    // Completions in Todoist come back into the notes: plain code, through the same snapshot, so Undo covers them.
+    if(todoistOk&&!agentAbort.signal.aborted){step("Checking Todoist for completed tasks");
+      rb=await tdReadBack({snap,step}).catch(e=>({off:true,why:e?.message||String(e)}));
+      turn.text=(turn.text?turn.text+"\n\n":"")+(rb.off?`Todoist completions weren't read: ${rb.why}. Reading them needs Cairn's Todoist access to include find-completed-tasks (see Setup).`
+        :`${tdReadBackLine(rb)}.${rb.lines.length?"\n"+rb.lines.map(x=>`- ${x}`).join("\n"):""}${rb.unmatched.length?`\nUnmatched (no area named like its project; nothing written):\n${rb.unmatched.map(x=>`- ${x}`).join("\n")}`:""}${rb.noRecurring?`\nRecurring tasks weren't counted: ${rb.noRecurring}.`:""}`);renderAgent()}}
   catch(e){turn.text=(turn.text?turn.text+"\n\n":"")+(e?.name==="AbortError"||e?.code==="aborted"?"Stopped. Anything already filed stays filed; you can undo it below.":e?.code==="rate_limited"?"Too many requests just now. Try again in a minute.":e?.code==="not_granted"?"Claude access wasn't allowed for this app.":`Filing stopped: ${e?.message||e}`)}
   finally{
     // Before the run's INBOX.md is recorded, so Undo takes the health-check line away with the run.
-    const lint=ok?await healthCheck().catch(()=>null):null;
+    const lint=ok&&waiting.length?await healthCheck().catch(()=>null):null;
     if(lint)turn.text+=`\n\nHealth check: ${lint} problem${lint===1?"":"s"} in notes or hubs, added under Needs you.`;
     const changed=[...snaps.keys(),...created];
     const inboxAfter=snaps.has("INBOX.md")?await desktop.fs.readFile(abs("INBOX.md"),"utf8").catch(()=>null):null;
     if(changed.length||moved.length||todo.length){
-      const ev={type:"card",title:ok?"Filing run finished":"Filing run stopped",preview:[...created].map(r=>`+ ${r}`).concat([...snaps.keys()].map(r=>`~ ${r}`),moved.map(([a,b])=>`→ ${a} to ${b}`),todo.map(x=>`Todoist: ${x}`)).join("\n"),state:"done"};
+      const ev={type:"card",title:!waiting.length?"Todoist completions logged":ok?"Filing run finished":"Filing run stopped",preview:[...created].map(r=>`+ ${r}`).concat([...snaps.keys()].map(r=>`~ ${r}`),moved.map(([a,b])=>`→ ${a} to ${b}`),todo.map(x=>`Todoist: ${x}`)).join("\n"),state:"done"};
       if(changed.length||moved.length)ev.undo=async()=>{
         for(const [a,b] of moved.slice().reverse())if(await desktop.fs.exists(abs(b))&&!(await desktop.fs.exists(abs(a))))await desktop.fs.rename(abs(b),abs(a));
         for(const [r,c] of snaps){
@@ -3472,7 +3605,9 @@ async function fileNow(){
     }
     agentBusy=false;agentAbort=null;vIndex=null;refreshVault();renderAgent();saveAgent();
     const notes_=[...created,...snaps.keys()].filter(r=>/^wiki\/(notes|mocs)\//.test(r)).length;
-    fx.finish(ok,ok?`${notes_} note${notes_===1?"":"s"} touched${moved.length?` · ${moved.length} archived`:""}${todo.length?` · ${todo.length} Todoist`:""}${lint?` · ${lint} to check in Needs you`:""} · details in Agent`:"Stopped. Details and Undo are in Agent.");
+    const rbl=rb&&!rb.off&&(rb.read||!waiting.length)?tdReadBackLine(rb):"";
+    fx.finish(ok,!waiting.length?(rb?.off?"Nothing waiting to file, and Todoist completions couldn't be read. Details in Agent.":`Nothing waiting to file. ${rbl}${rb?.read?" · details and Undo in Agent":""}`)
+      :ok?`${notes_} note${notes_===1?"":"s"} touched${moved.length?` · ${moved.length} archived`:""}${todo.length?` · ${todo.length} Todoist`:""}${lint?` · ${lint} to check in Needs you`:""}${rbl?` · ${rbl}`:""} · details in Agent`:"Stopped. Details and Undo are in Agent.");
   }
 }
 // Health check after filing: the vault's own scripts/run-lint.py, when it has one. Report only, no AI,
