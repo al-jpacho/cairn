@@ -110,6 +110,7 @@ body.dropping .dropzone{display:grid}
 input:focus-visible{outline-offset:-2px}
 #brwList{list-style:none;margin:0;padding:4px;overflow:auto}
 #brwList li{display:flex;gap:10px;align-items:baseline;padding:6px 8px;cursor:pointer;font-size:13px}
+#brwList .bimgs{flex:none;font-style:normal;align-self:center;line-height:0}#brwList .bimgs:empty{display:none}#brwList .bimgs .ithumb{margin:0 0 0 4px}
 #brwList b{font-weight:400;font-size:11px;color:var(--mute);border:1px solid var(--line);padding:0 4px;flex:none}
 #brwList span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #brwList em{font-style:normal;font-size:11px;color:var(--mute);flex:none}
@@ -140,6 +141,18 @@ input:focus-visible{outline-offset:-2px}
 .md .li{display:flex;gap:8px;margin:2px 0}.md .dot{color:var(--mute);flex:none}
 .md .cb{flex:none;width:13px;height:13px;border:1px solid var(--ink);margin-top:4px}.md .cb.on{background:var(--acc);border-color:var(--acc)}
 .md .wl,.md .lk{color:var(--acc);text-decoration:underline;text-underline-offset:2px}.md .tg{color:var(--acc)}.md .emb{color:var(--mute)}
+.ithumb{display:inline-block;vertical-align:middle;padding:0;margin:2px 4px 2px 0;border:1px solid var(--line);border-radius:3px;background:var(--bg);min-height:0;height:auto;width:auto;cursor:zoom-in;overflow:hidden;line-height:0;max-width:100%}
+.ithumb:hover,.ithumb:focus-visible{border-color:var(--acc)}.ithumb img{display:block;max-width:100%;max-height:180px;object-fit:contain}
+.ithumb .iph{display:inline-block;line-height:1.4;padding:2px 6px;font-size:11px;color:var(--mute);min-width:60px;min-height:28px}
+.imiss{display:inline-block;font-size:11px;line-height:1.4;color:var(--mute);border:1px dashed var(--mute);border-radius:3px;padding:1px 6px;margin:2px 0;overflow-wrap:anywhere}
+.md .ithumb,.md2 .ithumb{display:block;width:fit-content;margin:6px 0}
+.timgs{line-height:0}.ptext .ithumb img,.lmside .timgs .ithumb img,#sList .ithumb img,#brwList .ithumb img{max-height:44px;max-width:120px}
+#lbox{width:min(1100px,96vw);max-width:96vw;max-height:94vh;padding:0;display:none;flex-direction:column}#lbox[open]{display:flex}
+.lbbar{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}.lbt{flex:1;min-width:0;display:flex;flex-direction:column}
+.lbt strong,.lbt small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lbt small{color:var(--mute);font-size:11px}
+.lbimg{flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center;padding:10px;background:var(--bg)}
+.lbimg img{max-width:100%;max-height:calc(94vh - 80px);object-fit:contain}.lberr{margin:0;padding:4px 10px;font-size:12px;color:var(--mute)}
+@media (max-width:520px){#lbObs{font-size:12px;padding:4px 8px}.lbt small{display:none}}
 .chip{display:inline-flex;align-items:center;gap:2px;flex:none;border:1px solid var(--acc);color:var(--ink);padding:0 0 0 6px;font-size:11px;white-space:nowrap}
 .chip button{min-height:20px;height:20px;width:20px;padding:0;border:0;justify-content:center;color:var(--mute)}
 #fullBtn{display:none}
@@ -504,6 +517,8 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
   <input id="brwQ" placeholder="Search waiting items…" spellcheck="false" aria-label="Search inbox items">
   <ul id="brwList" role="listbox"></ul><p id="brwEmpty" hidden></p>
   <div class="bfoot"><span id="bfootTxt">↵ open to edit · esc close</span><button type="button" id="fileNow" class="primary" title="File the inbox now  ⌘⇧F">File now</button><button type="button" id="filingPill2" class="pill" hidden title="Show the filing screen">● Filing… show</button></div></div></div>
+<dialog id="lbox" aria-labelledby="lbName"><div class="lbbar"><div class="lbt"><strong id="lbName"></strong><small id="lbPath"></small></div><button type="button" id="lbObs">Open in Obsidian</button><button type="button" id="lbX" class="icon" aria-label="Close image" title="Close  esc">×</button></div>
+  <p id="lbErr" class="lberr" hidden></p><div class="lbimg"><img id="lbImg" alt=""></div></dialog>
 <dialog id="dlg"><form method="dialog" id="form">
   <h2>Settings <small class="ver">version 18 Dec 20:48</small></h2>
   <span class="lbl">Accent colour</span>
@@ -1176,11 +1191,15 @@ async function openBrowser(view){
 }
 function closeBrowser(){brw.hidden=true;t.focus()}
 function brwFiltered(){const q=$("brwQ").value.toLowerCase().trim();return q?brwItems.filter(i=>i.label.toLowerCase().includes(q)||(i.text||"").toLowerCase().includes(q)):brwItems}
+// The image embeds in a waiting inbox file, read once per version of the file.
+const fileImgMemo=new Map();
+function fileImgs(it){const k=it.path+"\n"+it.mtime;if(!fileImgMemo.has(k))fileImgMemo.set(k,desktop.fs.readFile(it.path,"utf8").then(c=>[...c.matchAll(EMB_RE)].filter(m=>IMG_RE.test(embPath(m))).map(m=>m[0]).slice(0,3)).catch(()=>[]));return fileImgMemo.get(k)}
 function renderBrowser(){
   const ul=$("brwList"),items=brwFiltered();ul.textContent="";brwSel=Math.min(brwSel,Math.max(items.length-1,0));
   items.forEach((it,i)=>{const li=document.createElement("li");li.setAttribute("role","option");li.setAttribute("aria-selected",String(i===brwSel));
-    const k=document.createElement("b");k.textContent=it.kind==="file"?"file":"line";const d=document.createElement("span");d.textContent=it.label;const w=document.createElement("em");w.textContent=it.when.slice(5);
-    li.append(k,d,w);li.onclick=()=>{brwSel=i;pickBrowser()};ul.append(li)});
+    const k=document.createElement("b");k.textContent=it.kind==="file"?"file":"line";const d=document.createElement("span");d.textContent=stripImgs(it.label)||it.label;const w=document.createElement("em");w.textContent=it.when.slice(5);
+    const im=el("i","bimgs");(it.kind==="file"?fileImgs(it):Promise.resolve(taskImgs(it.label))).then(e=>{if(e.length&&im.isConnected)textWithImgs(im,e.join(" "))});
+    li.append(k,d,im,w);li.onclick=()=>{brwSel=i;pickBrowser()};ul.append(li)});
   $("brwEmpty").hidden=!!items.length;$("brwEmpty").textContent=brwItems.length?"Nothing matches.":"Your inbox is empty. Everything has been filed.";
   ul.querySelector("[aria-selected=true]")?.scrollIntoView({block:"nearest"});
 }
@@ -1283,13 +1302,18 @@ async function buildIndex(){
   const docs=await Promise.all(paths.map(async p=>({p,title:p.split("/").pop().slice(0,-3),rel:p.slice(vaultDir().length+1),body:await desktop.fs.readFile(p,"utf8").catch(()=>"")})));
   vIndex=docs;vIndexAt=Date.now();return docs;
 }
+// The image a search result shows: one written on or just around a matching line, else the note's first if its title matches.
+function nearImg(ls,terms,tl){const img=l=>[...l.matchAll(EMB_RE)].find(m=>IMG_RE.test(embPath(m)))?.[0]||"";
+  for(let i=0;i<ls.length;i++)if(terms.some(x=>ls[i].toLowerCase().includes(x)))for(let j=Math.max(0,i-1);j<Math.min(ls.length,i+4);j++){const m=img(ls[j]);if(m)return m}
+  if(terms.some(x=>tl.includes(x)))for(const l of ls){const m=img(l);if(m)return m}return ""}
 function runSearch(q){
   const terms=q.toLowerCase().split(/\s+/).filter(Boolean);if(!terms.length||!vIndex)return [];
   const out=[];
   for(const d of vIndex){const tl=d.title.toLowerCase(),bl=d.body.toLowerCase();if(!terms.every(x=>tl.includes(x)||bl.includes(x)))continue;
     let score=terms.reduce((a,x)=>a+(tl.includes(x)?10:0)+Math.min((bl.split(x).length-1),5),0);if(tl.startsWith(terms[0]))score+=5;
-    const line=d.body.split("\n").find(l=>terms.some(x=>l.toLowerCase().includes(x))&&!/^(---|\w+:)/.test(l))||"";
-    out.push({...d,score,snip:line.replace(/^[#>\-*\s]+/,"").trim().slice(0,140)})}
+    const ls=d.body.split("\n"),li=ls.findIndex(l=>terms.some(x=>l.toLowerCase().includes(x))&&!/^(---|\w+:)/.test(l)),line=li<0?"":ls[li];
+
+    out.push({...d,score,img:d.body.includes("![")?nearImg(ls,terms,tl):"",snip:line.replace(/^[#>\-*\s]+/,"").trim().slice(0,140)})}
   return out.sort((a,b)=>b.score-a.score).slice(0,30);
 }
 async function openSearch(){
@@ -1302,7 +1326,7 @@ function renderSearch(){
   const q=$("sQ").value;srch=runSearch(q);srchSel=Math.min(srchSel,Math.max(srch.length-1,0));
   const ul=$("sList");ul.textContent="";
   srch.forEach((r,i)=>{const li=document.createElement("li");li.setAttribute("role","option");li.setAttribute("aria-selected",String(i===srchSel));
-    const a=document.createElement("strong");a.textContent=r.title;const b=document.createElement("small");b.textContent=r.snip||r.rel;li.append(a,b);
+    const a=document.createElement("strong");a.textContent=r.title;const sn=(r.snip||r.rel).replace(/!\[[^\]]*$|!\[\[[^\]]*$/,"").trim(),b=textWithImgs(document.createElement("small"),sn+(r.img&&!sn.includes(r.img)?" "+r.img:""));li.append(a,b);
     li.onclick=e=>{srchSel=i;pickSearch(e.metaKey||e.ctrlKey?"obsidian":e.altKey?"link":"tab")};ul.append(li)});
   $("sEmpty").hidden=!!srch.length;$("sEmpty").textContent=q.trim()?"No notes match.":`Type to search ${vIndex?.length||""} notes in wiki/.`;
   ul.querySelector("[aria-selected=true]")?.scrollIntoView({block:"nearest"});
@@ -1355,9 +1379,11 @@ let trayT=0;function flashTray(title){if(!trayOn)return;desktop.tray.set({...tra
 
 // ---------- markdown preview ----------
 function esc(x){return x.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function unesc(x){return String(x).replace(/&(amp|lt|gt|quot|#39);/g,(m,c)=>({amp:"&",lt:"<",gt:">",quot:'"',"#39":"'"}[c]))}
 function inline(x){
   return esc(x).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/(^|\W)\*([^*\s][^*]*)\*/g,"$1<em>$2</em>")
-    .replace(/!\[\[([^\]]+)\]\]/g,'<span class="emb">🖼 $1</span>').replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,(m,a,b)=>`<span class="wl">${b||a}</span>`)
+    .replace(/!\[\[([^\]]+)\]\]/g,(m,a)=>embHtml(unesc(a))).replace(/!\[([^\]]*)\]\((?!https?:)(?:&lt;(.+?)&gt;|([^)\s]+))\)/g,(m,alt,a,b)=>embHtml(mdImgPath(unesc(a||b)),unesc(alt),true))
+    .replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,(m,a,b)=>`<span class="wl">${b||a}</span>`)
     .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<span class="lk">$1</span>').replace(/(^|\s)#([\w/-]+)/g,'$1<span class="tg">#$2</span>').replace(/📅 ([\d-]+(?: [\d:]+)?)/g,'<span class="tg">📅 $1</span>');
 }
 function renderMd(src){
@@ -1385,6 +1411,85 @@ function togglePreview(on=$("preview").hidden){
 $("prevBtn").onclick=()=>togglePreview();
 $("preview").addEventListener("dblclick",()=>togglePreview(false));
 $("preview").addEventListener("keydown",e=>{if(e.key==="Escape"||(!e.metaKey&&!e.ctrlKey&&e.key.length===1)){e.preventDefault();togglePreview(false)}});
+
+// ---------- images: thumbnails and a lightbox, wherever an embed is shown ----------
+// No image recognition: an image is found by the text written beside it, and only shown here.
+// Embeds resolve like Obsidian: a path from the vault root, else wiki/assets/<name>, else the one image in the vault with that name.
+const IMG_RE=/\.(png|jpe?g|gif|webp|svg|bmp|avif)$/i,IMG_MIME={jpg:"jpeg",jpeg:"jpeg",svg:"svg+xml"};
+const EMB_RE=/!\[\[([^\]]+)\]\]|!\[([^\]]*)\]\((?!https?:)(?:<(.+?)>|([^)\s]+))\)/g;
+const escA=x=>esc(String(x)).replace(/#/g,"&#35;");
+function mdImgPath(p){try{return decodeURIComponent(p)}catch{return p}}
+// The file an EMB_RE match points at: ![[path|300]] or ![alt](path).
+const embPath=m=>(m[1]?m[1].split("|")[0]:mdImgPath(m[3]||m[4])).trim();
+// A task line's image embeds, shown as thumbnails beside its text, and the text without them (Todoist can't show them).
+const taskImgs=s=>[...String(s).matchAll(EMB_RE)].filter(m=>IMG_RE.test(embPath(m))).map(m=>m[0]);
+const stripImgs=s=>String(s||"").replace(EMB_RE,(...m)=>IMG_RE.test(embPath(m))?"":m[0]).replace(/\s+/g," ").trim();
+// One embed as HTML: an image becomes a thumbnail button (filled in later); anything else stays a plain chip.
+function embHtml(target,alt="",md=false){
+  const [p,opt=""]=md?[target]:String(target).split("|"),name=p.trim();
+  if(!IMG_RE.test(name))return `<span class="emb">🖼 ${escA(target)}</span>`;
+  const w=(opt.match(/^\s*(\d+)\s*(?:x\s*\d+)?\s*$/)||[])[1],label=(md?alt:w?"":opt).trim()||name.split("/").pop();
+  return `<button type="button" class="ithumb" data-img="${escA(name)}"${w?` data-w="${w}"`:""} title="${escA(label)}" aria-label="Open image: ${escA(label)}"><span class="iph">🖼 ${escA(label)}</span></button>`;
+}
+// Plain text with its image embeds as thumbnails (inbox rows, search results, life map tasks).
+function taskThumbs(node,t){if(t.imgs?.length)node.append(textWithImgs(el("div","timgs"),t.imgs.join(" ")))}
+function textWithImgs(node,text){let html="",last=0;
+  for(const m of String(text).matchAll(EMB_RE)){if(!IMG_RE.test(embPath(m)))continue;
+    html+=esc(text.slice(last,m.index))+(m[1]?embHtml(m[1]):embHtml(embPath(m),m[2],true));last=m.index+m[0].length}
+  if(!html){node.textContent=text;return node}node.innerHTML=html+esc(text.slice(last));return node}
+function safeRel(x){x=String(x).replace(/\\/g,"/").replace(/^\.\//,"").trim();
+  return !x||/^[/~]/.test(x)||/^[a-z][\w+.-]*:/i.test(x)||/(^|\/)\.\.?(\/|$)/.test(x)||x.includes("\0")?null:x}
+let imgIdx=null,imgIdxAt=0;
+async function imageIndex(){
+  if(imgIdx&&Date.now()-imgIdxAt<120000)return imgIdx;const root=vaultDir(),out=[];
+  const go=async(d,depth)=>{if(depth>8)return;for(const e of await desktop.fs.readdir(d).catch(()=>[])){if(e.name.startsWith("."))continue;const p=`${d}/${e.name}`;
+    if(e.isDirectory)await go(p,depth+1);else if(e.isFile&&IMG_RE.test(e.name))out.push(p.slice(root.length+1))}};
+  await go(root,0);imgIdx=out;imgIdxAt=Date.now();return out}
+async function resolveImage(target){
+  const rel=safeRel(target);if(!rel||!IMG_RE.test(rel))return {err:"not an image in your vault"};
+  for(const r of rel.includes("/")?[rel,`wiki/assets/${rel}`]:[`wiki/assets/${rel}`,rel])if(await desktop.fs.exists(`${vaultDir()}/${r}`).catch(()=>false))return {rel:r};
+  const low=rel.toLowerCase(),hits=(await imageIndex()).filter(p=>{const q=p.toLowerCase();return q===low||q.endsWith("/"+low)});
+  return hits.length===1?{rel:hits[0]}:{err:hits.length?`${hits.length} images share this name`:"missing"}}
+const imgMime=rel=>{const x=rel.split(".").pop().toLowerCase();return `image/${IMG_MIME[x]||x}`};
+async function imgDataUrl(rel){const abs=`${vaultDir()}/${rel}`,st=await desktop.fs.stat(abs).catch(()=>null);
+  if(st&&st.size>30e6)throw new Error("too large to show");return `data:${imgMime(rel)};base64,${await desktop.fs.readFile(abs,"base64")}`}
+// Thumbnails are scaled down once (at most 480 px a side) so lists of them stay light; the lightbox reads the file again at full size.
+async function shrink(url,rel){if(/\.svg$/i.test(rel))return url;const im=new Image();im.src=url;await im.decode();
+  const s=Math.min(1,480/Math.max(im.naturalWidth,im.naturalHeight));if(s===1&&url.length<400000)return url;
+  const c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.naturalWidth*s));c.height=Math.max(1,Math.round(im.naturalHeight*s));
+  c.getContext("2d").drawImage(im,0,0,c.width,c.height);return c.toDataURL("image/webp",.9)}
+const imgMemo=new Map();
+function loadThumb(target){const k=vaultDir()+"\n"+target,hit=imgMemo.get(k);if(hit&&(hit.v?.thumb||Date.now()-hit.at<60000))return hit.p;
+  const ent={at:Date.now()};
+  ent.p=(async()=>{if(!desktop?.fs)return {err:"install the app to see it"};const r=await resolveImage(target);if(r.err)return r;
+    const url=await imgDataUrl(r.rel);return {...r,thumb:await shrink(url,r.rel).catch(()=>url)}})().catch(e=>({err:String(e?.message||e).replace(/^[A-Z]+: /,"").slice(0,60)}));
+  ent.p.then(v=>{ent.v=v});imgMemo.set(k,ent);if(imgMemo.size>300)imgMemo.delete(imgMemo.keys().next().value);return ent.p}
+function paintThumb(b,v){
+  if(v.err){const name=b.dataset.img.split("/").pop(),s=el("span","imiss",`🖼 ${name} · ${v.err}`);s.setAttribute("role","img");
+    s.title=v.err==="missing"?`No image called ${name} in wiki/assets or anywhere in your vault`:`${name}: ${v.err}`;s.setAttribute("aria-label",s.title);b.replaceWith(s);return}
+  const im=el("img");im.alt=b.title;im.onerror=()=>{if(b.isConnected)paintThumb(b,{err:"can't show it here"})};im.src=v.thumb;im.draggable=false;if(b.dataset.w){im.style.maxWidth=`${b.dataset.w}px`;im.style.maxHeight="none"}
+  b.dataset.rel=v.rel;b.dataset.st="ok";b.replaceChildren(im)}
+async function fillThumb(b){b.dataset.st="load";paintThumb(b,await loadThumb(b.dataset.img))}
+const imgIO="IntersectionObserver" in window?new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){imgIO.unobserve(e.target);fillThumb(e.target)}},{rootMargin:"300px"}):null;
+// Every renderer just writes the button; this picks up new ones wherever they appear and loads each once it scrolls near view.
+function hydrateImgs(){for(const b of document.querySelectorAll(".ithumb:not([data-st])")){const v=imgMemo.get(vaultDir()+"\n"+b.dataset.img)?.v;
+  if(v)paintThumb(b,v);else{b.dataset.st="wait";imgIO?imgIO.observe(b):fillThumb(b)}}}
+new MutationObserver(()=>{if(document.querySelector(".ithumb:not([data-st])"))hydrateImgs()}).observe(document.body,{childList:true,subtree:true});
+// The lightbox: full size, Escape or × closes, focus goes back to the thumbnail.
+let lbFrom=null,lbN=0;
+function openLightbox(b){const box=$("lbox"),im=$("lbImg"),rel=b.dataset.rel;if(!rel)return;const n=++lbN;lbFrom=b;
+  $("lbName").textContent=b.title;$("lbPath").textContent=rel;im.alt=b.title;im.src=b.querySelector("img")?.src||"";$("lbErr").hidden=true;
+  if(!box.open)box.showModal();$("lbX").focus();
+  imgDataUrl(rel).then(u=>{if(n===lbN&&box.open)im.src=u}).catch(e=>{if(n===lbN){$("lbErr").textContent=`Showing the thumbnail: ${e.message}`;$("lbErr").hidden=false}})}
+function closeLightbox(){const box=$("lbox");if(box.open)box.close()}
+$("lbox").addEventListener("close",()=>{$("lbImg").removeAttribute("src");lbN++;if(lbFrom?.isConnected)lbFrom.focus({preventScroll:true});lbFrom=null});
+$("lbox").addEventListener("click",e=>{if(e.target===$("lbox")||e.target.classList.contains("lbimg"))closeLightbox()});
+$("lbX").onclick=closeLightbox;
+$("lbObs").onclick=()=>{const rel=lbFrom?.dataset.rel;if(rel)openInObsidian(rel)};
+// Capture phase, so Escape closes only the lightbox and a click on a thumbnail opens it rather than the row it sits in.
+window.addEventListener("keydown",e=>{if(!$("lbox").open)return;if(e.key==="Escape"){e.preventDefault();e.stopPropagation();closeLightbox()}},true);
+document.addEventListener("click",e=>{const b=e.target.closest?.(".ithumb");if(!b)return;e.preventDefault();e.stopPropagation();
+  if(b.dataset.st==="ok")openLightbox(b);else{imgIO?.unobserve(b);(b.dataset.st==="load"?loadThumb(b.dataset.img):fillThumb(b)).then(()=>{if(b.isConnected&&b.dataset.st==="ok")openLightbox(b)})}},true);
 
 // ---------- mini mode: small, always on top ----------
 const FULL_BASE={titleBarStyle:"hiddenInset",dragHeight:28,width:580,height:392,minWidth:440,minHeight:312};
@@ -1471,7 +1576,7 @@ document.addEventListener("keydown",e=>{const mod=e.metaKey||e.ctrlKey;if(!mod||
 // ---------- shortcuts and conventions ----------
 const HELP=[
   ["Keys",[["⌘↵","Save"],["⌥⇧N","Open from anywhere"],["⌥⇧V","Capture clipboard from anywhere (notes the app you copied from)"],["⌘T / ⌘W","New tab / close tab"],["⌘⇧T","Reopen closed tab"],["⌘1–9","Jump to tab"],["⌘J","Switch Capture / Agent"],["⌘G","Knowledge graph: click to select, double-click to open, pinch to zoom, 3 for 3D, WASD to fly"],["⌘L","Life map: areas, goals, projects and tasks as areas, a graph, a timeline, a board or an outline. Click anything to tick, drop, change status or add to it. Arrows move, ↵ zooms in, − zooms out, 1–5 lenses, ? the key"],["⌘⇧S","Stats: headline numbers, a year of activity, vault health"],["⌘⇧C","Your cairn, full screen: a stone per day of your streak, with old notes resurfacing"],["⌘K","Search vault (↵ open note, ⌥↵ link)"],["⌘E","Inbox hub (⌥1–7 or ⌘[ ⌘] for its tabs)"],["⌘P","Preview"],["⌘B / ⌘I","Bold / italic the selected text"],["⌘⇧F","File the inbox now, and bring back what you completed in Todoist (undoable)"],["⌘⇧M","Mini mode"],["⌘⇧P","Keep the window on top"],["⌘Z","Undo last save (empty box)"],["⌘/","This list"],["esc","Hide window"]]],
-  ["Writing",[["/","Commands menu"],["[[","Link to a note"],["Tab / ⇧Tab in a table","Next / previous cell (adds a row at the end)"],["↵ in a table","New row (↵ on an empty last row leaves the table)"],["/addcol /addrow /delcol /delrow","Change the table you are in"],["/aligncenter /tidytable","Align a column, line up columns"],["↵ in a list","Continues the list"],["Tab / ⇧Tab on a bullet","Nest / un-nest it (works on several selected bullets)"],["Paste or drop image","Saved to wiki/assets"]]],
+  ["Writing",[["/","Commands menu"],["[[","Link to a note"],["Tab / ⇧Tab in a table","Next / previous cell (adds a row at the end)"],["↵ in a table","New row (↵ on an empty last row leaves the table)"],["/addcol /addrow /delcol /delrow","Change the table you are in"],["/aligncenter /tidytable","Align a column, line up columns"],["↵ in a list","Continues the list"],["Tab / ⇧Tab on a bullet","Nest / un-nest it (works on several selected bullets)"],["Paste or drop image","Saved to wiki/assets. Write a few words with it: they're how File now, search and Ask find it"],["Click a thumbnail","Full size. esc closes, Open in Obsidian opens the file"]]],
   ["Formatting",[["/h1 /h2 /h3","Headings"],["/todo /bullet /numbered","Lists"],["/table","Table"],["/quote /code /divider","Blocks"],["/link /bold","Inline"],["/date /time","Today, now"]]],
   ["Filing tags",[["/task","Todoist task"],["/idea","Idea"],["/project","Project hub update"],["/job","Job search"],["/learn /til","Learning note, today I learned"],["/content","Content idea"],["/watch","Read and Watch list"],["/health /home","Health, home and admin"]]],
   ["Phrases File now follows",[["add to my Kafka note","Goes into that note"],["for Project X","Files to that hub"],["new note: …","Always a new note"],["remind me Friday …","Todoist task with a due date"],["tomorrow 3pm, on fri, 3rd dec","📅 due date"],["a bare link","Read and Watch list"]]],
@@ -1543,7 +1648,7 @@ async function paneNeeds(p){
   const items=await needsItems();p.textContent="";
   if(!items.length){p.append(el("p","empty","Nothing needs you. Every item was filed."));return}
   for(const line of items){
-    const row=el("div","prow");row.append(el("div","ptext",line.slice(2)));
+    const row=el("div","prow");row.append(textWithImgs(el("div","ptext"),line.slice(2)));
     const go=el("button","",`Answer`);go.type="button";
     const doit=el("button","primary","Do it");doit.type="button";doit.title="Hand it to the agent: it works out the steps and asks you to approve each change";doit.onclick=()=>doNeeds(line);
     const dis=el("button","","Dismiss");dis.type="button";dis.title="Nothing to do: take it off the list. It's logged, and you can undo it.";
@@ -1577,7 +1682,7 @@ async function paneRun(p){
   p.append(el("div","phead",`${r.head} · ${r.items.length} item${r.items.length===1?"":"s"} filed`));
   for(const [dest,items] of groups){
     p.append(el("div","pgroup",`→ ${dest}`));
-    for(const it of items){const row=el("div","prow");row.append(el("div","ptext",it.raw.replace(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2} · [^·]+ · /,"")));
+    for(const it of items){const row=el("div","prow");row.append(textWithImgs(el("div","ptext"),it.raw.replace(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2} · [^·]+ · /,"")));
       const fix=el("button","","Wrong place?");fix.type="button";if(!it.dest)fix.hidden=true;
       fix.onclick=()=>{fix.remove();row.append(inlineForm("Where should it go? e.g. my Kafka note, Project X, Todoist","Move",async v=>{
         await addInboxLine(`- ${stamp(new Date())} · desktop · fix: move "${it.raw.replace(/\s+/g," ").slice(0,200)}" (filed ${it.dest.replace(/\s+/g," ")}) to ${v.replace(/\s+/g," ")}`);
@@ -1640,6 +1745,7 @@ async function tdLabels(){if(tdLabelCache&&Date.now()-tdLabelCache.at<60000)retu
   const list=[...new Set([...(pl?.labels||pl?.structuredContent?.labels||[]),...(pl?.sharedLabels||pl?.structuredContent?.sharedLabels||[])].map(nm).filter(Boolean))];
   tdLabelCache={at:Date.now(),list};return list}
 async function tdAdd({content,project,dueString,priority,description,labels,areas,goal},strict){
+  content=stripImgs(content)||content;
   let p={id:"inbox",name:"Inbox"},missed="";
   if(project){const hit=await tdProject(project);if(hit)p=hit;else if(strict)throw new Error(`No Todoist project called "${project}".`);else missed=project}
   else if(areas?.length){const hit=await tdAreaProject(areas);if(hit)p=hit;else missed=areas[0]}
@@ -1678,7 +1784,7 @@ const naKey=s=>String(s||"").toLowerCase().replace(/[^\p{L}\p{N}&]+/gu," ").trim
 // " (in Todoist DATE)" marks a line sent to Todoist and still open there; "(moved to Todoist DATE)" is the old,
 // ticked-on-send form. Neither is part of the task's text, nor is a "✅ DATE" done date.
 const NA_TD=/\s*\(in Todoist (\d{4}-\d{2}-\d{2})\)/;
-const naClean=s=>s.replace(NA_TD,"").replace(/\s*\(moved to Todoist [^)]*\)/,"").replace(/\s*✅\s*\d{4}-\d{2}-\d{2}/,"").replace(NA_DUE,"").replace(/🆔\s*[\w-]+|⛔\s*[\w-]+(?:\s*,\s*[\w-]+)*/g,"").replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,(_,a,b)=>b||a).replace(/\s+—\s+added:.*$/,"").replace(/\*\*|__/g,"").replace(/\s+/g," ").trim();
+const naClean=s=>stripImgs(s).replace(NA_TD,"").replace(/\s*\(moved to Todoist [^)]*\)/,"").replace(/\s*✅\s*\d{4}-\d{2}-\d{2}/,"").replace(NA_DUE,"").replace(/🆔\s*[\w-]+|⛔\s*[\w-]+(?:\s*,\s*[\w-]+)*/g,"").replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,(_,a,b)=>b||a).replace(/\s+—\s+added:.*$/,"").replace(/\*\*|__/g,"").replace(/\s+/g," ").trim();
 async function naHubRules(){try{const j=JSON.parse(await desktop.fs.readFile(`${vaultDir()}/wiki/meta/hubs.json`,"utf8"));return Object.entries(j.hubs||{}).map(([name,h])=>({name,tags:h.tags||[],active:!!h.active}))}catch{return null}}
 // Hub: the hubs.json tag rules (as scripts/build-index.py reads them), else a hub the note links to or that lists it
 // (active hubs win ties), else Other. A task inside a hub belongs to that hub.
@@ -1717,7 +1823,7 @@ async function naCollect(){
     if(/^\s*(```|~~~)/.test(line)){fence=!fence;return}if(fence)return;
     const h=line.match(/^## +(.+)/);if(h)sec=h[1].replace(/[^\p{L}\p{N}&' -]/gu,"").trim();
     const m=line.match(NA_ANY);if(!m||!m[3])return;
-    const w=m[3].match(NA_WAIT);all.push({path,rel,title,line,n,sec,sub:m[1].length>2,state:m[2]==="X"?"x":m[2],text:naClean(m[3])||m[3],due:(m[3].match(NA_DUE)||[])[1]||"",todoist:(m[3].match(NA_TD)||[])[1]||"",
+    const w=m[3].match(NA_WAIT);all.push({path,rel,title,line,n,sec,sub:m[1].length>2,state:m[2]==="X"?"x":m[2],text:naClean(m[3])||m[3],imgs:taskImgs(m[3]),due:(m[3].match(NA_DUE)||[])[1]||"",todoist:(m[3].match(NA_TD)||[])[1]||"",
       id:(m[3].match(NA_ID)||[])[1]||"",waits:w?w[1].split(",").map(x=>x.trim()).filter(Boolean):[],...where(sec)})})};
   for(const d of docs){if(!/^wiki\/(notes|mocs)\//.test(d.rel)||!/\[[ \/xX-]\]/.test(d.body))continue;let hub,chain;
     scan(d.p,d.rel,d.title,d.body,()=>({hub:hub??=naHubFor(d,hubs,rules),chain:chain??=map.chain(d)}))}
@@ -1779,11 +1885,11 @@ const naDrop=l=>l.replace(/\[[ \/]\]/,"[-]");
 const naWaitText=(t,ids)=>[...naBlockers(t,ids).map(b=>`waiting on "${b.text.length>60?b.text.slice(0,57)+"…":b.text}"${b.title!==t.title?` (${b.title})`:""}`),...t.hold].join("; ");
 function naRow(t,redraw,ids){
   if(t.todoist&&!t.done){const row=el("div",`prow natask nablocked${t.sub?" nasub":""}`),txt=el("div","ptext");row.append(el("span","tick natdbox"),txt);
-    txt.append(el("span","natd","in Todoist"),t.text);if(t.due)txt.append(el("small",t.due<today()?"nadue late":"nadue",` 📅 ${t.due}`));
+    txt.append(el("span","natd","in Todoist"),t.text);taskThumbs(txt,t);if(t.due)txt.append(el("small",t.due<today()?"nadue late":"nadue",` 📅 ${t.due}`));
     txt.append(el("div","nawait",`Sent ${t.todoist}. Complete it in Todoist: the next File now ticks it here.`));return row}
   const wait=t.done?"":naWaitText(t,ids),row=el("div",`prow natask${t.sub?" nasub":""}${wait?" nablocked":""}`),cb=el("button","tick");cb.type="button";cb.title=t.hubNote?`Done: ticks it in the note and logs it in ${t.hubNote.title}`:"Done: ticks it in the note";cb.setAttribute("aria-label",`Done: ${t.text}`);
   const rf=t.refocus;t.refocus=0;if(rf&&!t.done)setTimeout(()=>cb.focus(),0);
-  const txt=el("div","ptext");if(t.state==="/")txt.append(el("span","naprog","in progress"));txt.append(t.text);if(t.due)txt.append(el("small",t.due<today()?"nadue late":"nadue",` 📅 ${t.due}`));if(wait)txt.append(el("div","nawait",wait));row.append(cb,txt);
+  const txt=el("div","ptext");if(t.state==="/")txt.append(el("span","naprog","in progress"));txt.append(t.text);taskThumbs(txt,t);if(t.due)txt.append(el("small",t.due<today()?"nadue late":"nadue",` 📅 ${t.due}`));if(wait)txt.append(el("div","nawait",wait));row.append(cb,txt);
   if(t.done){row.classList.add("pgone");cb.classList.add("on");cb.disabled=true;
     if(t.undo){const u=el("button","","Undo");u.type="button";u.onclick=async()=>{u.disabled=true;try{await t.undo();t.done=t.undo=null;t.refocus=1;redraw()}catch(e){say(e.message,"err");u.disabled=false}};row.append(u);if(rf)setTimeout(()=>u.focus(),0)}
     row.append(el("div","pdone",t.done));return row}
@@ -1870,8 +1976,9 @@ function setSMode(m){smode=m;for(const b of $("smode").children)b.setAttribute("
   $("sFoot").textContent=m==="ask"?"↵ ask · answers come only from your notes · esc close":"↵ open note · ⌥↵ insert link · ⌘↵ open in Obsidian";
   if(m==="ask"&&!askMsgs.length)renderAsk();if(m==="search")renderSearch();$("sQ").focus()}
 $("smode").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setSMode(b.dataset.v)});
-function openNote(title){const d=vIndex?.find(x=>x.title.toLowerCase()===title.toLowerCase());const rel=d?d.rel.replace(/\.md$/,""):title;
-  const url=`obsidian://open?vault=${encodeURIComponent(vaultDir().split("/").pop())}&file=${encodeURIComponent(rel)}`;desktop.childProcess.exec(`open '${url.replace(/'/g,"%27")}'`).catch(e=>say(e.message,"err"))}
+function openNote(title){const d=vIndex?.find(x=>x.title.toLowerCase()===title.toLowerCase());openInObsidian(d?d.rel.replace(/\.md$/,""):title)}
+// A note (without .md) or any other vault file, such as an image, by its path from the vault root.
+function openInObsidian(rel){const url=`obsidian://open?vault=${encodeURIComponent(vaultDir().split("/").pop())}&file=${encodeURIComponent(rel)}`;desktop.childProcess.exec(`open '${url.replace(/'/g,"%27")}'`).catch(e=>say(e.message,"err"))}
 function renderAsk(partial){
   const o=$("askOut");o.textContent="";
   if(!sampler){o.append(el("p","empty","Asking Claude isn't available in this window. Search still works, and you can ask Claude in the Claude app."));return}
@@ -2963,7 +3070,7 @@ function lmChip(n,lit,big){const b=lmN("button",`lmchip s-${n.status}${big?" big
 const lmDotsOf=ts=>ts.filter(t=>!t.done||t.undo).sort((x,y)=>x.rel.localeCompare(y.rel)||x.n-y.n);
 function lmDot(t,lit){const s=lmTS(t),b=lmN("button",`lmdot t-${s}`,t,lit,lmTaskLabel(t));b.title=`${t.text} (${LM_TS[s]})`;b.onclick=()=>lmSelect(t);return b}
 function lmTaskCard(t,lit){const s=lmTS(t),b=lmN("button",`lmtask t-${s}`,t,lit,lmTaskLabel(t));
-  b.append(el("span","lmglyph",{prog:"◐",blocked:"⛔",todoist:"↗",done:t.dropped?"✕":"✓"}[s]||"○"),el("span","lmtt",t.text));
+  b.append(el("span","lmglyph",{prog:"◐",blocked:"⛔",todoist:"↗",done:t.dropped?"✕":"✓"}[s]||"○"),el("span","lmtt",t.text+(t.imgs?.length?" 🖼":"")));
   const m=[];if(t.due)m.push(`📅 ${t.due}`);if(t.via)m.push(t.via);if(m.length)b.append(el("small",t.due&&t.due<today()&&!t.done?"lmcm late":"lmcm",m.join(" · ")));
   const out=naBlockers(t,LM.data.ids).filter(x=>!x.k||x.area!==t.area);if(out.length||t.hold.length)b.append(el("small","lmcm",[...out.map(x=>`waits on ${x.k?`${x.text.slice(0,40)} (${x.area?.title||"not on the map"})`:"a hidden task"}`),...t.hold].join("; ")));
   b.onclick=()=>lmSelect(t);return b}
@@ -3169,7 +3276,7 @@ function lmSide(){const s=$("lmSide"),D=LM.data,x=LM.sel;s.textContent="";
   if(LM.keyOn){s.append(close);lmKeyPanel(s);s.hidden=false;return}
   const link=(n,pre="")=>{const b=el("button","lmlink",pre+n.title);b.type="button";b.onclick=()=>{lmSelect(n);if(n.area&&LM.area&&LM.area!==n.area.k)lmZoom(n.area.k)};return b};
   const list=(h,items,f)=>{if(!items.length)return;s.append(el("div","lmsh",h));const w=el("div","lmlist");for(const i of items)w.append(f(i));s.append(w)};
-  if(x&&x.text!=null){const st=lmTS(x);s.append(close,el("div",`lmkind t-${st}`,`task · ${LM_TS[st]}`),el("h3","",x.text));
+  if(x&&x.text!=null){const st=lmTS(x);s.append(close,el("div",`lmkind t-${st}`,`task · ${LM_TS[st]}`),el("h3","",x.text));taskThumbs(s,x);
     const o=el("button","",x.rel==="backlog.md"?"Open backlog in Obsidian":`Open ${x.title} in Obsidian`);o.type="button";o.onclick=()=>openNote(x.rel==="backlog.md"?"backlog":x.title);s.append(el("div","lmbtns"),lmRow(x));s.querySelector(".lmbtns").append(o);
     if(!x.done)s.append(el("p","lmcm","Tick it when it's done. Drop it if it no longer matters: it becomes - [-] (cancelled) in its note and leaves the map and Next actions."));
     const ups=[];for(let n=x.node;n;n=n.up)ups.unshift(n);list("Part of",ups,n=>link(n));if(!ups.length)s.append(el("p","lmcm","Not on the map: its note has no part_of chain or hub that leads to an area, goal or project."));
@@ -3212,7 +3319,7 @@ function lmSide(){const s=$("lmSide"),D=LM.data,x=LM.sel;s.textContent="";
 }
 // A task row with Next actions' tick: rewrites only that line, logs it in the hub, and can be undone.
 function lmRow(t){const st=lmTS(t),row=el("div",`prow natask lmrow${st==="blocked"?" nablocked":""}`);row.dataset.t=t.k;const cb=el("button","tick");cb.type="button";cb.setAttribute("aria-label",`Done: ${t.text}`);cb.title=t.hubNote?`Done: ticks it in the note and logs it in ${t.hubNote.title}`:"Done: ticks it in the note";
-  const tx=el("div","ptext");if(t.state==="/"&&!t.done)tx.append(el("span","naprog","in progress"));const a=el("span","lmlink",t.text);a.tabIndex=0;a.onclick=()=>lmSelect(t);a.onkeydown=e=>{if(e.key==="Enter")lmSelect(t)};tx.append(a);
+  const tx=el("div","ptext");if(t.state==="/"&&!t.done)tx.append(el("span","naprog","in progress"));const a=el("span","lmlink",t.text);a.tabIndex=0;a.onclick=()=>lmSelect(t);a.onkeydown=e=>{if(e.key==="Enter")lmSelect(t)};tx.append(a);taskThumbs(tx,t);
   if(t.due)tx.append(el("small",t.due<today()&&!t.done?"nadue late":"nadue",` 📅 ${t.due}`));const w=t.done?"":naWaitText(t,LM.data.ids);if(w)tx.append(el("div","nawait",w));row.append(cb,tx);
   // In Todoist: done there, not here. The next File now ticks it and logs it.
   if(st==="todoist"){row.classList.add("nablocked");cb.disabled=true;cb.classList.add("natdbox");cb.title="In Todoist: complete it there";tx.prepend(el("span","natd","in Todoist"));tx.append(el("div","nawait",`Sent ${t.todoist}. Complete it in Todoist: the next File now ticks it here.`));return row}
