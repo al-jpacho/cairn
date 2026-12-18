@@ -4,6 +4,18 @@ All notable changes to Cairn. The format follows [Keep a Changelog](https://keep
 and versions follow [Semantic Versioning](https://semver.org/). New entries are written by
 release-please from Conventional Commits on `main`; see [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
+## [0.11.0](https://github.com/al-jpacho/cairn/compare/v0.10.0...v0.11.0) (2026-12-18)
+
+
+### Added
+
+* **todoist:** bring Todoist completions back into the notes on File now ([d63fbe7](https://github.com/al-jpacho/cairn/commit/d63fbe7feb29db0390c9848aebcd6f8d941e3f55))
+
+
+### Docs
+
+* describe Todoist read-back and in-Todoist tasks, and retake the screenshots ([633b4b9](https://github.com/al-jpacho/cairn/commit/633b4b97e2732485a93484a87e8adda0402621b3))
+
 ## [0.10.0](https://github.com/al-jpacho/cairn/compare/v0.9.0...v0.10.0) (2026-12-17)
 
 
