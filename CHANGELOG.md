@@ -4,6 +4,19 @@ All notable changes to Cairn. The format follows [Keep a Changelog](https://keep
 and versions follow [Semantic Versioning](https://semver.org/). New entries are written by
 release-please from Conventional Commits on `main`; see [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
+## [0.12.0](https://github.com/al-jpacho/cairn/compare/v0.11.0...v0.12.0) (2026-12-18)
+
+
+### Added
+
+* **images:** keep image embeds in answers and with their text when filing ([3f0c58f](https://github.com/al-jpacho/cairn/commit/3f0c58f686e5321e5bc11d3578c3d72d445deabf))
+* **images:** show image embeds as thumbnails, with a lightbox ([ef68b5c](https://github.com/al-jpacho/cairn/commit/ef68b5cb3f1da1ccf140cd7df2f82858d10f0392))
+
+
+### Docs
+
+* describe images in Cairn and retake the screenshots ([f43498d](https://github.com/al-jpacho/cairn/commit/f43498d0498e9977d414bb12fcfd15bdef893c8a))
+
 ## [0.11.0](https://github.com/al-jpacho/cairn/compare/v0.10.0...v0.11.0) (2026-12-18)
 
 
