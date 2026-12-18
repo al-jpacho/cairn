@@ -27,7 +27,7 @@ Capabilities come from `claude.use(...)`:
 |---|---|
 | `desktop` | `fs` (read, write, readdir, mkdir, rename, exists, stat), `globalShortcut`, `tray`, `window` (always-on-top, all Spaces, mini mode), `Menu`, `app.dock.setIcon`, `shell.trashItem`, `childProcess.exec` (open `obsidian://` links, `pbpaste`, the vault scripts), `permissions`, `install` |
 | `sample` | Claude completions with tool use: Ask mode, the agent, File now, chat compaction |
-| `mcp` | Optional connector calls; today only Todoist (`find-projects`, `find-sections`, `find-labels`, `add-tasks`), all through one helper (`tdAdd`) that matches project names without their emoji and never guesses. With no project named, it files a task by the life map: the area's project (its title, then its aliases), the section named like its goal, and only labels that already exist (unknown ones are dropped, never created). The installed artifact declares these four Todoist tools in its `mcp` capability; a tool it doesn't declare can't be called |
+| `mcp` | Optional connector calls; today only Todoist. Sending: `find-projects`, `find-sections`, `find-labels`, `add-tasks`, all through one helper (`tdAdd`) that matches project names without their emoji and never guesses. With no project named, it files a task by the life map: the area's project (its title, then its aliases), the section named like its goal, and only labels that already exist (unknown ones are dropped, never created). Reading back: `find-completed-tasks`, `find-activity` and `user-info`, only in File now's read-back (`tdReadBack`, below). The installed artifact declares its Todoist tools in its `mcp` capability; a tool it doesn't declare can't be called, and without the read tools File now says so and files as before |
 | `dictation` | Voice capture |
 
 Opened as a plain artifact (not installed), `desktop.fs` is missing, so the app shows an
@@ -57,11 +57,12 @@ The module is split by `// ---------- section ----------` comments. In file orde
 | vault search, ask my vault | In-memory index of `wiki/`; Ask mode gives Claude `search_notes` and `read_note` only |
 | mini mode, pin, window | Always-on-top and floating-everywhere window options |
 | inbox hub | Waiting, Needs you (Do it hands an item to the agent; Answer; Dismiss), Next actions (see below), Last run (parsed from `wiki/log.md`), Read and Watch, Audit, This week |
-| next actions | Collects open `- [ ]` and in-progress `- [/]` lines from `wiki/notes`, `wiki/mocs` and `backlog.md` (never `wiki/mirrors`, `archive`, `.raw` or code blocks) using the vault search index, and groups them by the **life map** (see [VAULT-CONVENTIONS.md](VAULT-CONVENTIONS.md#life-map-areas-goals-projects-and-tasks)): each note is walked up its `part_of` chain, else its hub, to the nearest goal, else area. Without those it groups by hub as before: the `wiki/meta/hubs.json` tag rules first, else a hub the note links to or that lists it (active hubs win ties), else Other; a `backlog.md` section goes under the area its heading names. Ready tasks come first, then blocked ones dimmed with what they wait on (`⛔` ids, a `paused` or `someday` goal, `depends_on`). `cairn: exclude` hides a branch. With no area notes yet, a card offers **Set up your life map**, which hands `skills/skill-life-map-setup.md` to the agent (every write needs Approve). Tick rewrites that one line to `- [x]` and, when the hub has a note in `wiki/mocs`, adds a dated `Done:` entry to its `## Log` (via `planLog`, below any intro text); Undo reverts both. To Todoist prefills the project from the task's area (clear it for the Inbox), offers the labels that exist in Todoist, calls `add-tasks` through `tdAdd` (with the goal's section when one matches), then marks the line `(moved to Todoist DATE)` |
+| next actions | Collects open `- [ ]` and in-progress `- [/]` lines from `wiki/notes`, `wiki/mocs` and `backlog.md` (never `wiki/mirrors`, `archive`, `.raw` or code blocks) using the vault search index, and groups them by the **life map** (see [VAULT-CONVENTIONS.md](VAULT-CONVENTIONS.md#life-map-areas-goals-projects-and-tasks)): each note is walked up its `part_of` chain, else its hub, to the nearest goal, else area. Without those it groups by hub as before: the `wiki/meta/hubs.json` tag rules first, else a hub the note links to or that lists it (active hubs win ties), else Other; a `backlog.md` section goes under the area its heading names. Ready tasks come first, then blocked ones dimmed with what they wait on (`⛔` ids, a `paused` or `someday` goal, `depends_on`). `cairn: exclude` hides a branch. With no area notes yet, a card offers **Set up your life map**, which hands `skills/skill-life-map-setup.md` to the agent (every write needs Approve). Tick rewrites that one line to `- [x]` and, when the hub has a note in `wiki/mocs`, adds a dated `Done:` entry to its `## Log` (via `planLog`, below any intro text); Undo reverts both. To Todoist prefills the project from the task's area (clear it for the Inbox), offers the labels that exist in Todoist, calls `add-tasks` through `tdAdd` (with the goal's section when one matches), then marks the line `(in Todoist DATE)` and leaves it open. Such lines show as **in Todoist**, after the blocked ones, with no tick, Drop or To Todoist: File now ticks them when Todoist says they're done. Older lines ticked `(moved to Todoist DATE)` stay as they are |
 | agent | Chat with read tools plus write tools that each wait for **Approve**; long chats are auto-compacted into a summary. `resolve_needs_you` takes a dealt-with item off Needs you |
 | knowledge graph | Canvas 2D/3D graph of `[[links]]`: clusters by hub, bridges, tag map, timeline, path between two notes |
-| life map | `⌘L`, its own mode. Builds on Next actions' model (`naMap`, `naCollect`, `naBlockers`), so `cairn: exclude` hides the same things. Areas are regions in title order; zooming into one shows its goals and projects as lanes (tree order, then `depends_on`) with tasks in columns by depth in the `⛔` and `depends_on` graph. Drawn as DOM, not a simulation: the same vault gives the same picture, every box is a focusable button (arrow keys move by position), and a container query stacks it for narrow windows. Colour is status; brightness is "last touched": the newest of a note's modified time (except hubs, which `build-index.py` rewrites), its mentions in `wiki/log.md` and in hub `## Log` entries, rolled up from tasks, notes and children. Lenses: Now, Path (a goal's open tasks, their `⛔` blockers in any area, and the goals it depends on), Neglected (areas and goals untouched for N days, default 7 for now: the life map is new, so a longer default would show nothing for weeks), This week. Views: Areas, Graph (a layered tree, left to right, with part_of and ⛔ arrows), Timeline (due dates), Board (tasks by state, plus `Done:` hub-log lines from the last week) and Outline. A Key panel (shown the first time) explains the encodings. Writes, each with Undo through `undoChange` and a `wiki/log.md` line under `## DATE · life map`: tick and drop (`- [-]`, `naDrop`) through `naSetLine`, `status` and `due` (`lmSetProp`), a task line (`lmPlanTask`), a new goal or project note (`lmNewNote`). `status: dropped` hides a node and everything under it unless Dropped is ticked; Next actions hides tasks under done or dropped goals and projects |
+| life map | `⌘L`, its own mode. Builds on Next actions' model (`naMap`, `naCollect`, `naBlockers`), so `cairn: exclude` hides the same things. Areas are regions in title order; zooming into one shows its goals and projects as lanes (tree order, then `depends_on`) with tasks in columns by depth in the `⛔` and `depends_on` graph. Drawn as DOM, not a simulation: the same vault gives the same picture, every box is a focusable button (arrow keys move by position), and a container query stacks it for narrow windows. Colour is status (tasks in Todoist are dotted and counted apart, never ready); brightness is "last touched": the newest of a note's modified time (except hubs, which `build-index.py` rewrites), its mentions in `wiki/log.md` and in the `## Log` entries of hubs and of areas, goals and projects (where Todoist completions land), rolled up from tasks, notes and children. Lenses: Now, Path (a goal's open tasks, their `⛔` blockers in any area, and the goals it depends on), Neglected (areas and goals untouched for N days, default 7 for now: the life map is new, so a longer default would show nothing for weeks), This week. Views: Areas, Graph (a layered tree, left to right, with part_of and ⛔ arrows), Timeline (due dates), Board (tasks by state, an In Todoist column when any are, plus `Done:` log lines from the last week) and Outline. A Key panel (shown the first time) explains the encodings. Writes, each with Undo through `undoChange` and a `wiki/log.md` line under `## DATE · life map`: tick and drop (`- [-]`, `naDrop`) through `naSetLine`, `status` and `due` (`lmSetProp`), a task line (`lmPlanTask`), a new goal or project note (`lmNewNote`). `status: dropped` hides a node and everything under it unless Dropped is ticked; Next actions hides tasks under done or dropped goals and projects |
 | stats | Headline numbers, a year of activity, vault health |
+| todoist read-back | `tdReadBack`, run by File now: Todoist completions back into the vault, in plain code (see Filing, step 8) |
 | file now (+ animation) | See below |
 | audit | Lists links and tags Claude added, and the `part_of` and task links File now suggested, with per-item undo |
 | boot | Opening animation, then `claude.use("desktop")`, window options, menu, permissions, global shortcut |
@@ -96,12 +97,33 @@ The module is split by `// ---------- section ----------` comments. In file orde
    snapshots; code blocks skipped). One more Claude call sees only those numbered lines (each with the goal and area its note sits under), the
    Todoist project and label names and the skill, and has two tools: `send_to_todoist` (project, date,
    priority, labels per line) and `keep_in_note` (with a reason). Code adds each sent task with a link
-   back to its note, uses a line's `📅` date, and ticks the line `(moved to Todoist DATE)`. A line
+   back to its note, uses a line's `📅` date, and marks the line `(in Todoist DATE)`, leaving it open. A line
    sent without a project goes to its area's project and its goal's section.
    The filing call is told to leave checklists alone, so nothing is sent twice. Lines with `🆔`
    or `⛔` stay in their note, since they're part of a chain of tasks. Claude decides;
    code finds, sends and marks.
-8. Nothing runs on a schedule: the inbox is filed only when you press File now, so an inbox
+8. **Todoist read-back.** With Todoist connected, after filing (or on its own when nothing is
+   waiting), `tdReadBack` reads what was completed since the last sync, at most the last 14 days:
+   `find-completed-tasks` for finished one-off tasks (with their section) and `find-activity`
+   (completed events by you, from `user-info`) for every completion, including each occurrence of
+   a recurring task. An activity event for a task that isn't among the completed tasks is a
+   recurring occurrence. No Claude call: matching is exact, and what it can't place is listed.
+
+   | Completion | Matched by | Written |
+   |---|---|---|
+   | From a note | The task's description links back to the note (`obsidian://…&file=`), else its text is exactly one `(in Todoist DATE)` line in the vault | That line ticked `- [x] … ✅ DATE`; `- DATE: Done: text (from [[Note]])` on its hub, else its goal, else its area |
+   | Born in Todoist | Its project names an area (title or alias, emoji ignored), its `🎯` section a goal under it (as when sending) | `- DATE: Done: text (Todoist)` in the goal's `## Log`, else the area's |
+   | Recurring | Its project names an area | One line per area per ISO week, `- 2026-W51: Workout 3 · Reading 2`, counts updated in place |
+
+   Entries go in date order (newest first). No area means **unmatched**: listed in the report,
+   nothing written. A note, goal or area under `cairn: exclude`, or a project named like an
+   excluded hub, is never written to. Every write goes through the run's snapshot, and so does
+   `wiki/meta/todoist-sync.json`, which keeps the sync cursor and the task and occurrence ids already
+   logged (in the vault, so a second machine doesn't log them again). Running it twice logs
+   nothing new; Undo takes the writes and the ids back together, so the next run logs them again.
+   The report reads "Todoist: 4 completions logged, 1 note ticked, 2 unmatched". On Todoist's free
+   plan the activity log keeps 7 days, so recurring occurrences older than that aren't counted.
+9. Nothing runs on a schedule: the inbox is filed only when you press File now, so an inbox
    with items in it always means "not filed yet", never "a run failed". Asking Claude in chat
    to "process my inbox" follows the same skill.
 
@@ -119,12 +141,13 @@ Both are deterministic and spend no AI tokens.
 
 - Captures only ever **append**. `INBOX.md` is re-read right before every write so a phone
   capture that landed meanwhile isn't lost.
-- Next actions and the life map are the only places the app edits notes without the agent. Ticking
+- Next actions, the life map and File now's Todoist read-back are the only places the app edits notes without Claude. Ticking
   or dropping a task re-reads the file, changes only that exact task line (and fails if the line
   changed), and a tick adds one entry to the hub's `## Log`. The life map can also change one
   frontmatter property (`status`, `due`, plus `updated`), add one task line, or create a goal or
   project note, each logged in `wiki/log.md`. All of them write only `.md` outside the read-only
-  folders and offer Undo.
+  folders and offer Undo. The read-back ticks only a line that matches exactly, adds `## Log` entries,
+  updates one weekly line per area, and writes `wiki/meta/todoist-sync.json`, all inside File now's snapshot.
 - Claude's writes are confined to Markdown in allowed folders, snapshotted, logged in
   `wiki/log.md` with a reason, and undoable.
 - The agent asks for approval on every write. Ask mode is read-only.
