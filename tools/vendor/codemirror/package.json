@@ -1,0 +1,14 @@
+{
+  "name": "cairn-codemirror-vendor",
+  "private": true,
+  "description": "Builds the CodeMirror 6 bundle that app/index.html carries inline. Run: python3 tools/vendor/codemirror/build.py",
+  "license": "MIT",
+  "dependencies": {
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.2"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.2"
+  }
+}
