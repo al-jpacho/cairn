@@ -17,7 +17,7 @@ changing the app, the skill and the scripts together (see the release checklist)
 | `wiki/meta/todoist-sync.json` | JSON: `cursor` (when Todoist was last read) and `seen` (Todoist task and recurring-occurrence ids already logged, with their day; kept 60 days). Delete it to start over: the last 14 days are read again | Cairn (File now) |
 | `wiki/meta/hubs.json` | Hub name → tag prefixes, active flag. Optional: without it Cairn groups by links. If your index script has its own rules, copy them here exactly | You |
 | `wiki/notes/Read and Watch List.md` | `- YYYY-MM-DD · [Title](url) · tag · why` | Filer; Cairn marks items done |
-| `wiki/assets/` | Pasted and dropped images | Cairn |
+| `wiki/assets/` | Pasted and dropped images, saved as `capture-<stamp>.<ext>` and embedded as `![[name]]`. Cairn shows an embed (`![[name.png]]`, `![[name.png\|300]]`, `![[folder/name.png]]`, `![alt](path.png)`) by looking for a path from the vault root, then `wiki/assets/<name>`, then the one image in the vault with that name, as Obsidian does. Write a few words beside each image: they are what files and finds it, and the filer keeps an embed with its words | Cairn |
 | `templates/*.md` | Offered as `/` commands | You |
 | `skills/skill-process-inbox.md` | The filing rules | You |
 | `skills/skill-life-map-setup.md` (optional) | How the agent sets up areas and goals when you press **Set up your life map** in Next actions | You |

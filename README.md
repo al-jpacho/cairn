@@ -25,6 +25,11 @@ and can be undone.
 - **A real editor.** Tabs that survive restarts, `/` commands, `[[` link suggestions, tables
   with Tab navigation, lists, Markdown preview, pasted images saved to `wiki/assets`, dictation,
   plain-English dates (`tomorrow 3pm` becomes a 📅 due date) and vault templates.
+- **Images you can see again.** Paste a screenshot with a few words ("Flight to Lisbon, 28 Nov,
+  TP1351 /home"). The words file and find it; nothing reads the image itself. Wherever an embed
+  shows (the preview, Ask and Agent answers, the inbox hub, search, Next actions and the life map)
+  it's a thumbnail; click one to see it full size or open it in Obsidian. Ask and the agent put the
+  image from a note they quote into their answer, and File now keeps each image with its words.
 - **Related notes.** As you write, up to three existing notes that look connected appear under
   the box; one click adds the `[[link]]`. No AI call: it matches titles, tags and rarer shared words.
 - **Steer the filing.** Tags like `/task`, `/idea`, `/project`, `/learn`, `/watch`, or phrases
@@ -125,6 +130,8 @@ Your capture streak as a stack of stones, one per day, standing on a grid floor 
 | ![Search](docs/images/screens/04-search.png) | ![Ask](docs/images/screens/05-ask.png) |
 | **Agent** | **Every change waits for Approve** |
 | ![Agent](docs/images/screens/06-agent-start.png) | ![Agent approval](docs/images/screens/07-agent-approve.png) |
+| **An image in an answer** | **Click it to see it full size** |
+| ![Ask, with the image from the note it quotes](docs/images/screens/27-ask-image.png) | ![The image lightbox](docs/images/screens/28-image-lightbox.png) |
 
 ### Knowledge graph
 
