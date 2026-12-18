@@ -139,5 +139,8 @@ Areas (`type: area`), goals (`type: goal`) and projects (hubs, `type: project`) 
 ## Rules
 
 - Route before acting. Never delete: archive or move.
+- **Images stay with their text.** Never drop, rename or separate an image embed (`![[…]]` or
+  `![…](…)`) from the text it came with. When you split a capture, each embed goes with the
+  passage it belongs to, exactly as written. The image files stay in `wiki/assets/`.
 - Keep notes atomic: one idea per note, linked.
 - Don't open notes you won't change. The index summaries are there to save tokens.
