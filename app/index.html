@@ -41,6 +41,10 @@ main{flex:1;display:flex;flex-direction:column;padding:2px 18px 14px;gap:10px;mi
 .frame .tl{left:-4px;top:-4px}.frame .tr{right:-4px;top:-4px}.frame .bl{left:-4px;bottom:-4px}.frame .br{right:-4px;bottom:-4px}
 textarea{tab-size:3;-moz-tab-size:3;flex:1;resize:none;border:0;background:transparent;color:var(--ink);font:400 16px/1.5 "Space Mono",monospace;padding:14px 44px 14px 18px;outline:none}
 textarea::placeholder{color:var(--mute)}
+/* The capture box (CodeMirror). #slip outranks CodeMirror's own injected theme. */
+#slip .ed{flex:1;min-width:0;min-height:0;background:transparent;color:var(--ink);font:400 16px/1.5 "Space Mono",monospace}#slip .ed.cm-focused{outline:none}
+#slip .ed .cm-scroller{font:inherit;line-height:inherit;overflow:auto}#slip .ed .cm-content{padding:14px 44px 14px 18px;caret-color:var(--ink);tab-size:3;background:transparent;flex:1}#slip .ed .cm-line{padding:0}
+#slip .ed .cm-placeholder{color:var(--mute)}#slip .ed .cm-cursor{border-left-color:var(--ink)}#slip .ed ::selection{background:color-mix(in srgb,var(--acc) 35%,transparent)}
 .star{position:absolute;right:12px;top:10px;width:18px;height:18px;color:var(--acc);pointer-events:none}
 .rule{display:flex;align-items:center;gap:10px}
 .rule hr{flex:1;border:0;border-top:1px solid var(--line);margin:0}
@@ -160,7 +164,7 @@ input:focus-visible{outline-offset:-2px}
 body.mini .drag,body.mini .tabs-strip,body.mini .hints,body.mini .prev,body.mini #intro{display:none!important}
 body.mini .mgrip{display:block;height:12px;flex:none;app-region:drag;-webkit-app-region:drag;background:repeating-linear-gradient(90deg,var(--line) 0 2px,transparent 2px 5px) center/40px 2px no-repeat}
 body.mini main{padding:0 10px 8px;gap:6px}
-body.mini .frame{min-height:44px}body.mini textarea{font-size:14px;padding:8px 40px 29px 10px}
+body.mini .frame{min-height:44px}body.mini textarea{font-size:14px;padding:8px 40px 29px 10px}body.mini #slip .ed{font-size:14px}body.mini #slip .ed .cm-content{padding:8px 40px 29px 10px}
 body.mini .frame i,body.mini .star{display:none}
 body.mini #fullBtn{display:inline-flex}
 body.mini .bar{min-height:28px}
@@ -452,7 +456,7 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
   <div id="banner" class="banner" hidden><span id="bannerText"></span><button id="bannerBtn" class="primary"></button></div>
   <div class="tabs-strip" id="tabs" role="tablist" aria-label="Notes"></div>
   <div class="frame" id="slip"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i>
-    <textarea id="t" placeholder="Jot it down…  / for commands" autofocus spellcheck="true" aria-label="Note"></textarea>
+    <div id="edHost"></div>
     <svg class="star" id="star"><use href="#spark"/></svg>
     <div class="md" id="preview" hidden tabindex="0" aria-label="Preview"></div>
     <button id="prevBtn" class="icon prev" type="button" aria-label="Preview  ⌘P" title="Preview  ⌘P" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
@@ -558,7 +562,58 @@ if((cfg.logoV||0)<2){cfg.logo="chrome3d";cfg.logoV=2;try{localStorage.setItem("c
 // macOS keeps Control+Option chords for VoiceOver, so the app can't register them: move old settings to ⌥⇧N.
 if(/^(Control\+Alt|Alt\+Control|Ctrl\+Alt|Control\+Option)\+/i.test(cfg.shortcut||"")){cfg.shortcut=DEF.shortcut;try{const o=JSON.parse(localStorage.getItem("cfg")||"{}");o.shortcut=DEF.shortcut;localStorage.setItem("cfg",JSON.stringify(o))}catch{}}
 let recent=[];try{recent=JSON.parse(localStorage.getItem("recent")||"[]")}catch{}
-const t=$("t"),status=$("status");
+// ---------- editor: CodeMirror 6 behind a textarea-shaped adapter ----------
+// The capture box is CodeMirror (carried inline as window.CM, built by tools/vendor/codemirror/build.py), so it can draw
+// things between lines later. The rest of the app still talks to `t` as if it were a <textarea>: value, selectionStart/End,
+// setSelectionRange, setRangeText, focus, scrollTop, addEventListener. Two differences: t.insertText(text) replaces
+// document.execCommand("insertText") and is undoable, and every edit can be undone with ⌘Z, not only typing.
+// Cairn's keydown, paste and drop handlers run first (capture phase on the editor), and CodeMirror skips any event one of
+// them prevented, so they behave as they did on the textarea. "input" fires after each edit, except when .value is set.
+function makeEditor(host,{placeholder:ph="",label=""}={}){
+  const {EditorState,EditorView,Compartment,Annotation,keymap,placeholder,history,historyKeymap,standardKeymap,insertNewline}=CM;
+  const quiet=Annotation.define(),phC=new Compartment(),inputFns=new Map(),CAPTURE=new Set(["keydown","paste","drop"]);
+  const exts=()=>[history(),
+    // A plain newline on Enter (a textarea doesn't copy indentation); Cairn's own key handler continues lists.
+    keymap.of([{key:"Enter",run:insertNewline},...standardKeymap.filter(b=>b.key!=="Enter"),...historyKeymap]),
+    EditorView.lineWrapping,EditorState.tabSize.of(3),EditorView.editorAttributes.of({class:"ed"}),phC.of(placeholder(ph)),
+    EditorView.contentAttributes.of({id:"t","aria-label":label,"aria-multiline":"true",spellcheck:"true",autocorrect:"on",autocapitalize:"sentences"}),
+    // Keep the line being written in view, with a blank line's room showing below it.
+    EditorView.scrollMargins.of(()=>({bottom:40})),
+    EditorView.updateListener.of(u=>{if(u.docChanged&&!u.transactions.some(tr=>tr.annotation(quiet)))fireInput()})];
+  const fireInput=()=>{const e=new Event("input");for(const [f,once] of [...inputFns]){if(once)inputFns.delete(f);f(e)}};
+  const view=new EditorView({state:EditorState.create({extensions:exts()})});
+  host.replaceWith(view.dom);
+  // Images (and other files) dropped on the box are Cairn's: without this CodeMirror would insert their bytes as text.
+  view.dom.addEventListener("drop",e=>{if([...(e.dataTransfer?.files||[])].some(f=>f.type.startsWith("image/")))e.preventDefault()},true);
+  const sel=()=>view.state.selection.main,clamp=n=>Math.max(0,Math.min(view.state.doc.length,Number(n)||0));
+  const where=type=>CAPTURE.has(type)?[view.dom,true]:type==="scroll"?[view.scrollDOM,false]:[view.contentDOM,false];
+  return {view,
+    get value(){return view.state.doc.toString()},
+    // Like a textarea: setting the text clears undo and puts the caret at the end, and fires no "input".
+    set value(v){v=String(v??"");view.setState(EditorState.create({doc:v,selection:{anchor:v.length},extensions:exts()}))},
+    get selectionStart(){return sel().from},get selectionEnd(){return sel().to},
+    get selectionDirection(){return sel().head<sel().anchor?"backward":"forward"},
+    setSelectionRange(a,b=a,dir){a=clamp(a);b=Math.max(a,clamp(b));view.dispatch({selection:dir==="backward"?{anchor:b,head:a}:{anchor:a,head:b},scrollIntoView:true})},
+    // The textarea's setRangeText, selection modes included; it fires no "input" either.
+    setRangeText(text,a=sel().from,b=sel().to,mode="preserve"){a=clamp(a);b=Math.max(a,clamp(b));text=String(text);
+      const s=sel(),d=text.length-(b-a),end=a+text.length,fs=s.from>b?s.from+d:s.from>a?a:s.from,fe=s.to>b?s.to+d:s.to>a?end:s.to;
+      const ns=mode==="select"?{anchor:a,head:end}:mode==="start"?{anchor:a}:mode==="end"?{anchor:end}:s.head<s.anchor?{anchor:fe,head:fs}:{anchor:fs,head:fe};
+      view.dispatch({changes:{from:a,to:b,insert:text},selection:ns,annotations:quiet.of(true),scrollIntoView:true})},
+    // What execCommand("insertText") did on the textarea: replace the selection, caret after, undoable, fires "input".
+    insertText(text){const {from,to}=sel();text=String(text);view.dispatch({changes:{from,to,insert:text},selection:{anchor:from+text.length},userEvent:"input.type",scrollIntoView:true});return true},
+    focus(){view.focus()},blur(){view.contentDOM.blur()},
+    get scrollTop(){return view.scrollDOM.scrollTop},set scrollTop(v){view.scrollDOM.scrollTop=v},
+    get scrollHeight(){return view.scrollDOM.scrollHeight},get clientHeight(){return view.scrollDOM.clientHeight},get clientWidth(){return view.scrollDOM.clientWidth},
+    get parentElement(){return view.dom.parentElement},
+    get placeholder(){return ph},set placeholder(v){ph=String(v);view.dispatch({effects:phC.reconfigure(placeholder(ph))})},
+    addEventListener(type,fn,o){if(type==="input"){inputFns.set(fn,!!o?.once);return}const [el,cap]=where(type);el.addEventListener(type,fn,{capture:cap,once:!!o?.once})},
+    removeEventListener(type,fn){if(type==="input"){inputFns.delete(fn);return}const [el,cap]=where(type);el.removeEventListener(type,fn,{capture:cap})},
+    dispatchEvent(e){if(e.type==="input"){fireInput();return true}return view.contentDOM.dispatchEvent(e)},
+    // Where a position is drawn, relative to the frame the box sits in (for the / and [[ popup).
+    caretXY(pos){const fr=view.dom.parentElement,fb=fr.getBoundingClientRect(),c=view.coordsAtPos(clamp(pos))||view.coordsAtPos(sel().head);
+      if(!c)return {x:18,y:14,lh:24};return {x:c.left-fb.left-fr.clientLeft,y:c.top-fb.top-fr.clientTop,lh:(c.bottom-c.top)||24}}};
+}
+const t=makeEditor($("edHost"),{placeholder:"Jot it down…  / for commands",label:"Note"}),status=$("status");
 let desktop=null,fromHotkey=false,busy=false,hkOn=null;
 const pad=n=>String(n).padStart(2,"0");
 const stamp=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -806,8 +861,8 @@ t.addEventListener("input",()=>{syncMode();updatePop()});
 t.addEventListener("click",updatePop);
 
 function insert(text,{select=null,caret=null}={}){
-  // Uses execCommand so ⌘Z inside the box still works.
-  t.focus();if(!document.execCommand("insertText",false,text)){t.setRangeText(text,t.selectionStart,t.selectionEnd,"end")}
+  // Undoable with ⌘Z, like typing.
+  t.focus();t.insertText(text);
   const end=t.selectionStart,start=end-text.length;
   if(select)t.setSelectionRange(start+select[0],start+select[1]);else if(caret!=null)t.setSelectionRange(start+caret,start+caret);
   syncMode();
@@ -936,19 +991,7 @@ function renderPop(){
   pop.hidden=false;placePop();
   const li=pop.children[popSel];if(li){if(li.offsetTop<pop.scrollTop)pop.scrollTop=li.offsetTop;else if(li.offsetTop+li.offsetHeight>pop.scrollTop+pop.clientHeight)pop.scrollTop=li.offsetTop+li.offsetHeight-pop.clientHeight}
 }
-let mirror=null;
-function caretXY(pos){
-  const fr=t.parentElement;
-  if(!mirror){mirror=document.createElement("div");mirror.setAttribute("aria-hidden","true");mirror.style.cssText="position:absolute;visibility:hidden;pointer-events:none;top:0;left:0;white-space:pre-wrap;overflow-wrap:break-word;box-sizing:border-box";fr.append(mirror)}
-  const cs=getComputedStyle(t);
-  for(const k of ["font","letterSpacing","lineHeight","paddingTop","paddingRight","paddingBottom","paddingLeft","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","tabSize"])mirror.style[k]=cs[k];
-  mirror.style.borderStyle="solid";mirror.style.borderColor="transparent";
-  mirror.style.width=(t.clientWidth+(parseFloat(cs.borderLeftWidth)||0)+(parseFloat(cs.borderRightWidth)||0))+"px";
-  mirror.textContent=t.value.slice(0,pos);
-  const sp=document.createElement("span");sp.textContent="\u200b";mirror.append(sp);
-  const r={x:sp.offsetLeft-t.scrollLeft+t.offsetLeft,y:sp.offsetTop-t.scrollTop+t.offsetTop,lh:parseFloat(cs.lineHeight)||24};
-  mirror.textContent="";return r;
-}
+const caretXY=pos=>t.caretXY(pos);
 function placePop(){
   if(pop.hidden)return;
   const fr=t.parentElement,fb=fr.getBoundingClientRect(),mb=document.querySelector("main").getBoundingClientRect();
@@ -993,7 +1036,7 @@ t.addEventListener("keydown",e=>{
         else{n="\t"+l;if(i===0)da=1;db+=1}
         // a nested numbered item starts again at 1
         if(!e.shiftKey)n=n.replace(/^(\s*)\d+\. /,"$11. ");return n});
-      const txt=out.join("\n");if(txt!==v.slice(from,to)){t.setSelectionRange(from,to);if(!document.execCommand("insertText",false,txt))t.setRangeText(txt,from,to,"end");
+      const txt=out.join("\n");if(txt!==v.slice(from,to)){t.setSelectionRange(from,to);t.insertText(txt);
         const lenDiff=txt.length-(to-from);t.setSelectionRange(Math.max(from,a0+da),b0>a0?b0+lenDiff:Math.max(from,a0+da));t.dispatchEvent(new Event("input",{bubbles:true}))}
       return}
   }
@@ -1038,7 +1081,7 @@ function renderTable(body,aligns){
 // Rewrite the table, then put the caret in (row, col). Row 0 is the header; rows 1+ are body rows.
 function writeTable(tb,body,aligns,row,col,{select=true,after=null}={}){
   const {text,w}=renderTable(body,aligns);
-  t.setSelectionRange(tb.a,tb.b);if(!document.execCommand("insertText",false,text))t.setRangeText(text,tb.a,tb.b,"end");
+  t.setSelectionRange(tb.a,tb.b);t.insertText(text);
   if(after!=null){t.setSelectionRange(after,after)}else{
     const lineNo=row===0?0:row+1;const lines=text.split("\n");let off=tb.a;for(let i=0;i<lineNo;i++)off+=lines[i].length+1;
     let x=off+2;for(let j=0;j<col;j++)x+=w[j]+3;const c=(body[row][col]||"");const al=aligns[col],pad=w[col]-c.length;const cs=x+(al==="r"?pad:al==="c"?pad>>1:0);
@@ -1056,7 +1099,7 @@ function tableEnter(tb){
   const {body,aligns}=tb;const n=aligns.length;const r=tb.onSep?0:tb.row;
   // Enter on an empty last row leaves the table
   if(r>0&&r===body.length-1&&body[r].every(x=>!x)&&body.length>2){body.pop();const {text}=renderTable(body,aligns);
-    t.setSelectionRange(tb.a,tb.b);const txt=text+"\n";if(!document.execCommand("insertText",false,txt))t.setRangeText(txt,tb.a,tb.b,"end");t.setSelectionRange(tb.a+txt.length,tb.a+txt.length);t.dispatchEvent(new Event("input",{bubbles:true}));return}
+    t.setSelectionRange(tb.a,tb.b);const txt=text+"\n";t.insertText(txt);t.setSelectionRange(tb.a+txt.length,tb.a+txt.length);t.dispatchEvent(new Event("input",{bubbles:true}));return}
   body.splice(r+1,0,Array(n).fill(""));writeTable(tb,body,aligns,r+1,0);
 }
 function tableOp(op){
@@ -1534,7 +1577,7 @@ function wrapMd(ta,mark){
   while(a<b&&/\s/.test(v[a]))a++;while(b>a&&/\s/.test(v[b-1]))b--;
   const sel=v.slice(a,b),n=mark.length;
   const isMark=(str,i)=>str.slice(i,i+n)===mark&&(n===2||(str[i-1]!=="*"&&str[i+1]!=="*"));
-  const put=(from,to,text,selA,selB)=>{ta.focus();ta.setSelectionRange(from,to);if(!document.execCommand("insertText",false,text))ta.setRangeText(text,from,to,"end");ta.setSelectionRange(selA,selB);ta.dispatchEvent(new Event("input",{bubbles:true}))};
+  const put=(from,to,text,selA,selB)=>{ta.focus();ta.setSelectionRange(from,to);ta.insertText(text);ta.setSelectionRange(selA,selB);ta.dispatchEvent(new Event("input",{bubbles:true}))};
   if(sel.length>=2*n&&isMark(sel,0)&&isMark(sel,sel.length-n)){const inner=sel.slice(n,-n);put(a,b,inner,a,a+inner.length);return}
   if(a>=n&&isMark(v,a-n)&&isMark(v,b)){put(a-n,b+n,sel,a-n,a-n+sel.length);return}
   if(!sel){put(a,b,mark+mark,a+n,a+n);return}
@@ -1544,26 +1587,6 @@ t.addEventListener("keydown",e=>{
   if(!(e.metaKey||e.ctrlKey)||e.shiftKey||e.altKey)return;const k=e.key.toLowerCase();
   if(k==="b"||k==="i"){e.preventDefault();e.stopPropagation();wrapMd(t,k==="b"?"**":"*")}
 });
-// Keep the line being written in view, with at least one blank line showing below it.
-const caretMirror=document.body.appendChild(document.createElement("div"));
-caretMirror.setAttribute("aria-hidden","true");
-caretMirror.style.cssText="position:absolute;visibility:hidden;top:0;left:-9999px;white-space:pre-wrap;overflow-wrap:break-word;word-wrap:break-word";
-function keepCaretInView(){
-  const ta=$("t");if(!ta||document.activeElement!==ta||ta.scrollHeight<=ta.clientHeight)return;
-  const cs=getComputedStyle(ta);
-  for(const k of["fontFamily","fontSize","fontWeight","lineHeight","letterSpacing","paddingTop","paddingRight","paddingBottom","paddingLeft","borderTopWidth","borderLeftWidth","borderRightWidth","boxSizing","tabSize"])caretMirror.style[k]=cs[k];
-  caretMirror.style.width=ta.clientWidth+"px";
-  caretMirror.textContent=ta.value.slice(0,ta.selectionEnd);
-  const mark=caretMirror.appendChild(document.createElement("span"));mark.textContent="\u200b";
-  const lh=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.5,top=mark.offsetTop,bottom=top+lh;
-  const padT=parseFloat(cs.paddingTop)||0;
-  if(bottom+lh>ta.scrollTop+ta.clientHeight)ta.scrollTop=bottom+lh-ta.clientHeight;
-  else if(top-padT<ta.scrollTop)ta.scrollTop=Math.max(0,top-padT);
-}
-const caretSoon=()=>{keepCaretInView();requestAnimationFrame(keepCaretInView)};
-for(const ev of["input","keyup","click","focus"])$("t").addEventListener(ev,caretSoon);
-document.addEventListener("selectionchange",()=>{if(document.activeElement===$("t"))requestAnimationFrame(keepCaretInView)});
-window.addEventListener("resize",()=>requestAnimationFrame(keepCaretInView));
 // Keep the normal window on top of other windows. Mini mode always floats.
 function showPin(){const b=$("pinBtn");b.classList.toggle("pinned",!!cfg.pin);b.setAttribute("aria-pressed",String(!!cfg.pin));b.title=(cfg.pin?"On top of other windows (click to stop)":"Keep on top of other windows")+"  ⌘⇧P"}
 async function togglePin(){
@@ -2943,7 +2966,7 @@ cvWire();
 $("cvFl").onpointerover=()=>CV.paused=true;$("cvFl").onpointerout=e=>{if(!$("cvFl").contains(e.relatedTarget))CV.paused=false};
 $("cvClose").onclick=closeCairn;$("cvBack").onclick=()=>cvGo(0);
 document.addEventListener("keydown",e=>{if(CV.on&&e.key==="Escape"){e.preventDefault();e.stopPropagation();if(CV.lift?.on)cvUnlift();else closeCairn();return}
-  if(CV.on&&!e.metaKey&&!e.ctrlKey&&["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key)&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||"")){e.preventDefault();cvGo(Math.round(CV.posT)+(e.key==="ArrowUp"||e.key==="ArrowLeft"?1:-1));return}
+  if(CV.on&&!e.metaKey&&!e.ctrlKey&&["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key)&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||"")&&!document.activeElement?.isContentEditable){e.preventDefault();cvGo(Math.round(CV.posT)+(e.key==="ArrowUp"||e.key==="ArrowLeft"?1:-1));return}
   if((e.metaKey||e.ctrlKey)&&e.shiftKey&&!e.altKey&&e.key.toLowerCase()==="c"&&!$("dlg").open){e.preventDefault();CV.on?closeCairn():openCairn()}},true);
 
 async function startGraph(){G.on=true;gColours();cancelAnimationFrame(G.raf);G.raf=requestAnimationFrame(gLoop);if(!G.nodes.length||Date.now()-G.built>120000)await buildGraph();else gApplyView()}
