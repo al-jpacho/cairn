@@ -47,10 +47,18 @@ async def main():
         await pg.click('.plc.ghost >> text="Rehearse the demo with the wifi off"'); await snap(pg,"31-plan-fill-blanks",500)
         await pg.keyboard.press("Escape")
         await pg.click(".plform summary"); await snap(pg,"32-plan-goal-form",500)
+        # Renaming a routine offers to move its old ticks to the new name.
+        await pg.close(); pg=await fresh(b,960,900)
+        await pg.click("#browseBtn"); await pg.click('#ptabs button[data-v="plan"]'); await pg.wait_for_timeout(900); await pg.click(".dybox summary")
+        await pg.click('.plc >> text="Practise out loud for ten minutes"'); await pg.fill(".pled textarea","Practise out loud for fifteen minutes")
+        await pg.keyboard.press("Enter"); await snap(pg,"36-plan-rename-ticks",1200)
         await pg.close(); pg=await fresh(b)
         # No note for today yet: the footer nudges for the morning check-in.
         await pg.evaluate('delete window.__files["~/Documents/Obsidian Vault/daily/2026-12-01.md"];window.dispatchEvent(new Event("focus"))')
         await snap(pg,"35-today-nudge",900)
+        await pg.close(); pg=await fresh(b,960,840)
+        # File now's report: the chart's routines handed to Todoist, and their completions ticked in the daily notes.
+        await pg.keyboard.press("Control+Shift+F"); await pg.wait_for_timeout(12000); await snap(pg,"37-file-now-routines",300)
         await pg.close(); pg=await fresh(b)
         await pg.click("#searchBtn"); await pg.keyboard.type("kafka",delay=20); await snap(pg,"04-search",900)
         await pg.click('#smode button[data-v="ask"]'); await pg.fill("#sQ",""); await pg.keyboard.type("What do my notes say about CDC?",delay=5); await pg.keyboard.press("Enter")
