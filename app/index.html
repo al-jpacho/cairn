@@ -261,6 +261,27 @@ body.mini .vchip{height:18px;min-height:18px;padding:0 5px}body.mini #vstat{heig
 .plnav{display:flex;gap:8px;align-items:center;font-size:11px;color:var(--mute);padding-bottom:6px}.plnav button{min-height:24px;padding:1px 9px;font-size:11px}
 .plwrap.narrow .plgrid{grid-template-columns:1fr}.plwrap.narrow .plblk:not(.zoom){display:none}.plwrap.narrow .plc{aspect-ratio:auto;min-height:58px;font-size:12px}.plwrap.narrow .plc .plt{-webkit-line-clamp:3}
 .plfoot{font-size:10px;color:var(--mute);padding-top:6px;margin:0}
+.dybox{border:1px solid var(--line);padding:2px 10px 8px;margin-bottom:8px}.dybox summary{cursor:pointer;font-size:11px;color:var(--mute);padding:5px 0}.dybox summary b{font:700 12px "Space Grotesk",sans-serif;color:var(--ink);margin-right:8px}
+.dytop{display:flex;gap:8px;align-items:center;font-size:10px;color:var(--mute);padding-bottom:4px}.dytop .grow{flex:1}.dytop button{min-height:22px;padding:1px 8px;font-size:11px;flex:none}
+.dycols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:4px 18px}.dycol{min-width:0;display:flex;flex-direction:column;gap:3px}
+.dybox h4{margin:6px 0 2px;font-size:10px;font-weight:400;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+.dylbl{font-size:10px;color:var(--mute);margin-top:3px}.dyrow{display:flex;gap:8px;align-items:center}.dyrow .dylbl{margin:0}
+.dyseg{display:inline-flex}.dyseg button{min-height:24px;padding:1px 10px;font-size:11px}.dyseg button+button{margin-left:-1px}.dyseg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}
+.dyitem{display:flex;gap:6px;align-items:center;font-size:12px;min-height:24px}.dyitem .tick{margin-top:0}.dyitem .dyt{flex:1;min-width:0;overflow-wrap:anywhere}.dyitem.done .dyt{text-decoration:line-through;color:var(--mute)}
+.dyitem select{font:inherit;font-size:11px;color:var(--ink);background:var(--panel);border:1px solid var(--edge);padding:1px 4px;min-height:22px;max-width:130px}.dyitem button:not(.tick){min-height:22px;padding:0 7px;font-size:11px;flex:none}.dyto{font-size:10px;color:var(--acc);white-space:nowrap}
+.dyitem .dyx{border-color:transparent;color:var(--mute);font-size:13px;padding:0 5px}.dyitem .dyx:hover{color:var(--ink)}
+.dyadd{display:flex;gap:6px}.dyadd input{flex:1;min-width:0;font-size:12px;padding:3px 7px}.dyadd button{min-height:26px;padding:1px 9px;font-size:11px}
+.dyfld{display:flex;flex-direction:column;gap:1px;margin:0}.dyfld input{font-size:12px;padding:3px 7px}
+.dychips{display:flex;flex-wrap:wrap;gap:4px}.dychip{min-height:22px;padding:0 8px;font-size:11px;color:var(--mute);border-style:dashed;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.dysheet{margin-top:6px}.dyscroll{overflow-x:auto;padding-bottom:2px}.dytab{border-collapse:separate;border-spacing:2px;margin-left:-2px}
+.dytab thead th{font-weight:400;color:var(--mute);font-size:9px;line-height:1.15;text-align:center;padding:0;min-width:20px}.dytab thead th span,.dytab thead th b{display:block}.dytab thead th b{font-weight:400;font-size:10px}
+.dytab thead th.we{opacity:.6}.dytab thead th.now{color:var(--acc)}.dytab thead th.now b{font-weight:700}
+.dytab th.dyname{text-align:left;font-size:11px;font-weight:400;color:var(--ink);max-width:220px;min-width:90px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px}
+.dyc{display:block;width:20px;height:20px;min-height:0;padding:0;border:1px solid var(--line)}.dyc:hover{border-color:var(--ink)}.dyc.on{background:var(--acc);border-color:var(--acc)}
+.dyc.cover{background:color-mix(in srgb,var(--acc) 22%,transparent)}.dyc[aria-disabled=true]{opacity:.35;border-style:dashed;cursor:default}
+.dytab td.dyn{font-size:11px;color:var(--mute);padding-left:6px;white-space:nowrap}
+.dynote{font-size:10px;color:var(--mute);margin:4px 0 0}
+.vchip.vday{border-style:dashed}body.mini .vchip.vday{display:none}
 .plnew{max-width:560px;font-size:12px}.plnew h3{margin:6px 0 2px;font:700 15px "Space Grotesk",sans-serif}.plnew p{margin:4px 0;color:var(--mute)}
 .plnewf{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}.plnewf input:not([type=checkbox]){flex:1 1 220px;font-size:13px;padding:5px 8px}.plnewf select{font:inherit;font-size:12px;color:var(--ink);background:var(--panel);border:1px solid var(--edge);padding:4px 6px;min-height:28px}.plnewf button{min-height:28px}
 .plerr{color:var(--acc);font-size:12px;margin:4px 0}.plerr:empty{display:none}
@@ -814,6 +835,9 @@ function renderSeg(){const n=todayCount(),vs=$("vstat");
   if(due){const f=el("button","vchip hot vfile","File now");f.type="button";f.title=`${vInfo.w} waiting${vInfo.age?`; the oldest has waited ${vInfo.age} day${vInfo.age===1?"":"s"}`:""}. File everything now  ⌘⇧F`;
     f.setAttribute("aria-label",`File now. ${f.title}`);f.onclick=e=>{e.stopPropagation();fileNow()};kids.push(f)}
   kids.push(chip("waiting",`${vInfo.w} waiting${due&&vInfo.age?` · oldest ${vInfo.age}d`:""}`,false));
+  // After the waiting chip, so it is the first to wrap out of sight; mini mode hides it.
+  if(vInfo.checkin){const c=el("button","vchip vday","Morning check-in");c.type="button";c.title="Today's check-in isn't done: your energy and top 3, in Plan  ⌥8";c.setAttribute("aria-label",`Morning check-in. ${c.title}`);
+    c.onclick=e=>{e.stopPropagation();DY.focus=true;openBrowser("plan")};kids.push(c)}
   if(n)kids.push(el("span","vtxt",`${n} captured today`));
   if(vInfo.run)kids.push(el("span","vtxt vrun",vInfo.run));
   vs.replaceChildren(...kids)}
@@ -1228,7 +1252,10 @@ async function refreshVault(){
     const log=await desktop.fs.readFile(`${vaultDir()}/wiki/log.md`,"utf8").catch(()=>"");
     const h=log.match(/^## (.*\brun\b.*)$/mi);let run="";
     if(h){const body=log.slice(log.indexOf(h[0])+h[0].length).split(/^## /m)[0];const n=(body.match(/^- /gm)||[]).length;run=`last run ${h[1].split("·")[0].trim()} filed ${n}`}
-    const w=lines+files;{const mc=$("mcInbox");mc.hidden=!w;mc.textContent=w>99?"99+":String(w);const bb=$("browseBtn");bb.title=(w?`Inbox hub · ${w} waiting`:"Inbox hub")+"  ⌘E";bb.setAttribute("aria-label",w?`Inbox hub, ${w} waiting`:"Inbox hub");requestAnimationFrame(placeUline)}vInfo={w,needs,run,age};renderSeg();
+    // The morning check-in nudge: only in a vault that keeps daily notes (a daily/ folder or the template).
+    const td=today(),dn=await desktop.fs.readFile(`${vaultDir()}/daily/${td}.md`,"utf8").catch(()=>null);
+    const daily=dn!=null||(await desktop.fs.readdir(`${vaultDir()}/daily`).catch(()=>[])).length>0||await desktop.fs.exists(`${vaultDir()}/templates/daily-note.md`).catch(()=>false);
+    const w=lines+files;{const mc=$("mcInbox");mc.hidden=!w;mc.textContent=w>99?"99+":String(w);const bb=$("browseBtn");bb.title=(w?`Inbox hub · ${w} waiting`:"Inbox hub")+"  ⌘E";bb.setAttribute("aria-label",w?`Inbox hub, ${w} waiting`:"Inbox hub");requestAnimationFrame(placeUline)}vInfo={w,needs,run,age,checkin:daily&&!dyParse(dn).morning};renderSeg();
     $("vstat").title=`${lines} line${lines===1?"":"s"} in INBOX.md, ${files} file${files===1?"":"s"} in inbox/${age?`\nOldest waiting: ${age} day${age===1?"":"s"}`:""}${h?`\nLast run: ${h[1]}`:""}`;
   }catch{}
 }
@@ -1677,7 +1704,7 @@ document.addEventListener("keydown",e=>{const mod=e.metaKey||e.ctrlKey;if(!mod||
 
 // ---------- shortcuts and conventions ----------
 const HELP=[
-  ["Keys",[["⌘↵","Save"],["⌥⇧N","Open from anywhere"],["⌥⇧V","Capture clipboard from anywhere (notes the app you copied from)"],["⌘T / ⌘W","New tab / close tab"],["⌘⇧T","Reopen closed tab"],["⌘1–9","Jump to tab"],["⌘J","Switch Capture / Agent"],["⌘G","Knowledge graph: click to select, double-click to open, pinch to zoom, 3 for 3D, WASD to fly, the Spacing slider (or [ and ]) to spread notes out or pull them in"],["⌘L","Life map: areas, goals, projects and tasks as areas, a graph, a timeline, a board or an outline. Click anything to tick, drop, change status or add to it. Arrows move, ↵ zooms in, − zooms out, 1–5 lenses, ? the key"],["⌘⇧S","Stats: headline numbers, a year of activity, vault health"],["⌘⇧C","Your cairn, full screen: a stone per day of your streak, with old notes resurfacing"],["⌘K","Search vault (↵ open note, ⌥↵ link)"],["⌘E","Inbox hub (⌥1–8 or ⌘[ ⌘] for its tabs)"],["⌥8 in the hub","Plan: one goal as a Harada chart, 8 pillars of 8 actions. Arrows move, ↵ edits a cell, space ticks an action, Fill blanks asks Claude for ideas you accept or discard"],["⌘P","Preview"],["⌘B / ⌘I","Bold / italic the selected text"],["⌘⇧F","File the inbox now, and bring back what you completed in Todoist (undoable)"],["⌘⇧M","Mini mode"],["⌘⇧P","Keep the window on top"],["⌘Z","Undo last save (empty box)"],["⌘/","This list"],["esc","Hide window"]]],
+  ["Keys",[["⌘↵","Save"],["⌥⇧N","Open from anywhere"],["⌥⇧V","Capture clipboard from anywhere (notes the app you copied from)"],["⌘T / ⌘W","New tab / close tab"],["⌘⇧T","Reopen closed tab"],["⌘1–9","Jump to tab"],["⌘J","Switch Capture / Agent"],["⌘G","Knowledge graph: click to select, double-click to open, pinch to zoom, 3 for 3D, WASD to fly, the Spacing slider (or [ and ]) to spread notes out or pull them in"],["⌘L","Life map: areas, goals, projects and tasks as areas, a graph, a timeline, a board or an outline. Click anything to tick, drop, change status or add to it. Arrows move, ↵ zooms in, − zooms out, 1–5 lenses, ? the key"],["⌘⇧S","Stats: headline numbers, a year of activity, vault health"],["⌘⇧C","Your cairn, full screen: a stone per day of your streak, with old notes resurfacing"],["⌘K","Search vault (↵ open note, ⌥↵ link)"],["⌘E","Inbox hub (⌥1–8 or ⌘[ ⌘] for its tabs)"],["⌥8 in the hub","Plan: Today on top (energy, top 3 and the evening check-in, and a check sheet that ticks routines day by day, all in daily/YYYY-MM-DD.md), then one goal as a Harada chart, 8 pillars of 8 actions. Arrows move, ↵ edits a cell, space ticks an action, Fill blanks asks Claude for ideas you accept or discard"],["⌘P","Preview"],["⌘B / ⌘I","Bold / italic the selected text"],["⌘⇧F","File the inbox now, and bring back what you completed in Todoist (undoable)"],["⌘⇧M","Mini mode"],["⌘⇧P","Keep the window on top"],["⌘Z","Undo last save (empty box)"],["⌘/","This list"],["esc","Hide window"]]],
   ["Writing",[["/","Commands menu"],["[[","Link to a note"],["Tab / ⇧Tab in a table","Next / previous cell (adds a row at the end)"],["↵ in a table","New row (↵ on an empty last row leaves the table)"],["/addcol /addrow /delcol /delrow","Change the table you are in"],["/aligncenter /tidytable","Align a column, line up columns"],["↵ in a list","Continues the list"],["Tab / ⇧Tab on a bullet","Nest / un-nest it (works on several selected bullets)"],["Paste or drop image","Saved to wiki/assets. Write a few words with it: they're how File now, search and Ask find it"],["Click a thumbnail","Full size. esc closes, Open in Obsidian opens the file"]]],
   ["Formatting",[["/h1 /h2 /h3","Headings"],["/todo /bullet /numbered","Lists"],["/table","Table"],["/quote /code /divider","Blocks"],["/link /bold","Inline"],["/date /time","Today, now"]]],
   ["Filing tags",[["/task","Todoist task"],["/idea","Idea"],["/project","Project hub update"],["/job","Job search"],["/learn /til","Learning note, today I learned"],["/content","Content idea"],["/watch","Read and Watch list"],["/health /home","Health, home and admin"]]],
@@ -1726,7 +1753,7 @@ function setView(v){
   pview=v;for(const b of $("ptabs").querySelectorAll("button"))b.setAttribute("aria-selected",String(b.dataset.v===v));
   $("brwQ").hidden=v!=="waiting";$("brwList").hidden=v!=="waiting";$("pane").hidden=v==="waiting";if(v!=="waiting")$("brwEmpty").hidden=true;
   brw.classList.toggle("plan",v==="plan");if(v!=="plan")plCloseEd();
-  $("bfootTxt").textContent="⌥1–8 or ⌘[ ⌘] switch tabs · "+(v==="waiting"?"↵ open to edit · esc close":v==="plan"?"Arrows move · ↵ edits a cell · space ticks an action · Fill blanks asks Claude for ideas you accept or discard · every change can be undone":v==="next"?"Tick when done: it goes on its hub's log too · Drop if it no longer matters · both can be undone · To Todoist sends it; File now ticks it here once it's done there":v==="needs"?"Do it hands it to the agent · Answer is filed at the next File now · Dismiss takes it off the list":v==="run"?"Wrong place? Say where it belongs and the next File now moves it":v==="audit"?"Undo a link or retire a tag; the next File now is told not to redo it":v==="week"?"The last 7 days from your log and hubs":"Tick when done to add your notes");
+  $("bfootTxt").textContent="⌥1–8 or ⌘[ ⌘] switch tabs · "+(v==="waiting"?"↵ open to edit · esc close":v==="plan"?"Today writes to the day's note in daily/ · Arrows move · ↵ edits a cell · space ticks an action · Fill blanks asks Claude for ideas you accept or discard · every change can be undone":v==="next"?"Tick when done: it goes on its hub's log too · Drop if it no longer matters · both can be undone · To Todoist sends it; File now ticks it here once it's done there":v==="needs"?"Do it hands it to the agent · Answer is filed at the next File now · Dismiss takes it off the list":v==="run"?"Wrong place? Say where it belongs and the next File now moves it":v==="audit"?"Undo a link or retire a tag; the next File now is told not to redo it":v==="week"?"The last 7 days from your log and hubs":"Tick when done to add your notes");
   if(v==="waiting"){$("brwQ").focus();renderBrowser()}else renderPane();
 }
 $("ptabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setView(b.dataset.v)});
@@ -2147,10 +2174,14 @@ async function plNewChart(title,area){
 // ---- the pane
 function plMsg(m){PL.msg=m||"";const e=$("plMsg");if(e)e.textContent=PL.msg}
 async function panePlan(p){
-  const docs=await buildIndex(),charts=docs.filter(plIsChart).sort((a,b)=>a.title.localeCompare(b.title));p.textContent="";PL.wrap=null;
-  if(!charts.length||PL.making){p.append(plNewForm(docs,charts));return}
-  const d=charts.find(x=>x.rel===PL.rel)||charts[0];if(d.rel!==PL.rel){PL.rel=d.rel;localStorage.setItem("cairn.plan",d.rel)}
-  if(PL.c?.rel!==d.rel){PL.sg=null;PL.fr=PL.fc=PL.zoom=4}plUse(d.p,d.rel,d.title,d.body);
+  const docs=await buildIndex(),charts=docs.filter(plIsChart).sort((a,b)=>a.title.localeCompare(b.title));PL.wrap=null;PL.today=null;
+  if(PL.making){p.textContent="";p.append(plNewForm(docs,charts));return}
+  const d=charts.find(x=>x.rel===PL.rel)||charts[0]||null;
+  if(d){if(d.rel!==PL.rel){PL.rel=d.rel;localStorage.setItem("cairn.plan",d.rel)}if(PL.c?.rel!==d.rel){PL.sg=null;PL.fr=PL.fc=PL.zoom=4}plUse(d.p,d.rel,d.title,d.body)}else PL.c=null;
+  // Today sits on top: the day's check-ins and the chart's routines, from the last 14 daily notes.
+  await Promise.all([dyLoad().catch(()=>{}),dyLoadNext()]);p.textContent="";
+  PL.today=el("details","dybox");const msg=el("div","plmsg",PL.msg);msg.id="plMsg";msg.setAttribute("aria-live","polite");PL.ubar=el("div","plundo");
+  if(!d){p.append(PL.today,msg,PL.ubar,plNewForm(docs,charts));dyDraw();plUndoBar();return}
   const head=el("div","plhead");
   if(charts.length>1){const s=el("select");s.setAttribute("aria-label","Which chart");s.title="Your Harada charts: one is shown at a time";
     for(const c of charts)s.append(new Option(c.title,c.rel,false,c.rel===d.rel));s.onchange=()=>{PL.rel=s.value;localStorage.setItem("cairn.plan",s.value);renderPane()};head.append(s)}
@@ -2161,9 +2192,9 @@ async function panePlan(p){
   const nw=el("button","","New chart");nw.type="button";nw.onclick=()=>{PL.making=true;renderPane()};
   const ob=el("button","","Open note");ob.type="button";ob.title="Open the chart's note in Obsidian";ob.onclick=()=>openInObsidian(d.rel.replace(/\.md$/,""));
   head.append(el("span","grow"),fill,nw,ob);
-  const msg=el("div","plmsg",PL.msg);msg.id="plMsg";msg.setAttribute("aria-live","polite");
-  PL.ubar=el("div","plundo");PL.sbar=el("div","plsg");PL.wrap=el("div","plwrap");
-  p.append(head,msg,PL.ubar,PL.sbar,plFormBox(),PL.wrap,el("div","plfoot","Done actions are filled in, ↻ marks a routine (🔁 in the note), dashed cells are empty or suggested. The note stays plain Markdown: edit it in Obsidian too."));
+  PL.sbar=el("div","plsg");PL.wrap=el("div","plwrap");
+  p.append(PL.today,head,msg,PL.ubar,PL.sbar,plFormBox(),PL.wrap,el("div","plfoot","Done actions are filled in, ↻ marks a routine (🔁 in the note) with how often it was ticked in the last 14 days, dashed cells are empty or suggested. The note stays plain Markdown: edit it in Obsidian too."));
+  dyDraw();
   PL.ro?.disconnect();PL.ro=new ResizeObserver(()=>{const w=PL.wrap;if(!w)return;const n=w.clientWidth<520;if(n!==PL.narrow){PL.narrow=n;plGrid()}}).observe(PL.wrap);
   PL.narrow=p.clientWidth<540;plGrid();plUndoBar();plSgBar();
   if(PL.refocus){PL.refocus=false;plFocus(PL.fr,PL.fc)}}
@@ -2215,8 +2246,8 @@ function plGrid(){const w=PL.wrap;if(!w)return;plCloseEd();const had=w.contains(
       else if(m.kind==="gpillar"){x.classList.add("pil","ghost");tx.textContent=m.G.name;x.setAttribute("aria-label",`Suggested pillar: ${m.G.name}. Enter to accept or change it, Delete to discard`)}
       else if(m.kind==="epillar"){x.classList.add("pil","empty");tx.textContent="+ pillar";x.setAttribute("aria-label",`Empty pillar ${m.pi+1}. Enter to name it`)}
       else if(m.kind==="act"){const A=m.A;tx.textContent=A.text;x.classList.add("act");if(A.state==="x")x.classList.add("done");if(A.state==="/")x.classList.add("prog");if(A.state==="-")x.classList.add("drop");
-        if(A.routine){x.classList.add("rt");x.append(el("span","plrt","↻"));x.title=`Routine: ${A.routine}`}
-        x.setAttribute("aria-label",`${A.text}${A.routine?`, routine ${A.routine}`:""}${A.state==="x"?", done":A.state==="/"?", in progress":A.state==="-"?", dropped":""}. Enter to edit${A.routine?"":", space to tick"}`)}
+        const rc=A.routine?dyCount(A):null;if(rc){x.classList.add("rt");x.append(el("span","plrt",`↻ ${rc.n}/${rc.of}`));x.title=`Routine: ${A.routine}. Done ${rc.n} of the last ${rc.of} ${rc.unit}: tick it day by day in Today, above`}
+        x.setAttribute("aria-label",`${A.text}${rc?`, routine ${A.routine}, done ${rc.n} of the last ${rc.of} ${rc.unit}`:""}${A.state==="x"?", done":A.state==="/"?", in progress":A.state==="-"?", dropped":""}. Enter to edit${A.routine?"":", space to tick"}`)}
       else if(m.kind==="gact"){tx.textContent=m.g.text;x.classList.add("act","ghost");if(m.g.routine){x.classList.add("rt");x.append(el("span","plrt","↻"))}x.setAttribute("aria-label",`Suggested: ${m.g.text}${m.g.routine?`, routine ${m.g.routine}`:""}. Enter to accept or change it, Delete to discard`)}
       else{tx.textContent="+";x.classList.add("act","empty");if(m.noP)x.classList.add("nop");x.setAttribute("aria-label",m.noP?"Empty action: name this pillar first":"Empty action. Enter to add one")}
       x.onclick=()=>{PL.fr=r;PL.fc=cc;for(const y of g.querySelectorAll(".plc"))y.tabIndex=y===x?0:-1;plOpen(x,m,b)};blk.append(x)}
@@ -2236,7 +2267,7 @@ function plKey(e){const x=e.target.closest?.(".plc");if(!x||e.target.closest(".p
   if(mv&&!e.metaKey&&!e.altKey){e.preventDefault();plFocus(Math.max(0,Math.min(8,r+mv[0])),Math.max(0,Math.min(8,c+mv[1])));return}
   if(e.key===" "){e.preventDefault();if(m.kind==="act")plTick(m);return}
   if((e.key==="Delete"||e.key==="Backspace")&&(m.kind==="gact"||m.kind==="gpillar")){e.preventDefault();plDiscard(m);plFocus(r,c)}}
-async function plTick(m){const A=m.A;if(A.routine){plMsg("A routine keeps going, so it isn't ticked off here. Press ↵ to change it or make it a one-off.");return}
+async function plTick(m){const A=m.A;if(A.routine){plMsg("A routine keeps going, so it isn't ticked off here: tick it day by day in Today's check sheet, above. Press ↵ to change it or make it a one-off.");return}
   const on=A.state!=="x";await plAct(`${on?"Ticked":"Unticked"} ${plShort(A.text)}`,L=>{const i=plAt(L,A);L[i]=L[i].replace(/\[[ \/xX-]\]/,on?"[x]":"[ ]")});plFocus(PL.fr,PL.fc)}
 function plOpen(x,m,b){
   if(m.kind==="goal"){openInObsidian(PL.c.rel.replace(/\.md$/,""));return}
@@ -2265,7 +2296,7 @@ function plEditor(x,m){plCloseEd();const w=PL.wrap,isP=/pillar/.test(m.kind),gho
         let a=h;while(a>0&&!L[a-1].trim())a--;L.splice(a,end-a,...(a>0?[""]:[]))})}
     else if(m.kind==="epillar"){if(!v){back();return}ok=await plAct(`Added pillar ${plShort(v)}`,L=>plAddPillar(L,v,[]))}
     else if(m.kind==="gpillar"){if(!v){plDiscard(m);back();return}ok=await plAcceptPillar(m,v)}
-    else if(m.kind==="act"){const A=m.A;ok=await plAct(v?`Changed ${plShort(v)}`:`Removed ${plShort(A.text)}`,L=>{const i=plAt(L,A);if(!v)L.splice(i,1);else L[i]=plLine(v,st,r)})}
+    else if(m.kind==="act"){const A=m.A,rn=v&&A.routine&&r&&dyKey(v)!==dyKey(A.text);ok=await plAct(v?rn?`Renamed the routine to ${plShort(v)}. Ticks are matched by name, so its count starts again; the old ticks stay in your daily notes`:`Changed ${plShort(v)}`:`Removed ${plShort(A.text)}`,L=>{const i=plAt(L,A);if(!v)L.splice(i,1);else L[i]=plLine(v,st,r)})}
     else if(m.kind==="eact"){if(!v){back();return}ok=await plAct(`Added ${plShort(v)} to ${plShort(plName(m.P.name))}`,L=>plAppend(L,plHead(L,m.pi,m.P),[plLine(v," ",r)],PL_TASK))}
     else if(m.kind==="gact"){if(!v){plDiscard(m);back();return}ok=await plAcceptAct(m,v,r)}
     if(ok)plFocus(PL.fr,PL.fc);else go.disabled=false};
@@ -2350,7 +2381,187 @@ function plNewForm(docs,charts){const box=el("div","plnew"),isT=(d,t)=>/^wiki\/n
   f.onsubmit=async e=>{e.preventDefault();go.disabled=true;err.textContent="";
     try{const r=await plNewChart(i.value,ar.hidden?"":ar.value);PL.rel=r.rel;localStorage.setItem("cairn.plan",r.rel);PL.making=false;PL.sg=null;if(r.undo){PL.undo.push({label:r.label,undo:r.undo});plMsg(`${r.label}. Name a pillar to start: click any "+ pillar" cell.`)}PL.fr=PL.fc=4;await renderPane()}
     catch(er){err.textContent=er.message;go.disabled=false}};
-  box.append(f,err);setTimeout(()=>i.focus(),0);return box}
+  box.append(f,err);setTimeout(()=>{if(!PL.today?.contains(document.activeElement))i.focus()},0);return box}
+
+// ---------- today: a routine check sheet and a daily diary, written to daily/YYYY-MM-DD.md ----------
+// The top of the Plan tab. A day's note is made from templates/daily-note.md ({{date}} filled in) the first time Cairn
+// writes to it, and Cairn writes only its own lines into the template's sections: "- Energy: high" under ## Energy check,
+// the bullets of ## Top 3 today, "- What got done:", "- One win:" and "- What carries over:" lines under ## End of day,
+// and "- [x] <routine>" lines under ## Routines (added before ## End of day when missing). Notes & captures, Startup
+// thoughts and Workout are never touched. Ticks are matched to a routine by its text, case and punctuation aside: a
+// renamed routine starts its count again, and its old ticks stay in the notes as they were written. No Claude calls.
+const DY_DAYS=14,DY_LEVELS=["low","medium","high"],DY_EOD=["What got done","One win","What carries over"];
+// Used when the vault has no templates/daily-note.md: the same sections.
+const DY_TPL="---\ndate: {{date}}\ntype: daily\n---\n# {{date}}\n\n## Energy check\n\nHow am I feeling? Focus level: low / medium / high\n\n## Top 3 today\n\n- \n- \n- \n\n## Notes & captures\n\n## Startup thoughts\n\n## Workout\n\n## End of day\n\nWhat got done? One win. What carries over?\n";
+const DY={days:new Map(),range:[],na:[],open:localStorage.getItem("cairn.planToday"),fr:0,fc:DY_DAYS-1,focus:false};
+const dyRel=d=>`daily/${d}.md`,dyPath=d=>`${vaultDir()}/${dyRel(d)}`;
+const dyIso=x=>`${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`;
+const dyDate=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const dyNice=s=>dyDate(s).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"});
+// The last 14 days, oldest first, ending today.
+function dyRange(){const t=dyDate(today());return Array.from({length:DY_DAYS},(_,i)=>dyIso(new Date(t.getFullYear(),t.getMonth(),t.getDate()-(DY_DAYS-1-i))))}
+const dyWeekend=s=>{const w=dyDate(s).getDay();return w===0||w===6};
+// The Monday that starts the (ISO) week s is in.
+const dyWeek=s=>{const x=dyDate(s);return dyIso(new Date(x.getFullYear(),x.getMonth(),x.getDate()-(x.getDay()+6)%7))};
+const dyFill=(t,d)=>String(t).replace(/\{\{\s*(?:date|title)(?::[^}]*)?\s*\}\}/gi,d).replace(/\{\{\s*time(?::[^}]*)?\s*\}\}/gi,stamp(new Date()).slice(11));
+const dyHead=(L,name)=>{const re=new RegExp(`^## +${name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}\\s*$`,"i");return L.findIndex(l=>re.test(l))};
+const dyKey=s=>naKey(naClean(s));
+const DY_ITEM=/^[-*] +(?:\[([ xX\/-])\] *)?(.*)$/,DY_SLOT=/^[-*](?: +(?:\[[ xX\/-]\] *)?)?$/;
+function dyParse(body){const L=String(body||"").split("\n"),o={exists:body!=null,energy:"",top:[],done:"",win:"",carry:[],ticks:new Map()};
+  const sec=(name,f)=>{const h=dyHead(L,name);if(h<0)return;const end=plEnd(L,h);for(let i=h+1;i<end;i++)f(L[i],i)};
+  sec("Energy check",l=>{const m=l.match(/^[-*] +Energy:\s*(low|medium|high)\s*$/i);if(m)o.energy=m[1].toLowerCase()});
+  sec("Top 3 today",(l,n)=>{const m=l.match(DY_ITEM);if(m&&m[2].trim())o.top.push({n,line:l,state:m[1]?m[1].replace("X","x"):" ",box:!!m[1],text:m[2].trim()})});
+  sec("End of day",(l,n)=>{const f=l.match(/^[-*] +(What got done|One win|What carries over):[ \t]*(.*)$/i);if(!f)return;const k=f[1].toLowerCase(),v=f[2].trim();
+    if(k==="what got done")o.done=v;else if(k==="one win")o.win=v;else if(v){const c=v.match(/^(.*?)\s*\(→ ([^)]+)\)$/);o.carry.push({n,line:l,text:c?c[1]:v,to:c?c[2].trim():""})}});
+  sec("Routines",l=>{const m=l.match(/^[-*] +\[[xX]\] +(.*)$/);if(m)o.ticks.set(dyKey(m[1]),oneLine(naClean(m[1])))});
+  o.morning=!!(o.energy||o.top.length);return o}
+async function dyLoad(){const ds=dyRange(),rd=await Promise.all(ds.map(d=>desktop.fs.readFile(dyPath(d),"utf8").then(b=>b,()=>null)));DY.range=ds;DY.days=new Map(ds.map((d,i)=>[d,dyParse(rd[i])]))}
+// The active chart's routines: its actions with 🔁, except dropped ones.
+const dyRoutines=()=>PL.c?PL.c.pillars.slice(0,8).flatMap(P=>P.actions.slice(0,8)).filter(A=>A.routine&&A.state!=="-"):[];
+const dyKind=R=>/^every weekday$/i.test(R.routine)?"weekday":/^every week$/i.test(R.routine)?"week":"day";
+const dyHas=(R,d)=>!!DY.days.get(d)?.ticks.has(dyKey(R.text));
+// Every day: ticked days out of 14. Every weekday: out of the weekdays. Every week: weeks with a tick, out of the weeks
+// the 14 days touch. Any other recurrence counts like every day.
+function dyCount(R){const ds=DY.range.length?DY.range:dyRange(),k=dyKind(R);
+  if(k==="week"){const wk=[...new Set(ds.map(dyWeek))],hit=new Set(ds.filter(d=>dyHas(R,d)).map(dyWeek));return {k,n:wk.filter(w=>hit.has(w)).length,of:wk.length,unit:"weeks"}}
+  const due=ds.filter(d=>k==="day"||!dyWeekend(d));return {k,n:due.filter(d=>dyHas(R,d)).length,of:due.length,unit:k==="day"?"days":"weekdays"}}
+// ---- writing: each change is a function on the day's lines, run through the Life map's lmEdit (re-read, write, undo).
+// A missing note is made from the template first; undoing that write moves the new note to the Trash.
+async function dyEdit(d,fn){const p=dyPath(d),had=await desktop.fs.exists(p);
+  const tpl=dyFill(await desktop.fs.readFile(`${vaultDir()}/templates/daily-note.md`,"utf8").catch(()=>null)??DY_TPL,d);
+  if(!had)await desktop.fs.mkdir(`${vaultDir()}/daily`,{recursive:true}).catch(()=>{});
+  let made=false,out="";const r=await lmEdit(p,prev=>{const base=prev.trim()?prev:(made=true,tpl);const L=base.split("\n");fn(L);out=L.join("\n");return made&&out===base&&!prev?prev:out},true);
+  if(!made)return r;
+  return {undo:()=>{const u=writeQ.then(async()=>{const c=await desktop.fs.readFile(p,"utf8").catch(()=>null);if(c==null)return;
+    if(c!==out)throw new Error(`${dyRel(d)} changed since Cairn made it. Change it in Obsidian instead.`);await desktop.shell.trashItem(p)});writeQ=u.catch(()=>{});return u}}}
+const dyChanged=()=>new Error("The day's note changed since it was read. It has been read again: try once more.");
+function dyAt(L,x){if(L[x.n]===x.line)return x.n;const at=L.flatMap((l,i)=>l===x.line?[i]:[]);if(at.length===1)return at[0];throw dyChanged()}
+// A section Cairn writes into: its heading, else a new one before ## End of day (else at the end of the note).
+function dySec(L,name){const h=dyHead(L,name);if(h>=0)return h;let at=name==="End of day"?-1:dyHead(L,"End of day");if(at<0)at=plTail(L);return plPut(L,at,[`## ${name}`])}
+// Lines go after the last line of the section (its prompt or list), with a blank line before them unless they continue a list.
+function dyAppend(L,h,lines){let at=plEnd(L,h);while(at>h+1&&!L[at-1].trim())at--;const pre=/^[-*] /.test(L[at-1])?[]:[""];
+  L.splice(at,0,...pre,...lines);const after=at+pre.length+lines.length;if(after<L.length&&L[after].trim())L.splice(after,0,"")}
+// Taking a line out doesn't leave two blank lines behind.
+function dyDrop(L,i){L.splice(i,1);if(i>0&&i<L.length&&!L[i-1].trim()&&!L[i].trim())L.splice(i,1)}
+function dySetEnergy(L,v){const h=dySec(L,"Energy check"),end=plEnd(L,h);
+  for(let i=h+1;i<end;i++)if(/^[-*] +Energy:/i.test(L[i])){if(v)L[i]=`- Energy: ${v}`;else dyDrop(L,i);return}if(v)dyAppend(L,h,[`- Energy: ${v}`])}
+// A pick fills the first empty bullet of ## Top 3 today, else goes after the last one, and there are never more than three.
+function dyTopAdd(L,text){const h=dySec(L,"Top 3 today"),end=plEnd(L,h),items=[];let slot=-1;
+  for(let i=h+1;i<end;i++){if(DY_SLOT.test(L[i].trimEnd())){if(slot<0)slot=i}else{const m=L[i].match(DY_ITEM);if(m&&m[2].trim())items.push(m[2])}}
+  if(items.some(t=>dyKey(t)===dyKey(text)))throw new Error("That's already in today's top 3.");
+  if(items.length>=3)throw new Error("Today's top 3 is full. Take one off first.");
+  const line=`- [ ] ${oneLine(text)}`;if(slot>=0)L[slot]=line;else dyAppend(L,h,[line])}
+function dyTopTick(L,x,on){const i=dyAt(L,x);L[i]=x.box?L[i].replace(/\[[ xX\/-]\]/,on?"[x]":"[ ]"):L[i].replace(/^([-*] +)/,`$1[${on?"x":" "}] `)}
+// End of day: one line per answer, in the template's order (what got done, one win, then what carries over).
+function dyEodPut(L,label,line){const h=dySec(L,"End of day"),end=plEnd(L,h),later=DY_EOD.slice(DY_EOD.indexOf(label)+1).map(s=>s.toLowerCase());
+  for(let i=h+1;i<end;i++){const f=L[i].match(/^[-*] +([^:]+):/);if(f&&later.includes(f[1].trim().toLowerCase())){L.splice(i,0,line);return}}dyAppend(L,h,[line])}
+function dySetField(L,label,v){const h=dySec(L,"End of day"),end=plEnd(L,h),line=`- ${label}:${oneLine(v)?` ${oneLine(v)}`:""}`;
+  for(let i=h+1;i<end;i++){const f=L[i].match(/^[-*] +([^:]+):/);if(f&&f[1].trim().toLowerCase()===label.toLowerCase()){L[i]=line;return}}if(oneLine(v))dyEodPut(L,label,line)}
+const dyCarryLine=(text,to)=>`- What carries over: ${oneLine(text)}${to?` (→ ${oneLine(to)})`:""}`;
+// Ticking adds "- [x] <routine>" under ## Routines (or ticks an open line for it); unticking removes its ticked lines.
+function dySetRoutine(L,text,on){const k=dyKey(text);let h=dyHead(L,"Routines");
+  if(h>=0){const end=plEnd(L,h),hit=[];for(let i=h+1;i<end;i++){const m=L[i].match(/^[-*] +\[([ xX])\] +(.*)$/);if(m&&dyKey(m[2])===k)hit.push(i)}
+    if(!on){for(const i of hit.reverse())if(/\[[xX]\]/.test(L[i]))dyDrop(L,i);return}
+    if(hit.length){L[hit[0]]=L[hit[0]].replace(/\[ \]/,"[x]");return}}
+  if(!on)return;if(h<0)h=dySec(L,"Routines");dyAppend(L,h,[`- [x] ${oneLine(text)}`])}
+// Runs one or more writes as one change on the Plan tab's Undo stack; if one fails, the ones before it are undone.
+async function dyMulti(label,steps,chart){const done=[];
+  try{for(const s of steps)done.push(await s())}
+  catch(e){for(const r of done.reverse())await r.undo().catch(()=>{});plMsg(e.message);say(e.message,"err");await dyRefresh(chart);return false}
+  PL.undo.push({label,undo:async()=>{for(const r of [...done].reverse())await r.undo()}});if(PL.undo.length>20)PL.undo.shift();
+  plMsg(`${label}.`);await dyRefresh(chart);return true}
+const dyAct=(label,d,fn)=>dyMulti(label,[()=>dyEdit(d,fn)]);
+async function dyRefresh(chart){await dyLoad().catch(()=>{});if(chart&&PL.c)await plReload().catch(()=>{});else if(PL.wrap)plGrid();dyDraw();plUndoBar();refreshVault()}
+async function dyCarryPillar(td,x,pi){const P=PL.c?.pillars[pi];if(!P)return;const name=plName(P.name),c=PL.c;
+  return dyMulti(`Carried ${plShort(x.text)} over to ${plShort(name)}`,[()=>lmEdit(c.p,prev=>{const L=prev.split("\n");plAppend(L,plHead(L,pi,P),[plLine(x.text)],PL_TASK);return L.join("\n")}),
+    ()=>dyEdit(td,L=>{L[dyAt(L,x)]=dyCarryLine(x.text,name)})],true)}
+async function dyCarryInbox(td,x){const line=`- ${stamp(new Date())} · ${cfg.source} · ${oneLine(x.text)}`;
+  return dyMulti(`Captured ${plShort(x.text)} to the inbox`,[()=>lmEdit(inboxPath(),prev=>placeLine(prev,line)),()=>dyEdit(td,L=>{L[dyAt(L,x)]=dyCarryLine(x.text,"inbox")})])}
+// What the morning can pick from: the chart's open actions (in progress first), then Next actions you can do now.
+async function dyLoadNext(){try{const {tasks,ids}=await naCollect();DY.na=tasks.filter(t=>!t.todoist&&!t.hold.length&&!naBlockers(t,ids).length).sort((a,b)=>(b.state==="/")-(a.state==="/")||(a.due||"9").localeCompare(b.due||"9"))}catch{DY.na=[]}}
+function dySuggest(T){const have=new Set(T.top.map(x=>dyKey(x.text))),out=[],seen=new Set(),add=(text,from)=>{const k=dyKey(text);if(!k||have.has(k)||seen.has(k))return;seen.add(k);out.push({text,from})};
+  if(PL.c){const acts=PL.c.pillars.slice(0,8).flatMap(P=>P.actions.slice(0,8).map(A=>({A,P}))).filter(({A})=>!A.routine&&(A.state===" "||A.state==="/"));
+    for(const {A,P} of acts.sort((a,b)=>(b.A.state==="/")-(a.A.state==="/")))add(A.text,`${PL.c.title} · ${plName(P.name)}`)}
+  for(const t of DY.na)add(t.text,`Next actions · ${t.group||t.title}`);return out}
+// ---- the box: morning, evening, then the routines
+function dyDraw(){const box=PL.today;if(!box)return;const a=document.activeElement,keep=box.contains(a)?a.dataset.k||"":"",typed=/^eod-/.test(keep)?a.value:null;
+  const td=today(),T=DY.days.get(td)||dyParse(null),rs=dyRoutines();box.textContent="";box.open=DY.focus||(DY.open?DY.open==="1":true);
+  const sm=el("summary"),nd=T.top.filter(x=>x.state==="x").length,nr=rs.filter(R=>dyHas(R,td)).length;
+  sm.addEventListener("click",()=>setTimeout(()=>{DY.open=box.open?"1":"0";localStorage.setItem("cairn.planToday",DY.open)},0));
+  sm.append(el("b","","Today"),[dyNice(td),T.energy?`energy ${T.energy}`:T.exists?"":"not checked in yet",T.top.length?`top 3: ${nd}/${T.top.length} done`:"",rs.length?`routines ${nr}/${rs.length} ticked`:""].filter(Boolean).join(" · "));
+  const top=el("div","dytop"),ob=el("button","","Open in Obsidian");ob.type="button";ob.dataset.k="dy-open";ob.title=`Open ${dyRel(td)}`;ob.onclick=()=>openInObsidian(dyRel(td).replace(/\.md$/,""));ob.hidden=!T.exists;
+  top.append(el("span","grow",T.exists?`Writes to ${dyRel(td)}. Startup thoughts, Workout and Notes & captures are yours: Cairn doesn't touch them.`:`Nothing written today yet. Your first check-in or tick makes ${dyRel(td)} from templates/daily-note.md.`),ob);
+  const cols=el("div","dycols");cols.append(dyMorning(T,td),dyEvening(T,td));box.append(sm,top,cols,dySheet(rs));
+  // Focus stays where it was; a button that went away hands it to its list's input.
+  const f=DY.focus?box.querySelector(".dyseg button"):keep&&(box.querySelector(`[data-k="${CSS.escape(keep)}"]`)||box.querySelector(`[data-k="${/^(sg|t3)-/.test(keep)?"t3-add":/^c[ol]-/.test(keep)?"co-add":""}"]`));
+  DY.focus=false;if(f){f.focus();if(typed!=null&&f.dataset.k===keep)f.value=typed}}
+function dyMorning(T,td){const m=el("section","dycol");m.setAttribute("aria-label","Morning check-in");m.append(el("h4","","Morning"));
+  const er=el("div","dyrow"),seg=el("span","dyseg");seg.setAttribute("role","group");seg.setAttribute("aria-label","Energy");er.append(el("span","dylbl","Energy"),seg);
+  for(const v of DY_LEVELS){const b=el("button","",v);b.type="button";b.dataset.k="en-"+v;b.setAttribute("aria-pressed",String(T.energy===v));b.title=T.energy===v?"Click again to clear it":`Today's energy: ${v}`;
+    b.onclick=()=>dyAct(T.energy===v?"Cleared today's energy":`Energy: ${v}`,td,L=>dySetEnergy(L,T.energy===v?"":v));seg.append(b)}
+  m.append(er,el("span","dylbl","Top 3 today"));
+  for(const x of T.top){const on=x.state==="x",r=el("div","dyitem"+(on?" done":"")),cb=el("button","tick"+(on?" on":"")),k=dyKey(x.text);cb.type="button";cb.dataset.k="t3-"+k;
+    cb.setAttribute("aria-pressed",String(on));cb.setAttribute("aria-label",`Done: ${x.text}`);cb.title=on?"Done. Click to untick":"Tick when it's done";
+    cb.onclick=()=>dyAct(`${on?"Unticked":"Ticked"} ${plShort(x.text)}`,td,L=>dyTopTick(L,x,!on));
+    const rm=el("button","dyx","×");rm.type="button";rm.dataset.k="t3x-"+k;rm.title="Take it off today's top 3";rm.setAttribute("aria-label",`Take ${x.text} off today's top 3`);
+    rm.onclick=()=>dyAct(`Took ${plShort(x.text)} off the top 3`,td,L=>{L[dyAt(L,x)]="- "});
+    r.append(cb,el("span","dyt",naClean(x.text)||x.text),rm);m.append(r)}
+  if(T.top.length<3){const sg=dySuggest(T),f=el("form","dyadd"),i=el("input"),dl=el("datalist"),go=el("button","","Add");
+    dl.id="dySug";for(const s of sg)dl.append(new Option(s.text,s.text));i.setAttribute("list",dl.id);i.dataset.k="t3-add";go.type="submit";go.dataset.k="t3-go";
+    i.placeholder=T.top.length?`${3-T.top.length} more: pick or type`:"Pick from your chart or Next actions, or type your own";i.setAttribute("aria-label","Add to today's top 3");
+    const add=v=>{v=oneLine(v);if(!v){i.focus();return}dyAct(`Added ${plShort(v)} to the top 3`,td,L=>dyTopAdd(L,v))};
+    f.onsubmit=e=>{e.preventDefault();add(i.value)};f.append(i,dl,go);m.append(f);
+    if(sg.length){const ch=el("div","dychips");ch.setAttribute("aria-label","Suggestions");for(const s of sg.slice(0,5)){const b=el("button","dychip",s.text);b.type="button";b.dataset.k="sg-"+dyKey(s.text);b.title=`From ${s.from}. Click to add it`;b.onclick=()=>add(s.text);ch.append(b)}m.append(ch)}}
+  return m}
+function dyEvening(T,td){const m=el("section","dycol");m.setAttribute("aria-label","Evening check-in");m.append(el("h4","","Evening"));
+  const ticked=[...T.top.filter(x=>x.state==="x").map(x=>naClean(x.text)),...dyRoutines().filter(R=>dyHas(R,td)).map(R=>R.text)];
+  const fld=(label,val,ph,k)=>{const w=el("label","dyfld");w.append(el("span","dylbl",label));const i=el("input");i.value=val;i.placeholder=ph;i.dataset.k=k;i.spellcheck=true;
+    i.onchange=()=>dyAct(`${label}: ${i.value.trim()?plShort(i.value.trim()):"cleared"}`,td,L=>dySetField(L,label,i.value));w.append(i);return w};
+  m.append(fld("What got done",T.done,ticked.length?`Ticked today: ${ticked.join("; ")}`:"What you finished, big or small","eod-done"),fld("One win",T.win,"One thing that went well","eod-win"),el("span","dylbl","What carries over"));
+  const ps=PL.c?PL.c.pillars.slice(0,8):[];
+  T.carry.forEach((x,ci)=>{const r=el("div","dyitem dycarry"),k=`co-${ci}-`;r.append(el("span","dyt",x.text));
+    if(x.to)r.append(el("small","dyto",x.to==="inbox"?"→ inbox":`→ ${x.to}`));
+    else{if(ps.length){const s=el("select");s.dataset.k=k+"p";s.setAttribute("aria-label",`Add ${x.text} to a pillar of ${PL.c.title}`);s.title="Add it to a pillar of the chart, as an action";s.append(new Option("To pillar…",""));
+        ps.forEach((P,pi)=>s.append(new Option(plShort(plName(P.name)),String(pi))));s.onchange=()=>{if(s.value!=="")dyCarryPillar(td,x,+s.value)};r.append(s)}
+      const ib=el("button","","To inbox");ib.type="button";ib.dataset.k=k+"i";ib.title="Capture it to INBOX.md: the next File now files it";ib.onclick=()=>dyCarryInbox(td,x);r.append(ib)}
+    const rm=el("button","dyx","×");rm.type="button";rm.dataset.k=k+"x";rm.title=x.to?"Take it off the list (what it went to stays)":"Take it off the list";rm.setAttribute("aria-label",`Remove ${x.text}`);
+    rm.onclick=()=>dyAct(`Removed ${plShort(x.text)}`,td,L=>dyDrop(L,dyAt(L,x)));r.append(rm);m.append(r)});
+  // Unticked top 3 items can carry over in one click.
+  const left=T.top.filter(x=>x.state!=="x"&&!T.carry.some(c=>dyKey(c.text)===dyKey(x.text)));
+  const f=el("form","dyadd"),i=el("input"),go=el("button","","Add");i.placeholder="Something to pick up later";i.setAttribute("aria-label","Add something that carries over");i.dataset.k="co-add";go.type="submit";go.dataset.k="co-go";
+  f.onsubmit=e=>{e.preventDefault();const v=oneLine(i.value);if(!v){i.focus();return}dyAct(`Carries over: ${plShort(v)}`,td,L=>dyEodPut(L,"What carries over",dyCarryLine(v)))};f.append(i,go);m.append(f);
+  if(left.length){const ch=el("div","dychips");for(const x of left){const b=el("button","dychip",`Carry over: ${naClean(x.text)||x.text}`);b.type="button";b.dataset.k="cl-"+dyKey(x.text);b.title="Not done today: add it to what carries over";
+    b.onclick=()=>dyAct(`Carries over: ${plShort(x.text)}`,td,L=>dyEodPut(L,"What carries over",dyCarryLine(naClean(x.text)||x.text)));ch.append(b)}m.append(ch)}
+  return m}
+// ---- the routine check sheet: one row per routine on the chart, one column per day, oldest first
+function dySheet(rs){const w=el("section","dysheet"),ds=DY.range.length?DY.range:dyRange(),td=today();w.setAttribute("aria-label","Routine check sheet");
+  w.append(el("h4","",`Routines · last ${DY_DAYS} days`));
+  if(!PL.c){w.append(el("p","dynote","Start a chart below: its routines (actions marked 🔁) each get a row here, ticked day by day."));return w}
+  if(!rs.length){w.append(el("p","dynote","No routines on this chart yet. Make an action a routine (↵ on its cell, then Routine: every day) and it gets a row here."));return w}
+  const sc=el("div","dyscroll"),tb=el("table","dytab"),hr=el("tr");tb.setAttribute("aria-label",`Routines of ${PL.c.title}, ticked by day for the last ${DY_DAYS} days`);
+  hr.append(el("th","dyname",""));for(const d of ds){const x=dyDate(d),th=el("th",(d===td?"now":"")+(dyWeekend(d)?" we":""));th.append(el("span","",x.toLocaleDateString(undefined,{weekday:"narrow"})),el("b","",String(x.getDate())));th.title=dyNice(d);hr.append(th)}
+  hr.append(el("th","dyn",""));const thd=el("thead");thd.append(hr);const tbd=el("tbody");tb.append(thd,tbd);
+  DY.fr=Math.min(DY.fr,rs.length-1);
+  rs.forEach((R,ri)=>{const tr=el("tr"),nm=el("th","dyname",R.text),c=dyCount(R),k=c.k;nm.scope="row";nm.title=`${R.text} (${R.routine})`;tr.append(nm);
+    const wk=k==="week"?new Set(ds.filter(d=>dyHas(R,d)).map(dyWeek)):null;
+    ds.forEach((d,ci)=>{const on=dyHas(R,d),off=k==="weekday"&&dyWeekend(d)&&!on,b=el("button","dyc"+(on?" on":"")+(!on&&wk?.has(dyWeek(d))?" cover":"")),td_=el("td");
+      b.type="button";b.dataset.r=ri;b.dataset.c=ci;b.dataset.k=`rc-${ri}-${ci}`;b.tabIndex=ri===DY.fr&&ci===DY.fc?0:-1;b.setAttribute("aria-pressed",String(on));
+      if(off)b.setAttribute("aria-disabled","true");
+      b.setAttribute("aria-label",`${R.text}, ${dyNice(d)}: ${on?"ticked":off?"weekend, not counted":!on&&wk?.has(dyWeek(d))?"done this week":"not ticked"}`);
+      b.title=`${dyNice(d)}${on?": done":off?": weekends don't count for an every-weekday routine":wk?.has(dyWeek(d))&&!on?": already done this week":""}`;
+      b.onclick=()=>{DY.fr=ri;DY.fc=ci;if(off){plMsg("An every-weekday routine doesn't count weekends.");return}
+        dyAct(`${on?"Unticked":"Ticked"} ${plShort(R.text)} for ${d===td?"today":dyNice(d)}`,d,L=>dySetRoutine(L,R.text,!on))};
+      td_.append(b);tr.append(td_)});
+    const n=el("td","dyn",`${c.n}/${c.of}`);n.title=`Done ${c.n} of the last ${c.of} ${c.unit}`;tr.append(n);tbd.append(tr)});
+  tb.onkeydown=e=>{const x=e.target.closest?.(".dyc");if(!x)return;const mv={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];if(!mv||e.metaKey||e.altKey)return;e.preventDefault();
+    const r=Math.max(0,Math.min(rs.length-1,+x.dataset.r+mv[0])),c=Math.max(0,Math.min(ds.length-1,+x.dataset.c+mv[1])),y=tb.querySelector(`.dyc[data-r="${r}"][data-c="${c}"]`);
+    if(y){DY.fr=r;DY.fc=c;for(const z of tb.querySelectorAll(".dyc"))z.tabIndex=z===y?0:-1;y.focus()}};
+  tb.onfocusin=e=>{const x=e.target.closest?.(".dyc");if(x){DY.fr=+x.dataset.r;DY.fc=+x.dataset.c}};
+  sc.append(tb);w.append(sc);requestAnimationFrame(()=>{sc.scrollLeft=sc.scrollWidth});
+  // Ticks that match no routine here: a routine renamed since, or one from another chart. They stay in the notes.
+  const mine=new Set(rs.map(R=>dyKey(R.text))),other=new Map();for(const d of ds)for(const [k,t] of DY.days.get(d)?.ticks||[])if(!mine.has(k))other.set(k,t);
+  w.append(el("p","dynote",`Ticks are written to each day's note under ## Routines and matched by name.${other.size?` ${sPl(other.size,"routine")} ticked in these days ${other.size===1?"isn't":"aren't"} on this chart (renamed, or from another chart): ${[...other.values()].slice(0,4).join("; ")}${other.size>4?"…":""}. ${other.size===1?"Its ticks stay":"Their ticks stay"} in the notes.`:""}`));
+  return w}
 
 // ---------- ask my vault ----------
 let sampler=null,askMsgs=[],askBusy=false,askAbort=null,smode="search";
