@@ -4,6 +4,18 @@ All notable changes to Cairn. The format follows [Keep a Changelog](https://keep
 and versions follow [Semantic Versioning](https://semver.org/). New entries are written by
 release-please from Conventional Commits on `main`; see [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
+## [0.14.0](https://github.com/al-jpacho/cairn/compare/v0.13.0...v0.14.0) (2026-12-19)
+
+
+### Added
+
+* **graph:** add a Spacing slider to spread notes out or pull them in ([10e3af6](https://github.com/al-jpacho/cairn/commit/10e3af60e89c6f923871672ae6e1f4de8a1857e4))
+
+
+### Docs
+
+* describe the graph Spacing slider and retake the graph screenshots ([ca9b50d](https://github.com/al-jpacho/cairn/commit/ca9b50de24a972348afd86be95ef593d143a7041))
+
 ## [0.13.0](https://github.com/al-jpacho/cairn/compare/v0.12.0...v0.13.0) (2026-12-19)
 
 
