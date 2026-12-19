@@ -1875,7 +1875,7 @@ const HELP=[
   ["Formatting",[["/h1 /h2 /h3","Headings"],["/todo /bullet /numbered","Lists"],["/table","Table"],["/quote /code /divider","Blocks"],["/link /bold","Inline"],["/date /time","Today, now"]]],
   ["Filing tags",[["/task","Todoist task"],["/idea","Idea"],["/project","Project hub update"],["/job","Job search"],["/learn /til","Learning note, today I learned"],["/content","Content idea"],["/watch","Read and Watch list"],["/health /home","Health, home and admin"]]],
   ["Phrases File now follows",[["add to my Kafka note","Goes into that note"],["for Project X","Files to that hub"],["new note: …","Always a new note"],["remind me Friday …","Todoist task with a due date"],["tomorrow 3pm, on fri, 3rd dec","📅 due date"],["a bare link","Read and Watch list"]]],
-  ["Saving",[["Line","One entry in INBOX.md"],["Note","Own file in inbox/"],["Save as · auto","Line or Note is picked by length; click one to choose yourself"],["Editing a note","If it changed on disk since you opened it (Obsidian, a sync), Save writes nothing and asks: Reload theirs (your draft goes to a new tab) or Keep mine (with Undo)"]]],
+  ["Saving",[["Line","One entry in INBOX.md"],["Note","Own file in inbox/"],["Save as · auto","Line or Note is picked by length; click one to choose yourself"],["Editing a note","If it changed on disk since you opened it (Obsidian, a sync), Save writes nothing and asks: Reload theirs (your draft goes to a new tab) or Keep mine (with Undo)"],["Coming back","The map, Next actions and Plan show edits made in Obsidian when the window gets focus again"]]],
 ];
 function renderHelp(){
   const g=$("helpGrid");g.textContent="";
@@ -1930,10 +1930,10 @@ function inlineForm(ph,btn,onSend,multi=false){
   i.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.metaKey||e.ctrlKey||!multi)){e.preventDefault();f.requestSubmit()}});
   setTimeout(()=>i.focus(),0);return f;
 }
-async function renderPane(){
-  const p=$("pane");p.textContent="";p.append(el("p","empty","Loading…"));
+async function renderPane(quiet){
+  const p=$("pane");if(!quiet){p.textContent="";p.append(el("p","empty","Loading…"))}
   try{
-    if(pview==="needs")await paneNeeds(p);else if(pview==="next")await paneNext(p);else if(pview==="plan")await panePlan(p);else if(pview==="run")await paneRun(p);else if(pview==="audit")await paneAudit(p);else if(pview==="week")await paneWeek(p);else await paneRW(p);
+    if(pview==="needs")await paneNeeds(p);else if(pview==="next"||pview==="plan"){await (pview==="next"?paneNext(p):panePlan(p));seenSigs=await vaultSigs(await buildIndex())}else if(pview==="run")await paneRun(p);else if(pview==="audit")await paneAudit(p);else if(pview==="week")await paneWeek(p);else await paneRW(p);
   }catch(e){p.textContent="";p.append(el("p","empty",`Couldn't read it: ${e.message}`))}
 }
 async function needsItems(){
@@ -2188,13 +2188,13 @@ function naRetext(line,words,due){const p=naParts(line),w=String(words||"").repl
 function naReread(t){const m=t.line.match(NA_ANY);if(!m)return;t.text=naClean(m[3])||m[3];t.imgs=taskImgs(m[3]);t.due=(m[3].match(NA_DUE)||[])[1]||""}
 function naSetLine(t,next){naWritable(t.rel);
   const run=writeQ.then(async()=>{const lines=(await desktop.fs.readFile(t.path,"utf8")).split("\n"),i=naFind(lines,t.n,t.line),prev=t.line;
-    lines[i]=next;await desktop.fs.writeFile(t.path,lines.join("\n"),"utf8");t.n=i;t.line=next;staleIndex();return {undo:()=>naSetLine(t,prev)}});
+    lines[i]=next;const body=lines.join("\n");await desktop.fs.writeFile(t.path,body,"utf8");seenWrite(t.path,body);t.n=i;t.line=next;staleIndex();return {undo:()=>naSetLine(t,prev)}});
   writeQ=run.catch(()=>{});return run}
 // A ticked task goes on its hub's "## Log" too (newest first), so the hub records what got done.
 // Only when the hub has a note in wiki/mocs: Backlog and Other have no log. Undo takes the entry out, unless it is already gone.
 function naLogDone(t){const h=t.hubNote;if(!h)return Promise.resolve(null);naWritable(h.rel);
   const entry=`- ${today()}: Done: ${t.text.replace(/\s+/g," ")}${h.p===t.path?"":` (from [[${t.title}]])`}`;
-  const run=writeQ.then(async()=>{const prev=await desktop.fs.readFile(h.p,"utf8"),next=planLog(prev,entry);await desktop.fs.writeFile(h.p,next,"utf8");staleIndex();
+  const run=writeQ.then(async()=>{const prev=await desktop.fs.readFile(h.p,"utf8"),next=planLog(prev,entry);await desktop.fs.writeFile(h.p,next,"utf8");seenWrite(h.p,next);staleIndex();
     return {hub:h.title,undo:()=>{const u=writeQ.then(async()=>{try{await undoChange(h.p,prev,next)}catch(e){if((await desktop.fs.readFile(h.p,"utf8").catch(()=>"")).includes(entry))throw e}});writeQ=u.catch(()=>{});return u}}});
   writeQ=run.catch(()=>{});return run}
 const naTodoist=(t,dueString,project,labels)=>tdAdd({content:t.text,project,dueString,labels,areas:t.areaNames,goal:t.goal,description:tdLink(t.rel,t.title)},true);
@@ -3034,12 +3034,12 @@ function doNeeds(line){
 // Undo one change to a file and keep later edits: if the file is as this change left it, put it back;
 // otherwise take out only what this change inserted.
 async function undoChange(p,prev,next){const c=await desktop.fs.readFile(p,"utf8");
-    if(c===next)return desktop.fs.writeFile(p,prev,"utf8");
+    if(c===next){seenWrite(p,prev);return desktop.fs.writeFile(p,prev,"utf8")}
     let a=0;const m=Math.min(prev.length,next.length);while(a<m&&prev[a]===next[a])a++;
     let b=0;while(b<m-a&&prev[prev.length-1-b]===next[next.length-1-b])b++;
     const ins=next.slice(a,next.length-b),old=prev.slice(a,prev.length-b);
     if(!ins||c.split(ins).length!==2)throw new Error("This note changed since. Undo the later change first, or edit the note by hand.");
-    return desktop.fs.writeFile(p,c.replace(ins,()=>old),"utf8")}
+    const out=c.replace(ins,()=>old);seenWrite(p,out);return desktop.fs.writeFile(p,out,"utf8")}
 function planNeeds(c,line,newLine){const at=c.indexOf(line);if(at<0)throw new Error("That item has already been dealt with.");return placeLine(c.slice(0,at)+c.slice(at+line.length+(c[at+line.length]==="\n"?1:0)),newLine)}
 let writeQ=Promise.resolve();
 const cleanReason=r=>String(r||"").replace(/\s+/g," ").trim().slice(0,200);
@@ -4045,7 +4045,7 @@ function lmRender(){
 // wiki/log.md under "## DATE · life map" so recency and the audit trail see it.
 function lmEdit(p,fn,missingOk){const rel=p.slice(vaultDir().length+1);naWritable(rel);
   const run=writeQ.then(async()=>{const prev=await desktop.fs.readFile(p,"utf8").catch(e=>{if(missingOk)return "";throw e}),next=fn(prev);if(next===prev)return {undo:async()=>{}};
-    await desktop.fs.writeFile(p,next,"utf8");staleIndex();return {undo:()=>{const u=writeQ.then(()=>undoChange(p,prev,next));writeQ=u.catch(()=>{});return u}}});
+    await desktop.fs.writeFile(p,next,"utf8");staleIndex();seenWrite(p,next);return {undo:()=>{const u=writeQ.then(()=>undoChange(p,prev,next));writeQ=u.catch(()=>{});return u}}});
   writeQ=run.catch(()=>{});return run}
 function lmPlanLog(prev,entry,label="life map"){const head=`## ${today()} · ${label}`,first=prev.search(/^## /m);
   if(first>=0&&prev.startsWith(head+"\n",first)){const at=first+head.length+1;return prev.slice(0,at)+"\n"+entry+"\n"+prev.slice(at).replace(/^\n+/,"")}
@@ -4266,7 +4266,7 @@ function lmMove(dir){const all=[...$("lmBoard").querySelectorAll(".lmn")].filter
     if(along<=4)continue;const sc=along+across*2.5;if(sc<bs){bs=sc;best=e}}if(best)lmFocus(best)}
 async function lmLoad(force){const b=$("lmBoard");if(!desktop?.fs){b.textContent="";b.append(el("p","empty","The life map works in the installed app."));return}
   if(force)staleIndex();if(!LM.data)$("lmStat").textContent="Reading your vault…";
-  try{const sel=LM.sel?.k;LM.data=await lmBuild();LM.at=Date.now();LM.sel=sel&&LM.data.byK.get(sel)||null}catch(e){$("lmStat").textContent=`Couldn't read the life map: ${e.message}`;return}lmRender()}
+  try{const sel=LM.sel?.k;LM.data=await lmBuild();LM.at=Date.now();LM.sel=sel&&LM.data.byK.get(sel)||null;seenSigs=await vaultSigs(await buildIndex())}catch(e){$("lmStat").textContent=`Couldn't read the life map: ${e.message}`;return}lmRender()}
 async function startLifeMap(){LM.on=true;if(!localStorage.getItem("cairn.lmKey"))LM.keyOn=true;if(!LM.data||Date.now()-LM.at>60000)await lmLoad();else lmRender();if(LM.on)($("lmBoard").querySelector(".lmn[tabindex='0']")||$("lmBoard")).focus({preventScroll:true})}
 function stopLifeMap(){LM.on=false}
 {const b=$("lmBoard");
@@ -4296,6 +4296,36 @@ function stopLifeMap(){LM.on=false}
  new ResizeObserver(()=>{if(LM.on&&LM.edges)lmEdges(LM.edges)}).observe(b);b.addEventListener("animationend",()=>{if(LM.edges)lmEdges(LM.edges)});
  $("themeBtn").addEventListener("click",()=>setTimeout(()=>{if(LM.on)lmRender()},60));
 }
+
+// ---------- coming back: edits made in Obsidian show up without a reload ----------
+// When the window gets focus again or becomes visible, the vault index checks the disk again at its next build (it is kept,
+// so search goes on working meanwhile; a build already running doesn't count). If the life map,
+// Next actions or Plan is open and a file it reads changed somewhere else (Obsidian, a sync, File now), it's redrawn,
+// keeping the selection, lens, scroll and focus. Cairn's own writes update the fingerprints (seenWrite), so they don't count.
+// Nothing is redrawn while you're typing in one of those views: it tries again a few seconds later.
+let seenSigs=null,backT=0;
+async function vaultSigs(docs){const m=new Map(docs.map(d=>[d.p,textSig(d.body)])),ex=[`${vaultDir()}/backlog.md`,...dyRange().map(dyPath)];
+  const rd=await Promise.all(ex.map(p=>desktop.fs.readFile(p,"utf8").catch(()=>null)));ex.forEach((p,i)=>m.set(p,rd[i]==null?"-":textSig(rd[i])));return m}
+function seenWrite(p,text){if(seenSigs)seenSigs.set(p,textSig(text))}
+function backSoon(ms=400){clearTimeout(backT);backT=setTimeout(()=>comeBack().catch(()=>{}),ms)}
+window.addEventListener("focus",()=>backSoon());
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")backSoon()});
+// Typing, or a form or editor open, in the map or the inbox hub.
+function backBusy(){const a=document.activeElement,typing=a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable)&&a.closest("#mapView,#browse");
+  return !!(typing||LM.edit||PL.abort||PL.wrap?.querySelector(".pled")||$("pane").querySelector(".naedit,.naform"))}
+async function comeBack(){if(!desktop?.fs||document.visibilityState==="hidden")return;idxAt=0;idxGen++;
+  // A capture tab editing a note: say once if the note changed on disk (Save will ask which version to keep).
+  const x=tabs[cur];if(x?.src?.kind==="file"&&x.src.base){const c=await desktop.fs.readFile(x.src.path,"utf8").catch(()=>null),g=c==null?"":textSig(c);
+    if(c!=null&&g!==x.src.base&&x.src.warned!==g&&!/\b(lmap|graph|stats|agent)\b/.test(document.body.className)){x.src.warned=g;say(`${x.src.label} changed on disk since you opened it. Save asks which version to keep.`,"err")}}
+  const map=LM.on&&!!LM.data,pane=!brw.hidden&&(pview==="next"||pview==="plan");if(!map&&!pane)return;
+  if(backBusy()){if(document.hasFocus())backSoon(3000);return}
+  const now=await vaultSigs(await buildIndex()),was=seenSigs;if(was&&now.size===was.size&&[...now].every(([p,g])=>was.get(p)===g))return;
+  if(backBusy()){if(document.hasFocus())backSoon(3000);return}
+  const a=document.activeElement,k=a?.dataset?.k,keep=(box)=>box?[box.scrollTop,box.scrollLeft]:null,put=(box,v)=>{if(box&&v){box.scrollTop=v[0];box.scrollLeft=v[1]}};
+  if(map){const b=$("lmBoard"),sd=$("lmSide"),vb=keep(b),vs=keep(sd),tk=sd.contains(a)&&a.closest("[data-t]")?.dataset.t,title=sd.contains(a)&&a.classList.contains("lmtitle");
+    await lmLoad(true);put(b,vb);put(sd,vs);
+    if(!document.body.contains(a)){const f=tk?sd.querySelector(`[data-t="${CSS.escape(tk)}"] button:not(:disabled)`):title?sd.querySelector(".lmtitle"):k?b.querySelector(`.lmn[data-k="${CSS.escape(k)}"]`):null;f?.focus({preventScroll:true})}}
+  if(pane){const p=$("pane"),vp=keep(p);await renderPane(true);put(p,vp);if(!document.body.contains(a)&&k)p.querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus({preventScroll:true})}}
 
 // ---------- file now animation: inbox cards fly into the network ----------
 function filingFx(items){
