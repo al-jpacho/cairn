@@ -84,7 +84,8 @@ and can be undone.
 - **Next actions.** A tab in the inbox hub that answers "what do I do now": every open `- [ ]`
   task hidden in your notes (`wiki/notes`, `wiki/mocs`) and `backlog.md`, grouped by the goal or
   area it serves (through `part_of`, else by hub), with tasks you can do now first and blocked
-  ones (Obsidian Tasks `⛔` dependencies, paused goals) dimmed with what they wait on. Mark a
+  ones (Obsidian Tasks `⛔` dependencies, paused goals) dimmed with what they wait on. **Edit**
+  changes a task's words or due date in its note, keeping its other marks. Mark a
   team hub `cairn: exclude` to keep its tasks out. With a filter. **Set up your life map** has the
   agent ask a few questions and draft your area and goal notes, writing each only when you approve. Tick one to mark it
   done in its note and add `- DATE: Done: task (from [[Note]])` to its hub's `## Log` (both
@@ -129,10 +130,18 @@ and can be undone.
   now), **Path** (everything between you and a goal, step by step), **Neglected** (areas and
   goals untouched for N days, 7 by default) and **This week**. Five views: **Areas**, **Graph**
   (boxes and arrows), **Timeline** (goals, projects and tasks with a due date), **Board** (tasks by state) and
-  **Outline**. Click anything to work on it: tick or **Drop** a task, set a goal's status
+  **Outline**. Click anything to work on it: tick or **Drop** a task, change its words or due date
+  in place (click them or press `E`), set a goal's status
   (active, paused, someday, done, dropped) or due date, add a task, or create a goal or project,
-  straight into the vault with no inbox step. Every change has Undo and is logged. **Key** (`?`)
+  straight into the vault with no inbox step. Every change has Undo and is logged. **Edit here**
+  opens any area, goal, project or task's note in a capture tab, at the task's line. **Key** (`?`)
   explains the colours and shapes. Keyboard and narrow windows work.
+- **Edits made in Obsidian show up, and are never overwritten.** Come back to Cairn and the map,
+  Next actions and Plan redraw if a note they show changed elsewhere (keeping what you had
+  selected, and waiting while you type). Saving a note you opened in a tab checks it first: if it
+  changed on disk since, Cairn writes nothing and asks whether to reload theirs (your draft moves
+  to a new tab) or keep yours (with Undo). File now's filer has to re-read a file that changed
+  mid-run before it can write it.
 - **Search and ask.** `⌘K` searches the vault; filter by images (`/img`), type (`type:goal`,
   `type:daily`…), folder (`in:mocs`) or date modified (`modified:7d`), typed or with the chips
   under the box. Ask mode answers questions only from your notes, citing them as `[[links]]`.
@@ -175,8 +184,8 @@ Your capture streak as a stack of stones, one per day, standing on a grid floor 
 | ![Read and Watch](docs/images/screens/03-hub-4-rw.png) | ![Audit](docs/images/screens/03-hub-5-audit.png) | ![This week](docs/images/screens/03-hub-6-week.png) |
 | **Notes nothing links to, one linked** | | |
 | ![Audit: notes nothing links to, with one-click links](docs/images/screens/47-audit-orphans.png) | | |
-| **Weekly review, written** | | |
-| ![The weekly review: stale projects, neglected areas, routines, wins, carry-overs, Needs you and due soon](docs/images/screens/48-weekly-review.png) | | |
+| **Weekly review, written** | **Next actions: editing a task** | |
+| ![The weekly review: stale projects, neglected areas, routines, wins, carry-overs, Needs you and due soon](docs/images/screens/48-weekly-review.png) | ![Edit on a Next actions row: its words and due date, changed in place](docs/images/screens/42-next-actions-edit.png) | |
 | **Next actions** | **Plan** | **Fill blanks** |
 | ![Next actions, with tasks waiting in Todoist](docs/images/screens/26-next-actions.png) | ![Plan: a goal as a Harada chart](docs/images/screens/30-plan.png) | ![Fill blanks: Claude's ideas greyed out until accepted](docs/images/screens/31-plan-fill-blanks.png) |
 | **Plan: the goal form** | **Plan: Today** | **Morning check-in nudge** |
@@ -227,6 +236,8 @@ Your capture streak as a stack of stones, one per day, standing on a grid floor 
 | ![Life map board](docs/images/screens/23-life-map-board.png) | ![Life map outline](docs/images/screens/24-life-map-outline.png) |
 | **Key** | **Status, due date and adding** |
 | ![Life map key](docs/images/screens/20-life-map-key.png) | ![Editing a goal from the map](docs/images/screens/25-life-map-edit.png) |
+| **Editing a task in place** | **Saving a note that changed in Obsidian** |
+| ![A task's words and due date edited from its panel](docs/images/screens/38-life-map-task-edit.png) | ![Save asks: reload theirs or keep mine](docs/images/screens/39-save-conflict.png) |
 
 ### Stats, settings and help
 

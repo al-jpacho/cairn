@@ -143,7 +143,9 @@ lanes with their tasks left to right in the order they can happen. Status sets t
 recently anything under a node was touched (a note's modified time, `wiki/log.md` and `## Log`
 mentions) sets the brightness, so a neglected area fades. It can also show the map as a graph, a
 timeline of due dates, a board by state or an outline. From its side panel you can tick or drop a
-task (`- [x]` / `- [-]`), set a goal's or project's `status` or `due` (and `updated`), add a task (under
+task (`- [x]` / `- [-]`), change a task's words or its due date (written as the Obsidian Tasks
+`📅 YYYY-MM-DD` mark, or taken off; its `🆔`, `⛔`, `🔁`, `(in Todoist …)` and other marks stay as they
+are, and Next actions' **Edit** does the same), set a goal's or project's `status` or `due` (and `updated`), add a task (under
 the note's `## Next actions`, or a hub's `## Current focus`, else after its last task), and create a
 goal or project note with `type`, `status: active` and `part_of` filled in. Each change can be
 undone and is logged in `wiki/log.md` under `## YYYY-MM-DD · life map`.
