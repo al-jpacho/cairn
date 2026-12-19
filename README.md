@@ -90,7 +90,8 @@ and can be undone.
 - **Full-screen Cairn.** `⌘⇧C` shows your streak as a 3D stack of stones, lets you travel
   back through past streaks, and resurfaces older notes to revisit.
 - **Graph and stats.** A 2D/3D knowledge graph with clusters, bridges, a tag map, a timeline and
-  paths between notes, plus a stats page with a year of activity and vault health.
+  paths between notes, and a Spacing slider (or `[` and `]`) to spread a crowded graph out or pull
+  it in, kept between visits. Plus a stats page with a year of activity and vault health.
 
 ## Screenshots
 
