@@ -372,6 +372,11 @@ body.lmap .mapv{display:flex}body.lmap main,body.lmap .tabs-strip,body.lmap .age
 #gQ:focus,#gQ:focus-visible{outline:none;border-color:var(--acc)}
 #gView{font:inherit;font-size:12px;color:var(--ink);background:var(--panel);border:1px solid var(--edge);padding:4px 6px;min-height:28px;max-width:130px}
 .ghead button{min-height:28px;padding:2px 10px;font-size:12px}.ghead button:disabled{opacity:.35}#g3d[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.gspread{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);cursor:pointer}.gspread:has(input:disabled){opacity:.35;cursor:default}
+.gspread input{-webkit-appearance:none;appearance:none;width:84px;height:28px;margin:0;padding:0;background:none;border:0;cursor:inherit}.gspread input:focus{outline:none}
+.gspread input::-webkit-slider-runnable-track{height:2px;background:var(--edge)}
+.gspread input::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;margin-top:-7px;border-radius:50%;background:var(--ink);border:2px solid var(--panel);box-sizing:content-box}
+.gspread input:hover::-webkit-slider-thumb,.gspread input:focus-visible::-webkit-slider-thumb{background:var(--acc)}.gspread input:focus-visible::-webkit-slider-runnable-track{background:var(--acc)}
 .gdepth{display:inline-flex;align-items:center;gap:2px;font-size:12px}.gdepth button{min-height:24px;width:24px;padding:0;justify-content:center}.gdepth b{min-width:14px;text-align:center;font-weight:400}
 .gwrap{position:relative;flex:1;min-height:0;border:1px solid var(--line);background:var(--panel);overflow:hidden}
 .gwrap canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;outline:none}.gwrap canvas.drag_{cursor:grabbing!important}
@@ -380,7 +385,7 @@ body.lmap .mapv{display:flex}body.lmap main,body.lmap .tabs-strip,body.lmap .age
 .gstat .glink{pointer-events:auto;border:0;padding:0;min-height:0;font:inherit;color:var(--acc);background:none;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .glegend{position:absolute;right:8px;bottom:6px;display:flex;gap:10px;font-size:10px;color:var(--mute);pointer-events:none;flex-wrap:wrap;justify-content:flex-end;max-width:45%}
 .glegend i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ink);margin-right:4px;vertical-align:middle}.glegend i.hub{background:var(--acc)}.glegend i.new,.glegend i.ring{background:transparent;border:1.5px solid var(--acc)}
-@media(max-width:640px){.glegend{display:none}.gstat{max-width:calc(100% - 16px)}#gView{max-width:100px}.ghint{display:none}}
+@media(max-width:640px){.gspread span{display:none}.gspread input{width:60px}.glegend{display:none}.gstat{max-width:calc(100% - 16px)}#gView{max-width:100px}.ghint{display:none}}
 .gcard{position:absolute;top:24px;right:8px;width:min(240px,46%);max-height:calc(100% - 52px);overflow:auto;background:var(--bg);border:1px solid var(--line);padding:10px 10px 8px;font-size:12px;display:flex;flex-direction:column;gap:6px}
 .gcard .gct{font:700 13px/1.25 "Space Grotesk",sans-serif;color:var(--ink);padding-right:16px;overflow-wrap:anywhere}.gcard .gcm{font-size:10px;color:var(--mute)}
 .gcard .gcb{display:flex;gap:6px;flex-wrap:wrap}.gcard .gcb button{min-height:24px;padding:1px 8px;font-size:11px}
@@ -475,6 +480,7 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
   <div class="ghead"><input id="gQ" placeholder="Find a note…  /" spellcheck="false" aria-label="Find a note in the graph">
     <select id="gView" aria-label="Graph view" title="Ways to look at your notes"><option value="all">All notes</option><option value="local">Local</option><option value="clusters">Hub clusters</option><option value="bridges">Bridges</option><option value="needs">Needs linking</option><option value="timeline">Timeline</option><option value="tags">Tag map</option><option value="path">Path between notes</option></select>
     <span id="gDepthW" class="gdepth" hidden title="How many links out from the selected note"><button type="button" id="gDepthM" aria-label="Less depth">−</button><b id="gDepth">2</b><button type="button" id="gDepthP" aria-label="More depth">+</button></span>
+    <label class="gspread" title="How far apart the notes sit  ([ and ] on the graph)"><span>Spacing</span><input type="range" id="gSpread" min="50" max="250" step="10" value="100" aria-label="Spacing between notes" aria-valuetext="100%"></label>
     <button type="button" id="g3d" aria-pressed="false" title="3D view  (3 on the graph)">3D</button><button type="button" id="gFit" title="Fit everything on screen  (0 on the graph)">Fit</button></div>
   <div class="gwrap"><canvas id="gC" tabindex="0" aria-label="Knowledge graph canvas. Click a note to select it, Enter to open, arrow keys to move, slash to search."></canvas>
     <div class="ghint" id="gHint"></div><aside id="gCard" class="gcard" hidden></aside><div id="gList" class="glist" hidden></div>
@@ -1632,7 +1638,7 @@ document.addEventListener("keydown",e=>{const mod=e.metaKey||e.ctrlKey;if(!mod||
 
 // ---------- shortcuts and conventions ----------
 const HELP=[
-  ["Keys",[["⌘↵","Save"],["⌥⇧N","Open from anywhere"],["⌥⇧V","Capture clipboard from anywhere (notes the app you copied from)"],["⌘T / ⌘W","New tab / close tab"],["⌘⇧T","Reopen closed tab"],["⌘1–9","Jump to tab"],["⌘J","Switch Capture / Agent"],["⌘G","Knowledge graph: click to select, double-click to open, pinch to zoom, 3 for 3D, WASD to fly"],["⌘L","Life map: areas, goals, projects and tasks as areas, a graph, a timeline, a board or an outline. Click anything to tick, drop, change status or add to it. Arrows move, ↵ zooms in, − zooms out, 1–5 lenses, ? the key"],["⌘⇧S","Stats: headline numbers, a year of activity, vault health"],["⌘⇧C","Your cairn, full screen: a stone per day of your streak, with old notes resurfacing"],["⌘K","Search vault (↵ open note, ⌥↵ link)"],["⌘E","Inbox hub (⌥1–7 or ⌘[ ⌘] for its tabs)"],["⌘P","Preview"],["⌘B / ⌘I","Bold / italic the selected text"],["⌘⇧F","File the inbox now, and bring back what you completed in Todoist (undoable)"],["⌘⇧M","Mini mode"],["⌘⇧P","Keep the window on top"],["⌘Z","Undo last save (empty box)"],["⌘/","This list"],["esc","Hide window"]]],
+  ["Keys",[["⌘↵","Save"],["⌥⇧N","Open from anywhere"],["⌥⇧V","Capture clipboard from anywhere (notes the app you copied from)"],["⌘T / ⌘W","New tab / close tab"],["⌘⇧T","Reopen closed tab"],["⌘1–9","Jump to tab"],["⌘J","Switch Capture / Agent"],["⌘G","Knowledge graph: click to select, double-click to open, pinch to zoom, 3 for 3D, WASD to fly, the Spacing slider (or [ and ]) to spread notes out or pull them in"],["⌘L","Life map: areas, goals, projects and tasks as areas, a graph, a timeline, a board or an outline. Click anything to tick, drop, change status or add to it. Arrows move, ↵ zooms in, − zooms out, 1–5 lenses, ? the key"],["⌘⇧S","Stats: headline numbers, a year of activity, vault health"],["⌘⇧C","Your cairn, full screen: a stone per day of your streak, with old notes resurfacing"],["⌘K","Search vault (↵ open note, ⌥↵ link)"],["⌘E","Inbox hub (⌥1–7 or ⌘[ ⌘] for its tabs)"],["⌘P","Preview"],["⌘B / ⌘I","Bold / italic the selected text"],["⌘⇧F","File the inbox now, and bring back what you completed in Todoist (undoable)"],["⌘⇧M","Mini mode"],["⌘⇧P","Keep the window on top"],["⌘Z","Undo last save (empty box)"],["⌘/","This list"],["esc","Hide window"]]],
   ["Writing",[["/","Commands menu"],["[[","Link to a note"],["Tab / ⇧Tab in a table","Next / previous cell (adds a row at the end)"],["↵ in a table","New row (↵ on an empty last row leaves the table)"],["/addcol /addrow /delcol /delrow","Change the table you are in"],["/aligncenter /tidytable","Align a column, line up columns"],["↵ in a list","Continues the list"],["Tab / ⇧Tab on a bullet","Nest / un-nest it (works on several selected bullets)"],["Paste or drop image","Saved to wiki/assets. Write a few words with it: they're how File now, search and Ask find it"],["Click a thumbnail","Full size. esc closes, Open in Obsidian opens the file"]]],
   ["Formatting",[["/h1 /h2 /h3","Headings"],["/todo /bullet /numbered","Lists"],["/table","Table"],["/quote /code /divider","Blocks"],["/link /bold","Inline"],["/date /time","Today, now"]]],
   ["Filing tags",[["/task","Todoist task"],["/idea","Idea"],["/project","Project hub update"],["/job","Job search"],["/learn /til","Learning note, today I learned"],["/content","Content idea"],["/watch","Read and Watch list"],["/health /home","Health, home and admin"]]],
@@ -2314,6 +2320,8 @@ $("aNew").onclick=()=>{if(agentBusy)return;agentTurns=[];agentSum={upto:0,text:"
 // ---------- knowledge graph: your notes and their [[links]], in 2D or 3D, with a few lenses ----------
 const G={on:false,nodes:[],edges:[],byId:new Map(),hubs:[],cam:{x:0,y:0,k:1},c3:{yaw:.6,pitch:-.35,dist:600,tx:0,ty:0,tz:0,goal:null},d3:false,
   alpha:0,raf:0,hover:null,sel:null,drag:null,filter:"",matches:[],mi:-1,view:"all",depth:2,local:null,userMoved:false,built:0,col:{},idle:0,keys:new Set(),showOrph:false,tagEdges:[],pathA:null,pathB:null,path:null,tl:null};
+// spacing: one number scales link length, repulsion and its reach together, so the layout keeps its shape and just spreads out or pulls in
+G.spread=Math.max(.5,Math.min(2.5,+cfg.gSpread||1));
 const GSKIP=/^wiki\/(index|log|hot)\.md$|^wiki\/meta\//;
 const GPAL=["#ff1f8f","#4cc9f0","#f9c74f","#90be6d","#c77dff","#f8961e","#43aa8b","#ef476f","#7f8cff","#e9c46a"];
 const gR0=n=>2.4+Math.sqrt(n.deg)*1.5;
@@ -2347,7 +2355,7 @@ async function buildGraph(){
   // tag map: the most used tags become nodes of their own, linked to their notes
   const tc=new Map();for(const n of G.nodes)for(const t_ of n.tags)tc.set(t_,(tc.get(t_)||0)+1);
   const top=[...tc].filter(([,c])=>c>=2).sort((a,b)=>b[1]-a[1]).slice(0,30);G.tagEdges=[];
-  for(const [t_,cnt] of top){const id="#"+t_,o=prev.get(id);const a=Math.random()*6.283;const tn={id,title:"#"+t_,tag:true,hub:false,created:"",fresh:false,tags:[],x:o?o.x:Math.cos(a)*200,y:o?o.y:Math.sin(a)*200,z:0,vx:0,vy:0,vz:0,deg:cnt,nb:new Set(),cl:-1,bridge:0};
+  for(const [t_,cnt] of top){const id="#"+t_,o=prev.get(id);const a=Math.random()*6.283;const tn={id,title:"#"+t_,tag:true,hub:false,created:"",fresh:false,tags:[],x:o?o.x:Math.cos(a)*200*G.spread,y:o?o.y:Math.sin(a)*200*G.spread,z:0,vx:0,vy:0,vz:0,deg:cnt,nb:new Set(),cl:-1,bridge:0};
     G.nodes.push(tn);G.byId.set(id,tn);for(const n of G.nodes)if(!n.tag&&n.tags.includes(t_)){G.tagEdges.push([n,tn]);tn.nb.add(n);(n.tagNodes||(n.tagNodes=new Set())).add(tn)}}
   G.built=Date.now();G.alpha=prev.size?.4:1;G.sel=G.sel&&G.byId.get(G.sel.id)||null;G.hover=null;G.tl=null;
   if(!prev.size){G.userMoved=false;const t0=performance.now();while(G.alpha>.08&&performance.now()-t0<220)gTick();gFit()}
@@ -2378,15 +2386,17 @@ function gNodeCol(n){const C=G.col;if(n.tag)return C.acc;if(G.view==="tags")retu
 function gTick(){
   if(G.view==="timeline"){G.alpha=0;return}
   const N=G.nodes.filter(gVisible),n=N.length;if(!n)return;const a=G.alpha,d3=G.d3;
+  // spacing S: lengths scale by S, so repulsion (1/d²) scales by S³ to balance the springs at S times the distance
+  const S=G.spread,REP=1800*S*S*S,REACH=90000*S*S,LINK=60*S,TAG=420*S,VMAX=40*S;
   const step=n>700?Math.ceil(n/350):1;
-  for(let i=0;i<n;i++){const A=N[i];for(let j=i%step;j<n;j+=step){if(j===i)continue;const B=N[j];const dx=A.x-B.x,dy=A.y-B.y,dz=d3?A.z-B.z:0,d2=dx*dx+dy*dy+dz*dz+.01;if(d2>90000)continue;
-    const f=1800*step/d2*a/Math.sqrt(d2);A.vx+=dx*f;A.vy+=dy*f;if(d3)A.vz+=dz*f}}
-  for(const [A,B] of gEdges()){if(!gVisible(A)||!gVisible(B))continue;const dx=B.x-A.x,dy=B.y-A.y,dz=d3?B.z-A.z:0,d=Math.sqrt(dx*dx+dy*dy+dz*dz)||1,f=(d-60)*.035*a;
+  for(let i=0;i<n;i++){const A=N[i];for(let j=i%step;j<n;j+=step){if(j===i)continue;const B=N[j];const dx=A.x-B.x,dy=A.y-B.y,dz=d3?A.z-B.z:0,d2=dx*dx+dy*dy+dz*dz+.01;if(d2>REACH)continue;
+    const f=REP*step/d2*a/Math.sqrt(d2);A.vx+=dx*f;A.vy+=dy*f;if(d3)A.vz+=dz*f}}
+  for(const [A,B] of gEdges()){if(!gVisible(A)||!gVisible(B))continue;const dx=B.x-A.x,dy=B.y-A.y,dz=d3?B.z-A.z:0,d=Math.sqrt(dx*dx+dy*dy+dz*dz)||1,f=(d-LINK)*.035*a;
     A.vx+=dx/d*f;A.vy+=dy/d*f;B.vx-=dx/d*f;B.vy-=dy/d*f;if(d3){A.vz+=dz/d*f;B.vz-=dz/d*f}}
-  if(G.view==="tags"){const T=N.filter(t=>t.tag);for(let i=0;i<T.length;i++)for(let j=i+1;j<T.length;j++){const A=T[i],B=T[j];const dx=A.x-B.x,dy=A.y-B.y,dz=d3?A.z-B.z:0,d2=dx*dx+dy*dy+dz*dz+1,d=Math.sqrt(d2);if(d>420)continue;const f=(420-d)*.02*a/d;A.vx+=dx*f;A.vy+=dy*f;B.vx-=dx*f;B.vy-=dy*f;if(d3){A.vz+=dz*f;B.vz-=dz*f}}}
+  if(G.view==="tags"){const T=N.filter(t=>t.tag);for(let i=0;i<T.length;i++)for(let j=i+1;j<T.length;j++){const A=T[i],B=T[j];const dx=A.x-B.x,dy=A.y-B.y,dz=d3?A.z-B.z:0,d2=dx*dx+dy*dy+dz*dz+1,d=Math.sqrt(d2);if(d>TAG)continue;const f=(TAG-d)*.02*a/d;A.vx+=dx*f;A.vy+=dy*f;B.vx-=dx*f;B.vy-=dy*f;if(d3){A.vz+=dz*f;B.vz-=dz*f}}}
   if(G.view==="clusters")for(const N_ of N)if(!N_.hub&&N_.cl>=0){const h=G.hubs[N_.cl];if(!h||!gVisible(h))continue;N_.vx+=(h.x-N_.x)*.012*a;N_.vy+=(h.y-N_.y)*.012*a;if(d3)N_.vz+=(h.z-N_.z)*.012*a}
   for(const N_ of N){N_.vx-=N_.x*.004*a;N_.vy-=N_.y*.004*a;if(d3)N_.vz-=N_.z*.004*a;else{N_.z*=.9;N_.vz=0}
-    if(G.drag&&G.drag.node===N_)continue;N_.vx*=.6;N_.vy*=.6;N_.vz*=.6;N_.x+=N_.vx;N_.y+=N_.vy;N_.z+=N_.vz}
+    if(G.drag&&G.drag.node===N_)continue;N_.vx*=.6;N_.vy*=.6;N_.vz*=.6;const sp=Math.hypot(N_.vx,N_.vy,N_.vz);if(sp>VMAX){N_.vx*=VMAX/sp;N_.vy*=VMAX/sp;N_.vz*=VMAX/sp}N_.x+=N_.vx;N_.y+=N_.vy;N_.z+=N_.vz}
   const was=G.alpha;G.alpha=Math.max(0,G.alpha*.985-.0005);
   if(was>=.03&&G.alpha<.03&&!G.userMoved)gFit();
 }
@@ -2436,8 +2446,8 @@ function gDraw(){
   if(G.view==="tags")G.nodes.filter(n=>n.tag).sort((a,b)=>b.deg-a.deg).forEach(n=>push(n,2));
   if(G.view!=="tags")G.hubs.forEach(n=>push(n,4));
   if(G.view==="timeline")G.nodes.filter(n=>!n.hub&&!n.tag&&n.created).sort((a,b)=>b.deg-a.deg).slice(0,14).forEach(n=>push(n,5));
-  const zk=G.d3?1:G.cam.k;
-  [...P.keys()].filter(n=>!n.hub).sort((a,b)=>b.deg-a.deg).forEach(n=>{const p=P.get(n);if(G.d3?p[2]*(1+Math.sqrt(n.deg))>3.4:zk*(1+Math.sqrt(n.deg))>3.2)push(n,5)});
+  const zk=G.d3?1:G.cam.k*G.spread;
+  [...P.keys()].filter(n=>!n.hub).sort((a,b)=>b.deg-a.deg).forEach(n=>{const p=P.get(n);if(G.d3?p[2]*G.spread*(1+Math.sqrt(n.deg))>3.4:zk*(1+Math.sqrt(n.deg))>3.2)push(n,5)});
   cand.sort((a,b)=>a[1]-b[1]);
   const cap=G.path?Math.max(16,G.path.length+4):G.view==="tags"?20:G.view==="timeline"?18:focus?16:q?25:G.view==="bridges"||G.view==="needs"?18:Math.max(12,Math.min(40,Math.round(12*zk)));
   const placed=[],done=new Set();let count=0;
@@ -2482,25 +2492,26 @@ function gPathPick(n){
   else if(n!==G.pathA){G.pathB=n;G.path=gFindPath(G.pathA,n)||[];if(!G.path.length)G.path=null;else setTimeout(()=>{G.userMoved=false;gFitTo(G.path)},30)}
   G.sel=null;gStatus();gCard();
 }
-function gFitTo(list){const {W,H}=gSize();if(G.d3){const c={x:0,y:0,z:0};for(const n of list){c.x+=n.x;c.y+=n.y;c.z+=n.z}const L=list.length;G.c3.goal={tx:c.x/L,ty:c.y/L,tz:c.z/L,dist:Math.max(160,G.c3.dist*.8)};return}
+function gFitTo(list){G.cam.goal=null;const {W,H}=gSize();if(G.d3){const c={x:0,y:0,z:0};for(const n of list){c.x+=n.x;c.y+=n.y;c.z+=n.z}const L=list.length;G.c3.goal={tx:c.x/L,ty:c.y/L,tz:c.z/L,dist:Math.max(160,G.c3.dist*.8)};return}
   let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const n of list){a=Math.min(a,n.x);b=Math.min(b,n.y);c=Math.max(c,n.x);d=Math.max(d,n.y)}
   G.cam.k=Math.max(.2,Math.min(2.5,Math.min((W-120)/Math.max(1,c-a),(H-120)/Math.max(1,d-b))));G.cam.x=(a+c)/2;G.cam.y=(b+d)/2}
 
 // ---- camera ----
-function gFit(){const N=G.nodes.filter(gVisible);if(!N.length)return;const {W,H}=gSize();if(W<60||H<60){setTimeout(gFit,60);return}
+function gFit(){G.cam.goal=null;const N=G.nodes.filter(gVisible);if(!N.length)return;const {W,H}=gSize();if(W<60||H<60){setTimeout(gFit,60);return}
   if(G.view==="timeline"&&G.tl&&G.tl.VH&&(Math.abs(G.tl.VH-H)>40||Math.abs(G.tl.VW-W)>80)){gTimeline(false);gTimeline(true)}
   const xs=N.map(n=>n.x).sort((p,q)=>p-q),ys=N.map(n=>n.y).sort((p,q)=>p-q),lo=Math.floor(N.length*.03),hi=Math.max(lo,Math.ceil(N.length*.97)-1);
   const a=xs[lo],b=ys[lo],c=xs[hi],d=ys[hi];
   if(G.d3){let cz=0;for(const n of N)cz+=n.z;cz/=N.length;let R=0;for(const n of N)R=Math.max(R,Math.hypot(n.x-(a+c)/2,n.y-(b+d)/2,n.z-cz));
     G.c3.goal={tx:(a+c)/2,ty:(b+d)/2,tz:cz,dist:Math.max(140,Math.min(R*1.9,(Math.max(c-a,d-b)||100)*1.3))};return}
-  G.cam.k=Math.max(.15,Math.min(3,Math.min((W-70)/Math.max(1,c-a),(H-90)/Math.max(1,d-b))));G.cam.x=(a+c)/2;G.cam.y=(b+d)/2-6/G.cam.k}
-function gFocusOn(n){if(!n)return;if(G.d3){G.c3.goal={tx:n.x,ty:n.y,tz:n.z,dist:Math.min(G.c3.dist,260)}}else{G.cam.x=n.x;G.cam.y=n.y;G.cam.k=Math.max(G.cam.k,1.4)}}
-function gZoom(f,mx=0,my=0){G.userMoved=true;if(G.d3){G.c3.goal=null;G.c3.dist=Math.max(40,Math.min(5000,G.c3.dist/f));return}
-  const wx=G.cam.x+mx/G.cam.k,wy=G.cam.y+my/G.cam.k;G.cam.k=Math.max(.1,Math.min(6,G.cam.k*f));G.cam.x=wx-mx/G.cam.k;G.cam.y=wy-my/G.cam.k}
+  G.cam.k=Math.max(.15/Math.max(1,G.spread),Math.min(3,Math.min((W-70)/Math.max(1,c-a),(H-90)/Math.max(1,d-b))));G.cam.x=(a+c)/2;G.cam.y=(b+d)/2-6/G.cam.k}
+function gFocusOn(n){if(!n)return;G.cam.goal=null;if(G.d3){G.c3.goal={tx:n.x,ty:n.y,tz:n.z,dist:Math.min(G.c3.dist,260)}}else{G.cam.x=n.x;G.cam.y=n.y;G.cam.k=Math.max(G.cam.k,1.4)}}
+function gZoom(f,mx=0,my=0){G.userMoved=true;if(G.d3){G.c3.goal=null;G.c3.dist=Math.max(40,Math.min(5000*Math.max(1,G.spread),G.c3.dist/f));return}
+  const wx=G.cam.x+mx/G.cam.k,wy=G.cam.y+my/G.cam.k;G.cam.k=Math.max(.1/Math.max(1,G.spread),Math.min(6,G.cam.k*f));G.cam.x=wx-mx/G.cam.k;G.cam.y=wy-my/G.cam.k}
 function gLoop(){
   if(!G.on)return;
   if(G.alpha>.01)gTick();
   const c=G.c3;
+  if(!G.d3&&G.cam.goal){const g=G.cam.goal;G.cam.x+=(g.x-G.cam.x)*.08;G.cam.y+=(g.y-G.cam.y)*.08;if(Math.hypot(g.x-G.cam.x,g.y-G.cam.y)*G.cam.k<.5)G.cam.goal=null}
   if(G.d3){
     if(c.goal){const g=c.goal;const e=.12;c.tx+=(g.tx-c.tx)*e;c.ty+=(g.ty-c.ty)*e;c.tz+=(g.tz-c.tz)*e;c.dist+=(g.dist-c.dist)*e;if(Math.abs(g.dist-c.dist)<1&&Math.hypot(g.tx-c.tx,g.ty-c.ty,g.tz-c.tz)<1)c.goal=null}
     // fly with WASD / arrows, Q and E for down and up
@@ -2520,7 +2531,7 @@ function gLoop(){
 function gLocalSet(){let root=G.sel;if(!root){const tp=tabs[cur]?.src?.path;if(tp){const rel=tp.slice(vaultDir().length+1);root=G.byId.get(rel)}}if(!root)root=G.hubs[0]||G.nodes[0];if(!root)return null;
   G.sel=G.sel||root;const s=new Set([root]);let fr=[root];for(let i=0;i<G.depth;i++){const nx=[];for(const n of fr)for(const m of n.nb)if(!s.has(m)){s.add(m);nx.push(m)}fr=nx}return s}
 function gApplyView(){
-  G.view=$("gView").value;gTimeline(G.view==="timeline");if(G.view==="timeline"&&G.d3)gSet3d(false);$("g3d").disabled=G.view==="timeline";
+  G.view=$("gView").value;gTimeline(G.view==="timeline");if(G.view==="timeline"&&G.d3)gSet3d(false);$("g3d").disabled=G.view==="timeline";$("gSpread").disabled=G.view==="timeline";
   if(G.view!=="path"){G.pathA=G.pathB=G.path=null}$("gDepthW").hidden=G.view!=="local";$("gDepth").textContent=G.depth;
   if(G.view==="local")G.local=gLocalSet();
   $("gList").hidden=G.view!=="needs";if(G.view==="needs")gRenderNeeds();
@@ -2574,9 +2585,15 @@ function gRenderNeeds(){
 }
 function gSearch(){const q=G.filter.toLowerCase();G.matches=q.length>=2?G.nodes.filter(n=>gVisible(n)&&n.title.toLowerCase().includes(q)).sort((a,b)=>(b.title.toLowerCase().startsWith(q)-a.title.toLowerCase().startsWith(q))||b.deg-a.deg):[];G.mi=-1;gStatus()}
 function gSet3d(on){G.d3=on;$("g3d").setAttribute("aria-pressed",String(on));
-  if(on){for(const n of G.nodes)if(Math.abs(n.z)<20)n.z=(Math.random()-.5)*260;G.alpha=Math.max(G.alpha,.6);const t0=performance.now();while(G.alpha>.2&&performance.now()-t0<150)gTick();G.c3.yaw=.6;G.c3.pitch=-.35;G.idle=performance.now()}
+  if(on){for(const n of G.nodes)if(Math.abs(n.z)<20)n.z=(Math.random()-.5)*260*G.spread;G.alpha=Math.max(G.alpha,.6);const t0=performance.now();while(G.alpha>.2&&performance.now()-t0<150)gTick();G.c3.yaw=.6;G.c3.pitch=-.35;G.idle=performance.now()}
   else G.alpha=Math.max(G.alpha,.5);
   G.userMoved=false;gFit();gStatus()}
+// spacing: the layout re-settles under the new forces; the zoom stays, so the notes visibly move apart or together,
+// and the camera glides with them so the notes in the middle of the view stay there
+function gSpreadUI(){const s_=$("gSpread"),pc=Math.round(G.spread*100);s_.value=pc;s_.setAttribute("aria-valuetext",`${pc}%`)}
+function gSetSpread(v){v=Math.max(.5,Math.min(2.5,Math.round(v*10)/10));if(!(v>0)||v===G.spread){gSpreadUI();return}const r=v/G.spread;G.spread=v;cfg.gSpread=v;save_cfg();gSpreadUI();
+  if(!G.on||G.view==="timeline")return;G.alpha=Math.max(G.alpha,.5);G.userMoved=true;G.idle=performance.now();
+  if(G.d3){const c=G.c3,g=c.goal||c;c.goal={tx:g.tx*r,ty:g.ty*r,tz:g.tz*r,dist:g.dist}}else{const g=G.cam.goal||G.cam;G.cam.goal={x:g.x*r,y:g.y*r}}}
 // ---- stats: headline numbers, a year of activity, vault health ----
 const ST={data:null,at:0,metric:"all",sel:null,weeks:53};
 const SK={cur:0,todayOn:false};
@@ -2998,10 +3015,10 @@ function gPick(ev){const c=$("gC"),r=c.getBoundingClientRect(),{W,H}=gSize();con
     if(dd<rr&&(G.d3?p[3]<bz:dd<bd)){bd=dd;bz=p[3];best=n}}return {n:best,mx,my}}
 {const c=$("gC");
  new ResizeObserver(()=>{if(G.on&&!G.userMoved)gFit()}).observe(c.parentElement);
- c.addEventListener("wheel",e=>{e.preventDefault();G.idle=performance.now();const r=c.getBoundingClientRect(),{W,H}=gSize();
+ c.addEventListener("wheel",e=>{e.preventDefault();G.idle=performance.now();G.cam.goal=null;const r=c.getBoundingClientRect(),{W,H}=gSize();
    if(e.ctrlKey||e.metaKey){gZoom(Math.exp(-e.deltaY*(e.ctrlKey&&!e.metaKey?.01:.0022)),e.clientX-r.left-W/2,e.clientY-r.top-H/2);return}
    G.userMoved=true;if(G.d3){G.c3.goal=null;G.c3.yaw+=e.deltaX*.004;G.c3.pitch=Math.max(-1.5,Math.min(1.5,G.c3.pitch+e.deltaY*.004))}else{G.cam.x+=e.deltaX/G.cam.k;G.cam.y+=e.deltaY/G.cam.k}},{passive:false});
- c.addEventListener("pointerdown",e=>{c.focus({preventScroll:true});const {n,mx,my}=gPick(e);c.setPointerCapture(e.pointerId);c.classList.add("drag_");G.idle=performance.now();
+ c.addEventListener("pointerdown",e=>{c.focus({preventScroll:true});G.cam.goal=null;const {n,mx,my}=gPick(e);c.setPointerCapture(e.pointerId);c.classList.add("drag_");G.idle=performance.now();
    G.drag={node:n,mx,my,cx:G.cam.x,cy:G.cam.y,yaw:G.c3.yaw,pitch:G.c3.pitch,moved:false,z:n?gProj(n,gSize().W,gSize().H)?.[2]:1}});
  c.addEventListener("pointermove",e=>{const {n,mx,my}=gPick(e);
    if(G.drag){const dx=mx-G.drag.mx,dy=my-G.drag.my;if(Math.abs(dx)+Math.abs(dy)>3)G.drag.moved=true;if(!G.drag.moved)return;G.idle=performance.now();
@@ -3021,8 +3038,9 @@ function gPick(ev){const c=$("gC"),r=c.getBoundingClientRect(),{W,H}=gSize();con
    if(k==="+"||k==="="){e.preventDefault();gZoom(1.25);return}if(k==="-"){e.preventDefault();gZoom(.8);return}
    if(k==="/"){e.preventDefault();$("gQ").focus();return}
    if(k==="3"){e.preventDefault();if(G.view!=="timeline")gSet3d(!G.d3);return}
+   if(k==="["||k==="]"){e.preventDefault();if(G.view!=="timeline")gSetSpread(G.spread+(k==="]"?.1:-.1));return}
    if(G.d3&&/^(w|a|s|d|q|e|arrowleft|arrowright|arrowup|arrowdown)$/.test(k)){e.preventDefault();G.keys.add(k);return}
-   if(!G.d3&&k.startsWith("arrow")){e.preventDefault();const s_=40/G.cam.k;G.userMoved=true;if(k==="arrowleft")G.cam.x-=s_;if(k==="arrowright")G.cam.x+=s_;if(k==="arrowup")G.cam.y-=s_;if(k==="arrowdown")G.cam.y+=s_}});
+   if(!G.d3&&k.startsWith("arrow")){e.preventDefault();G.cam.goal=null;const s_=40/G.cam.k;G.userMoved=true;if(k==="arrowleft")G.cam.x-=s_;if(k==="arrowright")G.cam.x+=s_;if(k==="arrowup")G.cam.y-=s_;if(k==="arrowdown")G.cam.y+=s_}});
  c.addEventListener("keyup",e=>G.keys.delete(e.key.toLowerCase()));c.addEventListener("blur",()=>G.keys.clear());
  $("gQ").addEventListener("input",()=>{G.filter=$("gQ").value.trim();gSearch()});
  $("gQ").addEventListener("keydown",e=>{
@@ -3031,6 +3049,7 @@ function gPick(ev){const c=$("gC"),r=c.getBoundingClientRect(),{W,H}=gSize();con
    else if(e.key==="Escape"){e.preventDefault();e.stopPropagation();if($("gQ").value){$("gQ").value="";G.filter="";gSearch()}else $("gC").focus()}});
  $("gFit").onclick=()=>{G.userMoved=false;gFit()};$("g3d").onclick=()=>gSet3d(!G.d3);
  $("gView").onchange=gApplyView;
+ $("gSpread").addEventListener("input",e=>gSetSpread(+e.target.value/100));gSpreadUI();
  $("gDepthM").onclick=()=>{G.depth=Math.max(1,G.depth-1);gApplyView()};$("gDepthP").onclick=()=>{G.depth=Math.min(4,G.depth+1);gApplyView()};
  $("themeBtn").addEventListener("click",()=>setTimeout(()=>{if(G.on){gColours();gLegend()}},60));
 }
