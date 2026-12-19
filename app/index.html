@@ -220,11 +220,50 @@ body.mini .vchip{height:18px;min-height:18px;padding:0 5px}body.mini #vstat{heig
 .iform button{flex:none}
 .pdone{font-size:12px;color:var(--acc);width:100%}
 .prow.pgone .ptext{color:var(--mute);text-decoration:line-through}
-#browse .bpanel{width:min(640px,calc(100% - 32px))}
+#browse .bpanel{width:min(720px,calc(100% - 32px))}
 .nafilter{position:sticky;top:-6px;z-index:1;background:var(--panel);padding-top:6px;margin-top:-6px;padding-bottom:4px}.nafilter input{font-size:13px;padding:5px 8px}
 .pgroup.nag{display:flex;width:100%;border:0;min-height:0;padding:10px 0 2px;text-align:left}.pgroup.nag small{color:var(--mute);font-weight:400}
 .nanote{font-size:11px;padding:6px 0 0}.nadue{white-space:nowrap}.prow .ptext .nadue.late{color:var(--acc);font-weight:700}.prow.nasub{padding-left:22px}
 .prow.nablocked .ptext{color:var(--mute)}.prow.nablocked{opacity:.75}.natdbox{border:1px dashed var(--mute);border-radius:3px;box-sizing:border-box}.natd{font-size:10px;font-weight:700;color:var(--mute);border:1px dashed var(--mute);border-radius:8px;padding:0 5px;margin-right:6px;vertical-align:1px}.nawait{font-size:11px;color:var(--mute);font-style:italic}.naprog{font-size:10px;font-weight:700;color:var(--acc);border:1px solid var(--acc);border-radius:8px;padding:0 5px;margin-right:6px;vertical-align:1px}.pgroup.nag .nakind{font-weight:400;font-size:11px;color:var(--mute);margin-left:6px}.pgroup.nag small{margin-left:auto}.nasetup{border:1px solid var(--line);padding:8px 10px;margin:4px 0 8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.nasetup p{margin:0 0 2px;width:100%;font-size:12px;color:var(--mute)}.naform{flex-wrap:wrap}.naform input{min-width:140px}.nalabels{display:flex;flex-wrap:wrap;gap:4px;align-items:center;width:100%;font-size:11px;color:var(--mute)}.nalabels:empty{display:none}.nalabels button{font-size:11px;padding:1px 7px;min-height:0}.nalabels button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}.nawarn{font-size:11px;color:var(--mute);width:100%}
+#browse.plan .bpanel{width:min(980px,calc(100% - 32px))}
+.plhead{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:2px 0 4px}.plhead .grow{flex:1}.pltitle{font:700 14px/1.2 "Space Grotesk",sans-serif}
+.plhead select{font:inherit;font-size:12px;color:var(--ink);background:var(--panel);border:1px solid var(--edge);padding:3px 6px;min-height:26px;max-width:260px}
+.plhead button,.plsg button,.plundo button{min-height:24px;padding:1px 9px;font-size:11px}
+.plmsg{font-size:11px;color:var(--mute);padding-bottom:4px}.plmsg:empty{display:none}
+.plsg,.plundo{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:11px;color:var(--mute);padding:0 0 6px}.plsg:empty,.plundo:empty{display:none}.plsg span,.plundo span{flex:1;min-width:180px}
+.plform{border:1px solid var(--line);padding:2px 10px 8px;margin-bottom:8px}.plform summary{cursor:pointer;font-size:11px;color:var(--mute);padding:5px 0}.plform summary b{font:700 12px "Space Grotesk",sans-serif;color:var(--ink);margin-right:8px}
+.plfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 12px}
+.plform .plfld{display:flex;flex-direction:column;gap:2px;margin:0;font-size:10px;color:var(--mute)}
+.plform input:not([type=checkbox]){font-size:12px;padding:4px 7px}
+.plsh{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin:8px 0 0;grid-column:1/-1}
+.plmiles{grid-column:1/-1;display:flex;flex-direction:column;gap:4px;align-items:flex-start}.plmile{display:flex;gap:6px;align-items:center;width:100%}.plform .plmile input[type=date]{width:150px;flex:none}.plmiles button{min-height:24px;padding:1px 9px;font-size:11px}
+.plform label.plmile{flex-direction:row;align-items:center;grid-column:1/-1}
+.plwrap{position:relative}
+.plgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:max(440px,calc(100vh - 220px));margin:0 auto}
+.plblk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+.plc{aspect-ratio:1;min-height:0;width:100%;height:auto;padding:3px 2px;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:1px;font-size:10px;line-height:1.25;text-align:center;border:1px solid var(--line);position:relative;overflow:hidden;white-space:normal}
+.plc .plt{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word;hyphens:auto}
+.plc small{font-size:9px;color:var(--mute);font-weight:400}
+.plc.goal{border:2px solid var(--acc);font:700 11px/1.15 "Space Grotesk",sans-serif}.plc.goal .plt{-webkit-line-clamp:3}.plc.goal small{white-space:nowrap}
+.plc.pil{border-color:var(--ink);font-weight:700;letter-spacing:-.03em;background:color-mix(in srgb,var(--acc) 10%,var(--panel))}
+.plc.pil.lnk .plt{text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:2px}
+.plc.done{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.plc.prog{background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 30%,transparent) 50%,transparent 50%)}
+.plc.drop .plt{text-decoration:line-through;color:var(--mute)}
+.plc.rt{padding-top:9px}.plc .plrt{position:absolute;top:1px;right:2px;font-size:10px;line-height:1;color:var(--acc)}.plc.done .plrt{color:var(--on)}
+.plc.empty{border-style:dashed;color:var(--mute);background:transparent;font-weight:400}.plc.empty .plt{opacity:.7}.plc.nop{opacity:.4}
+.plc.ghost{border-style:dashed;border-color:var(--mute);color:var(--mute);font-style:italic;background:transparent;font-weight:400}
+.plc:hover{border-color:var(--ink)}.plc:focus-visible{outline:2px solid var(--acc);outline-offset:1px;z-index:1}
+.pled{position:absolute;z-index:4;background:var(--bg);border:1px solid var(--ink);padding:6px;display:flex;flex-direction:column;gap:5px;box-shadow:0 10px 30px -10px #000c}
+.pled textarea,.pled input:not([type=checkbox]){font:inherit;font-size:12px;color:var(--ink);background:var(--panel);border:1px solid var(--edge);padding:5px 7px;resize:vertical;width:100%}
+.pled select{font:inherit;font-size:11px;color:var(--ink);background:var(--panel);border:1px solid var(--edge);padding:2px 4px;min-height:24px}
+.pledr{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.pledr .grow{flex:1}.pledr button{min-height:24px;padding:1px 8px;font-size:11px}.pled .chk{font-size:11px;margin:0}.pled .chk input{width:14px;height:14px}
+.plnav{display:flex;gap:8px;align-items:center;font-size:11px;color:var(--mute);padding-bottom:6px}.plnav button{min-height:24px;padding:1px 9px;font-size:11px}
+.plwrap.narrow .plgrid{grid-template-columns:1fr}.plwrap.narrow .plblk:not(.zoom){display:none}.plwrap.narrow .plc{aspect-ratio:auto;min-height:58px;font-size:12px}.plwrap.narrow .plc .plt{-webkit-line-clamp:3}
+.plfoot{font-size:10px;color:var(--mute);padding-top:6px;margin:0}
+.plnew{max-width:560px;font-size:12px}.plnew h3{margin:6px 0 2px;font:700 15px "Space Grotesk",sans-serif}.plnew p{margin:4px 0;color:var(--mute)}
+.plnewf{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}.plnewf input:not([type=checkbox]){flex:1 1 220px;font-size:13px;padding:5px 8px}.plnewf select{font:inherit;font-size:12px;color:var(--ink);background:var(--panel);border:1px solid var(--edge);padding:4px 6px;min-height:28px}.plnewf button{min-height:28px}
+.plerr{color:var(--acc);font-size:12px;margin:4px 0}.plerr:empty{display:none}
 .rel{display:flex;align-items:center;gap:6px;flex:none;align-self:center;width:100%;max-width:100%;margin-top:-4px;min-width:0;overflow:hidden;font-size:11px;transition:max-width .28s cubic-bezier(.2,.9,.3,1)}.rel[hidden]{display:none}
 @media(min-height:480px){body.compact:not(.mini) .rel{max-width:760px}}
 .rel .rlbl{flex:none;color:var(--mute)}
@@ -522,7 +561,7 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
   <div class="hhead"><strong>Shortcuts and conventions <small class="ver">version 19 Dec 08:22</small></strong><button id="helpClose" type="button" class="icon" aria-label="Close">×</button></div>
   <div id="helpGrid" class="hgrid"></div></div></div>
 <div id="browse" hidden><div class="bpanel" role="dialog" aria-label="Inbox hub">
-  <div class="ptabs" id="ptabs" role="tablist" aria-label="Inbox"><button type="button" role="tab" data-v="waiting" title="⌥1">Waiting</button><button type="button" role="tab" data-v="needs" title="⌥2">Needs you</button><button type="button" role="tab" data-v="next" title="⌥3">Next actions</button><span class="pgrp" aria-hidden="true">History</span><button type="button" role="tab" class="sec" data-v="run" title="⌥4" aria-describedby="pgrpD">Last run</button><button type="button" role="tab" class="sec" data-v="rw" title="⌥5" aria-describedby="pgrpD">Read and Watch</button><button type="button" role="tab" class="sec" data-v="audit" title="⌥6" aria-describedby="pgrpD">Audit</button><button type="button" role="tab" class="sec" data-v="week" title="⌥7" aria-describedby="pgrpD">This week</button><span id="pgrpD" hidden>History</span></div>
+  <div class="ptabs" id="ptabs" role="tablist" aria-label="Inbox"><button type="button" role="tab" data-v="waiting" title="⌥1">Waiting</button><button type="button" role="tab" data-v="needs" title="⌥2">Needs you</button><button type="button" role="tab" data-v="next" title="⌥3">Next actions</button><button type="button" role="tab" data-v="plan" title="⌥8">Plan</button><span class="pgrp" aria-hidden="true">History</span><button type="button" role="tab" class="sec" data-v="run" title="⌥4" aria-describedby="pgrpD">Last run</button><button type="button" role="tab" class="sec" data-v="rw" title="⌥5" aria-describedby="pgrpD">Read and Watch</button><button type="button" role="tab" class="sec" data-v="audit" title="⌥6" aria-describedby="pgrpD">Audit</button><button type="button" role="tab" class="sec" data-v="week" title="⌥7" aria-describedby="pgrpD">This week</button><span id="pgrpD" hidden>History</span></div>
   <div id="pane" class="pane" hidden></div>
   <input id="brwQ" placeholder="Search waiting items…" spellcheck="false" aria-label="Search inbox items">
   <ul id="brwList" role="listbox"></ul><p id="brwEmpty" hidden></p>
@@ -1638,7 +1677,7 @@ document.addEventListener("keydown",e=>{const mod=e.metaKey||e.ctrlKey;if(!mod||
 
 // ---------- shortcuts and conventions ----------
 const HELP=[
-  ["Keys",[["⌘↵","Save"],["⌥⇧N","Open from anywhere"],["⌥⇧V","Capture clipboard from anywhere (notes the app you copied from)"],["⌘T / ⌘W","New tab / close tab"],["⌘⇧T","Reopen closed tab"],["⌘1–9","Jump to tab"],["⌘J","Switch Capture / Agent"],["⌘G","Knowledge graph: click to select, double-click to open, pinch to zoom, 3 for 3D, WASD to fly, the Spacing slider (or [ and ]) to spread notes out or pull them in"],["⌘L","Life map: areas, goals, projects and tasks as areas, a graph, a timeline, a board or an outline. Click anything to tick, drop, change status or add to it. Arrows move, ↵ zooms in, − zooms out, 1–5 lenses, ? the key"],["⌘⇧S","Stats: headline numbers, a year of activity, vault health"],["⌘⇧C","Your cairn, full screen: a stone per day of your streak, with old notes resurfacing"],["⌘K","Search vault (↵ open note, ⌥↵ link)"],["⌘E","Inbox hub (⌥1–7 or ⌘[ ⌘] for its tabs)"],["⌘P","Preview"],["⌘B / ⌘I","Bold / italic the selected text"],["⌘⇧F","File the inbox now, and bring back what you completed in Todoist (undoable)"],["⌘⇧M","Mini mode"],["⌘⇧P","Keep the window on top"],["⌘Z","Undo last save (empty box)"],["⌘/","This list"],["esc","Hide window"]]],
+  ["Keys",[["⌘↵","Save"],["⌥⇧N","Open from anywhere"],["⌥⇧V","Capture clipboard from anywhere (notes the app you copied from)"],["⌘T / ⌘W","New tab / close tab"],["⌘⇧T","Reopen closed tab"],["⌘1–9","Jump to tab"],["⌘J","Switch Capture / Agent"],["⌘G","Knowledge graph: click to select, double-click to open, pinch to zoom, 3 for 3D, WASD to fly, the Spacing slider (or [ and ]) to spread notes out or pull them in"],["⌘L","Life map: areas, goals, projects and tasks as areas, a graph, a timeline, a board or an outline. Click anything to tick, drop, change status or add to it. Arrows move, ↵ zooms in, − zooms out, 1–5 lenses, ? the key"],["⌘⇧S","Stats: headline numbers, a year of activity, vault health"],["⌘⇧C","Your cairn, full screen: a stone per day of your streak, with old notes resurfacing"],["⌘K","Search vault (↵ open note, ⌥↵ link)"],["⌘E","Inbox hub (⌥1–8 or ⌘[ ⌘] for its tabs)"],["⌥8 in the hub","Plan: one goal as a Harada chart, 8 pillars of 8 actions. Arrows move, ↵ edits a cell, space ticks an action, Fill blanks asks Claude for ideas you accept or discard"],["⌘P","Preview"],["⌘B / ⌘I","Bold / italic the selected text"],["⌘⇧F","File the inbox now, and bring back what you completed in Todoist (undoable)"],["⌘⇧M","Mini mode"],["⌘⇧P","Keep the window on top"],["⌘Z","Undo last save (empty box)"],["⌘/","This list"],["esc","Hide window"]]],
   ["Writing",[["/","Commands menu"],["[[","Link to a note"],["Tab / ⇧Tab in a table","Next / previous cell (adds a row at the end)"],["↵ in a table","New row (↵ on an empty last row leaves the table)"],["/addcol /addrow /delcol /delrow","Change the table you are in"],["/aligncenter /tidytable","Align a column, line up columns"],["↵ in a list","Continues the list"],["Tab / ⇧Tab on a bullet","Nest / un-nest it (works on several selected bullets)"],["Paste or drop image","Saved to wiki/assets. Write a few words with it: they're how File now, search and Ask find it"],["Click a thumbnail","Full size. esc closes, Open in Obsidian opens the file"]]],
   ["Formatting",[["/h1 /h2 /h3","Headings"],["/todo /bullet /numbered","Lists"],["/table","Table"],["/quote /code /divider","Blocks"],["/link /bold","Inline"],["/date /time","Today, now"]]],
   ["Filing tags",[["/task","Todoist task"],["/idea","Idea"],["/project","Project hub update"],["/job","Job search"],["/learn /til","Learning note, today I learned"],["/content","Content idea"],["/watch","Read and Watch list"],["/health /home","Health, home and admin"]]],
@@ -1664,10 +1703,11 @@ document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&(e.key==="/"|
 // ---------- inbox hub: needs you, last run, read and watch ----------
 {const panelObs=new MutationObserver(()=>document.body.classList.toggle("panel-open",["browse","search","help"].some(id=>!$(id).hidden)||$("dlg").open));
  for(const id of["browse","search","help"])panelObs.observe($(id),{attributes:true,attributeFilter:["hidden"]});panelObs.observe($("dlg"),{attributes:true,attributeFilter:["open"]});}
-const PVIEWS=["waiting","needs","next","run","rw","audit","week"];
+// Tabs in the order they sit. ⌥1–8 follow PKEYS: Plan came last, so it took ⌥8 and the others kept theirs.
+const PVIEWS=["waiting","needs","next","plan","run","rw","audit","week"],PKEYS=["waiting","needs","next","run","rw","audit","week","plan"];
 $("browse").addEventListener("keydown",e=>{
   const mod=e.metaKey||e.ctrlKey,i=PVIEWS.indexOf(pview);
-  if(e.altKey&&/^Digit[1-7]$/.test(e.code)){e.preventDefault();setView(PVIEWS[+e.code.slice(5)-1]);return}
+  if(e.altKey&&/^Digit[1-8]$/.test(e.code)){e.preventDefault();setView(PKEYS[+e.code.slice(5)-1]);return}
   if((mod&&(e.key==="]"||e.key==="["))||(e.ctrlKey&&e.key==="Tab")){e.preventDefault();const d=e.key==="["||(e.key==="Tab"&&e.shiftKey)?-1:1;setView(PVIEWS[(i+d+PVIEWS.length)%PVIEWS.length]);return}
   if(e.target.closest&&e.target.closest("#ptabs")&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){e.preventDefault();const n=PVIEWS[(i+(e.key==="ArrowRight"?1:-1)+PVIEWS.length)%PVIEWS.length];setView(n);$("ptabs").querySelector(`[data-v=${n}]`).focus()}
   if(e.key==="Escape"&&pview!=="waiting"&&!e.target.closest("form")){e.preventDefault();closeBrowser()}
@@ -1685,7 +1725,8 @@ async function addInboxLine(line){const p=inboxPath();const c=await desktop.fs.r
 function setView(v){
   pview=v;for(const b of $("ptabs").querySelectorAll("button"))b.setAttribute("aria-selected",String(b.dataset.v===v));
   $("brwQ").hidden=v!=="waiting";$("brwList").hidden=v!=="waiting";$("pane").hidden=v==="waiting";if(v!=="waiting")$("brwEmpty").hidden=true;
-  $("bfootTxt").textContent="⌥1–7 or ⌘[ ⌘] switch tabs · "+(v==="waiting"?"↵ open to edit · esc close":v==="next"?"Tick when done: it goes on its hub's log too · Drop if it no longer matters · both can be undone · To Todoist sends it; File now ticks it here once it's done there":v==="needs"?"Do it hands it to the agent · Answer is filed at the next File now · Dismiss takes it off the list":v==="run"?"Wrong place? Say where it belongs and the next File now moves it":v==="audit"?"Undo a link or retire a tag; the next File now is told not to redo it":v==="week"?"The last 7 days from your log and hubs":"Tick when done to add your notes");
+  brw.classList.toggle("plan",v==="plan");if(v!=="plan")plCloseEd();
+  $("bfootTxt").textContent="⌥1–8 or ⌘[ ⌘] switch tabs · "+(v==="waiting"?"↵ open to edit · esc close":v==="plan"?"Arrows move · ↵ edits a cell · space ticks an action · Fill blanks asks Claude for ideas you accept or discard · every change can be undone":v==="next"?"Tick when done: it goes on its hub's log too · Drop if it no longer matters · both can be undone · To Todoist sends it; File now ticks it here once it's done there":v==="needs"?"Do it hands it to the agent · Answer is filed at the next File now · Dismiss takes it off the list":v==="run"?"Wrong place? Say where it belongs and the next File now moves it":v==="audit"?"Undo a link or retire a tag; the next File now is told not to redo it":v==="week"?"The last 7 days from your log and hubs":"Tick when done to add your notes");
   if(v==="waiting"){$("brwQ").focus();renderBrowser()}else renderPane();
 }
 $("ptabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setView(b.dataset.v)});
@@ -1699,7 +1740,7 @@ function inlineForm(ph,btn,onSend,multi=false){
 async function renderPane(){
   const p=$("pane");p.textContent="";p.append(el("p","empty","Loading…"));
   try{
-    if(pview==="needs")await paneNeeds(p);else if(pview==="next")await paneNext(p);else if(pview==="run")await paneRun(p);else if(pview==="audit")await paneAudit(p);else if(pview==="week")await paneWeek(p);else await paneRW(p);
+    if(pview==="needs")await paneNeeds(p);else if(pview==="next")await paneNext(p);else if(pview==="plan")await panePlan(p);else if(pview==="run")await paneRun(p);else if(pview==="audit")await paneAudit(p);else if(pview==="week")await paneWeek(p);else await paneRW(p);
   }catch(e){p.textContent="";p.append(el("p","empty",`Couldn't read it: ${e.message}`))}
 }
 async function needsItems(){
@@ -1830,6 +1871,9 @@ const tdWhere=r=>(r.missed?`Inbox (no project "${r.missed}")`:r.project+(r.secti
 // file and rewrites only that exact line.
 const NA_TASK=/^(\s*[-*] )\[ \]\s+(.*?)\s*$/,NA_ANY=/^(\s*[-*] )\[([ \/xX-])\]\s+(.*?)\s*$/,NA_DUE=/📅\s*(\d{4}-\d{2}-\d{2})/;
 const NA_ID=/🆔\s*([\w-]+)/,NA_WAIT=/⛔\s*([\w-]+(?:\s*,\s*[\w-]+)*)/;
+// "🔁 every day" (Obsidian Tasks' recurrence) makes a task a routine: it keeps going, so it isn't one next action.
+// Routines stay out of Next actions, the Life map and File now's Todoist hand-off; the Plan tab shows them.
+const NA_REC=/🔁\s*(every\b[^📅⏳🛫✅❌🆔⛔➕]*)/u;
 let naQ="",naShut=new Set();try{naShut=new Set(JSON.parse(localStorage.getItem("cairn.naShut")||"[]"))}catch{}
 const naLinks=body=>[...body.matchAll(/\[\[([^\]|#]+)/g)].map(m=>m[1].trim().toLowerCase());
 // Frontmatter as plain values: "key: value", "key: [a, b]" and "key:" followed by "  - item" lines. Enough for the life-map properties.
@@ -1847,7 +1891,7 @@ const naKey=s=>String(s||"").toLowerCase().replace(/[^\p{L}\p{N}&]+/gu," ").trim
 // " (in Todoist DATE)" marks a line sent to Todoist and still open there; "(moved to Todoist DATE)" is the old,
 // ticked-on-send form. Neither is part of the task's text, nor is a "✅ DATE" done date.
 const NA_TD=/\s*\(in Todoist (\d{4}-\d{2}-\d{2})\)/;
-const naClean=s=>stripImgs(s).replace(NA_TD,"").replace(/\s*\(moved to Todoist [^)]*\)/,"").replace(/\s*✅\s*\d{4}-\d{2}-\d{2}/,"").replace(NA_DUE,"").replace(/🆔\s*[\w-]+|⛔\s*[\w-]+(?:\s*,\s*[\w-]+)*/g,"").replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,(_,a,b)=>b||a).replace(/\s+—\s+added:.*$/,"").replace(/\*\*|__/g,"").replace(/\s+/g," ").trim();
+const naClean=s=>stripImgs(s).replace(NA_REC,"").replace(NA_TD,"").replace(/\s*\(moved to Todoist [^)]*\)/,"").replace(/\s*✅\s*\d{4}-\d{2}-\d{2}/,"").replace(NA_DUE,"").replace(/🆔\s*[\w-]+|⛔\s*[\w-]+(?:\s*,\s*[\w-]+)*/g,"").replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,(_,a,b)=>b||a).replace(/\s+—\s+added:.*$/,"").replace(/\*\*|__/g,"").replace(/\s+/g," ").trim();
 async function naHubRules(){try{const j=JSON.parse(await desktop.fs.readFile(`${vaultDir()}/wiki/meta/hubs.json`,"utf8"));return Object.entries(j.hubs||{}).map(([name,h])=>({name,tags:h.tags||[],active:!!h.active}))}catch{return null}}
 // Hub: the hubs.json tag rules (as scripts/build-index.py reads them), else a hub the note links to or that lists it
 // (active hubs win ties), else Other. A task inside a hub belongs to that hub.
@@ -1887,7 +1931,7 @@ async function naCollect(){
     const h=line.match(/^## +(.+)/);if(h)sec=h[1].replace(/[^\p{L}\p{N}&' -]/gu,"").trim();
     const m=line.match(NA_ANY);if(!m||!m[3])return;
     const w=m[3].match(NA_WAIT);all.push({path,rel,title,line,n,sec,sub:m[1].length>2,state:m[2]==="X"?"x":m[2],text:naClean(m[3])||m[3],imgs:taskImgs(m[3]),due:(m[3].match(NA_DUE)||[])[1]||"",todoist:(m[3].match(NA_TD)||[])[1]||"",
-      id:(m[3].match(NA_ID)||[])[1]||"",waits:w?w[1].split(",").map(x=>x.trim()).filter(Boolean):[],...where(sec)})})};
+      routine:NA_REC.test(m[3]),id:(m[3].match(NA_ID)||[])[1]||"",waits:w?w[1].split(",").map(x=>x.trim()).filter(Boolean):[],...where(sec)})})};
   for(const d of docs){if(!/^wiki\/(notes|mocs)\//.test(d.rel)||!/\[[ \/xX-]\]/.test(d.body))continue;let hub,chain;
     scan(d.p,d.rel,d.title,d.body,()=>({hub:hub??=naHubFor(d,hubs,rules),chain:chain??=map.chain(d)}))}
   // backlog.md: a section whose heading is an area's title or alias ("## 🏃 Health & Fitness") goes under that area.
@@ -1895,8 +1939,8 @@ async function naCollect(){
   if(b!=null)scan(bp,"backlog.md","backlog",b,sec=>{const a=map.find(sec);return {hub:"Backlog",chain:a&&type(a)==="area"?map.chain(a):[]}});
   // Ids are vault-wide, so a task can wait on one in a hidden or finished note.
   const ids=new Map();for(const t of all)if(t.id&&!ids.has(t.id))ids.set(t.id,t);
-  const byLow=new Map(hubs.map(h=>[h.low,h])),tasks=[];let hidden=0,closed=0;
-  for(const t of all){if(t.state!==" "&&t.state!=="/")continue;
+  const byLow=new Map(hubs.map(h=>[h.low,h])),tasks=[];let hidden=0,closed=0,routines=0;
+  for(const t of all){if(t.state!==" "&&t.state!=="/")continue;if(t.routine){routines++;continue}
     const chain=t.chain;if(chain.some(map.excluded)){hidden++;continue}
     // A goal or project that is done or dropped takes its leftover tasks with it.
     if(chain.some(x=>(type(x)==="goal"||type(x)==="project")&&/^(done|dropped)$/i.test(String(P(x).status||"").trim()))){closed++;continue}
@@ -1909,7 +1953,7 @@ async function naCollect(){
       if(st==="paused"||st==="someday")t.hold.push(`${x.title} is ${st}`);
       for(const n of naLinkNames(P(x).depends_on)){const y=map.find(n);if(y&&String(P(y).status||"").toLowerCase()!=="done")t.hold.push(`waiting on ${y.title}`)}}
     t.hubNote=byLow.get(t.hub.toLowerCase())||null;delete t.chain;tasks.push(t)}
-  return {tasks,ids,hidden,closed,mapped:docs.some(d=>type(d)==="area"),active:new Set(hubs.filter(h=>h.active).map(h=>h.title))};
+  return {tasks,ids,hidden,closed,routines,mapped:docs.some(d=>type(d)==="area"),active:new Set(hubs.filter(h=>h.active).map(h=>h.title))};
 }
 // File now's view of the life map: the areas, goals and projects a new note could sit under (none that are excluded).
 async function lifeMapText(){
@@ -1996,7 +2040,7 @@ function naSetupCard(){
   c.append(el("p","","Group these by the parts of your life you keep up and the goals you're working towards. The agent asks a few questions, drafts area and goal notes, and writes nothing until you approve."),go,no);
   go.onclick=setupLifeMap;no.onclick=()=>{localStorage.setItem("cairn.naSetupOff","1");c.remove()};return c}
 async function paneNext(p){
-  const {tasks,ids,hidden,closed,mapped,active}=await naCollect();p.textContent="";
+  const {tasks,ids,hidden,closed,routines,mapped,active}=await naCollect();p.textContent="";
   const hid=hidden?` ${hidden} more ${hidden===1?"is":"are"} hidden by cairn: exclude.`:"";
   if(!mapped&&!localStorage.getItem("cairn.naSetupOff"))p.append(naSetupCard());
   if(!tasks.length){p.append(el("p","empty",`No open tasks in your notes. Any "- [ ]" line in wiki/notes, wiki/mocs or backlog.md shows up here.${hid}`));return}
@@ -2022,13 +2066,291 @@ async function paneNext(p){
         if(k!==last){last=k;const s=el("div","nanote"),a=el("span","plink",t.rel==="backlog.md"?`backlog${t.sec?` · ${t.sec}`:""}`:t.title);a.tabIndex=0;a.title="Open in Obsidian";a.onclick=()=>openNote(t.title);
           a.onkeydown=e=>{if(e.key==="Enter")openNote(t.title)};s.append(a);list.append(s)}
         list.append(naRow(t,draw,ids))}}
-    head.textContent=`${nReady} ready now${open.length-inTd>nReady?` · ${open.length-inTd-nReady} blocked`:""}${inTd?` · ${inTd} in Todoist`:""}${nProg?` · ${nProg} in progress`:""} · in ${new Set(open.map(t=>t.rel)).size} notes${due?` · ${due} due`:""}${hidden?` · ${hidden} hidden`:""}${closed?` · ${closed} under done or dropped`:""}${words.length?` · ${shown} match${shown===1?"":"es"}`:""}`;
-    head.title=hidden?`${hidden} open task${hidden===1?"":"s"} under notes marked cairn: exclude`:"";
+    head.textContent=`${nReady} ready now${open.length-inTd>nReady?` · ${open.length-inTd-nReady} blocked`:""}${inTd?` · ${inTd} in Todoist`:""}${nProg?` · ${nProg} in progress`:""} · in ${new Set(open.map(t=>t.rel)).size} notes${due?` · ${due} due`:""}${hidden?` · ${hidden} hidden`:""}${closed?` · ${closed} under done or dropped`:""}${routines?` · ${routines} routine${routines===1?"":"s"} not listed`:""}${words.length?` · ${shown} match${shown===1?"":"es"}`:""}`;
+    head.title=[hidden?`${hidden} open task${hidden===1?"":"s"} under notes marked cairn: exclude`:"",routines?"Routines (tasks with 🔁) keep going, so they aren't next actions. The Plan tab shows them.":""].filter(Boolean).join("\n");
     if(words.length&&!shown)list.append(el("p","empty","No tasks match."));
   };
   q.addEventListener("input",()=>{naQ=q.value;draw()});q.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();if(q.value){q.value=naQ="";draw()}else closeBrowser()}});
   draw();
 }
+
+// ---------- plan: one goal as a Harada chart (Open Window 64) ----------
+// One note per chart in wiki/notes, with type: goal and harada: true. Its "## Why", "## Past attempts" and "## Milestones"
+// are the long-term goal form; each "## Pillar: <name>" section holds that pillar's actions as Obsidian Tasks lines
+// (a routine carries "🔁 every day"). The grid shows the goal in the middle, its 8 pillars around it, and each pillar in
+// the middle of its own block with its 8 actions around it. Every edit re-reads the note, changes only its own lines
+// (and fails if they changed meanwhile), and can be undone. Fill blanks asks Claude for ideas for the empty cells, grounded
+// on this note and the notes its pillars link to: they show greyed out, and nothing is written until one is accepted.
+const PL={rel:localStorage.getItem("cairn.plan")||"",c:null,sg:null,undo:[],abort:null,fr:4,fc:4,zoom:4,narrow:false,msg:"",making:false,refocus:false,
+  formOpen:localStorage.getItem("cairn.planForm")};
+const PL_WHY=[["meT","For me, tangible"],["meI","For me, intangible"],["othT","For others, tangible"],["othI","For others, intangible"]];
+const PL_PAST=[["helped","What helped"],["hurt","What got in the way"]];
+const PL_SECS=["Why","Past attempts","Milestones"],PL_ROUT=["every day","every weekday","every week"];
+// The 8 cells around the middle of a 3×3 block, in reading order: pillar i sits in block PL_SLOT[i], and action j of a
+// pillar in cell PL_SLOT[j] of its block. The middle block repeats the pillars in the same places, around the goal.
+const PL_SLOT=[0,1,2,3,5,6,7,8];
+const PL_HEAD=/^## +Pillar:\s*(.*?)\s*$/i,PL_TASK=/^[-*] \[([ \/xX-])\] ?(.*)$/;
+const plIsChart=d=>/^wiki\/notes\//.test(d.rel)&&/^(true|yes)$/i.test(String(naProps(d.body).harada||"").trim());
+const plName=s=>{const m=String(s).match(/^\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]$/);return m?(m[2]||m[1].split("/").pop()).trim():String(s)};
+const plLinkOf=s=>{const m=String(s).match(/^\[\[([^\]|#]+)/);return m?m[1].trim().split("/").pop():""};
+const plShort=s=>{s=String(s);return s.length>40?s.slice(0,38)+"…":s};
+const plNoImg=s=>String(s||"").replace(EMB_RE,(...m)=>IMG_RE.test(embPath(m))?"":m[0]);
+function plParse(body){const o={why:{},past:{},miles:[],pillars:[]};let sec="",P=null;
+  body.split("\n").forEach((l,n)=>{const h=l.match(/^(#{1,6}) +(.*?)\s*$/);
+    if(h){if(h[1].length>2)return;P=null;sec="";const pm=l.match(PL_HEAD);if(pm){P={name:pm[1],n,line:l,actions:[]};o.pillars.push(P)}else if(h[1]==="##")sec=h[2].toLowerCase();return}
+    if(P){const m=l.match(PL_TASK);if(m){const rt=(m[2].match(NA_REC)||[])[1];P.actions.push({n,line:l,state:m[1]==="X"?"x":m[1],raw:m[2],text:naClean(m[2])||m[2].trim(),routine:rt?rt.trim():""})}return}
+    if(sec==="why"||sec==="past attempts"){const f=l.match(/^[-*] +([^:]+):[ \t]*(.*)$/);if(!f)return;const k=(sec==="why"?PL_WHY:PL_PAST).find(x=>x[1].toLowerCase()===f[1].trim().toLowerCase());if(k)(sec==="why"?o.why:o.past)[k[0]]=f[2].trim();return}
+    if(sec==="milestones"){const m=l.match(/^[-*] +(?:(\d{4}-\d{2}-\d{2})\s*:?\s*)?(.*)$/);if(m&&(m[1]||m[2].trim()))o.miles.push({n,line:l,date:m[1]||"",text:m[2].trim()})}});
+  return o}
+// ---- writing: each change is a function on the note's lines, run by the Life map's lmEdit (re-read, write, undo).
+const plEnd=(L,h)=>{for(let i=h+1;i<L.length;i++)if(/^(#{1,2} |<!-- )/.test(L[i]))return i;return L.length};
+const plChanged=()=>new Error("The note changed since the chart loaded. It has been read again: try once more.");
+function plAt(L,x){if(L[x.n]===x.line)return x.n;const at=L.flatMap((l,i)=>l===x.line?[i]:[]);if(at.length===1)return at[0];throw plChanged()}
+function plHead(L,i,P){const hs=L.flatMap((l,k)=>PL_HEAD.test(l)?[k]:[]),h=hs[i];if(h==null||L[h]!==P.line)throw plChanged();return h}
+// Lines go after the section's last list item; into an empty section they go after the heading, with a blank line around them.
+function plAppend(L,h,lines,re=/^[-*] /){const end=plEnd(L,h);let last=-1;for(let i=h+1;i<end;i++)if(re.test(L[i]))last=i;
+  if(last>=0){L.splice(last+1,0,...lines);return}let i=h+1;while(i<end&&!L[i].trim())i++;L.splice(h+1,i-h-1,"",...lines,"")}
+function plPut(L,at,block){const pre=at>0&&L[at-1].trim()?[""]:[],post=at<L.length&&L[at].trim()?[""]:[];L.splice(at,0,...pre,...block,...post);return at+pre.length}
+const plTail=L=>{let at=L.findIndex(l=>/^<!-- auto:start/.test(l));if(at<0)at=L.length;while(at>0&&!L[at-1].trim())at--;return at};
+const plLine=(text,state=" ",routine="")=>`- [${state}] ${oneLine(text)}${routine?` 🔁 ${routine}`:""}`;
+// A new pillar goes after the last one, else at the end of the note.
+function plAddPillar(L,name,lines){const hs=L.flatMap((l,k)=>PL_HEAD.test(l)?[k]:[]);let at=hs.length?plEnd(L,hs.at(-1)):plTail(L);while(at>0&&!L[at-1].trim())at--;
+  plPut(L,at,[`## Pillar: ${oneLine(name)}`,...(lines.length?["",...lines]:[])])}
+const plSecRe=s=>new RegExp(`^## +${s}\\s*$`,"i");
+// A missing form section goes before the next form section or the first pillar, else at the end.
+function plSec(L,name){const h=L.findIndex(l=>plSecRe(name).test(l));if(h>=0)return h;const later=PL_SECS.slice(PL_SECS.indexOf(name)+1);
+  let at=L.findIndex(l=>PL_HEAD.test(l)||later.some(s=>plSecRe(s).test(l)));if(at<0)at=plTail(L);return plPut(L,at,[`## ${name}`])}
+function plSetField(L,sec,label,value){const h=plSec(L,sec),end=plEnd(L,h),line=`- ${label}:${oneLine(value)?` ${oneLine(value)}`:""}`;
+  for(let i=h+1;i<end;i++){const f=L[i].match(/^[-*] +([^:]+):/);if(f&&f[1].trim().toLowerCase()===label.toLowerCase()){L[i]=line;return}}plAppend(L,h,[line])}
+function plForm(L){for(const s of PL_SECS)if(!L.some(l=>plSecRe(s).test(l))){const h=plSec(L,s),lines=s==="Why"?PL_WHY.map(x=>`- ${x[1]}:`):s==="Past attempts"?PL_PAST.map(x=>`- ${x[1]}:`):[];if(lines.length)plAppend(L,h,lines)}}
+const plMile=(date,text)=>`- ${date?`${date}: `:""}${oneLine(text)}`;
+function plEdit(label,fn){return lmEdit(PL.c.p,prev=>{const L=prev.split("\n");fn(L);return L.join("\n")}).then(r=>{PL.undo.push({label,undo:r.undo});if(PL.undo.length>20)PL.undo.shift();return r})}
+// Runs one change, then reads the note again. after() runs only when the write went through.
+async function plAct(label,fn,after){try{await plEdit(label,fn)}catch(e){plMsg(e.message);say(e.message,"err");await plReload().catch(()=>{});return false}
+  if(after)after();plMsg(`${label}.`);await plReload();return true}
+async function plReload(){const c=PL.c;if(!c)return;const body=await desktop.fs.readFile(c.p,"utf8");plUse(c.p,c.rel,c.title,body);plGrid();plUndoBar();plSgBar()}
+function plUse(p,rel,title,body){PL.c={p,rel,title,body,props:naProps(body),...plParse(body)}}
+// A new chart: an existing goal note gets harada: true and the empty form sections; a new goal becomes a note.
+// Either is logged in wiki/log.md under today's life map heading, and can be undone.
+async function plNewChart(title,area){
+  const t=String(title||"").replace(/[\\/:*?"<>|#^[\]]/g,"").replace(/\s+/g," ").trim();if(!t)throw new Error("Name the goal first.");
+  const docs=vIndex||await buildIndex(),d=docs.find(x=>/^wiki\/notes\//.test(x.rel)&&x.title.toLowerCase()===t.toLowerCase());
+  if(d){if(plIsChart(d))return {rel:d.rel};if(String(naProps(d.body).type||"").toLowerCase()!=="goal")throw new Error(`${d.title} is a note, but not a goal. Pick a goal, or give the new one another name.`);
+    const a=await lmEdit(d.p,prev=>{const L=lmSetProp(prev,"harada","true").split("\n");plForm(L);return L.join("\n")}),b=await lmLog(`- harada chart: [[${d.title}]] (Plan)`);
+    return {rel:d.rel,label:`Made ${d.title} a chart`,undo:async()=>{await b.undo();await a.undo()}}}
+  const rel=`wiki/notes/${t}.md`,p=`${vaultDir()}/${rel}`;naWritable(rel);if(await desktop.fs.exists(p))throw new Error(`There's already a note called ${t}.`);
+  const L=[];plForm(L);
+  const body=`---\ntype: goal\nharada: true\ntitle: "${t}"\nsummary: "Long-term goal, planned as a Harada chart."\ncreated: ${today()}\nupdated: ${today()}\nstatus: active\n${area?`part_of: "[[${area}]]"\n`:""}tags: []\n---\n# ${t}\n\n${L.join("\n").replace(/\n*$/,"\n")}`;
+  const run=writeQ.then(()=>desktop.fs.writeFile(p,body,"utf8"));writeQ=run.catch(()=>{});await run;vIndex=null;
+  const b=await lmLog(`- created: [[${t}]] (goal, Harada chart${area?`, part of [[${area}]]`:""}) (Plan)`);
+  return {rel,label:`Created ${t}`,undo:async()=>{await b.undo();const c=await desktop.fs.readFile(p,"utf8").catch(()=>null);if(c==null)return;if(c!==body)throw new Error(`${t} changed since it was created. Delete it in Obsidian if you don't want it.`);await desktop.shell.trashItem(p)}}}
+// ---- the pane
+function plMsg(m){PL.msg=m||"";const e=$("plMsg");if(e)e.textContent=PL.msg}
+async function panePlan(p){
+  const docs=await buildIndex(),charts=docs.filter(plIsChart).sort((a,b)=>a.title.localeCompare(b.title));p.textContent="";PL.wrap=null;
+  if(!charts.length||PL.making){p.append(plNewForm(docs,charts));return}
+  const d=charts.find(x=>x.rel===PL.rel)||charts[0];if(d.rel!==PL.rel){PL.rel=d.rel;localStorage.setItem("cairn.plan",d.rel)}
+  if(PL.c?.rel!==d.rel){PL.sg=null;PL.fr=PL.fc=PL.zoom=4}plUse(d.p,d.rel,d.title,d.body);
+  const head=el("div","plhead");
+  if(charts.length>1){const s=el("select");s.setAttribute("aria-label","Which chart");s.title="Your Harada charts: one is shown at a time";
+    for(const c of charts)s.append(new Option(c.title,c.rel,false,c.rel===d.rel));s.onchange=()=>{PL.rel=s.value;localStorage.setItem("cairn.plan",s.value);renderPane()};head.append(s)}
+  else head.append(el("span","pltitle",d.title));
+  const fill=el("button","primary",PL.abort?"Stop":"Fill blanks");fill.type="button";fill.id="plFill";
+  fill.title="Claude suggests actions, and pillars if any are missing, for the empty cells, from this note and the notes its pillars link to. Nothing is written until you accept one";
+  fill.onclick=plFill;
+  const nw=el("button","","New chart");nw.type="button";nw.onclick=()=>{PL.making=true;renderPane()};
+  const ob=el("button","","Open note");ob.type="button";ob.title="Open the chart's note in Obsidian";ob.onclick=()=>openInObsidian(d.rel.replace(/\.md$/,""));
+  head.append(el("span","grow"),fill,nw,ob);
+  const msg=el("div","plmsg",PL.msg);msg.id="plMsg";msg.setAttribute("aria-live","polite");
+  PL.ubar=el("div","plundo");PL.sbar=el("div","plsg");PL.wrap=el("div","plwrap");
+  p.append(head,msg,PL.ubar,PL.sbar,plFormBox(),PL.wrap,el("div","plfoot","Done actions are filled in, ↻ marks a routine (🔁 in the note), dashed cells are empty or suggested. The note stays plain Markdown: edit it in Obsidian too."));
+  PL.ro?.disconnect();PL.ro=new ResizeObserver(()=>{const w=PL.wrap;if(!w)return;const n=w.clientWidth<520;if(n!==PL.narrow){PL.narrow=n;plGrid()}}).observe(PL.wrap);
+  PL.narrow=p.clientWidth<540;plGrid();plUndoBar();plSgBar();
+  if(PL.refocus){PL.refocus=false;plFocus(PL.fr,PL.fc)}}
+function plUndoBar(){const u=PL.ubar;if(!u)return;u.textContent="";const last=PL.undo.at(-1);if(!last)return;
+  const b=el("button","","Undo");b.type="button";b.title="Undo the last change to the chart";
+  b.onclick=async()=>{b.disabled=true;const x=PL.undo.pop();try{await x.undo();plMsg(`Undone: ${x.label}.`)}catch(e){PL.undo.push(x);plMsg(e.message);say(e.message,"err")}vIndex=null;PL.refocus=true;await renderPane()};
+  u.append(el("span","",`Last change: ${last.label}`),b)}
+// ---- the long-term goal form: why (four ways), past attempts, a finish date and dated milestones
+function plFormBox(){const c=PL.c,box=el("details","plform");// Open until it is filled in, unless you opened or closed it yourself.
+  box.open=PL.formOpen?PL.formOpen==="1":!(PL_WHY.every(([k])=>c.why[k])&&PL_PAST.every(([k])=>c.past[k]));
+  const nWhy=PL_WHY.filter(([k])=>c.why[k]).length,nPast=PL_PAST.filter(([k])=>c.past[k]).length,sm=el("summary");
+  sm.addEventListener("click",()=>setTimeout(()=>{PL.formOpen=box.open?"1":"0";localStorage.setItem("cairn.planForm",PL.formOpen)},0));sm.append(el("b","","Long-term goal form"),`Why ${nWhy}/4 · Past attempts ${nPast}/2 · ${sPl(c.miles.length,"milestone")}${c.props.due?` · by ${c.props.due}`:""}`);box.append(sm);
+  const g=el("div","plfg");box.append(g);
+  const fld=(sec,label,val,ph)=>{const w=el("label","plfld");w.append(el("span","",label));const i=el("input");i.value=val||"";i.placeholder=ph;i.spellcheck=true;
+    i.onchange=()=>plAct(`${label}: ${i.value.trim()?plShort(i.value.trim()):"cleared"}`,L=>plSetField(L,sec,label,i.value));w.append(i);return w};
+  g.append(el("div","plsh","Why it matters"));
+  const PH={meT:"What you'll have: money, a title, a body you can feel",meI:"How you'll feel or who you'll be",othT:"What others get from it",othI:"How it changes things for others"};
+  for(const [k,l] of PL_WHY)g.append(fld("Why",l,c.why[k],PH[k]));
+  g.append(el("div","plsh","Past attempts"));
+  g.append(fld("Past attempts","What helped",c.past.helped,"When it went well, what made it work"),fld("Past attempts","What got in the way",c.past.hurt,"When it stalled, what stopped you"));
+  g.append(el("div","plsh","Milestones"));
+  const due=el("label","plfld plmile");due.append(el("span","","Finish by"));const di=el("input");di.type="date";di.value=/^\d{4}-\d{2}-\d{2}$/.test(String(c.props.due||""))?c.props.due:"";
+  di.onchange=()=>plAct(`Finish by ${di.value||"no date"}`,L=>{const t=lmSetProp(L.join("\n"),"due",di.value||"");const n=(di.value?t:t.replace(/^due: *\n/m,"")).split("\n");L.splice(0,L.length,...n)});due.append(di);g.append(due);
+  const list=el("div","plmiles");g.append(list);
+  const draw=()=>{list.textContent="";PL.c.miles.forEach((m,i)=>{const r=el("div","plmile"),d=el("input"),t=el("input");d.type="date";d.value=m.date;d.setAttribute("aria-label",`Milestone ${i+1} date`);t.value=m.text;t.placeholder="What's true by then";t.setAttribute("aria-label",`Milestone ${i+1}`);
+      const save=async()=>{const x=PL.c.miles[i];if(!x)return;const gone=!d.value&&!t.value.trim();await plAct(gone?`Removed milestone ${plShort(x.text)}`:`Milestone ${d.value?d.value+" ":""}${plShort(t.value.trim())}`,L=>{const k=plAt(L,x);if(gone)L.splice(k,1);else L[k]=plMile(d.value,t.value)});if(gone)draw()};
+      d.onchange=t.onchange=save;r.append(d,t);list.append(r)});
+    const add=el("button","","Add milestone");add.type="button";add.onclick=async()=>{if(await plAct("Added a milestone",L=>plAppend(L,plSec(L,"Milestones"),[plMile("","Next milestone")]))){draw();const ins=list.querySelectorAll("input");ins[ins.length-1]?.select()}};list.append(add)};
+  draw();return box}
+// ---- the grid
+function plModel(b,k){const c=PL.c,ps=c.pillars.slice(0,8),sg=PL.sg;
+  if(b===4&&k===4)return {kind:"goal"};
+  const pi=PL_SLOT.indexOf(b===4?k:b),P=ps[pi],G=!P&&sg?sg.newP[pi-ps.length]:null;
+  if(b===4||k===4)return {kind:P?"pillar":G?"gpillar":"epillar",pi,P,G,gi:pi-ps.length,mirror:b===4};
+  const ai=PL_SLOT.indexOf(k);
+  if(P){const A=P.actions[ai];if(A)return {kind:"act",pi,ai,P,A};const gl=sg?.byP.get(pi)||[],gi=ai-Math.min(8,P.actions.length),g=gl[gi];return g?{kind:"gact",pi,ai,P,g,gi}:{kind:"eact",pi,ai,P}}
+  if(G){const g=G.actions[ai];return g?{kind:"gact",pi,ai,G,g,gi:ai,gp:pi-ps.length}:{kind:"eact",pi,ai,noP:true}}
+  return {kind:"eact",pi,ai,noP:true}}
+function plGrid(){const w=PL.wrap;if(!w)return;plCloseEd();const had=w.contains(document.activeElement);w.textContent="";w.classList.toggle("narrow",PL.narrow);
+  const c=PL.c,ps=c.pillars.slice(0,8);
+  if(PL.narrow){const nav=el("div","plnav"),bk=el("button","","← Whole chart");bk.type="button";bk.hidden=PL.zoom===4;bk.onclick=()=>plZoom(4,true);
+    const P=ps[PL_SLOT.indexOf(PL.zoom)];nav.append(bk,el("span","",PL.zoom===4?"Goal and pillars: pick a pillar to see its actions":P?`Pillar: ${plName(P.name)}`:"An empty pillar"));w.append(nav)}
+  const g=el("div","plgrid");g.setAttribute("role","group");g.setAttribute("aria-label",`Harada chart for ${c.title}: 9 by 9 cells`);
+  for(let b=0;b<9;b++){const blk=el("div",`plblk${b===4?" plmid":""}${b===PL.zoom?" zoom":""}`);blk.dataset.b=b;
+    for(let k=0;k<9;k++){const r=Math.floor(b/3)*3+Math.floor(k/3),cc=(b%3)*3+k%3,m=plModel(b,k),x=el("button","plc"),tx=el("span","plt");x.type="button";x.dataset.r=r;x.dataset.c=cc;x.tabIndex=r===PL.fr&&cc===PL.fc?0:-1;x.__m=m;x.append(tx);
+      if(m.kind==="goal"){x.classList.add("goal");tx.textContent=c.title;if(c.props.due)x.append(el("small","",`by ${c.props.due}`));x.setAttribute("aria-label",`Goal: ${c.title}${c.props.due?`, by ${c.props.due}`:""}. Enter opens the note in Obsidian`)}
+      else if(m.kind==="pillar"){const n=m.P.actions.length,dn=m.P.actions.filter(a=>a.state==="x").length;x.classList.add("pil");if(plLinkOf(m.P.name))x.classList.add("lnk");tx.textContent=plName(m.P.name);x.append(el("small","",`${dn}/${Math.min(8,n)||0} done`));
+        x.setAttribute("aria-label",`Pillar ${m.pi+1}: ${plName(m.P.name)}, ${n} action${n===1?"":"s"}, ${dn} done. Enter to ${m.mirror&&PL.narrow?"see its actions":"rename"}`)}
+      else if(m.kind==="gpillar"){x.classList.add("pil","ghost");tx.textContent=m.G.name;x.setAttribute("aria-label",`Suggested pillar: ${m.G.name}. Enter to accept or change it, Delete to discard`)}
+      else if(m.kind==="epillar"){x.classList.add("pil","empty");tx.textContent="+ pillar";x.setAttribute("aria-label",`Empty pillar ${m.pi+1}. Enter to name it`)}
+      else if(m.kind==="act"){const A=m.A;tx.textContent=A.text;x.classList.add("act");if(A.state==="x")x.classList.add("done");if(A.state==="/")x.classList.add("prog");if(A.state==="-")x.classList.add("drop");
+        if(A.routine){x.classList.add("rt");x.append(el("span","plrt","↻"));x.title=`Routine: ${A.routine}`}
+        x.setAttribute("aria-label",`${A.text}${A.routine?`, routine ${A.routine}`:""}${A.state==="x"?", done":A.state==="/"?", in progress":A.state==="-"?", dropped":""}. Enter to edit${A.routine?"":", space to tick"}`)}
+      else if(m.kind==="gact"){tx.textContent=m.g.text;x.classList.add("act","ghost");if(m.g.routine){x.classList.add("rt");x.append(el("span","plrt","↻"))}x.setAttribute("aria-label",`Suggested: ${m.g.text}${m.g.routine?`, routine ${m.g.routine}`:""}. Enter to accept or change it, Delete to discard`)}
+      else{tx.textContent="+";x.classList.add("act","empty");if(m.noP)x.classList.add("nop");x.setAttribute("aria-label",m.noP?"Empty action: name this pillar first":"Empty action. Enter to add one")}
+      x.onclick=()=>{PL.fr=r;PL.fc=cc;for(const y of g.querySelectorAll(".plc"))y.tabIndex=y===x?0:-1;plOpen(x,m,b)};blk.append(x)}
+    g.append(blk)}
+  w.append(g);
+  const more=ps.filter(P=>P.actions.length>8).length+(c.pillars.length>8?1:0);
+  if(more)w.append(el("p","plfoot",`${c.pillars.length>8?`${c.pillars.length-8} more pillar${c.pillars.length-8===1?"":"s"} and `:""}some actions past the eighth aren't shown: a chart holds 8 of each. They're still in the note.`));
+  w.onfocusin=e=>{const x=e.target.closest?.(".plc");if(!x)return;PL.fr=+x.dataset.r;PL.fc=+x.dataset.c;for(const y of w.querySelectorAll(".plc"))y.tabIndex=y===x?0:-1};
+  w.onkeydown=plKey;w.onkeyup=e=>{if(e.key===" "&&e.target.closest?.(".plc"))e.preventDefault()};
+  if(had)plFocus(PL.fr,PL.fc)}
+const plCellAt=(r,c)=>PL.wrap?.querySelector(`.plc[data-r="${r}"][data-c="${c}"]`);
+function plZoom(b,focus){PL.zoom=b;if(PL.narrow){plGrid();if(focus){const r=Math.floor(b/3)*3+1,c=(b%3)*3+1;plFocus(r,c)}}}
+function plFocus(r,c){PL.fr=r;PL.fc=c;const b=Math.floor(r/3)*3+Math.floor(c/3);if(PL.narrow&&b!==PL.zoom){PL.zoom=b;plGrid()}
+  const x=plCellAt(r,c);if(!x)return;for(const y of PL.wrap.querySelectorAll(".plc"))y.tabIndex=y===x?0:-1;x.focus()}
+function plKey(e){const x=e.target.closest?.(".plc");if(!x||e.target.closest(".pled"))return;const r=+x.dataset.r,c=+x.dataset.c,m=x.__m;PL.fr=r;PL.fc=c;
+  const mv={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];
+  if(mv&&!e.metaKey&&!e.altKey){e.preventDefault();plFocus(Math.max(0,Math.min(8,r+mv[0])),Math.max(0,Math.min(8,c+mv[1])));return}
+  if(e.key===" "){e.preventDefault();if(m.kind==="act")plTick(m);return}
+  if((e.key==="Delete"||e.key==="Backspace")&&(m.kind==="gact"||m.kind==="gpillar")){e.preventDefault();plDiscard(m);plFocus(r,c)}}
+async function plTick(m){const A=m.A;if(A.routine){plMsg("A routine keeps going, so it isn't ticked off here. Press ↵ to change it or make it a one-off.");return}
+  const on=A.state!=="x";await plAct(`${on?"Ticked":"Unticked"} ${plShort(A.text)}`,L=>{const i=plAt(L,A);L[i]=L[i].replace(/\[[ \/xX-]\]/,on?"[x]":"[ ]")});plFocus(PL.fr,PL.fc)}
+function plOpen(x,m,b){
+  if(m.kind==="goal"){openInObsidian(PL.c.rel.replace(/\.md$/,""));return}
+  if(PL.narrow&&b===4&&m.mirror&&m.kind!=="epillar"&&m.kind!=="gpillar"){plZoom(PL_SLOT[m.pi],true);return}
+  if(m.kind==="eact"&&m.noP){plMsg("Name this pillar first: its actions go under it.");const pb=PL_SLOT[m.pi];plFocus(Math.floor(pb/3)*3+1,(pb%3)*3+1);return}
+  plEditor(x,m)}
+// ---- editing a cell in place: a small form over the cell. ↵ saves, esc cancels.
+function plCloseEd(){PL.wrap?.querySelector(".pled")?.remove()}
+function plEditor(x,m){plCloseEd();const w=PL.wrap,isP=/pillar/.test(m.kind),ghost=m.kind[0]==="g",real=m.kind==="act"||m.kind==="pillar";
+  const f=el("form","pled"),ta=el(isP?"input":"textarea");if(!isP)ta.rows=2;
+  ta.value=isP?(m.P?m.P.name:m.G?m.G.name:""):m.A?m.A.raw.replace(NA_REC,"").replace(/\s+/g," ").trim():m.g?m.g.text:"";
+  ta.placeholder=isP?"A pillar: a skill, habit or part of life the goal needs. [[Note]] links a note":"One concrete action";ta.setAttribute("aria-label",isP?"Pillar name":"Action");f.append(ta);
+  let rt=null,dn=null;const row=el("div","pledr");
+  if(!isP){rt=el("select");rt.setAttribute("aria-label","Routine");const cur=m.A?m.A.routine:m.g?m.g.routine:"";for(const v of ["",...PL_ROUT,...(cur&&!PL_ROUT.includes(cur)?[cur]:[])])rt.append(new Option(v?`Routine: ${v}`:"Once",v,false,v===cur));row.append(rt);
+    if(m.A){const l=el("label","chk"),cb=el("input");cb.type="checkbox";cb.checked=m.A.state==="x";dn=cb;l.append(cb," Done");row.append(l)}}
+  if(isP&&m.P&&plLinkOf(m.P.name)){const o=el("button","","Open note");o.type="button";o.onclick=()=>openNote(plLinkOf(m.P.name));row.append(o)}
+  row.append(el("span","grow"));
+  const go=el("button","primary",ghost?"Accept":real?"Save":"Add"),no=el("button","","Cancel");go.type="submit";no.type="button";row.append(no);
+  if(real||ghost){const del=el("button","",ghost?"Discard":"Delete");del.type="button";del.onclick=async()=>{if(ghost){plDiscard(m);plFocus(PL.fr,PL.fc);return}ta.value="";f.requestSubmit()};row.append(del)}
+  row.append(go);f.append(row);
+  const back=()=>{plCloseEd();plFocus(PL.fr,PL.fc)};no.onclick=back;
+  f.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();back()}else if(e.key==="Enter"&&!e.shiftKey&&e.target===ta){e.preventDefault();f.requestSubmit()}});
+  f.onsubmit=async e=>{e.preventDefault();const v=oneLine(ta.value),r=rt?rt.value:"",st=dn?(dn.checked?"x":m.A.state==="x"?" ":m.A.state):" ";go.disabled=true;let ok=true;
+    if(m.kind==="pillar"){const P=m.P;ok=await plAct(v?`Renamed pillar to ${plShort(v)}`:`Removed pillar ${plShort(plName(P.name))}`,L=>{const h=plHead(L,m.pi,P);if(v){L[h]=`## Pillar: ${v}`;return}
+        if(P.actions.length)throw new Error("Clear its actions first, or give it a new name.");const end=plEnd(L,h);if(L.slice(h+1,end).some(l=>l.trim()))throw new Error("That pillar has notes under it. Remove it in Obsidian.");
+        let a=h;while(a>0&&!L[a-1].trim())a--;L.splice(a,end-a,...(a>0?[""]:[]))})}
+    else if(m.kind==="epillar"){if(!v){back();return}ok=await plAct(`Added pillar ${plShort(v)}`,L=>plAddPillar(L,v,[]))}
+    else if(m.kind==="gpillar"){if(!v){plDiscard(m);back();return}ok=await plAcceptPillar(m,v)}
+    else if(m.kind==="act"){const A=m.A;ok=await plAct(v?`Changed ${plShort(v)}`:`Removed ${plShort(A.text)}`,L=>{const i=plAt(L,A);if(!v)L.splice(i,1);else L[i]=plLine(v,st,r)})}
+    else if(m.kind==="eact"){if(!v){back();return}ok=await plAct(`Added ${plShort(v)} to ${plShort(plName(m.P.name))}`,L=>plAppend(L,plHead(L,m.pi,m.P),[plLine(v," ",r)],PL_TASK))}
+    else if(m.kind==="gact"){if(!v){plDiscard(m);back();return}ok=await plAcceptAct(m,v,r)}
+    if(ok)plFocus(PL.fr,PL.fc);else go.disabled=false};
+  w.append(f);const wr=w.getBoundingClientRect(),xr=x.getBoundingClientRect(),wd=Math.min(w.clientWidth-4,Math.max(260,xr.width*3));
+  f.style.width=wd+"px";f.style.left=Math.max(0,Math.min(w.clientWidth-wd,xr.left-wr.left-(wd-xr.width)/2))+"px";f.style.top=(xr.top-wr.top)+"px";
+  setTimeout(()=>{ta.focus();ta.select()},0)}
+// ---- suggestions: kept apart until accepted. sg.byP: pillar index → suggested actions; sg.newP: suggested new pillars.
+function plSgCount(){const s=PL.sg;if(!s)return 0;let n=0;for(const l of s.byP.values())n+=l.length;for(const g of s.newP)n+=1+g.actions.length;return n}
+function plSgTidy(){const s=PL.sg;if(!s)return;for(const [k,l] of s.byP)if(!l.length)s.byP.delete(k);if(!plSgCount())PL.sg=null}
+function plDiscard(m){const s=PL.sg;if(!s)return;if(m.kind==="gpillar")s.newP.splice(m.gi,1);else if(m.P)s.byP.get(m.pi)?.splice(m.gi,1);else s.newP[m.gp]?.actions.splice(m.gi,1);
+  plSgTidy();plMsg("Discarded.");plGrid();plSgBar()}
+function plAcceptAct(m,text,routine){const line=plLine(text," ",routine);
+  if(m.P)return plAct(`Added ${plShort(text)} to ${plShort(plName(m.P.name))}`,L=>plAppend(L,plHead(L,m.pi,m.P),[line],PL_TASK),()=>{PL.sg?.byP.get(m.pi)?.splice(m.gi,1);plSgTidy()});
+  // An action of a suggested pillar writes the pillar too; the pillar's other ideas stay, now under the real pillar.
+  const G=PL.sg.newP[m.gp],ni=PL.c.pillars.length;return plAct(`Added pillar ${plShort(G.name)} with ${plShort(text)}`,L=>plAddPillar(L,G.name,[line]),()=>{const rest=G.actions.filter((_,i)=>i!==m.gi);PL.sg.newP.splice(m.gp,1);if(rest.length)PL.sg.byP.set(ni,rest);plSgTidy()})}
+function plAcceptPillar(m,name){const G=PL.sg.newP[m.gi],ni=PL.c.pillars.length;
+  return plAct(`Added pillar ${plShort(name)}`,L=>plAddPillar(L,name,[]),()=>{PL.sg.newP.splice(m.gi,1);if(G.actions.length)PL.sg.byP.set(ni,G.actions);plSgTidy()})}
+async function plAcceptAll(){const s=PL.sg;if(!s)return;const n=plSgCount(),ps=PL.c.pillars;
+  await plAct(`Accepted ${sPl(n,"suggestion")}`,L=>{for(const [pi,l] of s.byP)plAppend(L,plHead(L,pi,ps[pi]),l.map(a=>plLine(a.text," ",a.routine)),PL_TASK);
+    for(const G of s.newP)plAddPillar(L,G.name,G.actions.map(a=>plLine(a.text," ",a.routine)))},()=>{PL.sg=null})}
+function plSgBar(){const b=PL.sbar;if(!b)return;b.textContent="";const n=plSgCount();if(!n)return;
+  const ok=el("button","primary",`Accept all ${n}`),no=el("button","","Discard all");ok.type=no.type="button";ok.onclick=()=>{ok.disabled=true;plAcceptAll()};no.onclick=()=>{PL.sg=null;plMsg("Discarded the suggestions.");plGrid();plSgBar()};
+  b.append(el("span","",`${sPl(n,"idea")} from Claude, greyed out. Click one to accept it (you can change it first) or press Delete to discard it.`),ok,no)}
+// ---- Fill blanks: Claude suggests, through one tool call, what could go in the empty cells
+async function plFill(){
+  if(PL.abort){PL.abort.abort();return}
+  if(!sampler){plMsg("Fill blanks needs Claude, which isn't available in this window. You can still fill the chart in by hand.");return}
+  const c=PL.c,ps=c.pillars.slice(0,8),emptyP=8-ps.length,gaps=ps.map(P=>Math.max(0,8-P.actions.length));
+  if(!emptyP&&gaps.every(n=>!n)){plMsg("Every cell is filled. Clear one to ask for ideas.");return}
+  const docs=await buildIndex(),byTitle=n=>docs.find(d=>d.title.toLowerCase()===String(n).toLowerCase());
+  const linked=[...new Set(ps.map(P=>plLinkOf(P.name)).filter(Boolean))].map(byTitle).filter(d=>d&&d.rel!==c.rel).slice(0,8),parent=naLinkName(c.props.part_of);
+  const chart=ps.map((P,i)=>`Pillar ${i+1}: ${plName(P.name)}${plLinkOf(P.name)?` (links to the note [[${plLinkOf(P.name)}]])`:""}. ${gaps[i]?`${gaps[i]} empty action cell${gaps[i]===1?"":"s"}`:"full"}.\n${P.actions.slice(0,8).map(A=>`  - ${A.text}${A.routine?` (routine, ${A.routine})`:""}${A.state==="x"?" (done)":""}`).join("\n")||"  (no actions yet)"}`).join("\n");
+  const ask=`You help the user plan with the Harada method's Open Window 64 chart: one long-term goal in the middle, 8 pillars around it (the skills, habits and parts of life that make the goal happen), and 8 concrete actions under each pillar. Some actions are routines, done on a schedule rather than finished once.
+
+Suggest content for the EMPTY cells only, then call suggest_cells once.
+- For each pillar below with empty cells, suggest at most that many new actions. Don't repeat or reword actions already there.
+- ${emptyP?`${emptyP} pillar slot${emptyP===1?" is":"s are"} empty: suggest up to ${emptyP} new pillar${emptyP===1?"":"s"}, each with up to 8 actions. A new pillar must cover ground the existing ones don't.`:"No pillar slots are empty: don't suggest new pillars."}
+- An action is one short line (under 60 characters) that starts with a verb and is concrete enough to do or tick off. Make one or two per pillar routines where a habit fits, with routine "every day", "every weekday" or "every week"; leave routine empty otherwise.
+- Ground every suggestion in the notes below: the goal note with its why, past attempts and milestones, and the notes its pillars link to. Build on what helped and work around what got in the way. Don't invent facts about the user (names, numbers, places) that the notes don't give.
+- Write plainly, in the user's own words where you can. No numbering, emoji or dates.
+
+Goal: ${c.title}${c.props.due?` (by ${c.props.due})`:""}${parent?`, part of ${parent}`:""}
+
+The chart now:
+${chart||"(no pillars yet)"}
+
+--- The goal note ---
+${plNoImg(c.body).slice(0,6000)}
+${linked.map(d=>`\n--- Linked note: ${d.title} ---\n${plNoImg(d.body).slice(0,2500)}`).join("\n")}`;
+  let got=null;const ACT={type:"object",properties:{text:{type:"string",description:"The action, one short line starting with a verb"},routine:{type:"string",enum:["","every day","every weekday","every week"],description:"Empty unless it's a routine"}},required:["text"]};
+  const tool={name:"suggest_cells",description:"Suggest actions for empty cells, and new pillars for empty pillar slots. Nothing is written: the user sees each suggestion greyed out and accepts or discards it.",
+    inputSchema:{type:"object",properties:{pillars:{type:"array",items:{type:"object",properties:{name:{type:"string",description:"An existing pillar's exact name, or a new pillar's name"},actions:{type:"array",items:ACT}},required:["name","actions"]}}},required:["pillars"]},
+    execute:a=>{got=a;return {ok:true,note:"Shown to the user as suggestions. Reply with one short line."}}};
+  PL.abort=new AbortController();const fb=$("plFill");if(fb)fb.textContent="Stop";plMsg(`Asking Claude for ideas for ${sPl(gaps.reduce((a,b)=>a+b,0)+emptyP*9,"empty cell")}…`);
+  try{await sampler([{role:"user",content:ask}],{tools:[tool],cache:false,signal:PL.abort.signal})}
+  catch(e){got=null;plMsg(e?.name==="AbortError"||e?.code==="aborted"?"Stopped.":e?.code==="rate_limited"?"Too many requests just now. Try again in a minute.":e?.code==="not_granted"?"Claude access wasn't allowed for this app.":`Couldn't get ideas: ${e?.message||e}`);if(e?.code==="not_granted")sampler=null}
+  finally{PL.abort=null;const b=$("plFill");if(b)b.textContent="Fill blanks"}
+  if(!got)return;if(PL.c?.rel!==c.rel)return;
+  // Ideas go only into cells that are still empty, never twice, and new pillars only into empty pillar slots.
+  const cur=PL.c.pillars.slice(0,8),room=cur.map(P=>Math.max(0,8-P.actions.length)),have=new Set(cur.flatMap(P=>P.actions.map(A=>naKey(A.text))));
+  const clean=s=>oneLine(String(s||"").replace(/^[-*]\s*(\[[^\]]\]\s*)?/,"").replace(/🔁.*$/u,"")).slice(0,120),rtOf=v=>PL_ROUT.includes(String(v||"").trim().toLowerCase())?String(v).trim().toLowerCase():"";
+  const byP=new Map(),newP=[];
+  for(const s of Array.isArray(got.pillars)?got.pillars:[]){const nm=oneLine(String(s?.name||"").replace(/^pillar:\s*/i,"")).slice(0,80);if(!nm)continue;
+    const acts=[];for(const a of Array.isArray(s.actions)?s.actions:[]){const t=clean(a?.text);if(t&&!have.has(naKey(t))){have.add(naKey(t));acts.push({text:t,routine:rtOf(a.routine)})}}
+    const pi=cur.findIndex(P=>naKey(plName(P.name))===naKey(plName(nm)));
+    if(pi>=0){const l=byP.get(pi)||[];l.push(...acts.slice(0,room[pi]-l.length));if(l.length)byP.set(pi,l)}
+    else if(newP.length<8-cur.length&&!newP.some(g=>naKey(g.name)===naKey(nm)))newP.push({name:nm,actions:acts.slice(0,8)})}
+  PL.sg={rel:c.rel,byP,newP};plSgTidy();
+  plMsg(PL.sg?"Nothing is written until you accept a suggestion.":"Claude had no new ideas for the empty cells.");plGrid();plSgBar()}
+// ---- no chart yet, or New chart: pick a goal note, or type a new goal
+function plNewForm(docs,charts){const box=el("div","plnew"),isT=(d,t)=>/^wiki\/notes\//.test(d.rel)&&String(naProps(d.body).type||"").toLowerCase()===t;
+  const goals=docs.filter(d=>isT(d,"goal")&&!plIsChart(d)).sort((a,b)=>a.title.localeCompare(b.title)),areas=docs.filter(d=>isT(d,"area")).sort((a,b)=>a.title.localeCompare(b.title));
+  box.append(el("h3","",charts.length?"New chart":"Plan a goal"),el("p","","A Harada chart puts one long-term goal in the middle, 8 pillars around it, and 8 actions under each pillar, some of them daily routines. Above it sits the goal form: why it matters, what helped or got in the way before, and milestones."),
+    el("p","",goals.length?"Pick a goal note you already have, or type a new goal.":"Type the goal you want to plan."));
+  const f=el("form","plnewf"),i=el("input"),dl=el("datalist"),ar=el("select"),go=el("button","primary","Start the chart"),err=el("p","plerr");
+  dl.id="plGoalList";for(const g of goals)dl.append(new Option(g.title,g.title));i.setAttribute("list",dl.id);i.placeholder=goals.length?"A goal note, or a new goal":"e.g. Speak at a conference";i.setAttribute("aria-label","Goal");
+  ar.append(new Option("Part of no area",""));for(const a of areas)ar.append(new Option(`Part of ${a.title}`,a.title));ar.setAttribute("aria-label","Area the new goal is part of");go.type="submit";
+  const sync=()=>{const hit=goals.some(g=>g.title.toLowerCase()===i.value.trim().toLowerCase());ar.hidden=hit||!areas.length;go.textContent=hit?"Make it a chart":"Create the goal and chart"};i.oninput=sync;sync();
+  f.append(i,dl,ar,go);
+  if(charts.length){const x=el("button","","Cancel");x.type="button";x.onclick=()=>{PL.making=false;renderPane()};f.append(x)}
+  f.addEventListener("keydown",e=>{if(e.key==="Escape"&&charts.length){e.preventDefault();e.stopPropagation();PL.making=false;renderPane()}});
+  f.onsubmit=async e=>{e.preventDefault();go.disabled=true;err.textContent="";
+    try{const r=await plNewChart(i.value,ar.hidden?"":ar.value);PL.rel=r.rel;localStorage.setItem("cairn.plan",r.rel);PL.making=false;PL.sg=null;if(r.undo){PL.undo.push({label:r.label,undo:r.undo});plMsg(`${r.label}. Name a pillar to start: click any "+ pillar" cell.`)}PL.fr=PL.fc=4;await renderPane()}
+    catch(er){err.textContent=er.message;go.disabled=false}};
+  box.append(f,err);setTimeout(()=>i.focus(),0);return box}
 
 // ---------- ask my vault ----------
 let sampler=null,askMsgs=[],askBusy=false,askAbort=null,smode="search";
@@ -3255,7 +3577,8 @@ async function lmSetStatus(n,v){const was=n.status,a=await lmEdit(n.d.p,t=>lmSet
 // A task goes under the note's "## Next actions" (a hub's "## Current focus"), after its last task. With no such heading it
 // goes after the note's last task, and only a note with no tasks at all gets a "## Next actions" heading.
 function lmPlanTask(prev,line){const L=prev.split("\n");let h=L.findIndex(l=>/^## +(Next actions|Current focus)\s*$/i.test(l));
-  if(h<0){let fence=false,last=-1;L.forEach((l,i)=>{if(/^\s*(```|~~~)/.test(l))fence=!fence;else if(!fence&&/^[-*] \[.\]/.test(l))last=i});if(last>=0){L.splice(last+1,0,line);return L.join("\n")}
+  // A Harada chart's last task sits in a pillar: a task added from the map gets its own "## Next actions" instead.
+  if(h<0){let fence=false,last=-1;L.forEach((l,i)=>{if(/^\s*(```|~~~)/.test(l))fence=!fence;else if(!fence&&/^[-*] \[.\]/.test(l))last=i});if(last>=0&&!L.some(l=>PL_HEAD.test(l))){L.splice(last+1,0,line);return L.join("\n")}
     let at=L.findIndex(l=>/^<!-- auto:start/.test(l));if(at<0)at=L.length;while(at>0&&L[at-1].trim()==="")at--;L.splice(at,0,"","## Next actions","",line,...(at<L.length?[""]:[]));return L.join("\n").replace(/\n*$/,"\n")}
   let end=L.findIndex((l,i)=>i>h&&/^(#{1,2} |<!-- )/.test(l));if(end<0)end=L.length;let last=-1;for(let i=h+1;i<end;i++)if(/^\s*[-*] \[.\]/.test(L[i]))last=i;
   if(last>=0)L.splice(last+1,0,line);else{let i=h+1;while(i<end&&L[i].trim()==="")i++;L.splice(h+1,i-h-1,"",line,...(i<end?[""]:[]))}return L.join("\n")}
@@ -3728,7 +4051,7 @@ async function fileNow(){
     for(const r of [...created,...snaps.keys()]){if(!/^wiki\/(notes|mocs)\//.test(r))continue;const after=await desktop.fs.readFile(abs(r),"utf8").catch(()=>null);if(after==null)continue;
       const had=new Map();for(const l of (snaps.get(r)||"").split("\n"))had.set(l,(had.get(l)||0)+1);
       let fence=false;for(const line of after.split("\n")){if(/^\s*(```|~~~)/.test(line)){fence=!fence;continue}if(fence)continue;const m=line.match(NA_TASK);if(!m||!m[2])continue;
-        if(had.get(line)){had.set(line,had.get(line)-1);continue}if(NA_ID.test(line)||NA_WAIT.test(line)||NA_TD.test(line))continue;items.push({r,line,text:naClean(m[2])||m[2],due:(m[2].match(NA_DUE)||[])[1]||""})}}
+        if(had.get(line)){had.set(line,had.get(line)-1);continue}if(NA_ID.test(line)||NA_WAIT.test(line)||NA_TD.test(line)||NA_REC.test(line))continue;items.push({r,line,text:naClean(m[2])||m[2],due:(m[2].match(NA_DUE)||[])[1]||""})}}
     if(!items.length)return;
     const projects=(await tdProjects().catch(()=>[])).map(x=>x.name).filter(Boolean);
     // Each line's place in the life map (the run may have just added part_of), so Todoist gets the area's project.
