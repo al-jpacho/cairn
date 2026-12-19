@@ -118,7 +118,7 @@ const sampler=async(input,o)=>{if(o.tools&&o.tools.some(x=>x.name==="suggest_cel
  const txt="Sent 1 to Todoist, kept 1 in its note.";o.onText&&o.onText({text:txt});return {text:txt}}if(o.tools.some(x=>x.name==="move_to_raw")){const T=n=>o.tools.find(x=>x.name===n);window.__sys=input[0].content.slice(0,200);window.__sysAll=input[0].content;
  const ib=await T("read_file").execute({path:"INBOX.md"});o.onText&&o.onText({text:"Filing 3 items…"});
  await new Promise(r=>setTimeout(r,700));await T("write_file").execute({path:"wiki/notes/DDIA Replication.md",content:"---\ntitle: DDIA Replication\npart_of: \"[[Pass the Kafka certification]]\"\n---\nLeaders and followers.\n\n## To do\n\n- [ ] Reread the replication lag section 📅 2026-12-03\n- [ ] Ask the Lighthouse team to review the failover plan\n- [ ] Watch the failover talk 🆔 failover-talk\n- [ ] Write up the failover notes ⛔ failover-talk\n"});
- await new Promise(r=>setTimeout(r,500));await T("write_file").execute({path:"wiki/mocs/Lighthouse.md",content:"# Lighthouse\n\n## Log\n\n- 2026-11-29: try usage-based pricing\n"});
+ await new Promise(r=>setTimeout(r,500));await T("read_file").execute({path:"wiki/mocs/Lighthouse.md"});await T("write_file").execute({path:"wiki/mocs/Lighthouse.md",content:"# Lighthouse\n\n## Log\n\n- 2026-11-29: try usage-based pricing\n"});
  await T("write_file").execute({path:"INBOX.md",content:ib.content.replace(/^- 2026-11-28 1[67].*\n/gm,"")});
  await new Promise(r=>setTimeout(r,500));await T("move_to_raw").execute({path:"inbox/2026-11-28-1650-ddia-chapter-5.md"});
  let bad="";try{await T("write_file").execute({path:"../etc/x.md",content:"x"})}catch(e){bad=e.message}window.__bad=bad;
