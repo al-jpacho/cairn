@@ -84,6 +84,17 @@ and can be undone.
   (`harada: true`), readable and editable in Obsidian; **New chart** turns a goal you have into
   one or creates a new goal. Routines stay out of Next actions and the Life map, since they
   never finish. Every change can be undone.
+- **Today.** The top of the Plan tab, written to the day's note (`daily/YYYY-MM-DD.md`, made from
+  your `templates/daily-note.md` the first time). In the morning, set your energy (low, medium,
+  high) and pick up to three things for **Top 3 today** from the chart's open actions or Next
+  actions, or type your own. In the evening, answer what got done, one win and what carries over;
+  each carried-over item goes to a chart pillar or the inbox in one click. Below them, a **routine
+  check sheet**: one row per routine on the chart, one column per day for the last 14 days. Tick
+  today, or a day you missed, and it's written under `## Routines` in that day's note; the count
+  (`6/10`) shows on the chart's routine cells too. Every-weekday routines skip weekends, weekly
+  ones count once a week. A **Morning check-in** chip in the footer reminds you until you've
+  checked in. Your own sections (Startup thoughts, Workout, Notes & captures) are never touched,
+  and every change can be undone.
 - **Life map.** `⌘L` draws your areas, goals, projects and tasks as a map. It opens zoomed out
   to one region per area; click or pinch into one to see its goals and projects as lanes, with
   tasks left to right in the order they can happen (`⛔` and `depends_on`). Colour is status,
@@ -136,8 +147,10 @@ Your capture streak as a stack of stones, one per day, standing on a grid floor 
 | ![Read and Watch](docs/images/screens/03-hub-4-rw.png) | ![Audit](docs/images/screens/03-hub-5-audit.png) | ![This week](docs/images/screens/03-hub-6-week.png) |
 | **Next actions** | **Plan** | **Fill blanks** |
 | ![Next actions, with tasks waiting in Todoist](docs/images/screens/26-next-actions.png) | ![Plan: a goal as a Harada chart](docs/images/screens/30-plan.png) | ![Fill blanks: Claude's ideas greyed out until accepted](docs/images/screens/31-plan-fill-blanks.png) |
-| **Plan: the goal form** | | |
-| ![The long-term goal form above the chart](docs/images/screens/32-plan-goal-form.png) | | |
+| **Plan: the goal form** | **Plan: Today** | **Morning check-in nudge** |
+| ![The long-term goal form above the chart](docs/images/screens/32-plan-goal-form.png) | ![Today: energy, top 3, the evening check-in and the routine check sheet](docs/images/screens/33-plan-today.png) | ![The Morning check-in chip in the footer](docs/images/screens/35-today-nudge.png) |
+
+![The routine check sheet: 14 days of ticks from the daily notes](docs/images/screens/34-plan-routines.png)
 
 ### Search, Ask and Agent
 
