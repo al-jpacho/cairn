@@ -130,7 +130,8 @@ skills/skill-process-inbox.md    the filing rules File now follows (required for
 skills/skill-life-map-setup.md   used by Set up your life map (step 7)
 scripts/build-index.py           rebuilds wiki/index.md and the hub lists
 scripts/normalize-tags.py        keeps tags in the vocabulary
-templates/                       note templates, offered as / commands
+templates/                       note templates, offered as / commands; daily-note.md is
+                                 also what Plan's Today makes each day's daily/ note from
 wiki/notes/                      notes, flat (tags carry the topic); includes an example area
                                  (Health & Fitness), goal (Run a 10k) and the Read and Watch List
 wiki/mocs/                       hubs and Maps of Content (created by build-index.py)

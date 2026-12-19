@@ -19,6 +19,8 @@ changing the app, the skill and the scripts together (see the release checklist)
 | `wiki/notes/Read and Watch List.md` | `- YYYY-MM-DD · [Title](url) · tag · why` | Filer; Cairn marks items done |
 | `wiki/assets/` | Pasted and dropped images, saved as `capture-<stamp>.<ext>` and embedded as `![[name]]`. Cairn shows an embed (`![[name.png]]`, `![[name.png\|300]]`, `![[folder/name.png]]`, `![alt](path.png)`) by looking for a path from the vault root, then `wiki/assets/<name>`, then the one image in the vault with that name, as Obsidian does. Write a few words beside each image: they are what files and finds it, and the filer keeps an embed with its words | Cairn |
 | `templates/*.md` | Offered as `/` commands | You |
+| `templates/daily-note.md` (optional) | The daily note: frontmatter, then `## Energy check`, `## Top 3 today`, `## Notes & captures`, `## Startup thoughts`, `## Workout`, `## End of day`. `{{date}}` (and `{{title}}`) become the day's date | You |
+| `daily/YYYY-MM-DD.md` | One note per day, made from `templates/daily-note.md` (or the same sections, without one) the first time Plan's Today writes to it. Cairn writes only its own lines, listed under [Daily notes](#daily-notes-plans-today) | You, Cairn (Plan's Today) |
 | `skills/skill-process-inbox.md` | The filing rules | You |
 | `skills/skill-life-map-setup.md` (optional) | How the agent sets up areas and goals when you press **Set up your life map** in Next actions | You |
 | `scripts/run-lint.py` (optional) | Health check: prints JSON with `problems_in_notes_or_mocs` (lists keyed by kind, such as `dead_links`). File now runs it after a successful run and adds one `· cairn · Health check:` line under `## Needs you` when there are problems | You |
@@ -214,11 +216,13 @@ tags: []
 Pillar 1 sits top left of the goal, then left to right, top to bottom; each pillar's own block
 puts its actions around it in the same order. A ninth pillar or action stays in the note, and the
 chart says some aren't shown. In the grid, done actions are filled in, `/` ones half filled,
-routines marked ↻, and empty cells dashed.
+routines marked ↻ with how often they were done in the last 14 days (`↻ 6/10`, from the daily
+notes: see below), and empty cells dashed.
 
 **Editing.** Click a cell (or press ↵) to write or change it in place: an action's text, whether
 it's a routine, and whether it's done; a pillar's name (an empty name removes a pillar that has no
-actions). Space ticks or unticks an action, except routines, which keep going. The form's fields
+actions). Space ticks or unticks an action, except routines, which keep going: they're ticked day
+by day in Today's check sheet. The form's fields
 save when you leave them. Each change re-reads the note, rewrites only its own line (and stops if
 that line changed in Obsidian meanwhile), and can be undone. Cell edits aren't logged in
 `wiki/log.md`; starting a chart is.
@@ -238,6 +242,80 @@ one Undo. Without Claude, the chart still works by hand.
 actions lists them under it, the Life map draws them, and Todoist can take them. Routines are left
 out of all three. A task added to the goal from the Life map goes under a `## Next actions`
 heading of its own, not into a pillar.
+
+## Daily notes (Plan's Today)
+
+The top of the Plan tab is **Today**: a morning and an evening check-in and a routine check sheet,
+all written to the day's note, `daily/YYYY-MM-DD.md`. There are no Claude calls in it.
+
+The first time Today writes to a day, it makes that day's note from `templates/daily-note.md`, with
+`{{date}}` filled in. Without the template it uses the same sections. Cairn writes only these
+lines, each into its own section, and leaves the rest of the note alone: **Startup thoughts**,
+**Workout** and **Notes & captures** are never touched, nor the prompts the template puts under
+its headings.
+
+```markdown
+## Energy check
+
+How am I feeling? Focus level: low / medium / high
+
+- Energy: medium
+
+## Top 3 today
+
+- [x] Unpack and do the laundry
+- [ ] Pick the pricing page copy
+- 
+
+## Routines
+
+- [x] Write down one win
+- [x] Practise out loud for ten minutes
+
+## End of day
+
+What got done? One win. What carries over?
+
+- What got done: Unpacked, wrote the abstract
+- One win: Back home and the laundry's done
+- What carries over: Email the meetup organiser about a lightning talk (→ Network)
+- What carries over: Pick the pricing page copy (→ inbox)
+```
+
+| Part | Written by | Notes |
+|---|---|---|
+| `- Energy: low\|medium\|high` | Morning: the energy buttons | Under `## Energy check`, after its prompt. Clicking the level again takes the line out |
+| Top 3 | Morning: a pick from the chart's open actions or Next actions you can do now, or your own words | A pick fills the first empty bullet of `## Top 3 today` as `- [ ] text`, never more than three. Ticking it there makes it `- [x]`; taking it off leaves an empty bullet. It doesn't tick the action on the chart |
+| `- What got done:`, `- One win:` | Evening | One line each under `## End of day`, after its prompt, in that order |
+| `- What carries over: text` | Evening, or **Carry over** on an unticked top 3 item | One line per item. **To pillar** adds it to that pillar of the chart as an action; **To inbox** captures it to `INBOX.md` for the next File now. Either marks the line `(→ Pillar)` or `(→ inbox)`, and both writes are one Undo |
+| `## Routines` with `- [x] <routine>` | The check sheet | The heading is added before `## End of day` when the note has none. Ticking a day adds the routine's text (no `🔁`), unticking removes the line. You can tick by hand in Obsidian the same way |
+
+**The check sheet** has a row for each routine on the chart shown (actions with `🔁`, not dropped
+ones) and a column for each of the last 14 days, today on the right. You can tick today or any
+day you missed; a day with no note gets one. Counts follow the routine's recurrence:
+
+| Routine | Counts | Example |
+|---|---|---|
+| `🔁 every day` (and any recurrence not below) | Days ticked, of the 14 | `9/14` |
+| `🔁 every weekday` | Weekdays ticked, of the weekdays among the 14; weekends are greyed out | `6/10` |
+| `🔁 every week` | Weeks (Monday to Sunday) with a tick, of the weeks the 14 days touch; the rest of a ticked week is shaded | `2/3` |
+
+The same count shows on the routine's cell in the chart, which still can't be ticked there.
+
+**Matching and renaming.** A tick belongs to a routine when its text matches the routine's, with
+case, punctuation, links and Tasks emoji ignored. A daily note is a record of what you did that
+day, so Cairn never rewrites old days: when you rename a routine, its count starts again and the
+old ticks stay in their notes under the old name. The sheet lists names ticked in the last 14 days
+that match no routine on the chart (renamed, or from another chart), so nothing looks lost. To
+carry the history over, rename the old lines in those notes yourself.
+
+**The nudge.** In a vault with a `daily/` folder or `templates/daily-note.md`, the footer shows a
+**Morning check-in** chip until today's note has an energy line or a top 3 item. Clicking it opens
+Today. Mini mode hides it.
+
+Every write re-reads the note, changes only its own lines (and stops if one changed meanwhile),
+and can be undone from the Plan tab's Undo. Undoing the write that made a day's note moves the
+note to the Trash.
 
 ## Filing tags and hints
 
