@@ -4,6 +4,26 @@ All notable changes to Cairn. The format follows [Keep a Changelog](https://keep
 and versions follow [Semantic Versioning](https://semver.org/). New entries are written by
 release-please from Conventional Commits on `main`; see [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
+## [0.14.0](https://github.com/al-jpacho/cairn/compare/v0.13.0...v0.14.0) (2026-12-19)
+
+
+### Added
+
+* **graph:** add a Spacing slider to spread notes out or pull them in ([10e3af6](https://github.com/al-jpacho/cairn/commit/10e3af60e89c6f923871672ae6e1f4de8a1857e4))
+* **plan:** add a Plan tab that shows one goal as a Harada chart ([f6fffff](https://github.com/al-jpacho/cairn/commit/f6fffff215cec118735cf65d7ac8ccb425cedc33))
+* **plan:** add Today, a routine check sheet and daily check-ins written to daily notes ([306a7e9](https://github.com/al-jpacho/cairn/commit/306a7e9569d2a889728d379e911643b86faf2f3a))
+* **plan:** sync Harada chart routines with Todoist and close the Today gaps ([21f5acb](https://github.com/al-jpacho/cairn/commit/21f5acb92f8b547b8a8028ecd3d340b34cbcc3f9))
+
+
+### Docs
+
+* describe Plan's Today and the daily note format ([8b891c5](https://github.com/al-jpacho/cairn/commit/8b891c522eb19ee1884534ef9628c59ceeaec641))
+* describe routines in Todoist and the Today gaps, and add two shots ([c00e275](https://github.com/al-jpacho/cairn/commit/c00e275fb071edcb47e2239e72f3423193d56a80))
+* describe the graph Spacing slider and retake the graph screenshots ([ca9b50d](https://github.com/al-jpacho/cairn/commit/ca9b50de24a972348afd86be95ef593d143a7041))
+* describe the Plan tab and the Harada chart note format ([20470d7](https://github.com/al-jpacho/cairn/commit/20470d7b5346f456e190efac8d0fa259b5e507e7))
+* retake the Plan screenshots and add three of Today ([282f094](https://github.com/al-jpacho/cairn/commit/282f0948ffc3c86d6a8e001096e0dd92b505c429))
+* retake the screenshots with the Plan tab, and add three shots of it ([1b06193](https://github.com/al-jpacho/cairn/commit/1b06193a8a7b4caba1946842b8a20dd4858a8f6d))
+
 ## [0.13.0](https://github.com/al-jpacho/cairn/compare/v0.12.0...v0.13.0) (2026-12-19)
 
 
