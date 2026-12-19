@@ -37,6 +37,9 @@ async def main():
         for i,v in enumerate(["waiting","needs","run","rw","audit","week"]):
             await pg.click(f'#ptabs button[data-v="{v}"]'); await snap(pg,f"03-hub-{i+1}-{v}",900)
         await pg.click('#ptabs button[data-v="next"]'); await snap(pg,"26-next-actions",900)
+        # Edit on a Next actions row: its words and due date, changed in place.
+        await pg.click('#pane button[aria-label^="Edit: "] >> nth=0'); await pg.wait_for_timeout(300)
+        await snap(pg,"42-next-actions-edit",400)
         await pg.keyboard.press("Escape"); await pg.wait_for_timeout(300)
         # Notes nothing links to (the Audit tab's last section): link one from a related note, so its row shows Undo.
         await pg.close(); pg=await fresh(b,960,1300)
@@ -107,6 +110,17 @@ async def main():
         for v,name in [("graph","21-life-map-graph"),("timeline","22-life-map-timeline"),("board","23-life-map-board"),("outline","24-life-map-outline")]:
             await pg.click(f'#lmViews button[data-v="{v}"]'); await snap(pg,name,700)
         await pg.click('#lmViews button[data-v="regions"]'); await pg.click('.lmreg[data-area*="Finance"] .lmchip'); await snap(pg,"25-life-map-edit",600)
+        # A task's words and due date, edited in place from its panel (E), every other mark on the line kept.
+        await pg.click('.lmreg[data-area*="Finance"] .lmrh'); await pg.wait_for_timeout(500)
+        await pg.click('.lmn[aria-label^="Task: Set up the monthly direct debit"]'); await pg.keyboard.press("e")
+        await pg.fill("#lmSide form.lmedit input[type=date]","2026-12-05")
+        await pg.fill("#lmSide form.lmedit input:not([type=date])","Set up the direct debit for payday")
+        await snap(pg,"38-life-map-task-edit",400)
+        # Edit here opens the note in a capture tab; the note then changes on disk, and Save asks what to keep.
+        await pg.keyboard.press("Escape"); await pg.click('#lmSide button >> text="Edit here"'); await pg.wait_for_timeout(500)
+        await pg.evaluate('const k="~/Documents/Obsidian Vault/wiki/notes/Clear the credit card.md";window.__files[k]=window.__files[k].replace("- [ ] Cancel the old card","- [ ] Cancel the old card and shred it")')
+        await pg.keyboard.press("ArrowDown"); await pg.keyboard.press("End"); await pg.keyboard.press("Enter"); await pg.keyboard.type("Ring the bank to close the account",delay=5)
+        await pg.click("#saveBtn"); await snap(pg,"39-save-conflict",500)
         await pg.close(); pg=await fresh(b)
         await pg.click("#settingsBtn"); await snap(pg,"12-settings")
         # A command before and after File now (off by default); when the one before fails, nothing is filed.
