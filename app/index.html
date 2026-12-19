@@ -150,7 +150,7 @@ input:focus-visible{outline-offset:-2px}
 .ithumb .iph{display:inline-block;line-height:1.4;padding:2px 6px;font-size:11px;color:var(--mute);min-width:60px;min-height:28px}
 .imiss{display:inline-block;font-size:11px;line-height:1.4;color:var(--mute);border:1px dashed var(--mute);border-radius:3px;padding:1px 6px;margin:2px 0;overflow-wrap:anywhere}
 .md .ithumb,.md2 .ithumb{display:block;width:fit-content;margin:6px 0}
-.timgs{line-height:0}.ptext .ithumb img,.lmside .timgs .ithumb img,#sList .ithumb img,#brwList .ithumb img{max-height:44px;max-width:120px}
+.timgs{line-height:0}#slip .ed .cm-imgs{line-height:0;padding:2px 0 6px}#slip .ed .cm-imgs .ithumb img{max-height:160px}body.mini #slip .ed .cm-imgs .ithumb img{max-height:44px;max-width:120px}.ptext .ithumb img,.lmside .timgs .ithumb img,#sList .ithumb img,#brwList .ithumb img{max-height:44px;max-width:120px}
 #lbox{width:min(1100px,96vw);max-width:96vw;max-height:94vh;padding:0;display:none;flex-direction:column}#lbox[open]{display:flex}
 .lbbar{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}.lbt{flex:1;min-width:0;display:flex;flex-direction:column}
 .lbt strong,.lbt small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lbt small{color:var(--mute);font-size:11px}
@@ -570,9 +570,9 @@ let recent=[];try{recent=JSON.parse(localStorage.getItem("recent")||"[]")}catch{
 // Cairn's keydown, paste and drop handlers run first (capture phase on the editor), and CodeMirror skips any event one of
 // them prevented, so they behave as they did on the textarea. "input" fires after each edit, except when .value is set.
 function makeEditor(host,{placeholder:ph="",label=""}={}){
-  const {EditorState,EditorView,Compartment,Annotation,keymap,placeholder,history,historyKeymap,standardKeymap,insertNewline}=CM;
-  const quiet=Annotation.define(),phC=new Compartment(),inputFns=new Map(),CAPTURE=new Set(["keydown","paste","drop"]);
-  const exts=()=>[history(),
+  const {EditorState,EditorView,Compartment,Annotation,StateEffect,keymap,placeholder,history,historyKeymap,standardKeymap,insertNewline}=CM;
+  const quiet=Annotation.define(),phC=new Compartment(),inputFns=new Map(),CAPTURE=new Set(["keydown","paste","drop"]),more=[];
+  const exts=()=>[history(),...more,
     // A plain newline on Enter (a textarea doesn't copy indentation); Cairn's own key handler continues lists.
     keymap.of([{key:"Enter",run:insertNewline},...standardKeymap.filter(b=>b.key!=="Enter"),...historyKeymap]),
     EditorView.lineWrapping,EditorState.tabSize.of(3),EditorView.editorAttributes.of({class:"ed"}),phC.of(placeholder(ph)),
@@ -588,6 +588,8 @@ function makeEditor(host,{placeholder:ph="",label=""}={}){
   const sel=()=>view.state.selection.main,clamp=n=>Math.max(0,Math.min(view.state.doc.length,Number(n)||0));
   const where=type=>CAPTURE.has(type)?[view.dom,true]:type==="scroll"?[view.scrollDOM,false]:[view.contentDOM,false];
   return {view,
+    // Features added later (the image previews) join the editor now and stay when .value replaces its state.
+    addExtension(x){more.push(x);view.dispatch({effects:StateEffect.appendConfig.of(x)})},
     get value(){return view.state.doc.toString()},
     // Like a textarea: setting the text clears undo and puts the caret at the end, and fires no "input".
     set value(v){v=String(v??"");view.setState(EditorState.create({doc:v,selection:{anchor:v.length},extensions:exts()}))},
@@ -1537,7 +1539,7 @@ function openLightbox(b){const box=$("lbox"),im=$("lbImg"),rel=b.dataset.rel;if(
   if(!box.open)box.showModal();$("lbX").focus();
   imgDataUrl(rel).then(u=>{if(n===lbN&&box.open)im.src=u}).catch(e=>{if(n===lbN){$("lbErr").textContent=`Showing the thumbnail: ${e.message}`;$("lbErr").hidden=false}})}
 function closeLightbox(){const box=$("lbox");if(box.open)box.close()}
-$("lbox").addEventListener("close",()=>{$("lbImg").removeAttribute("src");lbN++;if(lbFrom?.isConnected)lbFrom.focus({preventScroll:true});lbFrom=null});
+$("lbox").addEventListener("close",()=>{$("lbImg").removeAttribute("src");lbN++;if(lbFrom?.closest(".cm-editor"))t.focus();else if(lbFrom?.isConnected)lbFrom.focus({preventScroll:true});lbFrom=null});
 $("lbox").addEventListener("click",e=>{if(e.target===$("lbox")||e.target.classList.contains("lbimg"))closeLightbox()});
 $("lbX").onclick=closeLightbox;
 $("lbObs").onclick=()=>{const rel=lbFrom?.dataset.rel;if(rel)openInObsidian(rel)};
@@ -1545,6 +1547,26 @@ $("lbObs").onclick=()=>{const rel=lbFrom?.dataset.rel;if(rel)openInObsidian(rel)
 window.addEventListener("keydown",e=>{if(!$("lbox").open)return;if(e.key==="Escape"){e.preventDefault();e.stopPropagation();closeLightbox()}},true);
 document.addEventListener("click",e=>{const b=e.target.closest?.(".ithumb");if(!b)return;e.preventDefault();e.stopPropagation();
   if(b.dataset.st==="ok")openLightbox(b);else{imgIO?.unobserve(b);(b.dataset.st==="load"?loadThumb(b.dataset.img):fillThumb(b)).then(()=>{if(b.isConnected&&b.dataset.st==="ok")openLightbox(b)})}},true);
+// In the capture box: each line that embeds images shows them just below it, as the same thumbnails. The text stays plain markdown.
+{const {StateField,RangeSetBuilder,EditorView,Decoration,WidgetType}=CM;
+  class ImgRow extends WidgetType{
+    constructor(embs){super();this.embs=embs}
+    eq(o){return o.embs.join("\n")===this.embs.join("\n")}
+    get estimatedHeight(){return 64}
+    // No vertical margins on the row itself (CodeMirror would place clicks below it a line low): padding only.
+    toDOM(view){const d=el("div","cm-imgs");d.setAttribute("contenteditable","false");
+      d.innerHTML=this.embs.map(e=>{const m=[...e.matchAll(EMB_RE)][0];return m[1]?embHtml(m[1]):embHtml(embPath(m),m[2],true)}).join("");
+      // A thumbnail loading, or turning into a "missing" chip, changes the row's height: tell CodeMirror to measure again.
+      d._ro=new ResizeObserver(()=>view.requestMeasure());d._ro.observe(d);return d}
+    destroy(d){d._ro?.disconnect()}
+  }
+  const rows=doc=>{const b=new RangeSetBuilder();
+    for(let n=1;n<=doc.lines;n++){const l=doc.line(n);if(!l.text.includes("!["))continue;
+      const embs=[...l.text.matchAll(EMB_RE)].filter(m=>IMG_RE.test(embPath(m))).map(m=>m[0]);
+      if(embs.length)b.add(l.to,l.to,Decoration.widget({widget:new ImgRow(embs),block:true,side:1}))}
+    return b.finish()};
+  t.addExtension(StateField.define({create:s=>rows(s.doc),update:(v,tr)=>tr.docChanged?rows(tr.state.doc):v,provide:f=>EditorView.decorations.from(f)}));
+  hydrateImgs()}
 
 // ---------- mini mode: small, always on top ----------
 const FULL_BASE={titleBarStyle:"hiddenInset",dragHeight:28,width:580,height:392,minWidth:440,minHeight:312};
