@@ -101,6 +101,8 @@ input:not([type=color]){width:100%;font:inherit;font-size:16px;color:var(--ink);
 .dropzone{position:absolute;inset:6px;display:none;place-items:center;border:1px dashed var(--acc);color:var(--acc);background:var(--panel);font-size:13px}
 body.dropping .dropzone{display:grid}
 #undo{min-height:22px;padding:0 8px;border-color:var(--acc);color:var(--acc)}
+.conflict{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--ink);border:1px solid var(--acc);border-left-width:3px;padding:6px 8px;margin:6px 0 0}.conflict[hidden]{display:none}
+.conflict span{flex:1 1 220px;min-width:0}.conflict button{min-height:24px;padding:1px 8px}
 #vstat{font-size:11px}
 .tabs-strip{display:flex;align-items:stretch;gap:0;overflow-x:auto;scrollbar-width:none;margin-bottom:-11px;position:relative;z-index:1;flex:none}
 .tabs-strip::-webkit-scrollbar{display:none}
@@ -547,6 +549,7 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
     <ul id="pop" role="listbox" hidden></ul>
     <div class="dropzone">Drop image to attach</div></div>
   <div class="rel" id="rel" role="group" aria-label="Related notes" hidden></div>
+  <div class="conflict" id="conflict" role="alert" hidden></div>
   <div class="bar"><span id="status" hidden></span><span id="vstat">Ready</span><button id="undo" type="button" hidden>Undo</button><span class="chip" id="dateChip" hidden><span id="dateTxt"></span><button type="button" id="dateX" aria-label="Don't add this date">×</button></span><span class="slbl editlbl" id="editLbl" hidden title="This tab edits an item already in your inbox. Open a new tab (⌘T) to write a new note.">✎ Editing inbox item</span><span class="seg2" id="kind" role="group" aria-label="Save as"><span class="slbl">Save as</span><button type="button" data-k="line" aria-pressed="false">Line</button><button type="button" data-k="note" aria-pressed="false">Note</button></span><span class="hints"><kbd id="hintSave">⌘↵</kbd><span id="hintSaveL"> save</span></span><span id="hk" hidden></span><button id="fullBtn" type="button" class="icon" title="Full window  ⌘⇧M" aria-label="Full window"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 9V4h5M20 15v5h-5M15 4h5v5M9 20H4v-5"/></svg></button><button id="saveBtn" type="button" class="primary" title="Save  ⌘↵">Save</button></div>
 </main>
 <section id="agentView" class="agentv" aria-label="Agent">
@@ -882,6 +885,9 @@ const isNote=v=>v.includes("\n")||/^(#{1,6} |\||```|> )/m.test(v);
 const asNote=v=>{const m=tabs[cur]?.mode;return m==="note"?true:m==="line"?false:isNote(v)};
 let lastSave=null,undoTimer=0,pendingImgs=[];
 function spin(){const st=$("star");st.classList.remove("spin");void st.getBoundingClientRect();st.classList.add("spin")}
+// A short fingerprint of a file's text: what a capture tab remembers of the note it opened, and what the views remember of
+// the vault they were drawn from, to tell whether something changed it since.
+function textSig(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+"."+s.length}
 function offerUndo(rec){lastSave=rec;$("undo").hidden=false;clearTimeout(undoTimer);undoTimer=setTimeout(()=>{$("undo").hidden=true;lastSave=null},30000)}
 async function save(){
   const raw0=t.value.trim();if(!raw0||busy)return;
@@ -915,7 +921,7 @@ async function save(){
 async function undo(){
   const r=lastSave;if(!r||busy)return;busy=true;
   try{
-    if(r.kind==="edit-file"){await desktop.fs.writeFile(r.path,r.prev,"utf8")}
+    if(r.kind==="edit-file"){await undoChange(r.path,r.prev,r.next);staleIndex()}
     else if(r.kind==="edit-line"){const c=await desktop.fs.readFile(r.path,"utf8");const a=c.indexOf(r.line);if(a<0)throw new Error("That line has already been filed, so there's nothing to undo.");await desktop.fs.writeFile(r.path,c.slice(0,a)+r.orig+c.slice(a+r.line.length),"utf8")}
     else if(r.kind==="line"){
       const cur=await desktop.fs.readFile(r.path,"utf8");const at=cur.lastIndexOf(r.line+"\n");
@@ -1320,7 +1326,7 @@ function renderTabs(){
   box.querySelector('[aria-selected=true]')?.scrollIntoView({block:"nearest",inline:"nearest"});
 }
 function stash(){const x=tabs[cur];if(x){x.text=t.value;x.imgs=pendingImgs}}
-function load(i){cur=i;t.value=tabs[cur].text;pendingImgs=tabs[cur].imgs;syncMode();closePop();renderTabs();persistTabs();t.focus();t.setSelectionRange(t.value.length,t.value.length)}
+function load(i){if(conflictTab&&tabs[i]?.id!==conflictTab)hideConflict();cur=i;t.value=tabs[cur].text;pendingImgs=tabs[cur].imgs;syncMode();closePop();renderTabs();persistTabs();t.focus();t.setSelectionRange(t.value.length,t.value.length)}
 function switchTab(i){if(i<0||i>=tabs.length)return;stash();load(i)}
 function newTab(text=""){stash();tabs.splice(cur+1,0,{id:++tabSeq,text,imgs:[]});load(cur+1)}
 function closeTab(i=cur,{saved=false}={}){
@@ -1376,7 +1382,7 @@ async function pickBrowser(){
   const it=brwFiltered()[brwSel];if(!it)return;closeBrowser();
   const open=tabs.findIndex(x=>x.src&&x.src.path===it.path&&(it.kind==="file"||x.src.orig===it.orig));if(open>=0){switchTab(open);return}
   let text=it.text,src={kind:it.kind,path:it.path,orig:it.orig,prefix:it.prefix,label:it.label};
-  if(it.kind==="file"){try{text=await desktop.fs.readFile(it.path,"utf8")}catch(e){say(`Couldn't open it: ${e.message}`,"err");return}}
+  if(it.kind==="file"){try{text=await desktop.fs.readFile(it.path,"utf8")}catch(e){say(`Couldn't open it: ${e.message}`,"err");return}src.base=textSig(text)}
   if(!t.value.trim()&&!tabs[cur].src){tabs[cur].src=src;t.value=text;tabs[cur].text=text;load(cur)}else{newTab(text);tabs[cur].src=src;renderTabs();persistTabs()}
   syncMode();say(`Editing ${it.kind==="file"?it.label:"inbox line"}. Save writes your changes back.`);
 }
@@ -1389,14 +1395,16 @@ brw.addEventListener("mousedown",e=>{if(e.target===brw)closeBrowser()});
 $("browseBtn").onclick=openBrowser;
 document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&e.key.toLowerCase()==="e"){e.preventDefault();brw.hidden?openBrowser():closeBrowser()}},true);
 
-async function saveEdit(){
-  const x=tabs[cur],src=x.src,raw=t.value.trim();
+async function saveEdit(force){
+  const x=tabs[cur],src=x.src,raw=t.value.trim();hideConflict();
   if(src.kind==="file"){
     if(!(await desktop.fs.exists(src.path))){detach("That note was filed while you were editing. Save again to add your version as a new note.");return}
-    const prev=await desktop.fs.readFile(src.path,"utf8");
-    await desktop.fs.writeFile(src.path,t.value.replace(/\s+$/,"")+"\n","utf8");
+    const prev=await desktop.fs.readFile(src.path,"utf8"),next=t.value.replace(/\s+$/,"")+"\n";
+    // Changed on disk since it was opened (in Obsidian, by a sync, by File now): write nothing until you choose.
+    if(!force&&src.base&&textSig(prev)!==src.base&&prev!==next){showConflict(x);return}
+    await desktop.fs.writeFile(src.path,next,"utf8");staleIndex();
     remember(src.label+" (edited)");say("Changes saved to the note","ok");
-    offerUndo({kind:"edit-file",path:src.path,prev,text:t.value,imgs:[]});
+    offerUndo({kind:"edit-file",path:src.path,prev,next,text:t.value,imgs:[]});
   }else{
     const cur_=await desktop.fs.readFile(src.path,"utf8");const at=cur_.indexOf(src.orig+"\n")>=0?cur_.indexOf(src.orig+"\n"):(cur_.endsWith(src.orig)?cur_.length-src.orig.length:-1);
     if(at<0){detach("That line was filed while you were editing. Save again to add your version as a new item.");return}
@@ -1411,6 +1419,23 @@ async function saveEdit(){
   spin();refreshVault();
 }
 function detach(msg){tabs[cur].src=null;renderTabs();persistTabs();syncMode();say(msg,"err")}
+// The choice when a note changed on disk while it was open here: take theirs (your draft goes to the next tab), keep yours
+// (written over theirs, with Undo), or do nothing yet.
+let conflictTab=0;
+function hideConflict(){conflictTab=0;$("conflict").hidden=true;$("conflict").textContent=""}
+function showConflict(x){const b=$("conflict");b.textContent="";conflictTab=x.id;
+  const theirs=el("button","","Reload theirs"),mine=el("button","","Keep mine"),no=el("button","","Not now");theirs.type=mine.type=no.type="button";
+  theirs.title="Show the note as it is on disk. Your draft moves to a new tab next to this one, so nothing you wrote is lost";mine.title="Write your version over the one on disk. Undo puts theirs back";
+  theirs.onclick=()=>conflictTheirs(x);mine.onclick=()=>conflictMine(x);no.onclick=()=>{hideConflict();t.focus()};
+  b.append(el("span","",`${x.src.label} changed on disk since you opened it (in Obsidian, or a sync). Nothing was saved.`),theirs,mine,no);b.hidden=false;theirs.focus()}
+async function conflictTheirs(x){if(busy)return;const i=tabs.indexOf(x);if(i<0){hideConflict();return}
+  let disk;try{disk=await desktop.fs.readFile(x.src.path,"utf8")}catch(e){hideConflict();detach(`Couldn't read it again: ${e.message}`);return}
+  if(i===cur)stash();const draft=x.text;hideConflict();
+  // The draft tab still edits the note, from the version you opened: saving it asks again which version to keep.
+  tabs.splice(i+1,0,{id:++tabSeq,text:draft,imgs:x.imgs||[],src:{...x.src,warned:undefined}});x.imgs=[];x.src.base=textSig(disk);x.text=disk;
+  if(i===cur){t.value=disk;pendingImgs=[];syncMode()}renderTabs();persistTabs();
+  say("Reloaded the note as it is on disk. Your draft is in the next tab: copy what you need and close it, or save it there to choose again.","ok");t.focus()}
+async function conflictMine(x){if(busy||tabs[cur]!==x){hideConflict();return}busy=true;try{await saveEdit(true)}catch(e){say(e.message,"err")}finally{busy=false}}
 
 // ---------- plain-English dates ----------
 const DAYS=["sunday","monday","tuesday","wednesday","thursday","friday","saturday"];
@@ -1602,7 +1627,7 @@ function pickSearch(how){
 async function openNoteInTab(r){
   const path=`${vaultDir()}/${r.rel}`;const open=tabs.findIndex(x=>x.src&&x.src.path===path);if(open>=0){switchTab(open);return}
   let text;try{text=await desktop.fs.readFile(path,"utf8")}catch(e){say(`Couldn't open it: ${e.message}`,"err");return}
-  const src={kind:"file",path,label:r.title};
+  const src={kind:"file",path,label:r.title,base:textSig(text)};
   if(!t.value.trim()&&!tabs[cur].src){tabs[cur].src=src;t.value=text;tabs[cur].text=text;load(cur)}else{newTab(text);tabs[cur].src=src;renderTabs();persistTabs()}
   t.setSelectionRange(0,0);t.scrollTop=0;syncMode();say(`Editing ${r.title}. Save writes your changes back to the note.`);
 }
@@ -1843,7 +1868,7 @@ const HELP=[
   ["Formatting",[["/h1 /h2 /h3","Headings"],["/todo /bullet /numbered","Lists"],["/table","Table"],["/quote /code /divider","Blocks"],["/link /bold","Inline"],["/date /time","Today, now"]]],
   ["Filing tags",[["/task","Todoist task"],["/idea","Idea"],["/project","Project hub update"],["/job","Job search"],["/learn /til","Learning note, today I learned"],["/content","Content idea"],["/watch","Read and Watch list"],["/health /home","Health, home and admin"]]],
   ["Phrases File now follows",[["add to my Kafka note","Goes into that note"],["for Project X","Files to that hub"],["new note: …","Always a new note"],["remind me Friday …","Todoist task with a due date"],["tomorrow 3pm, on fri, 3rd dec","📅 due date"],["a bare link","Read and Watch list"]]],
-  ["Saving",[["Line","One entry in INBOX.md"],["Note","Own file in inbox/"],["Save as · auto","Line or Note is picked by length; click one to choose yourself"]]],
+  ["Saving",[["Line","One entry in INBOX.md"],["Note","Own file in inbox/"],["Save as · auto","Line or Note is picked by length; click one to choose yourself"],["Editing a note","If it changed on disk since you opened it (Obsidian, a sync), Save writes nothing and asks: Reload theirs (your draft goes to a new tab) or Keep mine (with Undo)"]]],
 ];
 function renderHelp(){
   const g=$("helpGrid");g.textContent="";
@@ -4555,20 +4580,30 @@ async function fileNow(){
     else if(/^wiki\/(notes|mocs)\//.test(r))fx.event("fly",titleOf(r),label);
     else fx.event("pulse",null,label)};
   const snaps=new Map(),created=new Set(),moved=[],todo=[];
+  // What Claude last read or wrote of each file in this run: write_file replaces a whole file, so it only writes over the
+  // text Claude has seen. A file changed meanwhile (a capture landing in INBOX.md, an edit in Obsidian) is read again first.
+  // A long file is read in parts (read_file's offset); upto is how much of it has been read, and write_file needs all of it.
+  const seen=new Map(),upto=new Map(),PART=20000;
   const tdLabelList=todoistOk?await tdLabels().catch(()=>[]):[];let lh=null;
   const rel=x=>{const r=String(x||"").replace(/^\/+/,"").replace(/^\.\//,"");if(!r||r.split("/").some(seg=>seg===".."||seg==="")||/^(~|[A-Za-z]:)/.test(r))throw new Error("Use a path inside the vault, like wiki/notes/Title.md.");return r};
   const abs=r=>`${V}/${r}`;
   const writable=r=>{if(!/\.md$/.test(r))throw new Error("Only .md files can be written.");if(/^(wiki\/mirrors|archive|\.obsidian|skills|templates|scripts)\//.test(r))throw new Error("That folder is off limits for filing.")};
   const snap=async r=>{if(snaps.has(r)||created.has(r))return;if(await desktop.fs.exists(abs(r)))snaps.set(r,await desktop.fs.readFile(abs(r),"utf8"));else created.add(r)};
   const tools=[
-    {name:"read_file",description:"Read a file in the vault by its path from the vault root (e.g. INBOX.md, wiki/index.md, wiki/meta/tags.md, inbox/x.md). Up to 20000 characters.",inputSchema:{type:"object",properties:{path:{type:"string"}},required:["path"]},
-      execute:async({path})=>{const r=rel(path);step(`Read ${r}`);const c=await desktop.fs.readFile(abs(r),"utf8");return {path:r,content:c.slice(0,20000),truncated:c.length>20000}}},
+    {name:"read_file",description:"Read a file in the vault by its path from the vault root (e.g. INBOX.md, wiki/index.md, wiki/meta/tags.md, inbox/x.md). Up to 20000 characters at a time: if truncated is true, call it again with offset set to next for the rest. write_file needs the whole file read first.",inputSchema:{type:"object",properties:{path:{type:"string"},offset:{type:"number"}},required:["path"]},
+      execute:async({path,offset})=>{const r=rel(path),o=Math.max(0,Math.floor(Number(offset)||0));step(`Read ${r}`);const c=await desktop.fs.readFile(abs(r),"utf8");
+        if(seen.get(r)!==c){seen.set(r,c);upto.set(r,0)}if(o<=upto.get(r))upto.set(r,Math.max(upto.get(r),o+PART));
+        const more=o+PART<c.length;return {path:r,offset:o,length:c.length,content:c.slice(o,o+PART),truncated:more,...(more?{next:o+PART}:{})}}},
     {name:"list_dir",description:"List a folder in the vault (path from the vault root, '' for the root).",inputSchema:{type:"object",properties:{path:{type:"string"}}},
       execute:async({path})=>{const r=String(path||"").replace(/^\/+|\/+$/g,"");if(r)rel(r);return (await desktop.fs.readdir(r?abs(r):V)).map(e=>e.name+(e.isDirectory?"/":""))}},
     {name:"search_notes",description:"Search all notes in wiki/. Returns up to 8 titles with path and a matching line.",inputSchema:{type:"object",properties:{query:{type:"string"}},required:["query"]},
       execute:({query})=>runSearch(String(query||""),{plain:true}).slice(0,8).map(r=>({title:r.title,path:r.rel,line:r.snip}))},
     {name:"write_file",description:"Create or replace a .md file in the vault with the full new content. To change an existing file, read it first and send the whole updated text. Use for notes, hub logs, wiki/log.md, wiki/hot.md, wiki/meta/tags.md and INBOX.md.",inputSchema:{type:"object",properties:{path:{type:"string"},content:{type:"string"}},required:["path","content"]},
-      execute:async({path,content})=>{const r=rel(path);writable(r);await snap(r);const dir=r.includes("/")?r.slice(0,r.lastIndexOf("/")):"";if(dir)await desktop.fs.mkdir(abs(dir),{recursive:true}).catch(()=>{});
+      execute:async({path,content})=>{const r=rel(path);writable(r);const now=await desktop.fs.readFile(abs(r),"utf8").catch(()=>null);
+        if(now!=null&&!seen.has(r))throw new Error(`${r} already exists and you haven't read it in this run. Read it with read_file, then send the whole updated text.`);
+        if(now!=null&&now!==seen.get(r))throw new Error(`${r} changed since you read it (a new capture, or an edit in Obsidian). Read it again with read_file and send the whole updated text, keeping the new part.`);
+        if(now!=null&&(upto.get(r)||0)<now.length)throw new Error(`${r} is ${now.length} characters and you've read only the first ${upto.get(r)||0}. Read the rest with read_file and offset ${upto.get(r)||0}, then send the whole updated text.`);
+        await snap(r);seen.set(r,String(content));upto.set(r,Infinity);const dir=r.includes("/")?r.slice(0,r.lastIndexOf("/")):"";if(dir)await desktop.fs.mkdir(abs(dir),{recursive:true}).catch(()=>{});
         await desktop.fs.writeFile(abs(r),String(content),"utf8");step(`${created.has(r)?"Created":"Updated"} ${r}`,r);return {done:true}}},
     {name:"move_to_raw",description:"Move a processed file from inbox/ to .raw/ (never delete).",inputSchema:{type:"object",properties:{path:{type:"string"}},required:["path"]},
       execute:async({path})=>{const r=rel(path);if(!r.startsWith("inbox/"))throw new Error("Only files in inbox/ can be moved.");const to=`.raw/${r.slice(6)}`;
@@ -4780,7 +4815,7 @@ async function unlink(a,b){
   next=next.replace(new RegExp(`(^related:\\s*\\[)([^\\n]*)\\]`,"m"),(m,h,body)=>h+body.split(",").map(x=>x.trim()).filter(x=>x&&!new RegExp(`\\[\\[${esc_}(\\|[^\\]]*)?\\]\\]`).test(x)).join(", ")+"]");
   next=next.replace(new RegExp(`^- \\[\\[${esc_}(\\|[^\\]]*)?\\]\\][^\\n]*\\n?`,"m"),"");
   if(next===prev)throw new Error("That link isn't in the note any more.");
-  await desktop.fs.writeFile(p,next,"utf8");return ()=>desktop.fs.writeFile(p,prev,"utf8");
+  await desktop.fs.writeFile(p,next,"utf8");return ()=>undoChange(p,prev,next);
 }
 // Undo a part_of that File now set: take the "part_of:" line naming b out of a's frontmatter.
 async function unPartOf(a,b){
