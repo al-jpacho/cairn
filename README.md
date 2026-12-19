@@ -72,6 +72,18 @@ and can be undone.
   in from the task's area, and a goal's task goes in the section named like the goal); the note
   keeps the task, open and marked `(in Todoist DATE)`, shown as **in Todoist** until File now
   brings its completion back.
+- **Plan.** A tab in the inbox hub (`⌥8`) that plans one long-term goal with the Harada method's
+  Open Window 64 chart: the goal in the middle, 8 pillars around it, and 8 actions under each
+  pillar, some of them routines (`🔁 every day`). Done actions are filled in, routines are marked
+  ↻, empty cells invite input. Click a cell to write or change it in place; space ticks an action.
+  Above the grid sits the long-term goal form: why it matters (for you and for others, tangible
+  and intangible), what helped and what got in the way before, a finish date and milestones.
+  **Fill blanks** asks Claude for actions (and pillars, if any are missing) for the empty cells,
+  from the goal note and the notes its pillars link to; they show greyed out and nothing is
+  written until you accept one, or all of them. A chart is one ordinary goal note
+  (`harada: true`), readable and editable in Obsidian; **New chart** turns a goal you have into
+  one or creates a new goal. Routines stay out of Next actions and the Life map, since they
+  never finish. Every change can be undone.
 - **Life map.** `⌘L` draws your areas, goals, projects and tasks as a map. It opens zoomed out
   to one region per area; click or pinch into one to see its goals and projects as lanes, with
   tasks left to right in the order they can happen (`⛔` and `depends_on`). Colour is status,
@@ -122,8 +134,10 @@ Your capture streak as a stack of stones, one per day, standing on a grid floor 
 | ![Waiting](docs/images/screens/03-hub-1-waiting.png) | ![Needs you](docs/images/screens/03-hub-2-needs.png) | ![Last run](docs/images/screens/03-hub-3-run.png) |
 | **Read and Watch** | **Audit** | **This week** |
 | ![Read and Watch](docs/images/screens/03-hub-4-rw.png) | ![Audit](docs/images/screens/03-hub-5-audit.png) | ![This week](docs/images/screens/03-hub-6-week.png) |
-| **Next actions** | | |
-| ![Next actions, with tasks waiting in Todoist](docs/images/screens/26-next-actions.png) | | |
+| **Next actions** | **Plan** | **Fill blanks** |
+| ![Next actions, with tasks waiting in Todoist](docs/images/screens/26-next-actions.png) | ![Plan: a goal as a Harada chart](docs/images/screens/30-plan.png) | ![Fill blanks: Claude's ideas greyed out until accepted](docs/images/screens/31-plan-fill-blanks.png) |
+| **Plan: the goal form** | | |
+| ![The long-term goal form above the chart](docs/images/screens/32-plan-goal-form.png) | | |
 
 ### Search, Ask and Agent
 

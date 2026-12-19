@@ -37,7 +37,7 @@ normally do, through `claude.use(...)`:
 | Capability | What Cairn uses it for | Without it |
 |---|---|---|
 | `desktop` | Read and write files in the vault, the global shortcut, the menu bar icon, the always-on-top and mini windows, the app menu and Dock icon, moving created files to the Trash on Undo, and a few fixed shell commands (`open`, `pbpaste`, `lsappinfo`, `python3 scripts/…`) | Cairn shows an install banner and does nothing else |
-| `sample` | Claude itself: File now, Ask my vault, the agent, Set up your life map, sorting checklists into Todoist, compacting long agent chats | Those features say Claude isn't available; capture, search, Next actions (tick), graph and stats still work |
+| `sample` | Claude itself: File now, Ask my vault, the agent, Set up your life map, Fill blanks in Plan, sorting checklists into Todoist, compacting long agent chats | Those features say Claude isn't available; capture, search, Next actions (tick), Plan (by hand), graph and stats still work |
 | `mcp` | Your claude.ai connectors; today only Todoist | Todoist features are hidden |
 | `dictation` | Voice capture | The mic button points you to macOS dictation instead |
 

@@ -11,7 +11,7 @@ changing the app, the skill and the scripts together (see the release checklist)
 | `wiki/notes/<Title>.md` | One idea per note, frontmatter below | Filer, agent, you |
 | `wiki/mocs/<Hub>.md` | Hub or Map of Content; active hubs have `## Current focus` and `## Log` (newest first, `- YYYY-MM-DD: text`) | `build-index.py` (auto section), filer (log) |
 | `wiki/index.md` | Every note with its summary | `build-index.py` |
-| `wiki/log.md` | Dated headings; each processed raw line `→` where it went and why; `- link: [[A]] → [[B]] (relationship)`; `- part_of: [[Note]] → [[Goal]] (why)`; `- task link: [[A]] ⛔ id → [[B]] 🆔 id (why)`. Needs you items done or dismissed from Cairn go under `## YYYY-MM-DD · needs you` as `- needs you · done: … ↳ outcome` or `- needs you · dismissed: …`. Changes made from the Life map go under `## YYYY-MM-DD · life map` (`- dropped: [[Note]] active → dropped`, `- status: …`, `- due: …`, `- added task to [[Note]]: …`, `- created: [[Note]] (goal, part of [[Area]])`) | Filer, Cairn |
+| `wiki/log.md` | Dated headings; each processed raw line `→` where it went and why; `- link: [[A]] → [[B]] (relationship)`; `- part_of: [[Note]] → [[Goal]] (why)`; `- task link: [[A]] ⛔ id → [[B]] 🆔 id (why)`. Needs you items done or dismissed from Cairn go under `## YYYY-MM-DD · needs you` as `- needs you · done: … ↳ outcome` or `- needs you · dismissed: …`. Changes made from the Life map go under `## YYYY-MM-DD · life map` (`- dropped: [[Note]] active → dropped`, `- status: …`, `- due: …`, `- added task to [[Note]]: …`, `- created: [[Note]] (goal, part of [[Area]])`); the Plan tab adds `- harada chart: [[Note]] (Plan)` or `- created: [[Note]] (goal, Harada chart, part of [[Area]]) (Plan)` there when it starts a chart | Filer, Cairn |
 | `wiki/hot.md` | Recent Changes summary | Filer |
 | `wiki/meta/tags.md` | Vocabulary table, "Dropped as too generic", "Added by Claude" table | You, filer |
 | `wiki/meta/todoist-sync.json` | JSON: `cursor` (when Todoist was last read) and `seen` (Todoist task and recurring-occurrence ids already logged, with their day; kept 60 days). Delete it to start over: the last 14 days are read again | Cairn (File now) |
@@ -93,6 +93,7 @@ Cairn reads it itself, so the plugin is optional.
 | `- [ ] Pack ⛔ flights` | Open, **blocked** while the task with id `flights` is open or in progress |
 | `- [ ] Pack ⛔ flights,visa` | Waits on both |
 | `- [/] Draft the plan` | In progress |
+| `- [ ] Practise out loud 🔁 every weekday` | A **routine** (the Tasks plugin's recurrence: `every day`, `every weekday`, `every week`, …). It never finishes, so Next actions, the Life map and File now's Todoist hand-off leave it out; the Plan tab shows it |
 | `- [x] Done` / `- [-] Dropped` | Done / cancelled (dropped): never blocks anything, and leaves Next actions and the Life map |
 | `- [ ] Book flights (in Todoist 2026-12-10)` | Sent to Todoist on that day and still open there: shown as **in Todoist**, not as work to do here |
 | `- [x] Book flights (in Todoist 2026-12-10) ✅ 2026-12-12` | Completed in Todoist; File now ticked it (`✅` is the Tasks plugin's done date) |
@@ -153,6 +154,90 @@ Some notes belong in the vault as reference but aren't yours to act on, such as 
 in another tool. Put `cairn: exclude` on that hub, area or note. Its tasks, and those of every note
 whose `part_of` chain or hub leads to it, are left out of Next actions (the header says how many).
 The notes stay searchable and in the graph.
+
+## Harada charts (the Plan tab)
+
+The inbox hub's **Plan** tab (`⌥8`) plans one long-term goal with the Harada method's *Open Window
+64* chart: the goal in the middle, 8 pillars around it (the skills, habits and parts of life the
+goal needs), and 8 actions under each pillar, some of them daily routines. A chart is one ordinary
+goal note in `wiki/notes`, so the life map, Next actions, search and Obsidian read it like any
+other.
+
+```markdown
+---
+type: goal
+harada: true                      # makes it a chart; Plan shows one chart at a time, with a picker
+title: "Speak at a data conference"
+status: active
+part_of: "[[Career]]"             # optional, as for any goal
+due: 2027-10-01                   # optional; "Finish by" in the form
+created: 2026-11-20
+updated: 2026-11-30
+tags: []
+---
+# Speak at a data conference
+
+## Why
+
+- For me, tangible: A talk on my CV
+- For me, intangible: Proof I can explain hard things calmly
+- For others, tangible: A recorded talk the team can share
+- For others, intangible: Show newer engineers that people like them speak too
+
+## Past attempts
+
+- What helped: Practising out loud with a friend
+- What got in the way: Waiting for a perfect topic
+
+## Milestones
+
+- 2027-01-31: Abstract written and reviewed
+- 2027-04-30: Talk given at a local meetup
+
+## Pillar: Speaking practice
+
+- [x] Record a five-minute talk on my phone
+- [ ] Practise out loud for ten minutes 🔁 every weekday
+- [ ] Speak at the team demo day
+
+## Pillar: [[Pass the Kafka certification]]
+
+- [/] Finish the Kafka practice tests
+```
+
+| Part | Format | Notes |
+|---|---|---|
+| The goal form | `## Why` with the four lines `- For me, tangible:`, `- For me, intangible:`, `- For others, tangible:`, `- For others, intangible:`; `## Past attempts` with `- What helped:` and `- What got in the way:`; `## Milestones` with `- YYYY-MM-DD: text` lines | The labels are matched exactly (case aside). A blank answer is the label with nothing after the colon |
+| Pillars | Up to 8 `## Pillar: <name>` headings, in the order they appear | A name can be a link, `## Pillar: [[Note]]`, to a goal or project you already have: Fill blanks reads that note too |
+| Actions | Up to 8 Obsidian Tasks lines (`- [ ]`, `- [/]`, `- [x]`, `- [-]`) directly under each pillar heading | A routine ends with `🔁 every day`, `🔁 every weekday` or `🔁 every week` (any Tasks recurrence is kept). Other lines under a pillar are left alone |
+
+Pillar 1 sits top left of the goal, then left to right, top to bottom; each pillar's own block
+puts its actions around it in the same order. A ninth pillar or action stays in the note, and the
+chart says some aren't shown. In the grid, done actions are filled in, `/` ones half filled,
+routines marked ↻, and empty cells dashed.
+
+**Editing.** Click a cell (or press ↵) to write or change it in place: an action's text, whether
+it's a routine, and whether it's done; a pillar's name (an empty name removes a pillar that has no
+actions). Space ticks or unticks an action, except routines, which keep going. The form's fields
+save when you leave them. Each change re-reads the note, rewrites only its own line (and stops if
+that line changed in Obsidian meanwhile), and can be undone. Cell edits aren't logged in
+`wiki/log.md`; starting a chart is.
+
+**New chart.** Pick a goal note you have (it gets `harada: true` and any of the three form
+sections it's missing) or type a new goal (a new note with the properties above, optionally
+`part_of` an area). There's no pillar until you name one.
+
+**Fill blanks** asks Claude, through the `sample` capability, for actions for the empty cells,
+and for pillars if fewer than 8 are named. It sends the goal note, the chart as it stands and up
+to 8 notes its pillars link to (text only: image embeds are removed), and nothing else. Claude's
+ideas appear greyed out; click one to accept it (you can change it first), press Delete to discard
+it, or accept or discard them all. Nothing is written until you accept, and an accepted batch is
+one Undo. Without Claude, the chart still works by hand.
+
+**How the rest of Cairn sees it.** Its open one-off actions are ordinary tasks of the goal: Next
+actions lists them under it, the Life map draws them, and Todoist can take them. Routines are left
+out of all three. A task added to the goal from the Life map goes under a `## Next actions`
+heading of its own, not into a pillar.
 
 ## Filing tags and hints
 
