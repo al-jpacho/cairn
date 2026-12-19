@@ -29,7 +29,10 @@ async def main():
         await snap(pg,"01-capture")
         await pg.click("#t"); await pg.keyboard.type("Try usage-based pricing for Lighthouse, tiers by seats\n/",delay=5)
         await snap(pg,"02-slash-menu")
-        await pg.keyboard.press("Escape"); await pg.fill("#t","")
+        await pg.keyboard.press("Escape")
+        await pg.fill("#t","Flight to Lisbon, 28 Nov, TP1351 #travel ![[lisbon-flight.png]]\nSeat 14C, booking ref on the card\n- [ ] Print the boarding pass")
+        await snap(pg,"29-capture-image",2000)
+        await pg.fill("#t","")
         await pg.click("#browseBtn")
         for i,v in enumerate(["waiting","needs","run","rw","audit","week"]):
             await pg.click(f'#ptabs button[data-v="{v}"]'); await snap(pg,f"03-hub-{i+1}-{v}",900)

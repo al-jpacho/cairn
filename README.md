@@ -26,9 +26,10 @@ and can be undone.
   with Tab navigation, lists, Markdown preview, pasted images saved to `wiki/assets`, dictation,
   plain-English dates (`tomorrow 3pm` becomes a 📅 due date) and vault templates.
 - **Images you can see again.** Paste a screenshot with a few words ("Flight to Lisbon, 28 Nov,
-  TP1351 /home"). The words file and find it; nothing reads the image itself. Wherever an embed
-  shows (the preview, Ask and Agent answers, the inbox hub, search, Next actions and the life map)
-  it's a thumbnail; click one to see it full size or open it in Obsidian. Ask and the agent put the
+  TP1351 /home"). The words file and find it; nothing reads the image itself. The image appears
+  in the capture box right under the line that embeds it, while the text stays plain Markdown.
+  Wherever an embed shows (the capture box, the preview, Ask and Agent answers, the inbox hub,
+  search, Next actions and the life map) it's a thumbnail; click one to see it full size or open it in Obsidian. Ask and the agent put the
   image from a note they quote into their answer, and File now keeps each image with its words.
 - **Related notes.** As you write, up to three existing notes that look connected appear under
   the box; one click adds the `[[link]]`. No AI call: it matches titles, tags and rarer shared words.
@@ -132,6 +133,8 @@ Your capture streak as a stack of stones, one per day, standing on a grid floor 
 | ![Agent](docs/images/screens/06-agent-start.png) | ![Agent approval](docs/images/screens/07-agent-approve.png) |
 | **An image in an answer** | **Click it to see it full size** |
 | ![Ask, with the image from the note it quotes](docs/images/screens/27-ask-image.png) | ![The image lightbox](docs/images/screens/28-image-lightbox.png) |
+| **An image as you write it** | |
+| ![The capture box, with the pasted image under its line](docs/images/screens/29-capture-image.png) | |
 
 ### Knowledge graph
 
