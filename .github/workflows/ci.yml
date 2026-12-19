@@ -18,11 +18,26 @@ jobs:
           CAIRN_SCRUB_JSON: ${{ secrets.CAIRN_SCRUB_JSON }}
         run: python3 tools/sync_app.py app/index.html --check
       - name: Lint Python
-        run: pipx run ruff check --select E9,F,B --ignore E701,E702,E731 vault-kit/scripts tools/sync_app.py tools/check_commits.py
+        run: pipx run ruff check --select E9,F,B --ignore E701,E702,E731 vault-kit/scripts tools/sync_app.py tools/check_commits.py tools/smoke tools/screenshots/build_test_page.py
       - name: Vault scripts compile
-        run: python3 -m py_compile vault-kit/scripts/*.py tools/*.py
+        run: python3 -m py_compile vault-kit/scripts/*.py tools/*.py tools/smoke/*.py
       - name: Vault kit scripts run on the starter vault
         run: |
           cp -r vault-kit /tmp/vault
           python3 /tmp/vault/scripts/build-index.py
           python3 /tmp/vault/scripts/normalize-tags.py
+
+  smoke:
+    # Opens every view of the app on the demo vault in headless Chrome, does one safe edit and
+    # Undo in each, and fails on any console error or uncaught exception (tools/smoke/smoke.py).
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Playwright (drives the runner's own Chrome, no browser download)
+        run: pip install playwright==1.66.1
+      - name: Smoke test every view
+        run: python3 tools/smoke/smoke.py
