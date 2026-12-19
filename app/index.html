@@ -1886,8 +1886,10 @@ async function tdAdd({content,project,dueString,priority,description,labels,area
   const want=[].concat(labels||[]).map(x=>String(x).trim()).filter(Boolean),have=want.length?await tdLabels().catch(()=>[]):[],kept=[],dropped=[];
   for(const w of want){const h=have.find(x=>x.toLowerCase()===w.replace(/^@/,"").toLowerCase());if(h){if(!kept.includes(h))kept.push(h)}else dropped.push(w)}
   if(kept.length)task.labels=kept;
-  await mcpNs.callTool("Todoist","add-tasks",{tasks:[task]});return {project:p.name,section:sec?.name||"",labels:kept,dropped,missed}}
+  const res=(await mcpNs.callTool("Todoist","add-tasks",{tasks:[task]}))?.payload||{},o=res.structuredContent||res,made=(Array.isArray(o.tasks)?o.tasks:Array.isArray(o)?o:[])[0];
+  return {project:p.name,section:sec?.name||"",labels:kept,dropped,missed,id:made?.id!=null?String(made.id):""}}
 const tdLink=(rel,title)=>`From [${title}](obsidian://open?vault=${encodeURIComponent(vaultDir().split("/").pop())}&file=${encodeURIComponent(rel.replace(/\.md$/,""))}) in Obsidian`;
+const tdUrl=id=>`https://app.todoist.com/app/task/${id}`;
 const tdWhere=r=>(r.missed?`Inbox (no project "${r.missed}")`:r.project+(r.section?` › ${r.section}`:""))+(r.labels?.length?` @${r.labels.join(" @")}`:"");
 
 // ---------- next actions: what to do now, from open tasks hidden in notes ----------
@@ -1916,8 +1918,11 @@ const naLinkName=v=>{const s=Array.isArray(v)?v[0]:v;if(!s)return "";const m=Str
 const naLinkNames=v=>(Array.isArray(v)?v:v?[v]:[]).flatMap(x=>[...String(x).matchAll(/\[\[([^\]|#]+)/g)].map(m=>m[1].trim().split("/").pop().replace(/\.md$/,"")));
 const naKey=s=>String(s||"").toLowerCase().replace(/[^\p{L}\p{N}&]+/gu," ").trim();
 // " (in Todoist DATE)" marks a line sent to Todoist and still open there; "(moved to Todoist DATE)" is the old,
-// ticked-on-send form. Neither is part of the task's text, nor is a "✅ DATE" done date.
-const NA_TD=/\s*\(in Todoist (\d{4}-\d{2}-\d{2})\)/;
+// ticked-on-send form. Neither is part of the task's text, nor is a "✅ DATE" done date. A routine on a Harada chart
+// carries the same mark with "Todoist" linking to its recurring task, "(in [Todoist](https://app.todoist.com/app/task/ID)
+// DATE)", just before its 🔁, so File now can follow that one task (renames, completions) and never adds it twice.
+const NA_TD=/\s*\(in (?:Todoist|\[Todoist\]\(https:\/\/app\.todoist\.com\/app\/task\/[\w-]+\)) (\d{4}-\d{2}-\d{2})\)/;
+const NA_TDID=/\(in \[Todoist\]\(https:\/\/app\.todoist\.com\/app\/task\/([\w-]+)\) \d{4}-\d{2}-\d{2}\)/;
 const naClean=s=>stripImgs(s).replace(NA_REC,"").replace(NA_TD,"").replace(/\s*\(moved to Todoist [^)]*\)/,"").replace(/\s*✅\s*\d{4}-\d{2}-\d{2}/,"").replace(NA_DUE,"").replace(/🆔\s*[\w-]+|⛔\s*[\w-]+(?:\s*,\s*[\w-]+)*/g,"").replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,(_,a,b)=>b||a).replace(/\s+—\s+added:.*$/,"").replace(/\*\*|__/g,"").replace(/\s+/g," ").trim();
 async function naHubRules(){try{const j=JSON.parse(await desktop.fs.readFile(`${vaultDir()}/wiki/meta/hubs.json`,"utf8"));return Object.entries(j.hubs||{}).map(([name,h])=>({name,tags:h.tags||[],active:!!h.active}))}catch{return null}}
 // Hub: the hubs.json tag rules (as scripts/build-index.py reads them), else a hub the note links to or that lists it
@@ -2139,7 +2144,8 @@ function plAppend(L,h,lines,re=/^[-*] /){const end=plEnd(L,h);let last=-1;for(le
   if(last>=0){L.splice(last+1,0,...lines);return}let i=h+1;while(i<end&&!L[i].trim())i++;L.splice(h+1,i-h-1,"",...lines,"")}
 function plPut(L,at,block){const pre=at>0&&L[at-1].trim()?[""]:[],post=at<L.length&&L[at].trim()?[""]:[];L.splice(at,0,...pre,...block,...post);return at+pre.length}
 const plTail=L=>{let at=L.findIndex(l=>/^<!-- auto:start/.test(l));if(at<0)at=L.length;while(at>0&&!L[at-1].trim())at--;return at};
-const plLine=(text,state=" ",routine="")=>`- [${state}] ${oneLine(text)}${routine?` 🔁 ${routine}`:""}`;
+// mark: a line's "(in Todoist DATE)" mark, kept when the line is edited (a routine's links to its Todoist task).
+const plLine=(text,state=" ",routine="",mark="")=>`- [${state}] ${oneLine(text)}${mark?` ${mark.trim()}`:""}${routine?` 🔁 ${routine}`:""}`;
 // A new pillar goes after the last one, else at the end of the note.
 function plAddPillar(L,name,lines){const hs=L.flatMap((l,k)=>PL_HEAD.test(l)?[k]:[]);let at=hs.length?plEnd(L,hs.at(-1)):plTail(L);while(at>0&&!L[at-1].trim())at--;
   plPut(L,at,[`## Pillar: ${oneLine(name)}`,...(lines.length?["",...lines]:[])])}
@@ -2246,7 +2252,7 @@ function plGrid(){const w=PL.wrap;if(!w)return;plCloseEd();const had=w.contains(
       else if(m.kind==="gpillar"){x.classList.add("pil","ghost");tx.textContent=m.G.name;x.setAttribute("aria-label",`Suggested pillar: ${m.G.name}. Enter to accept or change it, Delete to discard`)}
       else if(m.kind==="epillar"){x.classList.add("pil","empty");tx.textContent="+ pillar";x.setAttribute("aria-label",`Empty pillar ${m.pi+1}. Enter to name it`)}
       else if(m.kind==="act"){const A=m.A;tx.textContent=A.text;x.classList.add("act");if(A.state==="x")x.classList.add("done");if(A.state==="/")x.classList.add("prog");if(A.state==="-")x.classList.add("drop");
-        const rc=A.routine?dyCount(A):null;if(rc){x.classList.add("rt");x.append(el("span","plrt",`↻ ${rc.n}/${rc.of}`));x.title=`Routine: ${A.routine}. Done ${rc.n} of the last ${rc.of} ${rc.unit}: tick it day by day in Today, above`}
+        const rc=A.routine?dyCount(A):null;if(rc){x.classList.add("rt");x.append(el("span","plrt",`↻ ${rc.n}/${rc.of}`));x.title=`Routine: ${A.routine}. Done ${rc.n} of the last ${rc.of} ${rc.unit}: tick it day by day in Today, above${NA_TDID.test(A.raw)?". A recurring task in Todoist: completing it there ticks the day here at the next File now":""}`}
         x.setAttribute("aria-label",`${A.text}${rc?`, routine ${A.routine}, done ${rc.n} of the last ${rc.of} ${rc.unit}`:""}${A.state==="x"?", done":A.state==="/"?", in progress":A.state==="-"?", dropped":""}. Enter to edit${A.routine?"":", space to tick"}`)}
       else if(m.kind==="gact"){tx.textContent=m.g.text;x.classList.add("act","ghost");if(m.g.routine){x.classList.add("rt");x.append(el("span","plrt","↻"))}x.setAttribute("aria-label",`Suggested: ${m.g.text}${m.g.routine?`, routine ${m.g.routine}`:""}. Enter to accept or change it, Delete to discard`)}
       else{tx.textContent="+";x.classList.add("act","empty");if(m.noP)x.classList.add("nop");x.setAttribute("aria-label",m.noP?"Empty action: name this pillar first":"Empty action. Enter to add one")}
@@ -2278,7 +2284,7 @@ function plOpen(x,m,b){
 function plCloseEd(){PL.wrap?.querySelector(".pled")?.remove()}
 function plEditor(x,m){plCloseEd();const w=PL.wrap,isP=/pillar/.test(m.kind),ghost=m.kind[0]==="g",real=m.kind==="act"||m.kind==="pillar";
   const f=el("form","pled"),ta=el(isP?"input":"textarea");if(!isP)ta.rows=2;
-  ta.value=isP?(m.P?m.P.name:m.G?m.G.name:""):m.A?m.A.raw.replace(NA_REC,"").replace(/\s+/g," ").trim():m.g?m.g.text:"";
+  ta.value=isP?(m.P?m.P.name:m.G?m.G.name:""):m.A?m.A.raw.replace(NA_REC,"").replace(NA_TD,"").replace(/\s+/g," ").trim():m.g?m.g.text:"";
   ta.placeholder=isP?"A pillar: a skill, habit or part of life the goal needs. [[Note]] links a note":"One concrete action";ta.setAttribute("aria-label",isP?"Pillar name":"Action");f.append(ta);
   let rt=null,dn=null;const row=el("div","pledr");
   if(!isP){rt=el("select");rt.setAttribute("aria-label","Routine");const cur=m.A?m.A.routine:m.g?m.g.routine:"";for(const v of ["",...PL_ROUT,...(cur&&!PL_ROUT.includes(cur)?[cur]:[])])rt.append(new Option(v?`Routine: ${v}`:"Once",v,false,v===cur));row.append(rt);
@@ -2296,7 +2302,10 @@ function plEditor(x,m){plCloseEd();const w=PL.wrap,isP=/pillar/.test(m.kind),gho
         let a=h;while(a>0&&!L[a-1].trim())a--;L.splice(a,end-a,...(a>0?[""]:[]))})}
     else if(m.kind==="epillar"){if(!v){back();return}ok=await plAct(`Added pillar ${plShort(v)}`,L=>plAddPillar(L,v,[]))}
     else if(m.kind==="gpillar"){if(!v){plDiscard(m);back();return}ok=await plAcceptPillar(m,v)}
-    else if(m.kind==="act"){const A=m.A,rn=v&&A.routine&&r&&dyKey(v)!==dyKey(A.text);ok=await plAct(v?rn?`Renamed the routine to ${plShort(v)}. Ticks are matched by name, so its count starts again; the old ticks stay in your daily notes`:`Changed ${plShort(v)}`:`Removed ${plShort(A.text)}`,L=>{const i=plAt(L,A);if(!v)L.splice(i,1);else L[i]=plLine(v,st,r)})}
+    else if(m.kind==="act"){const A=m.A,rn=v&&A.routine&&r&&dyKey(v)!==dyKey(A.text),mk=(A.raw.match(NA_TD)||[""])[0],td=NA_TDID.test(A.raw);
+      const gone=td&&(!v||!r)?". It still repeats in Todoist: the next File now asks you about it under Needs you":"";
+      ok=await plAct(v?rn?`Renamed the routine to ${plShort(v)}`:`Changed ${plShort(v)}${gone}`:`Removed ${plShort(A.text)}${gone}`,L=>{const i=plAt(L,A);if(!v)L.splice(i,1);else L[i]=plLine(v,st,r,mk)});
+      if(ok&&rn)dyOfferMove(A.text,v,td)}
     else if(m.kind==="eact"){if(!v){back();return}ok=await plAct(`Added ${plShort(v)} to ${plShort(plName(m.P.name))}`,L=>plAppend(L,plHead(L,m.pi,m.P),[plLine(v," ",r)],PL_TASK))}
     else if(m.kind==="gact"){if(!v){plDiscard(m);back();return}ok=await plAcceptAct(m,v,r)}
     if(ok)plFocus(PL.fr,PL.fc);else go.disabled=false};
@@ -2471,6 +2480,46 @@ async function dyMulti(label,steps,chart){const done=[];
   PL.undo.push({label,undo:async()=>{for(const r of [...done].reverse())await r.undo()}});if(PL.undo.length>20)PL.undo.shift();
   plMsg(`${label}.`);await dyRefresh(chart);return true}
 const dyAct=(label,d,fn)=>dyMulti(label,[()=>dyEdit(d,fn)]);
+// A top 3 item that is one of your actions ticks that action too, in the same Undo: the chart's line (as the grid ticks
+// it), else the Next actions task (as Next actions ticks it, with its hub's Done: line). Unticking takes both back.
+// Matched by text, as routines are; an item that matches two actions ticks neither, and says so.
+async function dySource(text,on){const k=dyKey(text),c=PL.c,flip=(l,x)=>l.replace(/\[[ \/xX-]\]/,x?"[x]":"[ ]");
+  if(c){const as=c.pillars.flatMap(P=>P.actions).filter(A=>!A.routine&&A.state!=="-"&&dyKey(A.text)===k);
+    if(as.length>1)return {why:`it matches ${as.length} actions on the chart, so tick the right one there`};
+    if(as.length===1){const A=as[0];if((A.state==="x")===on)return {};
+      return {where:"on the chart",chart:true,step:()=>lmEdit(c.p,prev=>{const L=prev.split("\n"),i=plAt(L,A);L[i]=flip(L[i],on);return L.join("\n")})}}}
+  if(on){const ts=DY.na.filter(t=>dyKey(t.text)===k);if(ts.length>1)return {why:`it matches ${ts.length} tasks in Next actions, so tick the right one there`};
+    const t=ts[0];if(!t)return {};
+    return {where:`in ${t.title}`,step:async()=>{const a=await naSetLine(t,naTick(t.line));let b=null;try{b=await naLogDone(t)}catch{}
+      return {undo:async()=>{if(b)await b.undo();await a.undo()}}}}}
+  // Unticking: the one ticked line with this text, and the Done: line that ticking it today put on its hub.
+  const docs=vIndex||await buildIndex(),hits=[];
+  for(const d of docs){if(!/^wiki\/(notes|mocs)\//.test(d.rel)||!/\[[xX]\]/.test(d.body))continue;
+    d.body.split("\n").forEach((l,n)=>{const m=l.match(NA_ANY);if(m&&/[xX]/.test(m[2])&&!NA_REC.test(m[3])&&!NA_TD.test(m[3])&&dyKey(m[3])===k)hits.push({d,n,line:l,text:(naClean(m[3])||m[3]).replace(/\s+/g," ")})})}
+  if(hits.length!==1)return hits.length?{why:`it matches ${hits.length} ticked tasks, so untick the right one in its note`}:{};
+  const h=hits[0],t={rel:h.d.rel,path:h.d.p,n:h.n,line:h.line},entries=[`- ${today()}: Done: ${h.text}`,`- ${today()}: Done: ${h.text} (from [[${h.d.title}]])`];
+  const logs=docs.filter(d=>/^wiki\/mocs\//.test(d.rel)&&d.body.split("\n").some(l=>entries.includes(l)));
+  return {where:`in ${h.d.title}`,step:async()=>{const a=await naSetLine(t,flip(h.line,false));let b=null;
+    if(logs.length===1)try{b=await lmEdit(logs[0].p,prev=>{const L=prev.split("\n"),i=L.findIndex(l=>entries.includes(l));if(i>=0)L.splice(i,1);return L.join("\n")})}catch{}
+    return {undo:async()=>{if(b)await b.undo();await a.undo()}}}}}
+async function dyTopToggle(td,x,on){const name=naClean(x.text)||x.text;let s={};try{s=await dySource(name,on)}catch{}
+  const steps=[()=>dyEdit(td,L=>dyTopTick(L,x,on))];if(s.step)steps.push(s.step);
+  const ok=await dyMulti(`${on?"Ticked":"Unticked"} ${plShort(name)}${s.where?` here and ${s.where}`:""}`,steps,s.chart);
+  if(ok&&s.why)plMsg(`${PL.msg} Not ${on?"ticked":"unticked"} anywhere else: ${s.why}.`)}
+// Renaming a routine: its old ticks stay under the old name unless you move them. Moving rewrites the old name's
+// "- [x]" lines under ## Routines in the last 14 daily notes (a day already ticked under the new name keeps one line),
+// all in one Undo.
+function dyRename(L,old,neu){const h=dyHead(L,"Routines");if(h<0)return;const end=plEnd(L,h),ko=dyKey(old),kn=dyKey(neu),at=[];let has=false;
+  for(let i=h+1;i<end;i++){const m=L[i].match(/^[-*] +\[[xX]\] +(.*)$/);if(!m)continue;const k=dyKey(m[1]);if(k===kn)has=true;else if(k===ko)at.push(i)}
+  for(const i of at.reverse()){if(has)dyDrop(L,i);else{L[i]=`- [x] ${oneLine(neu)}`;has=true}}}
+function dyOfferMove(old,neu,td){const days=(DY.range.length?DY.range:dyRange()).filter(d=>DY.days.get(d)?.ticks.has(dyKey(old)));
+  const tdn=td?" File now renames it in Todoist too.":"";
+  if(!days.length){plMsg(`Renamed the routine to ${plShort(neu)}.${tdn}`);return}
+  plMsg(`Renamed the routine to ${plShort(neu)}.${tdn} Ticks are matched by name: ${sPl(days.length,"day")} in the last ${DY_DAYS} ${days.length===1?"is":"are"} ticked under the old name.`);
+  const e=$("plMsg"),b=el("button","","Move them to the new name");b.type="button";b.dataset.k="dy-move";
+  b.title=`Rewrites "${old}" as "${neu}" under ## Routines in ${sPl(days.length,"daily note")}. One Undo`;
+  b.onclick=()=>{b.disabled=true;dyMulti(`Moved ${sPl(days.length,"day")} of ticks from ${plShort(old)} to ${plShort(neu)}`,days.map(d=>()=>dyEdit(d,L=>dyRename(L,old,neu))))};
+  if(e)e.append(" ",b)}
 async function dyRefresh(chart){await dyLoad().catch(()=>{});if(chart&&PL.c)await plReload().catch(()=>{});else if(PL.wrap)plGrid();dyDraw();plUndoBar();refreshVault()}
 async function dyCarryPillar(td,x,pi){const P=PL.c?.pillars[pi];if(!P)return;const name=plName(P.name),c=PL.c;
   return dyMulti(`Carried ${plShort(x.text)} over to ${plShort(name)}`,[()=>lmEdit(c.p,prev=>{const L=prev.split("\n");plAppend(L,plHead(L,pi,P),[plLine(x.text)],PL_TASK);return L.join("\n")}),
@@ -2502,7 +2551,7 @@ function dyMorning(T,td){const m=el("section","dycol");m.setAttribute("aria-labe
   m.append(er,el("span","dylbl","Top 3 today"));
   for(const x of T.top){const on=x.state==="x",r=el("div","dyitem"+(on?" done":"")),cb=el("button","tick"+(on?" on":"")),k=dyKey(x.text);cb.type="button";cb.dataset.k="t3-"+k;
     cb.setAttribute("aria-pressed",String(on));cb.setAttribute("aria-label",`Done: ${x.text}`);cb.title=on?"Done. Click to untick":"Tick when it's done";
-    cb.onclick=()=>dyAct(`${on?"Unticked":"Ticked"} ${plShort(x.text)}`,td,L=>dyTopTick(L,x,!on));
+    cb.onclick=()=>dyTopToggle(td,x,!on);
     const rm=el("button","dyx","×");rm.type="button";rm.dataset.k="t3x-"+k;rm.title="Take it off today's top 3";rm.setAttribute("aria-label",`Take ${x.text} off today's top 3`);
     rm.onclick=()=>dyAct(`Took ${plShort(x.text)} off the top 3`,td,L=>{L[dyAt(L,x)]="- "});
     r.append(cb,el("span","dyt",naClean(x.text)||x.text),rm);m.append(r)}
@@ -4094,11 +4143,80 @@ for(const id of["filingPill","filingPill2"])$(id).onclick=()=>{closeBrowser();cu
 //   in the goal's "## Log", else the area's. No area means it's listed as unmatched.
 // - Recurring: never a line per occurrence. One line per area per ISO week, "- 2026-W51: Workout 3 · Reading 2",
 //   updated in place.
+// - A routine of a Harada chart (its recurring task is in wiki/meta/todoist-routines.json, see tdRoutines): each
+//   completion ticks that day in the daily note, "- [x] <routine>" under ## Routines, as Today's check sheet does. A day
+//   already ticked is left as it is, so it never counts twice. Not on the area's weekly line: the daily notes are its record.
 // Notes under cairn: exclude are never written to. What has been logged is kept in wiki/meta/todoist-sync.json, in the
 // vault so a second machine doesn't log it again. All writes go through File now's snapshot, so Undo takes them back
-// (the sync file too, so the next run logs them again).
+// (the sync file too, so the next run logs them again). Days are the Todoist account's time zone, else this computer's.
 const TD_SYNC="wiki/meta/todoist-sync.json",TD_FIRST_DAYS=14,TD_KEEP_DAYS=60;
-const tdDay=iso=>stamp(new Date(iso)).slice(0,10);
+const tdTz=z=>{z=typeof z==="string"?z:z&&typeof z==="object"?z.timezone||"":"";if(!z)return "";try{new Intl.DateTimeFormat("en-CA",{timeZone:z});return z}catch{return ""}};
+const tdDay=(iso,tz)=>{const d=new Date(iso);if(tz)try{return new Intl.DateTimeFormat("en-CA",{timeZone:tz,year:"numeric",month:"2-digit",day:"2-digit"}).format(d)}catch{}return stamp(d).slice(0,10)};
+// A Needs you line goes at the top of that section (made if missing).
+function needsAdd(c,line){const m=c.match(NEEDS_RE);if(m){const at=m.index+m[0].trimEnd().length,rest=c.slice(at).replace(/^\n+/,"");return c.slice(0,at)+"\n\n"+line+"\n"+(rest?"\n"+rest:"")}
+  return c.replace(/\n*$/,"\n\n")+"## Needs you\n\n"+line+"\n"}
+// ---- routines on a Harada chart become recurring Todoist tasks (File now, plain code, no Claude call)
+// Every 🔁 action (not dropped, among the 8 × 8 the chart shows) of a chart whose goal is active (not done, dropped,
+// paused or someday, nor under cairn: exclude) becomes one Todoist task repeating as the line says, in the area's
+// project and the goal's 🎯 section, as other tasks go. Its line gets "(in [Todoist](link) DATE)" before the 🔁.
+// Later runs follow it by that link: a renamed routine renames the task, a changed 🔁 changes its recurrence. A routine
+// that leaves the chart (removed, dropped, made a one-off, its goal paused or done) is never deleted from Todoist: it
+// goes under Needs you once, with its link, for you to delete there or put back. wiki/meta/todoist-routines.json keeps
+// the tasks Cairn made, outside File now's Undo because Undo can't take a Todoist task back: if Undo removes a line's
+// mark, the next run links the routine to its task again instead of adding a second one.
+const TD_ROUT="wiki/meta/todoist-routines.json";
+const tdRoutineMark=(line,id,day)=>line.replace(/\s*(?=🔁)/u,` (in ${id?`[Todoist](${tdUrl(id)})`:"Todoist"} ${day}) `);
+async function tdRoutines({snap,step}){
+  const V=vaultDir(),abs=r=>`${V}/${r}`,R={added:[],renamed:0,changed:0,asked:[],lines:[],todo:[],ids:new Map(),n:0},day=today();
+  let st={};try{st=JSON.parse(await desktop.fs.readFile(abs(TD_ROUT),"utf8"))}catch{}
+  const recs=st.routines&&typeof st.routines==="object"?st.routines:{},found=new Set();let dirty=false;
+  vIndex=null;const docs=await buildIndex(),{hubs,rules}=await naHubs(docs),map=naMap(docs,hubs,rules);
+  const live=d=>plIsChart(d)&&!/^(done|dropped|paused|someday)$/i.test(String(map.P(d).status||"").trim())&&!map.chain(d).some(map.excluded);
+  for(const d of docs.filter(live)){const home=map.home(d),marks=[];
+    for(const A of plParse(d.body).pillars.slice(0,8).flatMap(P=>P.actions.slice(0,8)).filter(A=>A.routine&&A.state!=="-")){
+      const id=(A.raw.match(NA_TDID)||[])[1]||"",every=A.routine.trim(),k=dyKey(A.text);R.n++;
+      try{
+        if(id){if(found.has(id)){R.lines.push(`${A.text}: its Todoist link is on another routine too, so only the first one is followed`);continue}
+          found.add(id);R.ids.set(id,{text:A.text,rel:d.rel});const was=recs[id];
+          if(!was){recs[id]={note:d.rel,text:A.text,every,added:day};dirty=true;continue}
+          if(was.gone||was.note!==d.rel){delete was.gone;was.note=d.rel;dirty=true}
+          const up={};if(dyKey(was.text)!==k)up.content=A.text;if(was.every!==every){up.dueString=every;up.replaceRecurrence=true}
+          if(!Object.keys(up).length)continue;
+          await mcpNs.callTool("Todoist","update-tasks",{tasks:[{id,...up}]});
+          if(up.content){R.renamed++;R.lines.push(`Renamed in Todoist: ${was.text} → ${A.text}`)}
+          if(up.dueString){R.changed++;R.lines.push(`${A.text} now repeats ${every} in Todoist (was ${was.every})`)}
+          was.text=A.text;was.every=every;dirty=true;step(`Todoist: updated "${A.text}"`,"todoist");continue}
+        // Marked without a link: sent, but Todoist didn't say which task it made. Never sent again.
+        if(NA_TD.test(A.raw))continue;
+        // A task Cairn made for this routine whose mark is gone (File now's Undo puts the note back): link it again.
+        let nid=(Object.entries(recs).find(([i,x])=>!x.gone&&!found.has(i)&&x.note===d.rel&&dyKey(x.text)===k)||[])[0]||"";
+        if(nid)R.lines.push(`${A.text}: linked again to its Todoist task`);
+        else{const r=await tdAdd({content:A.text,dueString:every,areas:home.areaNames,goal:d.title,description:tdLink(d.rel,d.title)});nid=r.id;
+          const w=`${A.text} (${every}) → ${tdWhere(r)}`;R.added.push(w);R.todo.push(w);step(`Todoist: ${A.text}, ${every}`,"todoist");
+          if(nid){recs[nid]={note:d.rel,text:A.text,every,added:day};dirty=true}
+          else R.lines.push(`${A.text}: Todoist didn't say which task it made, so its completions can't tick your daily notes`)}
+        if(nid){found.add(nid);R.ids.set(nid,{text:A.text,rel:d.rel})}
+        marks.push({line:A.line,next:tdRoutineMark(A.line,nid,day),text:A.text})}
+      catch(e){R.lines.push(`${A.text}: not synced with Todoist (${e?.message||e})`)}}
+    if(marks.length){const p=abs(d.rel),L=(await desktop.fs.readFile(p,"utf8")).split("\n");let n=0;
+      for(const x of marks){const i=L.indexOf(x.line);if(i>=0){L[i]=x.next;n++}else R.lines.push(`${x.text}: in Todoist, but its line in ${d.title} changed, so it isn't marked; the next File now links it`)}
+      if(n){await snap(d.rel);await desktop.fs.writeFile(p,L.join("\n"),"utf8");step(`Todoist: marked ${sPl(n,"routine")} in ${d.title}`,d.rel)}}}
+  // Routines Cairn made that are no longer on an active chart: asked about once under Needs you, never deleted. Dealt
+  // with (done or dismissed, so wiki/log.md has its link), the record goes: putting the routine back makes a new task.
+  const ip=inboxPath(),inbox=await desktop.fs.readFile(ip,"utf8").catch(()=>""),log=await desktop.fs.readFile(abs("wiki/log.md"),"utf8").catch(()=>"");let ask=[];
+  for(const [id,x] of Object.entries(recs)){if(found.has(id))continue;const url=tdUrl(id);
+    if(log.includes(url)){delete recs[id];dirty=true;continue}
+    if(!x.gone){x.gone=day;dirty=true}
+    if(inbox.includes(url))continue;const t=String(x.note||"").split("/").pop().replace(/\.md$/,"");
+    ask.push(`- ${stamp(new Date())} · cairn · Todoist: "${x.text}" is no longer a routine on an active Harada chart${t?` ([[${t}]])`:""}, but it still repeats in Todoist (${x.every}). Delete it there if you're done with it, or put it back on the chart: ${url}`);R.asked.push(x.text)}
+  if(ask.length){await snap("INBOX.md");let c=await desktop.fs.readFile(ip,"utf8").catch(()=>"");for(const l of ask.reverse())c=needsAdd(c,l);await desktop.fs.writeFile(ip,c,"utf8");step(`Todoist: ${sPl(ask.length,"routine")} to check, under Needs you`)}
+  if(dirty){await desktop.fs.mkdir(abs("wiki/meta"),{recursive:true}).catch(()=>{});
+    await desktop.fs.writeFile(abs(TD_ROUT),JSON.stringify({about:"Cairn: the recurring Todoist tasks it made for Harada chart routines, by Todoist task id. Not undone by File now's Undo, since the tasks stay in Todoist.",routines:recs},null,1)+"\n","utf8")}
+  // Every routine Cairn follows, gone ones included until they're dealt with: their completions still tick the days.
+  for(const [id,x] of Object.entries(recs))if(!R.ids.has(id))R.ids.set(id,{text:x.text,rel:x.note,gone:true});
+  return R}
+// "Routines: 2 added to Todoist, 1 renamed there, 1 to check in Needs you"
+const tdRoutinesLine=R=>R.off||!(R.added.length||R.renamed||R.changed||R.asked.length)?"":`Routines: ${[R.added.length?`${R.added.length} added to Todoist`:"",R.renamed?`${R.renamed} renamed there`:"",R.changed?`${R.changed} with a new recurrence there`:"",R.asked.length?`${R.asked.length} to check in Needs you`:""].filter(Boolean).join(", ")}`;
 // ISO 8601 week of a YYYY-MM-DD day: "2026-W51".
 function tdWeek(day){const [y,m,d]=day.split("-").map(Number),t=new Date(Date.UTC(y,m-1,d)),dn=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-dn+3);
   const Y=t.getUTCFullYear(),j4=new Date(Date.UTC(Y,0,4)),w=1+Math.round(((t-j4)/864e5-3+(j4.getUTCDay()+6)%7)/7);return `${Y}-W${String(w).padStart(2,"0")}`}
@@ -4120,8 +4238,10 @@ async function tdPages(tool,args,key){const out=[];let cursor;
     out.push(...(Array.isArray(o[key])?o[key]:[]));cursor=o.nextCursor||o.cursor;if(!o.hasMore||!cursor)break}
   return out}
 // snap(rel) is File now's snapshot (call before the first write to a file); step(label,rel) shows progress.
-async function tdReadBack({snap,step}){
-  const V=vaultDir(),abs=r=>`${V}/${r}`,R={logged:0,ticked:0,weekly:0,unmatched:[],excluded:0,lines:[]},now=new Date();
+// routines: task id → {text}, from tdRoutines (else read from wiki/meta/todoist-routines.json).
+async function tdReadBack({snap,step,routines}){
+  const V=vaultDir(),abs=r=>`${V}/${r}`,R={logged:0,ticked:0,weekly:0,days:0,already:0,unmatched:[],excluded:0,lines:[]},now=new Date();
+  let rt=routines;if(!rt){rt=new Map();try{for(const [id,x] of Object.entries(JSON.parse(await desktop.fs.readFile(abs(TD_ROUT),"utf8")).routines||{}))rt.set(id,{text:x.text})}catch{}}
   let state={};try{state=JSON.parse(await desktop.fs.readFile(abs(TD_SYNC),"utf8"))}catch{}
   const seen=state.seen&&typeof state.seen==="object"?{...state.seen}:{},first=now.getTime()-TD_FIRST_DAYS*864e5;
   // Two days of overlap with the last sync, so late completions aren't missed; seen ids keep it from logging twice.
@@ -4129,19 +4249,19 @@ async function tdReadBack({snap,step}){
   // One-off tasks first: they say which tasks aren't recurring. Without this tool nothing is read.
   let done;try{done=await tdPages("find-completed-tasks",{since:from.toISOString(),until:now.toISOString(),limit:200},"tasks")}
   catch(e){return {off:true,why:e?.message||String(e)}}
-  let acts=[],noActs="";try{const me=(await mcpNs.callTool("Todoist","user-info",{}))?.payload||{},id=String((me.structuredContent||me).userId||"");
-    if(!id)throw new Error("no user id");acts=await tdPages("find-activity",{objectType:"task",eventType:"completed",initiatorId:id,dateFrom:from.toISOString(),dateTo:new Date(now.getTime()+864e5).toISOString(),limit:100},"events")}
+  let acts=[],noActs="",tz="";try{const pl=(await mcpNs.callTool("Todoist","user-info",{}))?.payload||{},me=pl.structuredContent||pl,id=String(me.userId||"");
+    tz=tdTz(me.timezone||me.tzInfo||me.tz_info);if(!id)throw new Error("no user id");acts=await tdPages("find-activity",{objectType:"task",eventType:"completed",initiatorId:id,dateFrom:from.toISOString(),dateTo:new Date(now.getTime()+864e5).toISOString(),limit:100},"events")}
   catch(e){noActs=e?.message||String(e)}
   // Completions: an activity event for a task that isn't among the completed tasks is an occurrence of a recurring one.
   const byId=new Map(done.map(t=>[String(t.id),t])),items=[],evIds=new Set();
   for(const e of acts){const id=String(e.objectId||"");if(!id||!e.eventDate)continue;evIds.add(id);const x=e.extraData||{},t=byId.get(id);
-    items.push({key:t?id:`${id}@${e.eventDate}`,id,content:t?.content||x.content||"",description:t?.description??x.description??"",projectId:String(t?.projectId||e.parentProjectId||""),sectionId:t?.sectionId?String(t.sectionId):"",day:tdDay(t?.completedAt||e.eventDate),recurring:!t})}
-  for(const t of done){const id=String(t.id);if(evIds.has(id)||!t.completedAt)continue;items.push({key:id,id,content:t.content||"",description:t.description||"",projectId:String(t.projectId||""),sectionId:t.sectionId?String(t.sectionId):"",day:tdDay(t.completedAt),recurring:false})}
+    items.push({key:t?id:`${id}@${e.eventDate}`,id,content:t?.content||x.content||"",description:t?.description??x.description??"",projectId:String(t?.projectId||e.parentProjectId||""),sectionId:t?.sectionId?String(t.sectionId):"",day:tdDay(t?.completedAt||e.eventDate,tz),recurring:!t})}
+  for(const t of done){const id=String(t.id);if(evIds.has(id)||!t.completedAt)continue;items.push({key:id,id,content:t.content||"",description:t.description||"",projectId:String(t.projectId||""),sectionId:t.sectionId?String(t.sectionId):"",day:tdDay(t.completedAt,tz),recurring:false})}
   const todo=[],keys=new Set();for(const it of items)if(!seen[it.key]&&!keys.has(it.key)){keys.add(it.key);todo.push(it)}
   // The vault as Next actions sees it, and every task line (open or not) in wiki/notes, wiki/mocs and backlog.md.
   vIndex=null;const docs=await buildIndex(),{hubs,rules}=await naHubs(docs),map=naMap(docs,hubs,rules),{type,P}=map,lines=[];
   const scan=(rel,body)=>{let fence=false,sec="";body.split("\n").forEach(line=>{if(/^\s*(```|~~~)/.test(line)){fence=!fence;return}if(fence)return;
-    const h=line.match(/^## +(.+)/);if(h)sec=h[1].trim();const m=line.match(NA_ANY);if(!m||!m[3])return;
+    const h=line.match(/^## +(.+)/);if(h)sec=h[1].trim();const m=line.match(NA_ANY);if(!m||!m[3]||NA_REC.test(m[3]))return;
     lines.push({rel,line,sec,open:m[2]===" "||m[2]==="/",inTd:NA_TD.test(m[3]),text:tdText(m[3])})})};
   for(const d of docs)if(/^wiki\/(notes|mocs)\//.test(d.rel)&&/\[[ \/xX-]\]/.test(d.body))scan(d.rel,d.body);
   const bl=await desktop.fs.readFile(abs("backlog.md"),"utf8").catch(()=>null);if(bl!=null)scan("backlog.md",bl);
@@ -4158,8 +4278,16 @@ async function tdReadBack({snap,step}){
   const write=async(rel,fn)=>{const p=abs(rel),prev=await desktop.fs.readFile(p,"utf8"),next=fn(prev);if(next===prev)return false;await snap(rel);await desktop.fs.writeFile(p,next,"utf8");return true};
   const logDone=(d,entry,day)=>write(d.rel,c=>c.includes(entry)?c:planLogAt(c,entry,day));
   const weeks=new Map();// area → week → name → count
+  // A routine's day: ticked in that day's note, made from the template (else Today's sections) if there's none yet.
+  let tpl=null;const writeDay=async(d,fn)=>{const rel=dyRel(d),p=abs(rel),prev=await desktop.fs.readFile(p,"utf8").catch(()=>null);
+    const base=prev!=null&&prev.trim()?prev:dyFill(tpl??=(await desktop.fs.readFile(abs("templates/daily-note.md"),"utf8").catch(()=>null)??DY_TPL),d);
+    const L=base.split("\n");fn(L);const next=L.join("\n");if(next===(prev??base))return false;
+    await snap(rel);if(prev==null)await desktop.fs.mkdir(abs("daily"),{recursive:true}).catch(()=>{});await desktop.fs.writeFile(p,next,"utf8");return true};
   for(const it of todo){const text=tdText(it.content),pn=it.projectId?pName.get(it.projectId)||"":"",where=pn||"Inbox";
     try{
+      const rr=rt.get(it.id);
+      if(rr){if(await writeDay(it.day,L=>dySetRoutine(L,rr.text,true))){R.days++;R.lines.push(`${rr.text} → ticked for ${it.day}`);step(`Todoist: ticked ${rr.text} for ${it.day}`,dyRel(it.day))}
+        else R.already++;seen[it.key]=it.day;continue}
       const rel=tdLinkRel(it.description);
       if(it.recurring){const h=rel?homeOf(rel,""):null,a=areaNamed(pn)||h?.chain.find(x=>type(x)==="area")||null;
         if(!a){R.unmatched.push(`${text} (recurring, ${where})`);seen[it.key]=it.day;continue}
@@ -4193,7 +4321,7 @@ async function tdReadBack({snap,step}){
   await desktop.fs.writeFile(abs(TD_SYNC),JSON.stringify({about:"Cairn: Todoist completions already logged in this vault. Delete to start over (the last 14 days are read again).",cursor:now.toISOString(),seen},null,1)+"\n","utf8")}
   R.read=todo.length;R.noRecurring=noActs;R.from=from;return R}
 // "Todoist: 4 completions logged, 1 note ticked, 2 unmatched"
-const tdReadBackLine=R=>R.off?"":!R.read?"Todoist: nothing new completed":`Todoist: ${sPl(R.logged,"completion")} logged, ${sPl(R.ticked,"note")} ticked, ${R.unmatched.length} unmatched${R.excluded?`, ${R.excluded} under cairn: exclude left alone`:""}`;
+const tdReadBackLine=R=>R.off?"":!R.read?"Todoist: nothing new completed":`Todoist: ${sPl(R.logged,"completion")} logged, ${sPl(R.ticked,"note")} ticked, ${R.days||R.already?`${sPl(R.days,"routine day")} ticked${R.already?` (${R.already} already were)`:""}, `:""}${R.unmatched.length} unmatched${R.excluded?`, ${R.excluded} under cairn: exclude left alone`:""}`;
 
 // ---------- file now: run the inbox filing skill on demand ----------
 // The only way the inbox gets filed: there's no scheduled run (skills/skill-process-inbox.md, unattended mode).
@@ -4287,14 +4415,19 @@ async function fileNow(){
     finally{const sent=items.filter(i=>i.sent),kept=items.length-sent.length,un=sent.filter(i=>i.unmarked).length;
       turn.text+=`\n\nChecklists: ${sent.length} sent to Todoist${kept?`, ${kept} left in notes (they're in Next actions)`:""}.${un?` ${un} couldn't be ticked in the note because it changed; tick ${un===1?"it":"them"} by hand.`:""}`;renderAgent()}};
   const life=await lifeMapText().catch(()=>"");
-  const sys=`The user pressed "File now" in their Obsidian capture app. Run the skill below right now in UNATTENDED MODE: no questions (anything unclear goes under "## Needs you" in INBOX.md), never delete, never send messages. Skip any "Weekly upkeep" section. Log this run in wiki/log.md under a new heading "## ${today()} · inbox run (File now)", newest first; Cairn's footer and Last run tab look for "run" in that heading. You have no web access: keep a link's URL as its title. All paths are relative to the vault root. Before you change INBOX.md, read it again and remove only the lines you processed. IMAGES: never drop, rename or separate an image embed (![[…]] or ![…](…)) from the text it came with; when you split a capture, each embed goes with the passage it belongs to, exactly as written, and the image files stay where they are. Leave "- [ ]" checklist lines in the notes you write as they are, and don't add them to Todoist yourself: Cairn offers them to Todoist after this run.${life?`\n\nLIFE MAP. These areas (ongoing), goals (finite outcomes) and projects already exist:\n${life}\nWhen a NEW note you create plainly belongs under one of them, add part_of: "[[That note]]" to its frontmatter (one parent, the nearest level up) and log "- part_of: [[New note]] → [[Parent]] (why)" in wiki/log.md. Never add part_of to a note that already existed, and never create an area or goal.`:""}\n\nTASK LINKS. When a capture clearly says one task waits on another ("once X is done, Y"), end the first task's line with " 🆔 id" (short, lowercase letters, digits and hyphens, unique in the vault, e.g. book-flights) and the waiting one's with " ⛔ id", and log "- task link: [[Note with Y]] ⛔ id → [[Note with X]] 🆔 id (why)" in wiki/log.md. Don't link tasks on a guess. Today is ${today()}, now ${stamp(new Date()).slice(11)}. Finish with the short report the skill asks for.\n\n---\n${skill}`;
-  agentAbort=new AbortController();let ok=false,rb=null;
+  const sys=`The user pressed "File now" in their Obsidian capture app. Run the skill below right now in UNATTENDED MODE: no questions (anything unclear goes under "## Needs you" in INBOX.md), never delete, never send messages. Skip any "Weekly upkeep" section. Log this run in wiki/log.md under a new heading "## ${today()} · inbox run (File now)", newest first; Cairn's footer and Last run tab look for "run" in that heading. You have no web access: keep a link's URL as its title. All paths are relative to the vault root. Before you change INBOX.md, read it again and remove only the lines you processed. IMAGES: never drop, rename or separate an image embed (![[…]] or ![…](…)) from the text it came with; when you split a capture, each embed goes with the passage it belongs to, exactly as written, and the image files stay where they are. Leave "- [ ]" checklist lines in the notes you write as they are, and don't add them to Todoist yourself: Cairn offers them to Todoist after this run. The same goes for routines (lines with 🔁): Cairn keeps the ones on a Harada chart in step with Todoist, so never add a routine to Todoist, and keep their "(in Todoist …)" marks exactly as written.${life?`\n\nLIFE MAP. These areas (ongoing), goals (finite outcomes) and projects already exist:\n${life}\nWhen a NEW note you create plainly belongs under one of them, add part_of: "[[That note]]" to its frontmatter (one parent, the nearest level up) and log "- part_of: [[New note]] → [[Parent]] (why)" in wiki/log.md. Never add part_of to a note that already existed, and never create an area or goal.`:""}\n\nTASK LINKS. When a capture clearly says one task waits on another ("once X is done, Y"), end the first task's line with " 🆔 id" (short, lowercase letters, digits and hyphens, unique in the vault, e.g. book-flights) and the waiting one's with " ⛔ id", and log "- task link: [[Note with Y]] ⛔ id → [[Note with X]] 🆔 id (why)" in wiki/log.md. Don't link tasks on a guess. Today is ${today()}, now ${stamp(new Date()).slice(11)}. Finish with the short report the skill asks for.\n\n---\n${skill}`;
+  agentAbort=new AbortController();let ok=false,rb=null,rt=null;
   try{if(waiting.length){const r=await sampler([{role:"user",content:sys}],{tools,cache:false,signal:agentAbort.signal,onText:({text})=>{turn.text=text;renderAgent()}});turn.text=r.text||turn.text||"Done.";}
     ok=true;
     if(todoistOk&&waiting.length)await sendChecklists().catch(e=>{turn.text+=e?.name==="AbortError"||e?.code==="aborted"?"\n\nStopped while sending checklists to Todoist.":`\n\nChecklists weren't sent to Todoist: ${e?.message||e}`});
-    // Completions in Todoist come back into the notes: plain code, through the same snapshot, so Undo covers them.
-    if(todoistOk&&!agentAbort.signal.aborted){step("Checking Todoist for completed tasks");
-      rb=await tdReadBack({snap,step}).catch(e=>({off:true,why:e?.message||String(e)}));
+    // The Harada chart's routines become recurring Todoist tasks, then completions in Todoist come back into the notes:
+    // plain code, through the same snapshot, so Undo covers the note changes (not the Todoist tasks).
+    if(todoistOk&&!agentAbort.signal.aborted){step("Checking your chart's routines against Todoist");
+      rt=await tdRoutines({snap,step}).catch(e=>({off:true,why:e?.message||String(e)}));
+      if(rt.off)turn.text=(turn.text?turn.text+"\n\n":"")+`Routines weren't synced with Todoist: ${rt.why}.`;
+      else{todo.push(...rt.todo);const rl=tdRoutinesLine(rt);if(rl||rt.lines.length)turn.text=(turn.text?turn.text+"\n\n":"")+`${rl||"Routines"}.${rt.added.length?"\n"+rt.added.map(x=>`- Added: ${x}`).join("\n"):""}${rt.lines.length?"\n"+rt.lines.map(x=>`- ${x}`).join("\n"):""}${rt.asked.length?`\nNo longer on the chart, still repeating in Todoist (see Needs you): ${rt.asked.join("; ")}`:""}`;renderAgent()}
+      step("Checking Todoist for completed tasks");
+      rb=await tdReadBack({snap,step,routines:rt.off?null:rt.ids}).catch(e=>({off:true,why:e?.message||String(e)}));
       turn.text=(turn.text?turn.text+"\n\n":"")+(rb.off?`Todoist completions weren't read: ${rb.why}. Reading them needs Cairn's Todoist access to include find-completed-tasks (see Setup).`
         :`${tdReadBackLine(rb)}.${rb.lines.length?"\n"+rb.lines.map(x=>`- ${x}`).join("\n"):""}${rb.unmatched.length?`\nUnmatched (no area named like its project; nothing written):\n${rb.unmatched.map(x=>`- ${x}`).join("\n")}`:""}${rb.noRecurring?`\nRecurring tasks weren't counted: ${rb.noRecurring}.`:""}`);renderAgent()}}
   catch(e){turn.text=(turn.text?turn.text+"\n\n":"")+(e?.name==="AbortError"||e?.code==="aborted"?"Stopped. Anything already filed stays filed; you can undo it below.":e?.code==="rate_limited"?"Too many requests just now. Try again in a minute.":e?.code==="not_granted"?"Claude access wasn't allowed for this app.":`Filing stopped: ${e?.message||e}`)}
@@ -4305,7 +4438,7 @@ async function fileNow(){
     const changed=[...snaps.keys(),...created];
     const inboxAfter=snaps.has("INBOX.md")?await desktop.fs.readFile(abs("INBOX.md"),"utf8").catch(()=>null):null;
     if(changed.length||moved.length||todo.length){
-      const ev={type:"card",title:!waiting.length?"Todoist completions logged":ok?"Filing run finished":"Filing run stopped",preview:[...created].map(r=>`+ ${r}`).concat([...snaps.keys()].map(r=>`~ ${r}`),moved.map(([a,b])=>`→ ${a} to ${b}`),todo.map(x=>`Todoist: ${x}`)).join("\n"),state:"done"};
+      const ev={type:"card",title:!waiting.length?"Todoist synced":ok?"Filing run finished":"Filing run stopped",preview:[...created].map(r=>`+ ${r}`).concat([...snaps.keys()].map(r=>`~ ${r}`),moved.map(([a,b])=>`→ ${a} to ${b}`),todo.map(x=>`Todoist: ${x}`)).join("\n"),state:"done"};
       if(changed.length||moved.length)ev.undo=async()=>{
         for(const [a,b] of moved.slice().reverse())if(await desktop.fs.exists(abs(b))&&!(await desktop.fs.exists(abs(a))))await desktop.fs.rename(abs(b),abs(a));
         for(const [r,c] of snaps){
@@ -4322,8 +4455,8 @@ async function fileNow(){
     }
     agentBusy=false;agentAbort=null;vIndex=null;refreshVault();renderAgent();saveAgent();
     const notes_=[...created,...snaps.keys()].filter(r=>/^wiki\/(notes|mocs)\//.test(r)).length;
-    const rbl=rb&&!rb.off&&(rb.read||!waiting.length)?tdReadBackLine(rb):"";
-    fx.finish(ok,!waiting.length?(rb?.off?"Nothing waiting to file, and Todoist completions couldn't be read. Details in Agent.":`Nothing waiting to file. ${rbl}${rb?.read?" · details and Undo in Agent":""}`)
+    const rbl=[rt?tdRoutinesLine(rt):"",rb&&!rb.off&&(rb.read||!waiting.length)?tdReadBackLine(rb):""].filter(Boolean).join(" · ");
+    fx.finish(ok,!waiting.length?(rb?.off?"Nothing waiting to file, and Todoist completions couldn't be read. Details in Agent.":`Nothing waiting to file. ${rbl}${rb?.read||rt&&tdRoutinesLine(rt)?" · details and Undo in Agent":""}`)
       :ok?`${notes_} note${notes_===1?"":"s"} touched${moved.length?` · ${moved.length} archived`:""}${todo.length?` · ${todo.length} Todoist`:""}${lint?` · ${lint} to check in Needs you`:""}${rbl?` · ${rbl}`:""} · details in Agent`:"Stopped. Details and Undo are in Agent.");
   }
 }
@@ -4338,10 +4471,7 @@ async function healthCheck(){
   const n=probs.reduce((a,[,c])=>a+c,0);if(!n)return 0;
   const p=inboxPath(),c=await desktop.fs.readFile(p,"utf8");if(/ · cairn · Health check:/.test(c))return n;
   const line=`- ${stamp(new Date())} · cairn · Health check: ${n} problem${n===1?"":"s"} in notes or hubs (${probs.map(([k,x])=>`${k}: ${x}`).join(", ")}). Details in ${r.full_report||".vault-meta/last-lint.json"}`;
-  const m=c.match(NEEDS_RE);let next;
-  if(m){const at=m.index+m[0].trimEnd().length,rest=c.slice(at).replace(/^\n+/,"");next=c.slice(0,at)+"\n\n"+line+"\n"+(rest?"\n"+rest:"")}
-  else next=c.replace(/\n*$/,"\n\n")+"## Needs you\n\n"+line+"\n";
-  await desktop.fs.writeFile(p,next,"utf8");return n;
+  await desktop.fs.writeFile(p,needsAdd(c,line),"utf8");return n;
 }
 $("fileNow").onclick=fileNow;
 document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.shiftKey&&e.key.toLowerCase()==="f"){e.preventDefault();fileNow()}},true);
