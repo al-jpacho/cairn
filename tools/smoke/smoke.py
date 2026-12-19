@@ -1,0 +1,275 @@
+"""Smoke test: open every view of Cairn on the demo vault (Capture, the inbox hub's tabs, Next
+actions, Plan with Today, every Map view and lens, every graph lens and 3D, Agent, Search and Ask,
+Stats, Settings and Help), do one safe thing in each, and fail on
+any console error or uncaught exception.
+
+usage: python3 tools/smoke/smoke.py   Chrome from CAIRN_CHROME, else /usr/bin/google-chrome, else
+                                      Playwright's own Chromium. CAIRN_APP tests another copy of
+                                      the app instead of app/index.html.
+
+It builds the same test page as the screenshots (tools/screenshots/build_test_page.py with
+fake-vault.js), so the vault is made up, the Claude APIs are stand-ins and the clock is pinned to
+1 Dec 2026 23:30. Each step that writes checks the vault changed, presses Undo and checks every file
+is back as it was. Nothing touches a real vault, Claude or Todoist.
+"""
+import asyncio
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+
+from playwright.async_api import async_playwright
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(HERE))
+SHOTS = os.path.join(REPO, "tools", "screenshots")
+ARGS = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--hide-scrollbars"]
+PAGE = dict(timezone_id="Europe/London", locale="en-US")
+# Text files only: the demo images are Uint8Arrays and never change.
+FILES = 'JSON.stringify(Object.fromEntries(Object.entries(window.__files).filter(([k,v])=>typeof v==="string")))'
+
+
+def chrome():
+    c = os.environ.get("CAIRN_CHROME", "/usr/bin/google-chrome")
+    return c if os.path.exists(c) else None
+
+
+def build(out):
+    subprocess.run([sys.executable, "-I", os.path.join(SHOTS, "build_test_page.py"),
+                    os.environ.get("CAIRN_APP", os.path.join(REPO, "app/index.html")),
+                    os.path.join(SHOTS, "empty.js"), out], check=True)
+    t = open(out).read()
+    assert "intro:true," in t, "can't turn off the opening animation: intro:true, isn't in the app any more"
+    open(out, "w").write(t.replace("intro:true,", "intro:false,", 1))
+
+
+class Smoke:
+    def __init__(self, browser, url):
+        self.b, self.url, self.errors, self.passed = browser, url, [], []
+
+    async def page(self, w=960, h=840):
+        pg = await self.b.new_page(viewport={"width": w, "height": h}, **PAGE)
+        name = self.step
+        pg.on("pageerror", lambda e: self.errors.append(f"{name}: uncaught {e}"))
+        pg.on("console", lambda m: m.type == "error" and self.errors.append(f"{name}: console {m.text}"))
+        await pg.goto(self.url)
+        await pg.wait_for_function("window.claude && document.querySelector('#t')")
+        await pg.wait_for_timeout(1500)
+        return pg
+
+    async def files(self, pg):
+        return json.loads(await pg.evaluate(FILES))
+
+    async def changed(self, pg, before, what):
+        after = await self.files(pg)
+        diff = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k))
+        assert diff, f"{what}: nothing in the vault changed"
+        return diff
+
+    async def same(self, pg, before, what):
+        after = await self.files(pg)
+        diff = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k))
+        assert not diff, f"{what}: Undo left these files changed: {diff}"
+
+    async def run(self, name, fn):
+        self.step = name
+        t0 = time.time()
+        pg = await self.page()
+        try:
+            n = len(self.errors)
+            await fn(pg)
+            await pg.wait_for_timeout(300)
+            if len(self.errors) > n:
+                print(f"FAIL {name}: " + "; ".join(self.errors[n:]))
+                return
+            self.passed.append(name)
+            print(f"ok   {name} ({time.time() - t0:.1f}s)")
+        except Exception as e:
+            self.errors.append(f"{name}: {e}")
+            print(f"FAIL {name}: {e}")
+        finally:
+            await pg.close()
+
+
+# How many sampled pixels of the graph canvas differ from its corner: zero means nothing drew.
+INKED = """(()=>{const c=document.getElementById("gC"),x=c.getContext("2d"),d=x.getImageData(0,0,c.width,c.height).data,w=c.width;
+ let n=0;const bg=d.slice(0,4).join();for(let y=0;y<c.height;y+=7)for(let i=0;i<w;i+=7){const k=(y*w+i)*4;if(d.slice(k,k+4).join()!==bg)n++}return n})()"""
+
+
+async def inked(pg, what):
+    await pg.wait_for_timeout(600)
+    assert await pg.evaluate(INKED) > 20, f"the graph drew nothing in {what}"
+
+
+async def capture(s, pg):
+    """Type, undo with the keyboard; then save a line to INBOX.md and take it back with Undo."""
+    await pg.click("#t")
+    await pg.keyboard.type("Smoke test capture", delay=2)
+    assert "Smoke test capture" in await pg.inner_text("#t")
+    for _ in range(4):
+        await pg.keyboard.press("ControlOrMeta+z")
+    assert "Smoke test" not in await pg.inner_text("#t"), "⌘Z didn't undo typing"
+    before = await s.files(pg)
+    await pg.keyboard.type("Smoke test line", delay=2)
+    await pg.click("#saveBtn")
+    await pg.wait_for_selector("#undo:not([hidden])")
+    assert "INBOX.md" in " ".join(await s.changed(pg, before, "Save"))
+    await pg.click("#undo")
+    await pg.wait_for_timeout(400)
+    await s.same(pg, before, "Save, then Undo")
+
+
+async def hub(s, pg):
+    """Every inbox hub tab draws something."""
+    await pg.click("#browseBtn")
+    for v in ["waiting", "needs", "next", "plan", "run", "rw", "audit", "week"]:
+        await pg.click(f'#ptabs button[data-v="{v}"]')
+        await pg.wait_for_timeout(500)
+        sel = await pg.get_attribute(f'#ptabs button[data-v="{v}"]', "aria-selected")
+        assert sel == "true", f"hub tab {v} didn't open"
+
+
+async def next_actions(s, pg):
+    """Tick a ready task, then Undo: the note and its hub log are back as they were."""
+    await pg.click("#browseBtn")
+    await pg.click('#ptabs button[data-v="next"]')
+    await pg.wait_for_selector(".natask:not(.nablocked) button.tick")
+    before = await s.files(pg)
+    await pg.click(".natask:not(.nablocked) button.tick >> nth=0")
+    await pg.wait_for_selector(".natask.pgone button:text('Undo')")
+    await s.changed(pg, before, "Tick in Next actions")
+    await pg.click(".natask.pgone button:text('Undo')")
+    await pg.wait_for_timeout(500)
+    await s.same(pg, before, "Next actions tick, then Undo")
+
+
+async def plan(s, pg):
+    """Plan with Today: tick a routine day in the check sheet, then Undo."""
+    await pg.click("#browseBtn")
+    await pg.click('#ptabs button[data-v="plan"]')
+    await pg.wait_for_selector(".dysheet button.dyc")
+    assert await pg.locator(".plc").count() >= 81, "the Harada chart didn't draw"
+    before = await s.files(pg)
+    await pg.click('.dysheet button.dyc:not(.on):not([aria-disabled="true"]) >> nth=-1')
+    await pg.wait_for_selector(".plundo button:text('Undo')")
+    await s.changed(pg, before, "Routine tick")
+    await pg.click(".plundo button:text('Undo')")
+    await pg.wait_for_timeout(600)
+    await s.same(pg, before, "Routine tick, then Undo")
+
+
+async def life_map(s, pg):
+    """Every Map view and lens draws; tick a task from an area's panel, then Undo."""
+    await pg.click('button[data-m="map"]')
+    await pg.wait_for_selector("#lmBoard .lmreg")
+    if await pg.is_visible("#lmKeyBtn"):
+        await pg.click("#lmKeyBtn")
+    for v in ["graph", "timeline", "board", "outline", "regions"]:
+        await pg.click(f'#lmViews button[data-v="{v}"]')
+        await pg.wait_for_timeout(400)
+        assert (await pg.inner_text("#lmBoard")).strip(), f"Map view {v} is empty"
+    for k in "12345":
+        await pg.focus("#lmBoard")
+        await pg.keyboard.press(k)
+        await pg.wait_for_timeout(250)
+    await pg.keyboard.press("1")
+    await pg.wait_for_timeout(300)
+    await pg.click('.lmreg[data-area*="Finance"] .lmchip')
+    await pg.wait_for_selector(".lmrow button.tick:not([disabled])")
+    before = await s.files(pg)
+    await pg.click(".lmrow button.tick:not([disabled]) >> nth=0")
+    await pg.wait_for_selector(".lmrow.pgone button:text('Undo')")
+    await s.changed(pg, before, "Tick on the Map")
+    await pg.click(".lmrow.pgone button:text('Undo')")
+    await pg.wait_for_timeout(600)
+    await s.same(pg, before, "Map tick, then Undo")
+
+
+async def graph(s, pg):
+    """The knowledge graph draws in every lens, including Path between notes, and in 3D."""
+    await pg.click('button[data-m="graph"]')
+    await pg.wait_for_timeout(1200)
+    await inked(pg, "All notes")
+    for v in ["local", "clusters", "bridges", "needs", "timeline", "tags", "path", "all"]:
+        await pg.select_option("#gView", v)
+        await inked(pg, v)
+    await pg.click("#gC", position={"x": 5, "y": 5})
+    await pg.keyboard.press("3")
+    await pg.wait_for_timeout(800)
+    await inked(pg, "3D")
+
+
+async def agent(s, pg):
+    """Agent: ask for a write on the stand-in Claude, Approve it, then Undo it from its card."""
+    await pg.click('button[data-m="agent"]')
+    await pg.fill("#aIn", "Add a line about consumer lag to my Kafka note")
+    before = await s.files(pg)
+    await pg.keyboard.press("Enter")
+    await pg.wait_for_selector("#agentView button:text-is('Approve')")
+    await pg.click("#agentView button:text-is('Approve')")
+    await pg.wait_for_selector("#agentView button:text-is('Undo')")
+    await s.changed(pg, before, "Approved agent write")
+    await pg.click("#agentView button:text-is('Undo')")
+    await pg.wait_for_selector("#agentView .acstate:text-is('Undone')")
+    await s.same(pg, before, "Agent write, then Undo")
+
+
+async def search_and_ask(s, pg):
+    """Vault search finds a note; Ask answers from the stand-in Claude with its sources."""
+    await pg.click("#searchBtn")
+    await pg.keyboard.type("kafka", delay=10)
+    await pg.wait_for_function("document.body.innerText.includes('Kafka Basics')")
+    await pg.click('#smode button[data-v="ask"]')
+    await pg.fill("#sQ", "What do my notes say about CDC?")
+    await pg.keyboard.press("Enter")
+    await pg.wait_for_function("document.getElementById('askOut').innerText.includes('Change Data Capture')")
+
+
+async def settings_and_help(s, pg):
+    """Settings and Help open, show their contents, and close with Escape."""
+    await pg.click("#settingsBtn")
+    await pg.wait_for_selector("#vault", state="visible")
+    assert await pg.input_value("#vault"), "Settings shows no vault path"
+    await pg.keyboard.press("Escape")
+    await pg.wait_for_timeout(300)
+    await pg.click("#helpBtn")
+    await pg.wait_for_selector("#help:not([hidden])")
+    assert (await pg.inner_text("#helpGrid")).strip(), "Help is empty"
+    await pg.keyboard.press("Escape")
+    await pg.wait_for_selector("#help", state="hidden")
+
+
+async def stats(s, pg):
+    await pg.click('button[data-m="stats"]')
+    await pg.wait_for_timeout(1200)
+    await pg.wait_for_selector("#sTiles .tile")
+    assert await pg.locator("#sTiles .tile").count() >= 3, "Stats shows no headline numbers"
+
+
+async def main():
+    with tempfile.TemporaryDirectory() as d:
+        out = os.path.join(d, "test.html")
+        build(out)
+        async with async_playwright() as p:
+            c = chrome()
+            b = await p.chromium.launch(executable_path=c, args=ARGS) if c else await p.chromium.launch(args=ARGS)
+            s = Smoke(b, "file://" + out)
+            t0 = time.time()
+            for name, fn in [("capture", capture), ("inbox hub tabs", hub), ("next actions", next_actions),
+                             ("plan and today", plan), ("life map", life_map), ("graph", graph), ("agent", agent),
+                             ("search and ask", search_and_ask), ("stats", stats),
+                             ("settings and help", settings_and_help)]:
+                await s.run(name, lambda pg, fn=fn: fn(s, pg))
+            await b.close()
+    print(f"\n{len(s.passed)} passed in {time.time() - t0:.1f}s")
+    if s.errors:
+        print("\nProblems:")
+        for e in s.errors:
+            print("  -", e)
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
