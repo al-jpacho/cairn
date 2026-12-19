@@ -60,8 +60,8 @@ the desktop app, in a chat or a Claude Code session that can see this repo:
 
 > Publish `app/index.html` as an artifact called Cairn, then declare these capabilities for it:
 > `desktop`, `sample`, `dictation`, and `mcp` with the Todoist connector's `find-projects`,
-> `find-sections`, `find-labels`, `add-tasks`, `find-completed-tasks`, `find-activity` and
-> `user-info` tools.
+> `find-sections`, `find-labels`, `add-tasks`, `update-tasks`, `find-completed-tasks`,
+> `find-activity` and `user-info` tools.
 
 The declaration Cairn expects is:
 
@@ -72,7 +72,7 @@ The declaration Cairn expects is:
   "dictation": {},
   "mcp": {
     "servers": [
-      { "server": "Todoist", "tools": ["find-projects", "find-sections", "find-labels", "add-tasks", "find-completed-tasks", "find-activity", "user-info"] }
+      { "server": "Todoist", "tools": ["find-projects", "find-sections", "find-labels", "add-tasks", "update-tasks", "find-completed-tasks", "find-activity", "user-info"] }
     ]
   }
 }
@@ -225,19 +225,22 @@ helper (`tdAdd`); reading back runs only inside File now (`tdReadBack`) and only
 | `find-projects` | Matching a project by name (cached for a minute) |
 | `find-sections` | Finding the section named like a task's goal |
 | `find-labels` | Offering, and checking, labels that already exist. Cairn never creates one |
-| `add-tasks` | Adding the task, with a link back to its note in Obsidian |
+| `add-tasks` | Adding the task, with a link back to its note in Obsidian; on File now, a recurring task for each routine on an active Plan chart |
+| `update-tasks` | On File now, only for those routine tasks: a new title after you rename the routine, a new recurrence after you change its `🔁`. Nothing else is ever changed, and nothing is deleted |
 | `find-completed-tasks` | Reading back: one-off tasks completed since the last File now (at most 14 days), with their project and section |
 | `find-activity` | Reading back: your "completed" events, which include each occurrence of a recurring task (the free plan keeps 7 days) |
-| `user-info` | Reading back: your user id, so only completions by you are read |
+| `user-info` | Reading back: your user id, so only completions by you are read, and your time zone, so a completion lands on the right day |
 
 The three read tools let Cairn **read** your Todoist tasks, not only add them. Leave them out of
 the declaration and Cairn sends tasks as before; File now then says completions weren't read.
 With `find-completed-tasks` alone, one-off tasks come back but recurring ones aren't counted.
+Without `update-tasks`, routines are still added, but a rename or a new recurrence isn't sent:
+File now says so each run until it is.
 
 **Set it up.**
 
 1. In Claude, connect the **Todoist** connector (Settings → Connectors) and sign in to Todoist.
-2. Make sure the Cairn artifact declares the four tools above (step 2). Restart Cairn.
+2. Make sure the Cairn artifact declares the tools above (step 2). Restart Cairn.
 3. Name your Todoist projects, sections and labels so Cairn can match them:
 
    | In Todoist | Matches | Example |

@@ -58,6 +58,14 @@ and can be undone.
   `- 2026-W51: Workout 3`. Anything it can't place is listed in the run report, never guessed, and
   areas marked `cairn: exclude` are never written to. Running it twice logs nothing twice, and Undo
   takes it back with the run. So the Life map's Neglected and This week lenses see work done in Todoist.
+- **Routines in Todoist.** Each routine on an active Plan chart (`🔁 every day`, `every weekday`,
+  `every week`) becomes one recurring Todoist task on File now, in the area's project and the
+  goal's `🎯` section, and its line links to it: `(in [Todoist](…) DATE)`. Complete it in Todoist
+  and the next File now ticks that day in your daily note, as the check sheet does, using your
+  Todoist time zone; a day already ticked stays as it is, so nothing counts twice. Rename a routine
+  or change how often it repeats and File now updates the task. Take one off the chart and Cairn
+  doesn't delete the task: it asks you under Needs you, with a link. It's one way: ticking a
+  routine in Cairn doesn't complete it in Todoist.
 - **Inbox hub.** What's waiting, what needs you, the last run, the Read and Watch list, an
   audit of links, tags and life-map structure Claude added (with undo), and a weekly summary. Each Needs you item
   has **Do it** (the agent carries it out, with your Approve) and **Dismiss** (off the list, logged, undoable).
@@ -88,11 +96,14 @@ and can be undone.
   your `templates/daily-note.md` the first time). In the morning, set your energy (low, medium,
   high) and pick up to three things for **Top 3 today** from the chart's open actions or Next
   actions, or type your own. In the evening, answer what got done, one win and what carries over;
-  each carried-over item goes to a chart pillar or the inbox in one click. Below them, a **routine
+  each carried-over item goes to a chart pillar or the inbox in one click. Ticking a top 3 item that
+  is one of your actions ticks it on the chart or in its note too (and its hub's log), in one Undo;
+  unticking takes both back. Below them, a **routine
   check sheet**: one row per routine on the chart, one column per day for the last 14 days. Tick
   today, or a day you missed, and it's written under `## Routines` in that day's note; the count
   (`6/10`) shows on the chart's routine cells too. Every-weekday routines skip weekends, weekly
-  ones count once a week. A **Morning check-in** chip in the footer reminds you until you've
+  ones count once a week. Rename a routine and Cairn offers to move its ticks from the last 14 days
+  to the new name. A **Morning check-in** chip in the footer reminds you until you've
   checked in. Your own sections (Startup thoughts, Workout, Notes & captures) are never touched,
   and every change can be undone.
 - **Life map.** `⌘L` draws your areas, goals, projects and tasks as a map. It opens zoomed out
@@ -150,7 +161,11 @@ Your capture streak as a stack of stones, one per day, standing on a grid floor 
 | **Plan: the goal form** | **Plan: Today** | **Morning check-in nudge** |
 | ![The long-term goal form above the chart](docs/images/screens/32-plan-goal-form.png) | ![Today: energy, top 3, the evening check-in and the routine check sheet](docs/images/screens/33-plan-today.png) | ![The Morning check-in chip in the footer](docs/images/screens/35-today-nudge.png) |
 
-![The routine check sheet: 14 days of ticks from the daily notes](docs/images/screens/34-plan-routines.png)
+| **The routine check sheet** | **Renaming a routine** |
+|---|---|
+| ![The routine check sheet: 14 days of ticks from the daily notes](docs/images/screens/34-plan-routines.png) | ![A renamed routine: move its old ticks to the new name](docs/images/screens/36-plan-rename-ticks.png) |
+
+![File now's report: routines added to Todoist, renamed there, and their completions ticked in the daily notes](docs/images/screens/37-file-now-routines.png)
 
 ### Search, Ask and Agent
 
