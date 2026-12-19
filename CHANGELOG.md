@@ -4,6 +4,24 @@ All notable changes to Cairn. The format follows [Keep a Changelog](https://keep
 and versions follow [Semantic Versioning](https://semver.org/). New entries are written by
 release-please from Conventional Commits on `main`; see [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
+## [0.13.0](https://github.com/al-jpacho/cairn/compare/v0.12.0...v0.13.0) (2026-12-19)
+
+
+### Added
+
+* **editor:** show images under their line in the capture box ([ca99f53](https://github.com/al-jpacho/cairn/commit/ca99f53d466de97c1acaa6970586db794a45e891))
+
+
+### Changed
+
+* **editor:** make the capture box CodeMirror behind a textarea-shaped adapter ([a247506](https://github.com/al-jpacho/cairn/commit/a2475064062dd59c6b3f42da6f897de06f98c22f))
+
+
+### Docs
+
+* describe images in the capture box and add its screenshot ([32595c8](https://github.com/al-jpacho/cairn/commit/32595c852031ca48af29b62d11e46d77b7f2eb1d))
+* describe the CodeMirror capture box and how to rebuild it ([dae74ee](https://github.com/al-jpacho/cairn/commit/dae74ee145c10ef6c6309589606fd5c6ee3c7935))
+
 ## [0.12.0](https://github.com/al-jpacho/cairn/compare/v0.11.0...v0.12.0) (2026-12-18)
 
 
