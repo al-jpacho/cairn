@@ -56,3 +56,21 @@ The demo vault is dated late November 2026, so `fake-vault.js` pins the page clo
 1 Dec 2026 23:30 and the scripts fix the time zone (`Europe/London`) and locale (`en-US`). The
 streak, "this week", the heatmap and "N months ago" come out the same whatever day you run them.
 If you add dated demo data, keep it on or before 1 Dec 2026.
+
+## Smoke test
+
+`tools/smoke/smoke.py` builds the same demo page as the screenshots and walks the app: Capture
+(type, ⌘Z, save a line and Undo it), every inbox hub tab, Next actions (tick and Undo), Plan with
+Today (tick a routine day and Undo), every Map view and lens (tick a task from an area and Undo),
+every graph lens (Path between notes too) and 3D, Agent (ask for a write, Approve it, Undo it),
+Search and Ask, Stats, Settings and Help. A step that writes checks the demo vault changed and that
+every file is back as it was after Undo. Any console error or uncaught exception fails the run.
+It takes under a minute and CI runs it as the `smoke` job.
+
+```sh
+CAIRN_CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" /tmp/cairn-shots/bin/python tools/smoke/smoke.py
+```
+
+Without `CAIRN_CHROME` it uses `/usr/bin/google-chrome`, else Playwright's own Chromium (after
+`playwright install chromium`). The clock, time zone and locale are pinned as for the screenshots,
+so a run gives the same result on any day.
