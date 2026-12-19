@@ -27,8 +27,9 @@ The full workflow is in [docs/WORKFLOW.md](docs/WORKFLOW.md). In short:
    Pull requests are rebase-merged, so each commit lands on `main` as written. Tidy your
    branch with `git rebase -i origin/main` and update it with `git rebase origin/main`
    rather than merging `main` into it.
-4. Open a pull request using the template. CI checks every commit, the PR title, a lint and
-   a smoke test of the vault scripts.
+4. Open a pull request using the template. CI checks every commit, the PR title, a lint,
+   a smoke test of the vault scripts and a smoke test of every view of the app
+   (`tools/smoke/smoke.py`, see [docs/SYNCING.md](docs/SYNCING.md#smoke-test)).
 
 ## Personal details
 
