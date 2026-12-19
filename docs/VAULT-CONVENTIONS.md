@@ -15,12 +15,13 @@ changing the app, the skill and the scripts together (see the release checklist)
 | `wiki/hot.md` | Recent Changes summary | Filer |
 | `wiki/meta/tags.md` | Vocabulary table, "Dropped as too generic", "Added by Claude" table | You, filer |
 | `wiki/meta/todoist-sync.json` | JSON: `cursor` (when Todoist was last read) and `seen` (Todoist task and recurring-occurrence ids already logged, with their day; kept 60 days). Delete it to start over: the last 14 days are read again | Cairn (File now) |
+| `wiki/meta/todoist-routines.json` | JSON: `routines`, the recurring Todoist tasks Cairn made for Harada chart routines, by task id: `note`, `text`, `every`, `added`, and `gone` once the routine left the chart. Not undone by File now's Undo (the tasks stay in Todoist). Delete it and the routines whose lines still link to a task are followed again; lines without a link get a new task | Cairn (File now) |
 | `wiki/meta/hubs.json` | Hub name → tag prefixes, active flag. Optional: without it Cairn groups by links. If your index script has its own rules, copy them here exactly | You |
 | `wiki/notes/Read and Watch List.md` | `- YYYY-MM-DD · [Title](url) · tag · why` | Filer; Cairn marks items done |
 | `wiki/assets/` | Pasted and dropped images, saved as `capture-<stamp>.<ext>` and embedded as `![[name]]`. Cairn shows an embed (`![[name.png]]`, `![[name.png\|300]]`, `![[folder/name.png]]`, `![alt](path.png)`) by looking for a path from the vault root, then `wiki/assets/<name>`, then the one image in the vault with that name, as Obsidian does. Write a few words beside each image: they are what files and finds it, and the filer keeps an embed with its words | Cairn |
 | `templates/*.md` | Offered as `/` commands | You |
 | `templates/daily-note.md` (optional) | The daily note: frontmatter, then `## Energy check`, `## Top 3 today`, `## Notes & captures`, `## Startup thoughts`, `## Workout`, `## End of day`. `{{date}}` (and `{{title}}`) become the day's date | You |
-| `daily/YYYY-MM-DD.md` | One note per day, made from `templates/daily-note.md` (or the same sections, without one) the first time Plan's Today writes to it. Cairn writes only its own lines, listed under [Daily notes](#daily-notes-plans-today) | You, Cairn (Plan's Today) |
+| `daily/YYYY-MM-DD.md` | One note per day, made from `templates/daily-note.md` (or the same sections, without one) the first time Plan's Today, or File now ticking a routine done in Todoist, writes to it. Cairn writes only its own lines, listed under [Daily notes](#daily-notes-plans-today) | You, Cairn (Plan's Today, File now) |
 | `skills/skill-process-inbox.md` | The filing rules | You |
 | `skills/skill-life-map-setup.md` (optional) | How the agent sets up areas and goals when you press **Set up your life map** in Next actions | You |
 | `scripts/run-lint.py` (optional) | Health check: prints JSON with `problems_in_notes_or_mocs` (lists keyed by kind, such as `dead_links`). File now runs it after a successful run and adds one `· cairn · Health check:` line under `## Needs you` when there are problems | You |
@@ -95,10 +96,11 @@ Cairn reads it itself, so the plugin is optional.
 | `- [ ] Pack ⛔ flights` | Open, **blocked** while the task with id `flights` is open or in progress |
 | `- [ ] Pack ⛔ flights,visa` | Waits on both |
 | `- [/] Draft the plan` | In progress |
-| `- [ ] Practise out loud 🔁 every weekday` | A **routine** (the Tasks plugin's recurrence: `every day`, `every weekday`, `every week`, …). It never finishes, so Next actions, the Life map and File now's Todoist hand-off leave it out; the Plan tab shows it |
+| `- [ ] Practise out loud 🔁 every weekday` | A **routine** (the Tasks plugin's recurrence: `every day`, `every weekday`, `every week`, …). It never finishes, so Next actions, the Life map and File now's checklist hand-off leave it out; the Plan tab shows it, and one on an active Harada chart gets its own recurring Todoist task |
 | `- [x] Done` / `- [-] Dropped` | Done / cancelled (dropped): never blocks anything, and leaves Next actions and the Life map |
 | `- [ ] Book flights (in Todoist 2026-12-10)` | Sent to Todoist on that day and still open there: shown as **in Todoist**, not as work to do here |
 | `- [x] Book flights (in Todoist 2026-12-10) ✅ 2026-12-12` | Completed in Todoist; File now ticked it (`✅` is the Tasks plugin's done date) |
+| `- [ ] Write down one win (in [Todoist](https://app.todoist.com/app/task/ID) 2026-12-10) 🔁 every day` | A routine on a Harada chart, kept in step with its recurring Todoist task (the link). The mark goes before the `🔁`, so the recurrence stays at the end of the line where the Tasks plugin reads it. See [Routines in Todoist](#routines-in-todoist) |
 
 Ids are letters, digits, `_` and `-`, unique across the vault. A `⛔` that names no known task
 doesn't block. `[/]` and `[-]` are custom statuses in the Tasks plugin: if you install it,
@@ -128,8 +130,9 @@ exist in Todoist. The line stays open in the note, marked `(in Todoist DATE)`.
 writes it here, by the same name matching: a task from a note is ticked in it (`✅ DATE`) and
 logged on its hub, else its goal, else its area; a task made in Todoist under a `🎯` section is
 logged in that goal's `## Log`, else in its project's area; a recurring task adds to its area's
-line for the week (`- 2026-W51: Workout 3 · Reading 2`). Entries are dated with the day it was
-completed. What matches no area is listed in File now's report and not written anywhere, and
+line for the week (`- 2026-W51: Workout 3 · Reading 2`), except a Harada chart's routine, which
+ticks the day in your daily note instead. Entries are dated with the day it was completed, in your
+Todoist account's time zone. What matches no area is listed in File now's report and not written anywhere, and
 nothing under `cairn: exclude` is written to.
 
 **Life map** (`⌘L`) draws the same model: areas as regions, then each area's goals and projects as
@@ -240,8 +243,40 @@ one Undo. Without Claude, the chart still works by hand.
 
 **How the rest of Cairn sees it.** Its open one-off actions are ordinary tasks of the goal: Next
 actions lists them under it, the Life map draws them, and Todoist can take them. Routines are left
-out of all three. A task added to the goal from the Life map goes under a `## Next actions`
+out of Next actions and the Life map; File now gives each one its own recurring task in Todoist
+(below). A task added to the goal from the Life map goes under a `## Next actions`
 heading of its own, not into a pillar.
+
+### Routines in Todoist
+
+With Todoist connected, every File now (also with nothing to file) keeps the routines of your
+**active** charts in step with Todoist, in plain code, with no Claude call. A chart is active when
+its goal's `status` is empty or `active` (not `done`, `dropped`, `paused` or `someday`) and it isn't
+under `cairn: exclude`. Its routines are its `🔁` actions that aren't dropped, among the 8 × 8 the
+chart shows. Routines in other notes are never sent.
+
+| On the chart | In Todoist, at the next File now |
+|---|---|
+| A routine with no Todoist mark | One task, repeating as the line says (`every day`, `every weekday`, `every week`), in the area's project and the goal's `🎯` section, as for other tasks, with a link back to the chart note. The line gets `(in [Todoist](https://app.todoist.com/app/task/ID) DATE)` before its `🔁` |
+| Renamed (in the Plan tab or in Obsidian; the mark stays) | The task's title changes to the new name |
+| Its `🔁` changed (`every day` → `every weekday`) | The task's recurrence changes to match |
+| Removed, dropped (`[-]`), made a one-off, or its goal paused, done or dropped | **Nothing is deleted.** One Needs you line names it, with its link, so you can delete it in Todoist or put it back on the chart. Done or dismissed, it isn't asked again |
+| Completed in Todoist | That day's note gets `- [x] <routine>` under `## Routines`, exactly as the check sheet writes it (see below) |
+
+A routine marked `(in Todoist DATE)` without a link (Todoist didn't say which task it made) is
+never sent again, and its completions count on the area's weekly line instead. File now's Undo
+puts the chart note back but can't take a task out of Todoist, so the next run links the routine to
+the task it already has (by note and name, from `wiki/meta/todoist-routines.json`) rather than
+adding a second one.
+
+**One way only.** Completions flow from Todoist into the daily notes. Ticking a routine in the check
+sheet, or in Obsidian, doesn't complete anything in Todoist, and unticking a day doesn't undo a
+completion there; File now never ticks a day twice and never unticks one. Each completion is read
+once (its id goes in `wiki/meta/todoist-sync.json`), and a day that's already ticked, from Cairn or
+an earlier run, is left as it is, so running File now twice never counts twice. Days are taken in
+your Todoist account's time zone (else this computer's): a completion at 00:30 belongs to the day
+it was 00:30 on for you. On Todoist's free plan the activity log keeps 7 days, so completions older
+than that can't come back.
 
 ## Daily notes (Plan's Today)
 
@@ -285,10 +320,10 @@ What got done? One win. What carries over?
 | Part | Written by | Notes |
 |---|---|---|
 | `- Energy: low\|medium\|high` | Morning: the energy buttons | Under `## Energy check`, after its prompt. Clicking the level again takes the line out |
-| Top 3 | Morning: a pick from the chart's open actions or Next actions you can do now, or your own words | A pick fills the first empty bullet of `## Top 3 today` as `- [ ] text`, never more than three. Ticking it there makes it `- [x]`; taking it off leaves an empty bullet. It doesn't tick the action on the chart |
+| Top 3 | Morning: a pick from the chart's open actions or Next actions you can do now, or your own words | A pick fills the first empty bullet of `## Top 3 today` as `- [ ] text`, never more than three. Ticking it there makes it `- [x]`; taking it off leaves an empty bullet. When its text matches one action (case, punctuation and Tasks emoji aside), ticking also ticks that action: on the chart shown (its line, as the grid ticks it), else in its note as Next actions does (with the `Done:` line on its hub). Unticking unticks it and takes out today's `Done:` line. Both writes are one Undo. Two matches tick neither, and Cairn says so |
 | `- What got done:`, `- One win:` | Evening | One line each under `## End of day`, after its prompt, in that order |
 | `- What carries over: text` | Evening, or **Carry over** on an unticked top 3 item | One line per item. **To pillar** adds it to that pillar of the chart as an action; **To inbox** captures it to `INBOX.md` for the next File now. Either marks the line `(→ Pillar)` or `(→ inbox)`, and both writes are one Undo |
-| `## Routines` with `- [x] <routine>` | The check sheet | The heading is added before `## End of day` when the note has none. Ticking a day adds the routine's text (no `🔁`), unticking removes the line. You can tick by hand in Obsidian the same way |
+| `## Routines` with `- [x] <routine>` | The check sheet, and File now for a routine completed in Todoist | The heading is added before `## End of day` when the note has none. Ticking a day adds the routine's text (no `🔁`, no Todoist mark), unticking removes the line. You can tick by hand in Obsidian the same way |
 
 **The check sheet** has a row for each routine on the chart shown (actions with `🔁`, not dropped
 ones) and a column for each of the last 14 days, today on the right. You can tick today or any
@@ -304,10 +339,13 @@ The same count shows on the routine's cell in the chart, which still can't be ti
 
 **Matching and renaming.** A tick belongs to a routine when its text matches the routine's, with
 case, punctuation, links and Tasks emoji ignored. A daily note is a record of what you did that
-day, so Cairn never rewrites old days: when you rename a routine, its count starts again and the
-old ticks stay in their notes under the old name. The sheet lists names ticked in the last 14 days
-that match no routine on the chart (renamed, or from another chart), so nothing looks lost. To
-carry the history over, rename the old lines in those notes yourself.
+day, so Cairn doesn't rewrite old days on its own: when you rename a routine in the Plan tab and it
+was ticked in the last 14 days, Cairn offers **Move them to the new name**. That rewrites the old
+name's `- [x]` lines under `## Routines` in those daily notes (a day already ticked under the new
+name keeps one line), all as one Undo. Leave it, and the count starts again while the old ticks stay
+under the old name. The sheet lists names ticked in the last 14 days that match no routine on the
+chart (renamed, or from another chart), so nothing looks lost. A routine linked to Todoist also
+gets its new name there at the next File now.
 
 **The nudge.** In a vault with a `daily/` folder or `templates/daily-note.md`, the footer shows a
 **Morning check-in** chip until today's note has an energy line or a top 3 item. Clicking it opens
