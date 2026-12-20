@@ -258,6 +258,13 @@ async def search_and_ask(s, pg):
     await pg.click("#searchBtn")
     await pg.keyboard.type("kafka", delay=10)
     await pg.wait_for_function("document.body.innerText.includes('Kafka Basics')")
+    # Filters: typed, then a chip toggled off again.
+    await pg.fill("#sQ", "type:goal")
+    await pg.wait_for_function("[...document.querySelectorAll('#sList li strong')].some(x=>x.textContent==='Run a 10k')")
+    await pg.fill("#sQ", "/img")
+    await pg.wait_for_function("[...document.querySelectorAll('#sList li strong')].some(x=>x.textContent==='Lisbon trip')")
+    await pg.click('#sChips button:text-is("Images")')
+    assert "/img" not in await pg.input_value("#sQ"), "the Images chip didn't toggle /img off"
     await pg.click('#smode button[data-v="ask"]')
     await pg.fill("#sQ", "What do my notes say about CDC?")
     await pg.keyboard.press("Enter")
