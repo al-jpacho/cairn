@@ -132,12 +132,16 @@ async def main():
         z=await pg.locator('.lmbcol[data-to="blocked"]').bounding_box(); await pg.mouse.move(z["x"]+z["width"]/2,z["y"]+60,steps=8); await snap(pg,"41-life-map-board-drag",300); await pg.mouse.up()
         await pg.close(); pg=await fresh(b)
         await pg.click("#settingsBtn"); await snap(pg,"12-settings")
+        # Your wording: the personal parts of the prompts live in Settings, not in the app file.
+        await pg.click("#wording summary"); await pg.fill("#rulesAgent","Write in British English. Keep replies to three lines.")
+        await pg.fill("#rulesFile","Anything about the house goes under Home & Admin.")
+        await pg.evaluate('document.getElementById("dlg").scrollTop=1e5'); await snap(pg,"42-settings-wording",400)
         # A command before and after File now (off by default); when the one before fails, nothing is filed.
         await pg.close(); pg=await fresh(b,960,640)
         await pg.click("#settingsBtn"); await pg.click("#hookBox summary"); await pg.check("#hookOn")
         await pg.fill("#hookCmd",'git add -A && git commit -qm "Cairn $CAIRN_PHASE File now" --allow-empty')
         await pg.evaluate('document.getElementById("dlg").scrollTop=1e5'); await snap(pg,"43-settings-file-now-command",400)
-        await pg.click('#form button[value="ok"]')
+        await pg.click('#form button[value="ok"]'); await pg.wait_for_function("JSON.parse(localStorage.getItem('cfg')).hookOn")
         await pg.evaluate("""(async()=>{const d=await claude.use("desktop"),real=d.childProcess.exec;d.childProcess.exec=async(c,o)=>/CAIRN_PHASE=before/.test(c)?{code:128,stdout:"",stderr:"fatal: not a git repository (or any of the parent directories): .git"}:real(c,o)})()""")
         await pg.keyboard.press("Control+Shift+F"); await snap(pg,"44-file-now-command-stopped",2500)
         await pg.close(); pg=await fresh(b)
