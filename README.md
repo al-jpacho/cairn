@@ -34,6 +34,11 @@ and can be undone.
 - **Notes nothing links to.** The Audit tab lists notes no other note links to, each with up to
   three notes it could be linked from (the same matching as Related, no AI). One click adds the
   link under that note's `## Related`, logs it in `wiki/log.md`, and can be undone.
+- **Weekly review.** The This week tab starts with a guided pass over the week (this week from
+  Thursday on, else last week): projects nobody touched in 14 days, areas untouched for a week,
+  each routine's ticks out of its days, weekdays or weeks (as Today counts them), the week's wins
+  and carry-overs, open Needs you items and tasks due soon. One button
+  writes it to `daily/YYYY-Www.md` (or your weekly template), with Undo. No AI call.
 - **Related notes.** As you write, up to three existing notes that look connected appear under
   the box; one click adds the `[[link]]`. No AI call: it matches titles, tags and rarer shared words.
 - **Steer the filing.** Tags like `/task`, `/idea`, `/project`, `/learn`, `/watch`, or phrases
@@ -164,6 +169,8 @@ Your capture streak as a stack of stones, one per day, standing on a grid floor 
 | ![Read and Watch](docs/images/screens/03-hub-4-rw.png) | ![Audit](docs/images/screens/03-hub-5-audit.png) | ![This week](docs/images/screens/03-hub-6-week.png) |
 | **Notes nothing links to, one linked** | | |
 | ![Audit: notes nothing links to, with one-click links](docs/images/screens/47-audit-orphans.png) | | |
+| **Weekly review, written** | | |
+| ![The weekly review: stale projects, neglected areas, routines, wins, carry-overs, Needs you and due soon](docs/images/screens/48-weekly-review.png) | | |
 | **Next actions** | **Plan** | **Fill blanks** |
 | ![Next actions, with tasks waiting in Todoist](docs/images/screens/26-next-actions.png) | ![Plan: a goal as a Harada chart](docs/images/screens/30-plan.png) | ![Fill blanks: Claude's ideas greyed out until accepted](docs/images/screens/31-plan-fill-blanks.png) |
 | **Plan: the goal form** | **Plan: Today** | **Morning check-in nudge** |
