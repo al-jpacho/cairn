@@ -21,6 +21,8 @@ jobs:
         run: pipx run ruff check --select E9,F,B --ignore E701,E702,E731 vault-kit/scripts tools/sync_app.py tools/check_commits.py tools/smoke tools/screenshots/build_test_page.py evals/file-now
       - name: File now eval scorer tests (no model)
         run: python3 evals/file-now/test_score.py
+      - name: Path guard and shell quoting tests
+        run: node --test tools/tests/*.test.mjs
       - name: Vault scripts compile
         run: python3 -m py_compile vault-kit/scripts/*.py tools/*.py tools/smoke/*.py
       - name: Vault kit scripts run on the starter vault
