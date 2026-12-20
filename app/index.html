@@ -3006,7 +3006,7 @@ function openToday(sec=""){
   // "all": Next actions with every task, kept through mini mode's reload as the section name. "next" (⌥3, the overdue
   // chip, ⌘K's Next actions) is what's due, so it switches back from every task. Already on Today, the list is drawn
   // again before it scrolls there.
-  if(!cfg.mini&&(sec==="all"||(sec==="next"&&TD.all))){TD.all=sec==="all";sec="next";
+  if(!cfg.mini&&(sec==="all"||(sec==="next"&&TD.all))){TD.all=sec==="all";if(!TD.all)naQ="";sec="next";
     if(todayOn()){if(!brw.hidden)closeBrowser();if(CV.on)closeCairn();renderToday(true).then(()=>{if(todayOn())tdShow("next")});return}}
   if(cfg.mini){localStorage.setItem("cairn.openToday",sec||"top");toggleMini();setTimeout(()=>{if(cfg.mini)localStorage.removeItem("cairn.openToday")},3000);return}
   if(!brw.hidden)closeBrowser();if(CV.on)closeCairn();
@@ -3015,7 +3015,7 @@ function openToday(sec=""){
   TD.goto=sec;setMode("today");
 }
 async function startToday(){TD.on=true;await renderToday();if(todayOn()){tdShow(TD.goto);TD.goto=""}}
-function stopToday(){if(!TD.on)return;TD.on=false;TD.all=false;TD.weekOpen=undefined;DY.force=false;PL.making=false;plCloseEd()}
+function stopToday(){if(!TD.on)return;TD.on=false;if(TD.all){TD.all=false;naQ=""}TD.weekOpen=undefined;DY.force=false;PL.making=false;plCloseEd()}
 // Scrolls a section into view and puts the keyboard there: the energy buttons, a chart cell, the review, or the heading.
 function tdShow(sec){const id=TD_SEC[sec];if(!id){$("todayView").focus({preventScroll:true});return}
   const c=$(id);c.scrollIntoView({block:"start"});
@@ -3038,8 +3038,10 @@ async function renderToday(quiet){
   seenSigs=await vaultSigs(await buildIndex()).catch(()=>seenSigs);
 }
 $("tdRefresh").onclick=()=>{staleIndex();renderToday()};
-$("todayView").addEventListener("keydown",e=>{if(e.key!=="Escape"||e.defaultPrevented||!brw.hidden)return;const a=e.target;
-  if(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable||a.closest("form,.pled"))return;e.preventDefault();setMode("capture")});
+// Escape on Today goes back to Capture, wherever focus is (a redraw can leave it on the page itself), unless an overlay is
+// open or you're in a field, an editor or a form: those handle Escape themselves.
+document.addEventListener("keydown",e=>{if(e.key!=="Escape"||e.defaultPrevented||!todayOn()||!brw.hidden||!$("search").hidden||!$("help").hidden||$("dlg").open||$("lbox").open||CV.on)return;
+  const a=e.target;if(a.closest&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable||a.closest("form,.pled")))return;e.preventDefault();setMode("capture")});
 
 // ---------- today: a routine check sheet and a daily diary, written to daily/YYYY-MM-DD.md ----------
 // The top of Today (the check-in card). A day's note is made from templates/daily-note.md ({{date}} filled in) the first time Cairn

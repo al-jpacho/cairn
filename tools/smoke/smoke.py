@@ -720,6 +720,7 @@ async def today(s, pg):
     await pg.wait_for_function("!document.querySelector('#tdNextB .pgroup:not(.nawhen)')")
     await pg.click("#tdNextB [data-k=td-all]")
     await pg.wait_for_selector("#tdNextB .pgroup:not(.nawhen)")
+    await pg.wait_for_function("document.activeElement?.dataset?.k === 'td-all'")
     await pg.keyboard.press("Escape")
     await pg.wait_for_function("!" + TODAY)
     await pg.keyboard.press("ControlOrMeta+d")
@@ -765,6 +766,7 @@ async def today(s, pg):
     await pg.keyboard.press("ControlOrMeta+e")
     await pg.wait_for_selector("#browse", state="hidden")
     assert await pg.evaluate("document.getElementById('todayView').contains(document.activeElement)"), "focus left Today with the hub"
+    await pg.evaluate("document.activeElement.blur()")  # Escape works even with focus on the page itself, as after a redraw
     await pg.keyboard.press("Escape")
     await pg.wait_for_function("!" + TODAY)
     # With no Harada chart, Today offers to make one but doesn't pull focus into it, on opening or on a redraw.
