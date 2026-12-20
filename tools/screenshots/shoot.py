@@ -121,6 +121,15 @@ async def main():
         await pg.evaluate('const k="~/Documents/Obsidian Vault/wiki/notes/Clear the credit card.md";window.__files[k]=window.__files[k].replace("- [ ] Cancel the old card","- [ ] Cancel the old card and shred it")')
         await pg.keyboard.press("ArrowDown"); await pg.keyboard.press("End"); await pg.keyboard.press("Enter"); await pg.keyboard.type("Ring the bank to close the account",delay=5)
         await pg.click("#saveBtn"); await snap(pg,"39-save-conflict",500)
+        # The Board as a kanban board: a status menu on each card, + Add task, and a card dragged over Blocked, which refuses it.
+        await pg.close(); pg=await fresh(b,960,840)
+        await pg.click('button[data-m="map"]'); await pg.wait_for_timeout(900); await pg.click("#lmKeyBtn"); await pg.focus("#lmBoard"); await pg.keyboard.press("1")
+        await pg.click('.lmreg[data-area*="Finance"] .lmrh'); await pg.wait_for_timeout(400); await pg.click('#lmViews button[data-v="board"]'); await pg.wait_for_timeout(400)
+        await pg.click('.lmbcol[data-to="ready"] .lmbadd'); await pg.fill("form.lmbform input:not([type=date])","Compare three savings rates"); await pg.fill("form.lmbform input[type=date]","2026-12-12")
+        await snap(pg,"40-life-map-board-add",400)
+        await pg.keyboard.press("Escape"); await pg.wait_for_timeout(200)
+        c=await pg.locator('.lmbcard:has-text("Budget for the 10k")').bounding_box(); await pg.mouse.move(c["x"]+20,c["y"]+10); await pg.mouse.down(); await pg.mouse.move(c["x"]+80,c["y"]+40,steps=5)
+        z=await pg.locator('.lmbcol[data-to="blocked"]').bounding_box(); await pg.mouse.move(z["x"]+z["width"]/2,z["y"]+60,steps=8); await snap(pg,"41-life-map-board-drag",300); await pg.mouse.up()
         await pg.close(); pg=await fresh(b)
         await pg.click("#settingsBtn"); await snap(pg,"12-settings")
         # A command before and after File now (off by default); when the one before fails, nothing is filed.
