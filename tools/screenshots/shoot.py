@@ -35,7 +35,12 @@ async def main():
         await pg.fill("#t","")
         await pg.click("#browseBtn")
         for i,v in enumerate(["waiting","needs","run","rw","audit","week"]):
+            if v=="waiting":
+                # Photos dropped into inbox/ wait at the top of Waiting for their words (only in this shot). A focus event
+                # makes the app count them, as it does when you come back to the window.
+                await pg.evaluate("window.__addPhotos();window.dispatchEvent(new Event('focus'))"); await pg.click('#ptabs button[data-v="needs"]'); await pg.wait_for_timeout(300)
             await pg.click(f'#ptabs button[data-v="{v}"]'); await snap(pg,f"03-hub-{i+1}-{v}",900)
+            if v=="waiting": await pg.evaluate("for(const k of Object.keys(window.__files))if(/inbox\\/IMG_/.test(k))delete window.__files[k];window.dispatchEvent(new Event('focus'))")
         await pg.click('#ptabs button[data-v="next"]'); await snap(pg,"26-next-actions",900)
         # Edit on a Next actions row: its words and due date, changed in place.
         await pg.click('#pane button[aria-label^="Edit: "] >> nth=0'); await pg.wait_for_timeout(300)
