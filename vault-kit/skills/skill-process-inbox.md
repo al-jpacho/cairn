@@ -16,7 +16,9 @@ source `chat`), then process as below, so every source follows one path and land
 
 1. `INBOX.md`: lines shaped `- YYYY-MM-DD HH:mm · source · text`. Lines that don't match are
    still items; treat each non-empty line under the header as one.
-2. `inbox/`: files (course notes, articles, transcripts), one source each. Ignore `.gitkeep`.
+2. `inbox/`: files (course notes, articles, transcripts), one source each. Ignore `.gitkeep`, and
+   leave image files (jpg, png, heic) alone: they're photos waiting for their words in Cairn, which
+   adds them to `INBOX.md` with those words.
 3. `wiki/index.md`: to find existing notes and hubs. Open a note only when you will extend it.
 
 If both are empty, say so in one line and stop.
