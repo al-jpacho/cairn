@@ -1,5 +1,5 @@
 """Smoke test: open every view of Cairn on the demo vault (Capture, the inbox hub's tabs, Next
-actions, Plan with Today, every Map view and lens, every graph lens and 3D, Agent, Search and Ask,
+actions, the Audit tab's orphan list, Plan with Today, every Map view and lens, every graph lens and 3D, Agent, Search and Ask,
 Stats, Settings and Help), do one safe thing in each, and fail on
 any console error or uncaught exception.
 
@@ -156,6 +156,20 @@ async def next_actions(s, pg):
     await s.same(pg, before, "Next actions tick, then Undo")
 
 
+async def orphans(s, pg):
+    """Audit's notes nothing links to: link one from a suggested note, then Undo both writes."""
+    await pg.click("#browseBtn")
+    await pg.click('#ptabs button[data-v="audit"]')
+    await pg.wait_for_selector(".orrow .rchip")
+    before = await s.files(pg)
+    await pg.click(".orrow .rchip >> nth=0")
+    await pg.wait_for_selector(".orrow button:text-is('Undo')")
+    d = await s.changed(pg, before, "Orphan link")
+    assert any(k.endswith("wiki/log.md") for k in d), "the orphan link wasn't logged"
+    await pg.click(".orrow button:text-is('Undo')")
+    await s.same(pg, before, "Orphan link, then Undo")
+
+
 async def plan(s, pg):
     """Plan with Today: tick a routine day in the check sheet, then Undo."""
     await pg.click("#browseBtn")
@@ -266,7 +280,7 @@ async def main():
             b = await p.chromium.launch(executable_path=c, args=ARGS) if c else await p.chromium.launch(args=ARGS)
             s = Smoke(b, "file://" + out)
             t0 = time.time()
-            for name, fn in [("capture", capture), ("inbox hub tabs", hub), ("next actions", next_actions),
+            for name, fn in [("capture", capture), ("inbox hub tabs", hub), ("next actions", next_actions), ("orphans", orphans),
                              ("plan and today", plan), ("life map", life_map), ("graph", graph), ("agent", agent),
                              ("search and ask", search_and_ask), ("stats", stats),
                              ("settings and help", settings_and_help)]:
