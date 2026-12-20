@@ -112,7 +112,7 @@ async def main():
         await pg.click('#lmViews button[data-v="regions"]'); await pg.click('.lmreg[data-area*="Finance"] .lmchip'); await snap(pg,"25-life-map-edit",600)
         # A task's words and due date, edited in place from its panel (E), every other mark on the line kept.
         await pg.click('.lmreg[data-area*="Finance"] .lmrh'); await pg.wait_for_timeout(500)
-        await pg.click('.lmn[aria-label^="Task: Set up the monthly direct debit"]'); await pg.keyboard.press("e")
+        await pg.click('.lmn[aria-label^="Set up the monthly direct debit"]'); await pg.keyboard.press("e")
         await pg.fill("#lmSide form.lmedit input[type=date]","2026-12-05")
         await pg.fill("#lmSide form.lmedit input:not([type=date])","Set up the direct debit for payday")
         await snap(pg,"38-life-map-task-edit",400)
