@@ -109,12 +109,12 @@ body.dropping .dropzone{display:grid}
 .conflict span{flex:1 1 220px;min-width:0}.conflict button{min-height:24px;padding:1px 8px}
 #vstat{font-size:11px}
 .tabs-strip{display:flex;align-items:stretch;gap:0;overflow-x:auto;scrollbar-width:none;margin-bottom:-11px;position:relative;z-index:1;flex:none}
-.tabs-strip::-webkit-scrollbar{display:none}
+.tabs-strip::-webkit-scrollbar{display:none}.tabs-list{display:contents}
 .tab{display:flex;align-items:center;gap:6px;max-width:180px;flex:0 1 180px;min-width:72px;height:28px;padding:0 4px 0 10px;border:1px solid var(--line);border-bottom:0;margin-right:-1px;font-size:12px;color:var(--mute);cursor:pointer;background:var(--bg);user-select:none}
 .tab span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tab[aria-selected=true]{color:var(--ink);border-color:var(--ink);background:var(--panel);box-shadow:inset 0 2px 0 var(--acc);height:29px}
-.tab .x{min-height:20px;height:20px;width:20px;padding:0;border:0;justify-content:center;color:var(--mute);font-size:14px;line-height:1;visibility:hidden}
-.tab:hover .x,.tab[aria-selected=true] .x,.tab .x:focus-visible{visibility:visible}
+.tab .x{display:inline-flex;align-items:center;cursor:pointer;min-height:20px;height:20px;width:20px;padding:0;border:0;justify-content:center;color:var(--mute);font-size:14px;line-height:1;visibility:hidden}
+.tab:hover .x,.tab[aria-selected=true] .x{visibility:visible}
 .tabs-strip.solo .x{display:none}
 .tab{padding-right:10px}.tab:has(.x){padding-right:4px}.tabs-strip.solo .tab{padding-right:10px}
 .tab .x:hover{color:var(--acc)}
@@ -166,7 +166,7 @@ input:focus-visible{outline-offset:-2px}
 .md .wl,.md .lk{color:var(--acc);text-decoration:underline;text-underline-offset:2px}.md .tg{color:var(--acc)}.md .emb{color:var(--mute)}
 .ithumb{display:inline-block;vertical-align:middle;padding:0;margin:2px 4px 2px 0;border:1px solid var(--line);border-radius:3px;background:var(--bg);min-height:0;height:auto;width:auto;cursor:zoom-in;overflow:hidden;line-height:0;max-width:100%}
 .ithumb:hover,.ithumb:focus-visible{border-color:var(--acc)}.ithumb img{display:block;max-width:100%;max-height:180px;object-fit:contain}
-.ithumb .iph{display:inline-block;line-height:1.4;padding:2px 6px;font-size:11px;color:var(--mute);min-width:60px;min-height:28px}
+.ithumb .iph{display:inline-block;line-height:1.4;padding:2px 6px;font-size:11px;color:var(--mute);min-width:60px;min-height:28px}.slist li[aria-selected=true] .ithumb .iph{color:var(--mute)}
 .imiss{display:inline-block;font-size:11px;line-height:1.4;color:var(--mute);border:1px dashed var(--mute);border-radius:3px;padding:1px 6px;margin:2px 0;overflow-wrap:anywhere}
 .md .ithumb,.md2 .ithumb{display:block;width:fit-content;margin:6px 0}
 .timgs{line-height:0}#slip .ed .cm-imgs{line-height:0;padding:2px 0 6px}#slip .ed .cm-imgs .ithumb img{max-height:160px}body.mini #slip .ed .cm-imgs .ithumb img{max-height:44px;max-width:120px}.ptext .ithumb img,.lmside .timgs .ithumb img,#sList .ithumb img,#brwList .ithumb img{max-height:44px;max-width:120px}
@@ -245,7 +245,7 @@ body.mini .vchip{height:18px;min-height:18px;padding:0 5px}body.mini #vstat{heig
 .nafilter{position:sticky;top:-6px;z-index:1;background:var(--panel);padding-top:6px;margin-top:-6px;padding-bottom:4px}.nafilter input{font-size:13px;padding:5px 8px}
 .pgroup.nag{display:flex;width:100%;border:0;min-height:0;padding:10px 0 2px;text-align:left}.pgroup.nag small{color:var(--mute);font-weight:400}
 .nanote{font-size:11px;padding:6px 0 0}.nadue{white-space:nowrap}.prow .ptext .nadue.late{color:var(--acc);font-weight:700}.prow.nasub{padding-left:22px}
-.prow.nablocked .ptext{color:var(--mute)}.prow.nablocked{opacity:.75}.natdbox{border:1px dashed var(--mute);border-radius:3px;box-sizing:border-box}.natd{font-size:10px;font-weight:700;color:var(--mute);border:1px dashed var(--mute);border-radius:8px;padding:0 5px;margin-right:6px;vertical-align:1px}.nawait{font-size:11px;color:var(--mute);font-style:italic}.naprog{font-size:10px;font-weight:700;color:var(--acc);border:1px solid var(--acc);border-radius:8px;padding:0 5px;margin-right:6px;vertical-align:1px}.pgroup.nag .nakind{font-weight:400;font-size:11px;color:var(--mute);margin-left:6px}.pgroup.nag small{margin-left:auto}.nasetup{border:1px solid var(--line);padding:8px 10px;margin:4px 0 8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.nasetup p{margin:0 0 2px;width:100%;font-size:12px;color:var(--mute)}.naform{flex-wrap:wrap}.naform input{min-width:140px}.nalabels{display:flex;flex-wrap:wrap;gap:4px;align-items:center;width:100%;font-size:11px;color:var(--mute)}.nalabels:empty{display:none}.nalabels button{font-size:11px;padding:1px 7px;min-height:0}.nalabels button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}.nawarn{font-size:11px;color:var(--mute);width:100%}
+.prow.nablocked .ptext{color:var(--mute)}.natdbox{border:1px dashed var(--mute);border-radius:3px;box-sizing:border-box}.natd{font-size:10px;font-weight:700;color:var(--mute);border:1px dashed var(--mute);border-radius:8px;padding:0 5px;margin-right:6px;vertical-align:1px}.nawait{font-size:11px;color:var(--mute);font-style:italic}.naprog{font-size:10px;font-weight:700;color:var(--acc);border:1px solid var(--acc);border-radius:8px;padding:0 5px;margin-right:6px;vertical-align:1px}.pgroup.nag .nakind{font-weight:400;font-size:11px;color:var(--mute);margin-left:6px}.pgroup.nag small{margin-left:auto}.nasetup{border:1px solid var(--line);padding:8px 10px;margin:4px 0 8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.nasetup p{margin:0 0 2px;width:100%;font-size:12px;color:var(--mute)}.naform{flex-wrap:wrap}.naform input{min-width:140px}.nalabels{display:flex;flex-wrap:wrap;gap:4px;align-items:center;width:100%;font-size:11px;color:var(--mute)}.nalabels:empty{display:none}.nalabels button{font-size:11px;padding:1px 7px;min-height:0}.nalabels button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}.nawarn{font-size:11px;color:var(--mute);width:100%}
 #browse.plan .bpanel{width:min(980px,calc(100% - 32px))}
 .plhead{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:2px 0 4px}.plhead .grow{flex:1}.pltitle{font:700 14px/1.2 "Space Grotesk",sans-serif}
 .plhead select{font:inherit;font-size:12px;color:var(--ink);background:var(--panel);border:1px solid var(--edge);padding:3px 6px;min-height:26px;max-width:260px}
@@ -272,7 +272,8 @@ body.mini .vchip{height:18px;min-height:18px;padding:0 5px}body.mini #vstat{heig
 .plc.prog{background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 30%,transparent) 50%,transparent 50%)}
 .plc.drop .plt{text-decoration:line-through;color:var(--mute)}
 .plc.rt{padding-top:9px}.plc .plrt{position:absolute;top:1px;right:2px;font-size:10px;line-height:1;color:var(--acc)}.plc.done .plrt{color:var(--on)}
-.plc.empty{border-style:dashed;color:var(--mute);background:transparent;font-weight:400}.plc.empty .plt{opacity:.7}.plc.nop{opacity:.4}
+/* Empty cells: muted text (4.5:1), never faded; one under an unnamed pillar is dotted and can't be filled yet. */
+.plc.empty{border-style:dashed;color:var(--mute);background:transparent;font-weight:400}.plc.nop{border-style:dotted;border-color:var(--line)}
 .plc.ghost{border-style:dashed;border-color:var(--mute);color:var(--mute);font-style:italic;background:transparent;font-weight:400}
 .plc:hover{border-color:var(--ink)}.plc:focus-visible{outline:2px solid var(--acc);outline-offset:1px;z-index:1}
 .pled{position:absolute;z-index:4;background:var(--bg);border:1px solid var(--ink);padding:6px;display:flex;flex-direction:column;gap:5px;box-shadow:0 10px 30px -10px #000c}
@@ -296,7 +297,7 @@ body.mini .vchip{height:18px;min-height:18px;padding:0 5px}body.mini #vstat{heig
 .dychips{display:flex;flex-wrap:wrap;gap:4px}.dychip{min-height:22px;padding:0 8px;font-size:11px;color:var(--mute);border-style:dashed;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 .dysheet{margin-top:6px}.dyscroll{overflow-x:auto;padding-bottom:2px}.dytab{border-collapse:separate;border-spacing:2px;margin-left:-2px}
 .dytab thead th{font-weight:400;color:var(--mute);font-size:9px;line-height:1.15;text-align:center;padding:0;min-width:20px}.dytab thead th span,.dytab thead th b{display:block}.dytab thead th b{font-weight:400;font-size:10px}
-.dytab thead th.we{opacity:.6}.dytab thead th.now{color:var(--acc)}.dytab thead th.now b{font-weight:700}
+.dytab thead th.we{font-style:italic}.dytab thead th.now{color:var(--acc)}.dytab thead th.now b{font-weight:700}
 .dytab th.dyname{text-align:left;font-size:11px;font-weight:400;color:var(--ink);max-width:220px;min-width:90px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px}
 .dyc{display:block;width:20px;height:20px;min-height:0;padding:0;border:1px solid var(--line)}.dyc:hover{border-color:var(--ink)}.dyc.on{background:var(--acc);border-color:var(--acc)}
 .dyc.cover{background:color-mix(in srgb,var(--acc) 22%,transparent)}.dyc[aria-disabled=true]{opacity:.35;border-style:dashed;cursor:default}
@@ -336,7 +337,7 @@ body.agent .agentv{display:flex}body.agent main{display:none}
 body.graph .graphv{display:flex}body.graph main,body.graph .tabs-strip,body.graph .agentv{display:none!important}
 .statsv{display:none;flex:1;flex-direction:column;min-height:0;padding:2px 18px 14px;gap:10px;overflow:auto}
 body.stats .statsv{display:flex}body.stats main,body.stats .tabs-strip,body.stats .agentv,body.stats .graphv{display:none!important}
-.mapv{display:none;flex:1;flex-direction:column;min-height:0;padding:2px 18px 14px;gap:8px;--lm-ready:light-dark(#157a42,#3ddc84);--lm-prog:light-dark(#1f5fbf,#4cc9f0);--lm-blocked:light-dark(#c62828,#ff6b6b);--lm-active:light-dark(#157a42,#3ddc84);--lm-paused:light-dark(#9a6a00,#f9c74f);--lm-someday:light-dark(#6d4fc2,#b79cff);--lm-done:var(--mute)}
+.mapv{display:none;flex:1;flex-direction:column;min-height:0;padding:2px 18px 14px;gap:8px;--lm-ready:light-dark(#126b3a,#3ddc84);--lm-prog:light-dark(#1f5fbf,#4cc9f0);--lm-blocked:light-dark(#b71c1c,#ff6b6b);--lm-active:light-dark(#126b3a,#3ddc84);--lm-paused:light-dark(#7d5600,#f9c74f);--lm-someday:light-dark(#6d4fc2,#b79cff);--lm-done:var(--mute)}
 body.lmap .mapv{display:flex}body.lmap main,body.lmap .tabs-strip,body.lmap .agentv{display:none!important}
 .lmhead{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .lmcrumb{display:flex;align-items:center;gap:2px;flex:1;min-width:120px;overflow:hidden}.lmcrumb button{border:0;padding:0 3px;min-height:26px;font:700 15px/1 "Space Grotesk",sans-serif;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lmcrumb button[aria-current]{color:var(--ink)}.lmcrumb .lmsep{color:var(--mute)}
@@ -347,22 +348,26 @@ body.lmap .mapv{display:flex}body.lmap main,body.lmap .tabs-strip,body.lmap .age
 .lmboard{position:relative;flex:1;min-width:0;overflow:auto;padding:12px;outline:none}
 .lmboard.zin{animation:lmIn .22s ease-out}.lmboard.zout{animation:lmOut .22s ease-out}@keyframes lmIn{from{opacity:.3;transform:scale(.97)}}@keyframes lmOut{from{opacity:.3;transform:scale(1.03)}}@media(prefers-reduced-motion:reduce){.lmboard.zin,.lmboard.zout{animation:none}}
 .lmedges{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}.lmedges path{fill:none;stroke:var(--edge);stroke-width:1.4}.lmedges path.dim{opacity:.2}.lmedges marker path{fill:var(--edge);stroke:none}
-.lmn{opacity:var(--f,1);transition:opacity .2s}.lmn.dim{opacity:calc(var(--f,1)*.22)}.lmn.lit{opacity:1}.lmn.sel{outline:2px solid var(--ink);outline-offset:1px}.lmn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* De-emphasis never fades text (it would fall below 4.5:1): "last touched" fades the status colour (bar, dot), and an
+   item outside the lens gets muted text and a faint colour. */
+.lmn{--scf:color-mix(in srgb,var(--sc) calc(var(--f,1)*100%),transparent);transition:color .2s,border-color .2s}.lmn.dim{--scf:color-mix(in srgb,var(--sc) 30%,transparent);color:var(--mute)}.lmn.dim b,.lmn.dim .lmct,.lmn.dim .lmtt{color:var(--mute)}.lmn.lit{--scf:var(--sc)}
+/* An area has no status colour: its name gets a bar in the text colour, which fades with "last touched" like the others. */
+.lmn:is(.lmrh,.lmahead,.lmgarea,.lmoarea){--sc:var(--ink);border-left:3px solid var(--scf);padding-left:8px}.lmn.sel{outline:2px solid var(--ink);outline-offset:1px}.lmn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .s-dropped{--sc:var(--lm-done)}.lmchip.s-dropped .lmct{text-decoration:line-through;color:var(--mute)}.s-active{--sc:var(--lm-active)}.s-paused{--sc:var(--lm-paused)}.s-someday{--sc:var(--lm-someday)}.s-done{--sc:var(--lm-done)}.t-ready{--sc:var(--lm-ready)}.t-prog{--sc:var(--lm-prog)}.t-blocked{--sc:var(--lm-blocked)}.t-done{--sc:var(--lm-done)}.t-todoist{--sc:var(--mute)}
 .lmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;align-items:start}
 .lmreg{border:1px solid var(--line);padding:8px 10px 10px;display:flex;flex-direction:column;gap:7px;min-width:0}.lmreg.lit{border-color:var(--acc)}
 .lmrh{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;border:0;padding:0;min-height:0;text-align:left}.lmrh b{font:700 15px/1.2 "Space Grotesk",sans-serif;color:var(--ink)}.lmrh small{font-size:10px;color:var(--mute)}
 .lmstrip{display:flex;gap:16px;align-items:flex-start;min-width:0;overflow-x:auto;padding:2px}.lmcol{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1 1 0;max-width:260px}
-.lmchip{display:flex;align-items:center;gap:5px;width:100%;min-width:0;min-height:24px;padding:2px 6px;border:1px solid var(--line);border-left:3px solid var(--sc);font-size:12px;text-align:left;flex-wrap:wrap}
+.lmchip{display:flex;align-items:center;gap:5px;width:100%;min-width:0;min-height:24px;padding:2px 6px;border:1px solid var(--line);border-left:3px solid var(--scf,var(--sc));font-size:12px;text-align:left;flex-wrap:wrap}
 .lmchip .lmglyph{color:var(--sc);font-size:10px;flex:none}.lmchip .lmct{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lmchip.big{padding:5px 8px}.lmchip.big .lmct{white-space:normal;font-weight:700}.lmchip .lmcm{width:100%}
 .lmdue{font-size:10px;color:var(--mute);white-space:nowrap}.lmdue.late,.lmcm.late{color:var(--lm-blocked);font-weight:700}
-.lmdots{display:flex;flex-wrap:wrap;gap:5px}.lmdot{width:13px;height:13px;min-height:13px;padding:0;border-radius:50%;border:2px solid var(--sc);background:var(--sc)}.lmdot.t-blocked{background:transparent;border-style:dashed}.lmdot.t-prog{background:linear-gradient(90deg,var(--sc) 50%,transparent 50%)}.lmdot.t-done{background:transparent}.lmdot.t-todoist{background:transparent;border-style:dotted}
+.lmdots{display:flex;flex-wrap:wrap;gap:5px}.lmdot{width:13px;height:13px;min-height:13px;padding:0;border-radius:50%;border:2px solid var(--scf,var(--sc));background:var(--scf,var(--sc))}.lmdot.t-blocked{background:transparent;border-style:dashed}.lmdot.t-prog{background:linear-gradient(90deg,var(--scf,var(--sc)) 50%,transparent 50%)}.lmdot.t-done{background:transparent}.lmdot.t-todoist{background:transparent;border-style:dotted}
 .lmnone{font-size:11px;color:var(--mute)}
 .lmarea{display:flex;flex-direction:column;gap:8px;min-width:0}.lmahead{display:flex;flex-direction:column;align-items:flex-start;border:0;padding:0;min-height:0;text-align:left}.lmahead b{font:700 18px/1.2 "Space Grotesk",sans-serif}.lmahead small{font-size:11px;color:var(--mute)}
 .lmsec{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-top:6px}
 .lmlane{display:grid;gap:6px 14px;align-items:start;padding:8px 0;border-top:1px solid var(--line);min-width:0}.lmlane.lmcolh{border:0;padding:0;font-size:10px;color:var(--mute)}
 .lmlh{display:flex;flex-direction:column;gap:3px;min-width:0}.lmlh .lmchip .lmct{white-space:normal}.lmlh .lmchip .lmdue{width:100%;padding-left:13px}.lmlh0{font-size:12px;color:var(--mute);font-style:italic}.lmtc{display:flex;flex-direction:column;gap:6px;min-width:0}
-.lmtask{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;width:100%;min-height:0;padding:5px 7px;border:1px solid var(--line);border-left:3px solid var(--sc);font-size:12px;line-height:1.35;text-align:left;white-space:normal}
+.lmtask{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;width:100%;min-height:0;padding:5px 7px;border:1px solid var(--line);border-left:3px solid var(--scf,var(--sc));font-size:12px;line-height:1.35;text-align:left;white-space:normal}
 .lmtask .lmglyph{color:var(--sc);flex:none;font-size:11px}.lmtask .lmtt{flex:1;min-width:0;overflow-wrap:anywhere}.lmtask.t-blocked{border-left-style:dashed}.lmtask.t-blocked .lmtt{color:var(--mute)}.lmtask.t-done .lmtt{text-decoration:line-through;color:var(--mute)}.lmtask.t-todoist{border-left-style:dotted}.lmtask.t-todoist .lmtt{color:var(--mute)}
 .lmcm{display:block;font-size:10px;color:var(--mute);font-weight:400;width:100%}
 .lmsats{display:flex;flex-wrap:wrap;gap:3px}.lmsat{min-height:18px;padding:0 6px;font-size:10px;border-color:var(--line);color:var(--mute);border-radius:9px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
@@ -551,7 +556,7 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
 </div>
 <main>
   <div id="banner" class="banner" hidden><span id="bannerText"></span><button id="bannerBtn" class="primary"></button></div>
-  <div class="tabs-strip" id="tabs" role="tablist" aria-label="Notes"></div>
+  <div class="tabs-strip" id="tabs"></div>
   <div class="frame" id="slip"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i>
     <div id="edHost"></div>
     <svg class="star" id="star"><use href="#spark"/></svg>
@@ -588,7 +593,7 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
     <select id="lmDays" aria-label="Neglected after" hidden><option value="7">7+ days</option><option value="14">14+ days</option><option value="21">21+ days</option><option value="30">30+ days</option><option value="60">60+ days</option></select>
     <label class="lmchk" id="lmNotesW" title="Show knowledge notes beside goals and projects (when zoomed into an area)"><input type="checkbox" id="lmNotes"> Notes</label><label class="lmchk" title="Show goals and projects marked dropped"><input type="checkbox" id="lmDropped"> Dropped</label></div>
   <div class="lmwrap"><div id="lmBoard" class="lmboard" tabindex="-1" aria-label="Life map. Arrow keys move between areas, goals, projects and tasks; Enter selects or zooms in; minus zooms out; 1 to 5 switch lens."></div><aside id="lmSide" class="lmside" aria-label="Details" hidden></aside></div>
-  <div class="lmfoot"><span id="lmStat"></span><span id="lmUndo" class="lmundo" hidden></span><span class="lmkey" aria-hidden="true">Tasks: <span class="lmdot lmkicon t-ready"></span>ready <span class="lmdot lmkicon t-prog"></span>in progress <span class="lmdot lmkicon t-blocked"></span>blocked <span class="lmdot lmkicon t-todoist"></span>in Todoist · Goals: <span class="lmkbar s-active"></span>active <span class="lmkbar s-paused"></span>paused <span class="lmkbar s-someday"></span>someday · faded = not touched lately</span><span id="lmLive" class="sr" aria-live="polite"></span></div>
+  <div class="lmfoot"><span id="lmStat"></span><span id="lmUndo" class="lmundo" hidden></span><span class="lmkey" aria-hidden="true">Tasks: <span class="lmdot lmkicon t-ready"></span>ready <span class="lmdot lmkicon t-prog"></span>in progress <span class="lmdot lmkicon t-blocked"></span>blocked <span class="lmdot lmkicon t-todoist"></span>in Todoist · Goals: <span class="lmkbar s-active"></span>active <span class="lmkbar s-paused"></span>paused <span class="lmkbar s-someday"></span>someday · faint bar = not touched lately</span><span id="lmLive" class="sr" aria-live="polite"></span></div>
 </section>
 <section id="statsView" class="statsv" aria-label="Stats">
   <div class="shead"><span id="sUpd">Stats</span><span class="grow"></span><button type="button" id="sRefresh" title="Read the vault again">Refresh</button></div>
@@ -607,19 +612,19 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
   <div class="cvfoot" id="cvFoot"></div><div id="cvTip" class="stip" hidden></div>
 </div>
 <div id="search" class="overlay" hidden><div class="bpanel" role="dialog" aria-label="Search vault">
-  <div class="ptabs" id="smode" role="tablist"><button type="button" data-v="search" aria-selected="true">Search</button><button type="button" data-v="ask">Ask my vault</button></div>
+  <div class="ptabs" id="smode" role="tablist" aria-label="Search or ask"><button type="button" role="tab" data-v="search" aria-selected="true">Search</button><button type="button" role="tab" data-v="ask" aria-selected="false" tabindex="-1">Ask my vault</button></div>
   <input id="sQ" placeholder="Search your vault…" spellcheck="false" aria-label="Search vault" aria-describedby="sChipsHelp">
   <div class="schips" id="sChips" role="group" aria-label="Filters"></div><span id="sChipsHelp" hidden>Filters you can type: /img, type:goal, in:mocs, modified:7d, since:2026-11-01</span>
-  <ul id="sList" class="slist" role="listbox"></ul><p id="sEmpty" class="empty" hidden></p>
+  <ul id="sList" class="slist" role="listbox" aria-label="Notes found"></ul><p id="sEmpty" class="empty" hidden></p>
   <div id="askOut" class="askout" hidden></div><div class="bfoot" id="sFoot">↵ open note · ⌥↵ insert link · ⌘↵ open in Obsidian</div></div></div>
 <div id="help" class="overlay" hidden><div class="bpanel hpanel" role="dialog" aria-label="Shortcuts and conventions">
   <div class="hhead"><strong>Shortcuts and conventions <small class="ver">version 19 Dec 22:58</small></strong><button id="helpClose" type="button" class="icon" aria-label="Close">×</button></div>
-  <div id="helpGrid" class="hgrid"></div></div></div>
+  <div id="helpGrid" class="hgrid" tabindex="0" role="region" aria-label="Keys and commands"></div></div></div>
 <div id="browse" hidden><div class="bpanel" role="dialog" aria-label="Inbox hub">
   <div class="ptabs" id="ptabs" role="tablist" aria-label="Inbox"><button type="button" role="tab" data-v="waiting" title="⌥1">Waiting</button><button type="button" role="tab" data-v="needs" title="⌥2">Needs you</button><button type="button" role="tab" data-v="next" title="⌥3">Next actions</button><button type="button" role="tab" data-v="plan" title="⌥8">Plan</button><span class="pgrp" aria-hidden="true">History</span><button type="button" role="tab" class="sec" data-v="run" title="⌥4" aria-describedby="pgrpD">Last run</button><button type="button" role="tab" class="sec" data-v="rw" title="⌥5" aria-describedby="pgrpD">Read and Watch</button><button type="button" role="tab" class="sec" data-v="audit" title="⌥6" aria-describedby="pgrpD">Audit</button><button type="button" role="tab" class="sec" data-v="week" title="⌥7" aria-describedby="pgrpD">This week</button><span id="pgrpD" hidden>History</span></div>
   <div id="pane" class="pane" hidden></div>
   <input id="brwQ" placeholder="Search waiting items…" spellcheck="false" aria-label="Search inbox items">
-  <ul id="brwList" role="listbox"></ul><p id="brwEmpty" hidden></p>
+  <ul id="brwList" role="listbox" aria-label="Waiting items"></ul><p id="brwEmpty" hidden></p>
   <div class="bfoot"><span id="bfootTxt">↵ open to edit · esc close</span><button type="button" id="fileNow" class="primary" title="File the inbox now  ⌘⇧F">File now</button><button type="button" id="filingPill2" class="pill" hidden title="Show the filing screen">● Filing… show</button></div></div></div>
 <dialog id="lbox" aria-labelledby="lbName"><div class="lbbar"><div class="lbt"><strong id="lbName"></strong><small id="lbPath"></small></div><button type="button" id="lbObs">Open in Obsidian</button><button type="button" id="lbX" class="icon" aria-label="Close image" title="Close  esc">×</button></div>
   <p id="lbErr" class="lberr" hidden></p><div class="lbimg"><img id="lbImg" alt=""></div></dialog>
@@ -1393,15 +1398,23 @@ if(!tabs.length)tabs=[{id:++tabSeq,text:"",imgs:[]}];
 function persistTabs(){clearTimeout(tabSaveT);tabSaveT=setTimeout(()=>{try{localStorage.setItem("tabs",JSON.stringify({cur,tabs:tabs.map(x=>({text:x.text,imgs:x.imgs,src:x.src||null,mode:x.mode||""}))}))}catch{}},250)}
 function tabLabel(x){let tx=x.text;const fm=tx.match(/^---\n([\s\S]*?)\n---\n?/);if(fm){const ti=fm[1].match(/^title:\s*"?([^"\n]+)"?/m);if(ti&&ti[1].trim())return ti[1].trim().slice(0,22);tx=tx.slice(fm[0].length)}const l=tx.split("\n").find(s=>s.trim())||"";return l.replace(/^[#>\-*\d.\s|[\]]+/,"").replace(/[`*|]/g,"").trim().slice(0,22)||"New note"}
 function renderTabs(){
-  const box=$("tabs");box.textContent="";box.classList.toggle("solo",tabs.length===1&&!t.value.trim());
+  // The tabs sit in their own tablist (display: contents, so the strip lays them out); + is a plain button beside it.
+  const strip=$("tabs"),box=el("div","tabs-list");box.setAttribute("role","tablist");box.setAttribute("aria-label","Notes");strip.textContent="";strip.append(box);strip.classList.toggle("solo",tabs.length===1&&!t.value.trim());
   tabs.forEach((x,i)=>{
-    const b=document.createElement("div");b.className="tab";b.setAttribute("role","tab");b.setAttribute("aria-selected",String(i===cur));b.tabIndex=-1;
+    const b=document.createElement("div");b.className="tab";b.setAttribute("role","tab");b.setAttribute("aria-selected",String(i===cur));b.tabIndex=i===cur?0:-1;
     const n=document.createElement("span");n.textContent=(x.src?"✎ ":"")+tabLabel(x);if(x.src)b.classList.add("editing");if(i<9)b.title=`⌘${i+1}`;
-    const c=document.createElement("button");c.type="button";c.className="x";c.setAttribute("aria-label","Close tab");c.textContent="×";
+    // Close is for the mouse (a button inside a tab would be a control inside a control); the keyboard closes with ⌘W.
+    const c=document.createElement("span");c.className="x";c.setAttribute("aria-hidden","true");c.title="Close tab  ⌘W";c.textContent="×";
     c.onclick=e=>{e.stopPropagation();closeTab(i)};b.onclick=()=>switchTab(i);b.onauxclick=e=>{if(e.button===1)closeTab(i)};
     b.append(n,c);box.append(b);
   });
-  const add=document.createElement("button");add.type="button";add.className="add";add.setAttribute("aria-label","New tab (⌘T)");add.title="New tab  ⌘T";add.textContent="+";add.onclick=()=>newTab();box.append(add);
+  // One Tab stop: the open tab. Arrows, Home and End switch tabs; Enter goes to the text; Delete closes the tab.
+  box.onkeydown=e=>{const n=tabs.length,k=e.key;let j=null;
+    if(k==="ArrowRight")j=(cur+1)%n;else if(k==="ArrowLeft")j=(cur-1+n)%n;else if(k==="Home")j=0;else if(k==="End")j=n-1;
+    else if(k==="Enter"||k===" "){e.preventDefault();t.focus();return}
+    else if(k==="Delete"){e.preventDefault();closeTab(cur);$("tabs").querySelector('[role=tab][aria-selected=true]')?.focus();return}
+    if(j==null)return;e.preventDefault();if(j!==cur)switchTab(j);$("tabs").querySelector('[role=tab][aria-selected=true]')?.focus()};
+  const add=document.createElement("button");add.type="button";add.className="add";add.setAttribute("aria-label","New tab (⌘T)");add.title="New tab  ⌘T";add.textContent="+";add.onclick=()=>newTab();strip.append(add);
   box.querySelector('[aria-selected=true]')?.scrollIntoView({block:"nearest",inline:"nearest"});
 }
 function stash(){const x=tabs[cur];if(x){x.text=t.value;x.imgs=pendingImgs}}
@@ -1415,7 +1428,7 @@ function closeTab(i=cur,{saved=false}={}){
   tabs.splice(i,1);load(Math.min(i<cur?cur-1:i===cur?cur:cur,tabs.length-1));
 }
 function reopenTab(){const x=closedTabs.pop();if(!x)return;if(!t.value.trim()&&tabs.length===1){tabs[0]=x;load(0)}else{stash();tabs.splice(cur+1,0,x);load(cur+1)}say("Tab reopened")}
-t.addEventListener("input",()=>{tabs[cur].text=t.value;persistTabs();$("tabs").classList.toggle("solo",tabs.length===1&&!t.value.trim());const el=$("tabs").children[cur]?.firstChild;if(el)el.textContent=(tabs[cur].src?"✎ ":"")+tabLabel(tabs[cur])});
+t.addEventListener("input",()=>{tabs[cur].text=t.value;persistTabs();$("tabs").classList.toggle("solo",tabs.length===1&&!t.value.trim());const el=$("tabs").querySelectorAll(".tab")[cur]?.firstChild;if(el)el.textContent=(tabs[cur].src?"✎ ":"")+tabLabel(tabs[cur])});
 document.addEventListener("keydown",e=>{
   if($("dlg").open)return;const mod=e.metaKey||e.ctrlKey;
   if(mod&&!e.shiftKey&&e.key.toLowerCase()==="t"){e.preventDefault();newTab()}
@@ -1452,8 +1465,10 @@ function renderBrowser(){
   const ul=$("brwList"),items=brwFiltered();ul.textContent="";brwSel=Math.min(brwSel,Math.max(items.length-1,0));
   items.forEach((it,i)=>{const li=document.createElement("li");li.setAttribute("role","option");li.setAttribute("aria-selected",String(i===brwSel));
     const k=document.createElement("b");k.textContent=it.kind==="file"?"file":"line";const d=document.createElement("span");d.textContent=stripImgs(it.label)||it.label;const w=document.createElement("em");w.textContent=it.when.slice(5);
-    const im=el("i","bimgs");(it.kind==="file"?fileImgs(it):Promise.resolve(taskImgs(it.label))).then(e=>{if(e.length&&im.isConnected)textWithImgs(im,e.join(" "))});
-    li.append(k,d,im,w);li.onclick=()=>{brwSel=i;pickBrowser()};ul.append(li)});
+    const im=el("i","bimgs");// The thumbnails still open the full image on a click (the page-wide .ithumb handler), but as plain spans: a row is
+    // an option, and an option can't hold controls. The keyboard opens the item, where its images are buttons.
+    (it.kind==="file"?fileImgs(it):Promise.resolve(taskImgs(it.label))).then(e=>{if(!e.length||!im.isConnected)return;thumbSpans(textWithImgs(im,e.join(" ")))});
+    li.append(k,d,im,w);li.onclick=e=>{if(e.target.closest(".ithumb"))return;brwSel=i;pickBrowser()};ul.append(li)});
   $("brwEmpty").hidden=!!items.length;$("brwEmpty").textContent=brwItems.length?"Nothing matches.":"Your inbox is empty. Everything has been filed.";
   ul.querySelector("[aria-selected=true]")?.scrollIntoView({block:"nearest"});
 }
@@ -1688,8 +1703,8 @@ async function renderSearch(){
   srch=r;srchFor=q;srchSel=Math.min(srchSel,Math.max(srch.length-1,0));
   const ul=$("sList");ul.textContent="";
   srch.forEach((r,i)=>{const li=document.createElement("li");li.setAttribute("role","option");li.setAttribute("aria-selected",String(i===srchSel));
-    const a=document.createElement("strong");a.textContent=r.title;const sn=(r.snip||r.rel).replace(/!\[[^\]]*$|!\[\[[^\]]*$/,"").trim(),b=textWithImgs(document.createElement("small"),sn+(r.img&&!sn.includes(r.img)?" "+r.img:""));li.append(a,b);
-    li.onclick=e=>{srchSel=i;pickSearch(e.metaKey||e.ctrlKey?"obsidian":e.altKey?"link":"tab")};ul.append(li)});
+    const a=document.createElement("strong");a.textContent=r.title;const sn=(r.snip||r.rel).replace(/!\[[^\]]*$|!\[\[[^\]]*$/,"").trim(),b=thumbSpans(textWithImgs(document.createElement("small"),sn+(r.img&&!sn.includes(r.img)?" "+r.img:"")));li.append(a,b);
+    li.onclick=e=>{if(e.target.closest(".ithumb"))return;srchSel=i;pickSearch(e.metaKey||e.ctrlKey?"obsidian":e.altKey?"link":"tab")};ul.append(li)});
   const more=srch.total>srch.length;$("sEmpty").hidden=!!srch.length&&!more;
   $("sEmpty").textContent=more?`Showing ${srch.length} of ${srch.total}. Add words or filters to narrow it.`:q.trim()?(f.any?"No notes match these filters.":"No notes match."):`Type to search ${vIndex?.length||""} notes in wiki/, or pick a filter below.`;
   ul.querySelector("[aria-selected=true]")?.scrollIntoView({block:"nearest"});
@@ -1807,6 +1822,9 @@ function embHtml(target,alt="",md=false){
 }
 // Plain text with its image embeds as thumbnails (inbox rows, search results, life map tasks).
 function taskThumbs(node,t){if(t.imgs?.length)node.append(textWithImgs(el("div","timgs"),t.imgs.join(" ")))}
+// Inside a list option a thumbnail can't be a button (a control inside a control): it becomes a span that still opens
+// the image on a click, through the page-wide .ithumb handler. From the keyboard, open the item.
+function thumbSpans(node){for(const b of node.querySelectorAll("button.ithumb")){const sp=document.createElement("span");for(const a of b.attributes)if(a.name!=="type"&&a.name!=="aria-label")sp.setAttribute(a.name,a.value);sp.setAttribute("aria-hidden","true");sp.append(...b.childNodes);b.replaceWith(sp)}return node}
 function textWithImgs(node,text){let html="",last=0;
   for(const m of String(text).matchAll(EMB_RE)){if(!IMG_RE.test(embPath(m)))continue;
     html+=esc(text.slice(last,m.index))+(m[1]?embHtml(m[1]):embHtml(embPath(m),m[2],true));last=m.index+m[0].length}
@@ -1855,7 +1873,13 @@ function openLightbox(b){const box=$("lbox"),im=$("lbImg"),rel=b.dataset.rel;if(
   if(!box.open)box.showModal();$("lbX").focus();
   imgDataUrl(rel).then(u=>{if(n===lbN&&box.open)im.src=u}).catch(e=>{if(n===lbN){$("lbErr").textContent=`Showing the thumbnail: ${e.message}`;$("lbErr").hidden=false}})}
 function closeLightbox(){const box=$("lbox");if(box.open)box.close()}
-$("lbox").addEventListener("close",()=>{$("lbImg").removeAttribute("src");lbN++;if(lbFrom?.closest(".cm-editor"))t.focus();else if(lbFrom?.isConnected)lbFrom.focus({preventScroll:true});lbFrom=null});
+// Focus goes back to what opened the lightbox; a Waiting thumbnail can't take focus (it sits inside an option), so focus
+// goes to the Waiting search box, which moves through the list with the arrow keys.
+$("lbox").addEventListener("close",()=>{$("lbImg").removeAttribute("src");lbN++;const f=lbFrom;lbFrom=null;
+  if(f?.closest(".cm-editor")){t.focus();return}
+  const ok=e=>e?.isConnected&&(e.tabIndex>=0||e.matches("button,a[href],input,textarea,select"));
+  const to=ok(f)?f:f?.closest("#sList")?$("sQ"):f?.closest("#brwList")&&!$("browse").hidden?$("brwQ"):f?.closest("[tabindex]:not([tabindex='-1'])")||($("browse").hidden?t:$("brwQ"));
+  to?.focus({preventScroll:true})});
 $("lbox").addEventListener("click",e=>{if(e.target===$("lbox")||e.target.classList.contains("lbimg"))closeLightbox()});
 $("lbX").onclick=closeLightbox;
 $("lbObs").onclick=()=>{const rel=lbFrom?.dataset.rel;if(rel)openInObsidian(rel)};
@@ -1948,7 +1972,7 @@ document.addEventListener("keydown",e=>{const mod=e.metaKey||e.ctrlKey;if(!mod||
 
 // ---------- shortcuts and conventions ----------
 const HELP=[
-  ["Keys",[["⌘↵","Save"],["⌥⇧N","Open from anywhere"],["⌥⇧V","Capture clipboard from anywhere (notes the app you copied from)"],["⌘T / ⌘W","New tab / close tab"],["⌘⇧T","Reopen closed tab"],["⌘1–9","Jump to tab"],["⌘J","Switch Capture / Agent"],["⌘G","Knowledge graph: click to select, double-click to open, pinch to zoom, 3 for 3D, WASD to fly, the Spacing slider (or [ and ]) to spread notes out or pull them in"],["⌘L","Life map: areas, goals, projects and tasks as areas, a graph, a timeline, a board or an outline. Click anything to tick, drop, change status or add to it. Arrows move, ↵ zooms in, − zooms out, 1–5 lenses, E edits the selected task, ? the key. Edit here opens the note in a tab. On the Board, drag a card to another column or use its status menu, and + Add task adds one"],["⌘⇧S","Stats: headline numbers, a year of activity, vault health"],["⌘⇧C","Your cairn, full screen: a stone per day of your streak, with old notes resurfacing"],["⌘K","Search vault (↵ open note, ⌥↵ link)"],["Search filters","Type them or use the chips under the box: /img (notes with an image), type:area, goal, project, daily or other, in:mocs (a folder), modified:7d or modified:today, since:2026-11-01"],["⌘E","Inbox hub (⌥1–8 or ⌘[ ⌘] for its tabs)"],["⌥7 in the hub","This week: a weekly review on top (stale projects, neglected areas, routines, wins, carry-overs, Needs you, due soon); Write the weekly review saves it to daily/YYYY-Www.md, with Undo"],["⌥8 in the hub","Plan: Today on top (energy, top 3 and the evening check-in, and a check sheet that ticks routines day by day, all in daily/YYYY-MM-DD.md), then one goal as a Harada chart, 8 pillars of 8 actions. Arrows move, ↵ edits a cell, space ticks an action, Fill blanks asks Claude for ideas you accept or discard"],["⌘P","Preview"],["⌘B / ⌘I","Bold / italic the selected text"],["⌘⇧F","File the inbox now, and bring back what you completed in Todoist (undoable)"],["⌘⇧M","Mini mode"],["⌘⇧P","Keep the window on top"],["⌘Z","Undo last save (empty box)"],["⌘/","This list"],["esc","Hide window"]]],
+  ["Keys",[["⌘↵","Save"],["⌥⇧N","Open from anywhere"],["⌥⇧V","Capture clipboard from anywhere (notes the app you copied from)"],["⌘T / ⌘W","New tab / close tab"],["⌘⇧T","Reopen closed tab"],["⌘1–9","Jump to tab"],["← → Home End on a tab","With a note tab focused (Tab reaches the open one): switch tabs; ↵ goes to the text, Delete closes the tab"],["⌘J","Switch Capture / Agent"],["⌘G","Knowledge graph: click to select, double-click to open, pinch to zoom, 3 for 3D, WASD to fly, the Spacing slider (or [ and ]) to spread notes out or pull them in"],["⌘L","Life map: areas, goals, projects and tasks as areas, a graph, a timeline, a board or an outline. Click anything to tick, drop, change status or add to it. Arrows move, ↵ zooms in, − zooms out, 1–5 lenses, E edits the selected task, ? the key. Edit here opens the note in a tab. On the Board, drag a card to another column or use its status menu, and + Add task adds one"],["⌘⇧S","Stats: headline numbers, a year of activity, vault health"],["⌘⇧C","Your cairn, full screen: a stone per day of your streak, with old notes resurfacing"],["⌘K","Search vault (↵ open note, ⌥↵ link)"],["← → Home End on Search / Ask","Switch between Search and Ask my vault"],["Search filters","Type them or use the chips under the box: /img (notes with an image), type:area, goal, project, daily or other, in:mocs (a folder), modified:7d or modified:today, since:2026-11-01"],["⌘E","Inbox hub (⌥1–8 or ⌘[ ⌘] for its tabs)"],["⌥7 in the hub","This week: a weekly review on top (stale projects, neglected areas, routines, wins, carry-overs, Needs you, due soon); Write the weekly review saves it to daily/YYYY-Www.md, with Undo"],["⌥8 in the hub","Plan: Today on top (energy, top 3 and the evening check-in, and a check sheet that ticks routines day by day, all in daily/YYYY-MM-DD.md), then one goal as a Harada chart, 8 pillars of 8 actions. Arrows move, ↵ edits a cell, space ticks an action, Fill blanks asks Claude for ideas you accept or discard"],["⌘P","Preview"],["⌘B / ⌘I","Bold / italic the selected text"],["⌘⇧F","File the inbox now, and bring back what you completed in Todoist (undoable)"],["⌘⇧M","Mini mode"],["⌘⇧P","Keep the window on top"],["⌘Z","Undo last save (empty box)"],["⌘/","This list"],["esc","Hide window"]]],
   ["Writing",[["/","Commands menu"],["[[","Link to a note"],["Tab / ⇧Tab in a table","Next / previous cell (adds a row at the end)"],["↵ in a table","New row (↵ on an empty last row leaves the table)"],["/addcol /addrow /delcol /delrow","Change the table you are in"],["/aligncenter /tidytable","Align a column, line up columns"],["↵ in a list","Continues the list"],["Tab / ⇧Tab on a bullet","Nest / un-nest it (works on several selected bullets)"],["Paste or drop image","Saved to wiki/assets. Write a few words with it: they're how File now, search and Ask find it"],["Click a thumbnail","Full size. esc closes, Open in Obsidian opens the file"]]],
   ["Formatting",[["/h1 /h2 /h3","Headings"],["/todo /bullet /numbered","Lists"],["/table","Table"],["/quote /code /divider","Blocks"],["/link /bold","Inline"],["/date /time","Today, now"]]],
   ["Filing tags",[["/task","Todoist task"],["/idea","Idea"],["/project","Project hub update"],["/job","Job search"],["/learn /til","Learning note, today I learned"],["/content","Content idea"],["/watch","Read and Watch list"],["/health /home","Health, home and admin"]]],
@@ -2547,7 +2571,7 @@ function plGrid(){const w=PL.wrap;if(!w)return;plCloseEd();const had=w.contains(
     for(let k=0;k<9;k++){const r=Math.floor(b/3)*3+Math.floor(k/3),cc=(b%3)*3+k%3,m=plModel(b,k),x=el("button","plc"),tx=el("span","plt");x.type="button";x.dataset.r=r;x.dataset.c=cc;x.tabIndex=r===PL.fr&&cc===PL.fc?0:-1;x.__m=m;x.append(tx);
       if(m.kind==="goal"){x.classList.add("goal");tx.textContent=c.title;if(c.props.due)x.append(el("small","",`by ${c.props.due}`));x.setAttribute("aria-label",`Goal: ${c.title}${c.props.due?`, by ${c.props.due}`:""}. Enter opens the note in Obsidian`)}
       else if(m.kind==="pillar"){const n=m.P.actions.length,dn=m.P.actions.filter(a=>a.state==="x").length;x.classList.add("pil");if(plLinkOf(m.P.name))x.classList.add("lnk");tx.textContent=plName(m.P.name);x.append(el("small","",`${dn}/${Math.min(8,n)||0} done`));
-        x.setAttribute("aria-label",`Pillar ${m.pi+1}: ${plName(m.P.name)}, ${n} action${n===1?"":"s"}, ${dn} done. Enter to ${m.mirror&&PL.narrow?"see its actions":"rename"}`)}
+        x.setAttribute("aria-label",`Pillar ${m.pi+1}: ${plName(m.P.name)}, ${dn}/${Math.min(8,n)||0} done, ${n} action${n===1?"":"s"}. Enter to ${m.mirror&&PL.narrow?"see its actions":"rename"}`)}
       else if(m.kind==="gpillar"){x.classList.add("pil","ghost");tx.textContent=m.G.name;x.setAttribute("aria-label",`Suggested pillar: ${m.G.name}. Enter to accept or change it, Delete to discard`)}
       else if(m.kind==="epillar"){x.classList.add("pil","empty");tx.textContent="+ pillar";x.setAttribute("aria-label",`Empty pillar ${m.pi+1}. Enter to name it`)}
       else if(m.kind==="act"){const A=m.A;tx.textContent=A.text;x.classList.add("act");if(A.state==="x")x.classList.add("done");if(A.state==="/")x.classList.add("prog");if(A.state==="-")x.classList.add("drop");
@@ -2555,7 +2579,7 @@ function plGrid(){const w=PL.wrap;if(!w)return;plCloseEd();const had=w.contains(
         x.setAttribute("aria-label",`${A.text}${rc?`, routine ${A.routine}, done ${rc.n} of the last ${rc.of} ${rc.unit}`:""}${A.state==="x"?", done":A.state==="/"?", in progress":A.state==="-"?", dropped":""}. Enter to edit${A.routine?"":", space to tick"}`)}
       else if(m.kind==="gact"){tx.textContent=m.g.text;x.classList.add("act","ghost");if(m.g.routine){x.classList.add("rt");x.append(el("span","plrt","↻"))}x.setAttribute("aria-label",`Suggested: ${m.g.text}${m.g.routine?`, routine ${m.g.routine}`:""}. Enter to accept or change it, Delete to discard`)}
       else{tx.textContent="+";x.classList.add("act","empty");if(m.noP)x.classList.add("nop");x.setAttribute("aria-label",m.noP?"Empty action: name this pillar first":"Empty action. Enter to add one")}
-      x.onclick=()=>{PL.fr=r;PL.fc=cc;for(const y of g.querySelectorAll(".plc"))y.tabIndex=y===x?0:-1;plOpen(x,m,b)};blk.append(x)}
+      x.onclick=()=>{PL.fr=r;PL.fc=cc;for(const y of g.querySelectorAll(".plc"))y.tabIndex=y===x?0:-1;plOpen(x,m,b)};const lb=x.getAttribute("aria-label");if(lb)labelIn(x,lb);blk.append(x)}
     g.append(blk)}
   w.append(g);
   const more=ps.filter(P=>P.actions.length>8).length+(c.pillars.length>8?1:0);
@@ -2916,12 +2940,13 @@ function dySheet(rs){const w=el("section","dysheet"),ds=DY.range.length?DY.range
 // ---------- ask my vault ----------
 let sampler=null,askMsgs=[],askBusy=false,askAbort=null,smode="search";
 Promise.resolve().then(()=>claude.use("sample")).then(s=>{sampler=s}).catch(()=>{});
-function setSMode(m){smode=m;for(const b of $("smode").children)b.setAttribute("aria-selected",String(b.dataset.v===m));
+function setSMode(m){smode=m;for(const b of $("smode").children){b.setAttribute("aria-selected",String(b.dataset.v===m));b.tabIndex=b.dataset.v===m?0:-1}
   $("sList").hidden=m!=="search";if($("sChips"))$("sChips").hidden=m!=="search";$("sEmpty").hidden=m!=="search"||!!srch.length;$("askOut").hidden=m!=="ask";
   $("sQ").placeholder=m==="ask"?"Ask your vault a question…":"Search your vault…";
   $("sFoot").textContent=m==="ask"?"↵ ask · answers come only from your notes · esc close":"↵ open note · ⌥↵ insert link · ⌘↵ open in Obsidian";
   if(m==="ask"&&!askMsgs.length)renderAsk();if(m==="search")renderSearch();$("sQ").focus()}
 $("smode").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setSMode(b.dataset.v)});
+$("smode").addEventListener("keydown",e=>{const k=e.key;if(!["ArrowLeft","ArrowRight","Home","End"].includes(k))return;e.preventDefault();const m=k==="Home"?"search":k==="End"?"ask":smode==="search"?"ask":"search";setSMode(m);$("smode").querySelector(`[data-v=${m}]`).focus()});
 function openNote(title){const d=vIndex?.find(x=>x.title.toLowerCase()===title.toLowerCase());openInObsidian(d?d.rel.replace(/\.md$/,""):title)}
 // A note (without .md) or any other vault file, such as an image, by its path from the vault root.
 function openInObsidian(rel){const url=`obsidian://open?vault=${encodeURIComponent(vaultDir().split("/").pop())}&file=${encodeURIComponent(rel)}`;openUrl(url).catch(e=>say(e.message,"err"))}
@@ -3568,7 +3593,7 @@ function renderHeatmap(){
   const counts=[];for(let i=0;i<weeks*7;i++){const k=sAddDays(start,i);counts.push([k,sCount(D.days.get(k),K)])}
   const nz=counts.map(c=>c[1]).filter(Boolean).sort((a,b)=>a-b);const max=nz.length?nz[Math.floor(nz.length*.95)]||nz[nz.length-1]:1;
   const wd=el("div","wd");["Mon","","Wed","","Fri","",""].forEach(x=>wd.append(el("span","",x)));
-  const body=el("div","body"),mo=el("div","mo"),cells=el("div","cells");cells.setAttribute("role","grid");cells.setAttribute("aria-label","Activity by day");
+  const body=el("div","body"),mo=el("div","mo"),cells=el("div","cells");cells.setAttribute("role","group");cells.setAttribute("aria-label","Activity by day");
   let lastM="";for(let w=0;w<weeks;w++){const k=sAddDays(start,w*7);const m=k.slice(0,7);if(m!==lastM){if(w<weeks-1||!lastM){const sp=el("span","",new Date(k+"T12:00:00").toLocaleString(undefined,{month:"short"}));sp.style.left=(w*(cs+2))+"px";if(!lastM||w>1)mo.append(sp)}lastM=m}}
   let total=0,daysOn=0;
   counts.forEach(([k,n],i)=>{const b=el("button","c l"+sLevel(n,max)+(k>today?" fut":""));b.type="button";b.dataset.k=k;b.tabIndex=k===(ST.sel||today)?0:-1;if(k===ST.sel)b.classList.add("sel");
@@ -4032,12 +4057,23 @@ function lmPath(g){const set=new Set(),hidden=[],D=LM.data;
   const vt=t=>{if(set.has(t)||t.done)return;set.add(t);for(const b of naBlockers(t,D.ids)){if(b.k)vt(b);else if(!hidden.includes(b))hidden.push(b)}};
   vn(g);return {set,hidden}}
 function lmItemCls(x,lit){const f=lmFresh(x.touch?.ms);let c=lit?lit.has(x)?" lit":" dim":"";if(LM.sel===x)c+=" sel";return [c,f]}
+// Label in name (WCAG 2.5.3): a control's aria-label must hold the words it shows, so speech users can say them.
+// If the label doesn't, the shown words go first (minus a leading repeat of them), then the label.
+// A space between a control's parts, so its text reads "Talk topic 2/5 done", not "Talk topic2/5 done" (a flex
+// container doesn't draw it).
+function spaced(e){for(const c of [...e.children].slice(1))if(c.previousSibling?.nodeType===1)c.before(" ");return e}
+function labelIn(e,label){spaced(e);const vis=[...e.childNodes].filter(n=>!(n.nodeType===1&&n.getAttribute("aria-hidden")==="true")).map(n=>n.textContent.trim()).filter(Boolean);
+  const norm=x=>x.toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim(),v=vis.join(" ");
+  if(!v||norm(label).includes(norm(v))){e.setAttribute("aria-label",label);return}
+  // The rest of the label, without the parts the shown words already say ("touched yesterday" twice, say).
+  const rest=(label.startsWith(vis[0])?label.slice(vis[0].length).replace(/^[\s,.:]+/,""):label).split(/[,.]\s+/).filter(x=>norm(x)&&!norm(v).includes(norm(x))).join(", ");
+  e.setAttribute("aria-label",rest?`${v}. ${rest}`:v)}
 function lmN(tag,cls,x,lit,label){const e=el(tag,"lmn "+cls);if(tag==="button")e.type="button";e.tabIndex=-1;e.dataset.k=x.k;const [c,f]=lmItemCls(x,lit);if(c)e.className+=c;e.style.setProperty("--f",f);
-  if(label)e.setAttribute("aria-label",label);return e}
+  if(label){e.setAttribute("aria-label",label);queueMicrotask(()=>labelIn(e,label))}return e}
 const lmNodeLabel=n=>`${n.title}, ${n.kind}${n.kind!=="area"?`, ${n.status}`:""}${n.due?`, due ${n.due}`:""}, touched ${lmAgo(n.touch.ms)}`;
-const lmTaskLabel=t=>`Task: ${t.text}, ${LM_TS[lmTS(t)]}${t.due?`, due ${t.due}`:""}`;
+const lmTaskLabel=t=>`${t.text}, task, ${LM_TS[lmTS(t)]}${t.due?`, due ${t.due}`:""}`;
 function lmChip(n,lit,big){const b=lmN("button",`lmchip s-${n.status}${big?" big":""}`,n,lit,lmNodeLabel(n));
-  b.append(el("span","lmglyph",{paused:"Ⅱ",someday:"…",done:"✓",dropped:"✕"}[n.status]||"●"),el("span","lmct",n.title));
+  b.append(Object.assign(el("span","lmglyph",{paused:"‖",someday:"…",done:"✓",dropped:"✕"}[n.status]||"●"),{ariaHidden:"true"}),el("span","lmct",n.title));
   if(n.due)b.append(el("small",n.due<today()&&n.status!=="done"?"lmdue late":"lmdue",n.due));
   if(big){const open=n.tasks.filter(t=>!t.done&&!t.todoist),r=open.filter(t=>lmTS(t)!=="blocked").length;b.append(el("small","lmcm",`${n.kind}${n.status!=="active"?` · ${n.status}`:""} · ${r} ready${open.length>r?` · ${open.length-r} blocked`:""}`))}
   b.onclick=()=>lmSelect(n);return b}
@@ -4045,7 +4081,7 @@ function lmChip(n,lit,big){const b=lmN("button",`lmchip s-${n.status}${big?" big
 const lmDotsOf=ts=>ts.filter(t=>!t.done||t.undo).sort((x,y)=>x.rel.localeCompare(y.rel)||x.n-y.n);
 function lmDot(t,lit){const s=lmTS(t),b=lmN("button",`lmdot t-${s}`,t,lit,lmTaskLabel(t));b.title=`${t.text} (${LM_TS[s]})`;b.onclick=()=>lmSelect(t);return b}
 function lmTaskCard(t,lit){const s=lmTS(t),b=lmN("button",`lmtask t-${s}`,t,lit,lmTaskLabel(t));
-  b.append(el("span","lmglyph",{prog:"◐",blocked:"⛔",todoist:"↗",done:t.dropped?"✕":"✓"}[s]||"○"),el("span","lmtt",t.text+(t.imgs?.length?" 🖼":"")));
+  b.append(Object.assign(el("span","lmglyph",{prog:"◐",blocked:"⛔",todoist:"↗",done:t.dropped?"✕":"✓"}[s]||"○"),{ariaHidden:"true"}),el("span","lmtt",t.text+(t.imgs?.length?" 🖼":"")));
   const m=[];if(t.due)m.push(`📅 ${t.due}`);if(t.via)m.push(t.via);if(m.length)b.append(el("small",t.due&&t.due<today()&&!t.done?"lmcm late":"lmcm",m.join(" · ")));
   const out=naBlockers(t,LM.data.ids).filter(x=>!x.k||x.area!==t.area);if(out.length||t.hold.length)b.append(el("small","lmcm",[...out.map(x=>`waits on ${x.k?`${x.text.slice(0,40)} (${x.area?.title||"not on the map"})`:"a hidden task"}`),...t.hold].join("; ")));
   b.onclick=()=>lmSelect(t);return b}
@@ -4205,7 +4241,7 @@ function lmKeyPanel(s){const row=(icon,label,desc)=>{const r=el("div","lmkrow");
     row(dot("t-todoist"),"In Todoist","Sent to Todoist. Complete it there: the next File now ticks it here and logs it."),
     el("div","lmsh","Goals and projects are bars"),row(bar("s-active"),"Active","Being worked on."),row(bar("s-paused"),"Paused","On hold: its tasks count as blocked."),
     row(bar("s-someday"),"Someday","Not now: its tasks count as blocked."),row(bar("s-done"),"Done","Finished."),row(bar("s-dropped"),"Dropped","No longer relevant. Hidden unless Dropped is ticked."),
-    el("div","lmsh","Brightness"),el("p","lmcm","Bright means something under it changed in the last few days (a note edited, a log entry, a task ticked). It fades over about six weeks of nothing happening, so neglected areas look dim."),
+    el("div","lmsh","Colour strength"),el("p","lmcm","The bar beside a name (an area's, or the status bar of a goal, project or task) is strong when something under it changed in the last few days (a note edited, a log entry, a task ticked). It fades over about six weeks of nothing happening, so neglected areas look faint. In a lens, what the lens picks out is drawn at full strength. Names stay readable."),
     el("div","lmsh","Lenses light up part of the map"),el("p","lmcm","Now: tasks you can do now. Path: everything between you and one goal, in order. Neglected: areas and goals nothing has touched for a while. This week: what moved in the last 7 days. All: no highlighting."),
     el("div","lmsh","Views"),el("p","lmcm","Areas: one box per area; click one to zoom in. Graph: everything as boxes and arrows. Timeline: what has a due date, on a calendar. Board: tasks in columns by state, like a kanban board: drag a card or use its status menu to move it, and + Add task to add one. Outline: an indented list."),
     el("div","lmsh","Using it"),el("p","lmcm","Click any dot or bar for details. From there you can tick a task, edit its words or due date (click them, or press E), drop it, change a goal's status, or add a task or a new goal straight into the vault; every change has Undo. Edit here opens the note in a capture tab. Keys: arrows move, Enter opens or zooms in, − zooms out, E edits the selected task, 1–5 switch lens, ? shows this key."))}
