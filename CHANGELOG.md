@@ -4,6 +4,13 @@ All notable changes to Cairn. The format follows [Keep a Changelog](https://keep
 and versions follow [Semantic Versioning](https://semver.org/). New entries are written by
 release-please from Conventional Commits on `main`; see [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
+## [0.14.1](https://github.com/al-jpacho/cairn/compare/v0.14.0...v0.14.1) (2026-12-20)
+
+
+### Docs
+
+* describe the app smoke test and ask for a step for each new view ([72bc571](https://github.com/al-jpacho/cairn/commit/72bc5716ffae9c9dd88b9b625713eb73fc5b2557))
+
 ## [0.14.0](https://github.com/al-jpacho/cairn/compare/v0.13.0...v0.14.0) (2026-12-19)
 
 
