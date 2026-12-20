@@ -10,9 +10,10 @@ separate commercial licence, so every contribution has to be usable under both.
 
 Before your first pull request can be merged you need to accept the
 [Contributor Licence Agreement](CLA.md). You keep the copyright in your work. The CLA lets
-the maintainer distribute it under the AGPL and under a commercial licence. A bot comments on your
-first pull request. Reply with the sentence it gives you, once, and it covers all your
-future pull requests.
+the maintainer distribute it under the AGPL and under a commercial licence. On your first pull
+request the **CLA** check fails and names the sentence to sign with. Comment it on the pull request,
+exactly, once: the signature is recorded and covers all your future pull requests. Then push a
+commit (or ask the maintainer to re-run the check) and it passes.
 
 ## Making a change
 
