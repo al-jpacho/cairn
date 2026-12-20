@@ -156,6 +156,43 @@ async def next_actions(s, pg):
     await s.same(pg, before, "Next actions tick, then Undo")
 
 
+async def due_dates(s, pg):
+    """Dated tasks: the overdue chip opens Next actions' date groups, each task in its group; a tick in Next actions or
+    on the Map clears the chip, and Undo brings it back."""
+    await pg.wait_for_selector("#vstat .vlate")
+    await pg.click("#vstat .vlate")
+    await pg.wait_for_selector(".nawhen")
+    groups = await pg.evaluate("""(()=>{const out={};let g=null;for(const e of document.querySelectorAll('#pane .nag, #pane .natask')){
+      if(e.classList.contains('nag'))g=e.classList.contains('nawhen')?e.firstChild.textContent.replace(/^[▾▸] 📅 /,''):null;
+      else if(g)(out[g]=out[g]||[]).push(e.querySelector('.ptext').textContent)}return out})()""")
+    for g, task in [("Overdue", "Draft the usage-based tiers"), ("Today", "Pick the pricing page copy"),
+                    ("This week", "Submit to three CFPs")]:
+        assert any(task in x for x in groups.get(g, [])), f"{task!r} isn't under {g}: {groups}"
+    before = await s.files(pg)
+    await pg.click(".nawhen + .nanote + .natask button.tick")
+    await pg.wait_for_selector(".natask.pgone button:text('Undo')")
+    await pg.wait_for_function("!document.querySelector('#vstat .vlate')")
+    await pg.click(".natask.pgone button:text('Undo')")
+    await s.same(pg, before, "Overdue tick, then Undo")
+    await pg.wait_for_selector("#vstat .vlate")
+    # The same from the Map: the chip follows a tick made outside Next actions.
+    for _ in range(3):
+        if await pg.is_hidden("#browse"):
+            break
+        await pg.keyboard.press("Escape")
+        await pg.wait_for_timeout(150)
+    await pg.click('button[data-m="map"]')
+    await pg.wait_for_selector("#lmBoard .lmreg")
+    await pg.click('#lmViews button[data-v="timeline"]')
+    await pg.click('#lmBoard .lmtask:has-text("Draft the usage-based tiers")')
+    await pg.click(".lmrow button.tick:not([disabled])")
+    await pg.wait_for_selector(".lmrow.pgone button:text('Undo')")
+    await pg.wait_for_function("!document.querySelector('#vstat .vlate')", timeout=8000)
+    await pg.click(".lmrow.pgone button:text('Undo')")
+    await s.same(pg, before, "Map tick of the overdue task, then Undo")
+    await pg.wait_for_selector("#vstat .vlate", state="attached", timeout=8000)
+
+
 async def orphans(s, pg):
     """Audit's notes nothing links to: link one from a suggested note, then Undo both writes."""
     await pg.click("#browseBtn")
@@ -208,6 +245,8 @@ async def life_map(s, pg):
         await pg.click(f'#lmViews button[data-v="{v}"]')
         await pg.wait_for_timeout(400)
         assert (await pg.inner_text("#lmBoard")).strip(), f"Map view {v} is empty"
+        if v == "timeline":
+            assert await pg.locator("#lmBoard .lmtask .lmdue").count(), "the Timeline shows no task dates"
     for k in "12345":
         await pg.focus("#lmBoard")
         await pg.keyboard.press(k)
@@ -309,7 +348,7 @@ async def main():
             b = await p.chromium.launch(executable_path=c, args=ARGS) if c else await p.chromium.launch(args=ARGS)
             s = Smoke(b, "file://" + out)
             t0 = time.time()
-            for name, fn in [("capture", capture), ("inbox hub tabs", hub), ("next actions", next_actions), ("orphans", orphans),
+            for name, fn in [("capture", capture), ("inbox hub tabs", hub), ("next actions", next_actions), ("due dates", due_dates), ("orphans", orphans),
                              ("weekly review", weekly_review),
                              ("plan and today", plan), ("life map", life_map), ("graph", graph), ("agent", agent),
                              ("search and ask", search_and_ask), ("stats", stats),
