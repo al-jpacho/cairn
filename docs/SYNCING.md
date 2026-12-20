@@ -64,7 +64,9 @@ If you add dated demo data, keep it on or before 1 Dec 2026.
 Today (tick a routine day and Undo), every Map view and lens (tick a task from an area and Undo),
 every graph lens (Path between notes too) and 3D, Agent (ask for a write, Approve it, Undo it),
 Search and Ask, Stats, Settings and Help. A step that writes checks the demo vault changed and that
-every file is back as it was after Undo. Any console error or uncaught exception fails the run.
+every file is back as it was after Undo. Any console error or uncaught exception, while a page loads or during its step, fails that step
+and the run. The page makes no network requests: the web fonts get an empty answer, so the test
+runs offline. After a write or an Undo it waits up to 5 s for the files to settle, not a fixed time.
 It takes under a minute and CI runs it as the `smoke` job.
 
 ```sh
