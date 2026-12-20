@@ -387,7 +387,8 @@ body.lmap .mapv{display:flex}body.lmap main,body.lmap .tabs-strip,body.lmap .age
 .lmbcard select:hover,.lmbcard select:focus{color:var(--ink);border-color:var(--edge)}
 .lmbcol.over{outline:2px dashed var(--acc);outline-offset:3px}.lmbhint{display:none;margin:0;font-size:11px;color:var(--mute)}.lmbcol.nodrop .lmbhint{display:block;color:var(--ink)}.lmbcol.nodrop{outline:1px dashed var(--mute);outline-offset:3px}
 .lmbdrop{display:none;grid-column:1/-1;position:sticky;bottom:0;z-index:2;border:1px dashed var(--edge);background:var(--bg);padding:12px;font-size:12px;color:var(--mute);text-align:center}body.lmdragging .lmbdrop{display:block}.lmbdrop.over{border-color:var(--acc);color:var(--ink)}
-.lmlogged{cursor:default}
+.lmbadd{border-style:dashed;color:var(--mute);justify-content:center;min-height:26px;font-size:12px}.lmbadd:hover{color:var(--ink)}
+.lmbform input,.lmbform select,.lmadd.lmbform input:not([type=date]){flex:1 1 100%;min-width:0}.lmlogged{cursor:default}
 .lmoutline{display:flex;flex-direction:column;gap:3px;max-width:760px}.lmorow{min-width:0}.lmorow .lmtask{width:auto}.lmoarea{display:flex;align-items:baseline;gap:6px;border:0;padding:8px 0 2px;min-height:0;text-align:left;font:700 15px "Space Grotesk",sans-serif}.lmoarea small{font:400 10px "Space Mono",monospace;color:var(--mute)}
 @container lm (max-width:640px){.lmboardv,.lmboardv.c5{grid-template-columns:1fr}.lmcrow>.lmdots{max-width:40%}}
 @container lm (max-width:640px){.lmhead .lmlbl{display:none}.lmside{position:absolute;left:0;right:0;bottom:0;width:auto;max-height:62%;border-left:0;border-top:1px solid var(--ink);z-index:3;box-shadow:0 -6px 18px #0004}.lmlane{grid-template-columns:1fr!important}.lmlane.lmcolh,.lmedges{display:none}.lmlh{flex-direction:row;flex-wrap:wrap;align-items:center}.lmgrid{grid-template-columns:1fr}.lmstrip{flex-direction:column;gap:5px}.lmcol{max-width:none;width:100%}}
@@ -1876,7 +1877,7 @@ document.addEventListener("keydown",e=>{const mod=e.metaKey||e.ctrlKey;if(!mod||
 
 // ---------- shortcuts and conventions ----------
 const HELP=[
-  ["Keys",[["⌘↵","Save"],["⌥⇧N","Open from anywhere"],["⌥⇧V","Capture clipboard from anywhere (notes the app you copied from)"],["⌘T / ⌘W","New tab / close tab"],["⌘⇧T","Reopen closed tab"],["⌘1–9","Jump to tab"],["⌘J","Switch Capture / Agent"],["⌘G","Knowledge graph: click to select, double-click to open, pinch to zoom, 3 for 3D, WASD to fly, the Spacing slider (or [ and ]) to spread notes out or pull them in"],["⌘L","Life map: areas, goals, projects and tasks as areas, a graph, a timeline, a board or an outline. Click anything to tick, drop, change status or add to it. Arrows move, ↵ zooms in, − zooms out, 1–5 lenses, E edits the selected task, ? the key. Edit here opens the note in a tab. On the Board, drag a card to another column or use its status menu"],["⌘⇧S","Stats: headline numbers, a year of activity, vault health"],["⌘⇧C","Your cairn, full screen: a stone per day of your streak, with old notes resurfacing"],["⌘K","Search vault (↵ open note, ⌥↵ link)"],["Search filters","Type them or use the chips under the box: /img (notes with an image), type:area, goal, project, daily or other, in:mocs (a folder), modified:7d or modified:today, since:2026-11-01"],["⌘E","Inbox hub (⌥1–8 or ⌘[ ⌘] for its tabs)"],["⌥7 in the hub","This week: a weekly review on top (stale projects, neglected areas, routines, wins, carry-overs, Needs you, due soon); Write the weekly review saves it to daily/YYYY-Www.md, with Undo"],["⌥8 in the hub","Plan: Today on top (energy, top 3 and the evening check-in, and a check sheet that ticks routines day by day, all in daily/YYYY-MM-DD.md), then one goal as a Harada chart, 8 pillars of 8 actions. Arrows move, ↵ edits a cell, space ticks an action, Fill blanks asks Claude for ideas you accept or discard"],["⌘P","Preview"],["⌘B / ⌘I","Bold / italic the selected text"],["⌘⇧F","File the inbox now, and bring back what you completed in Todoist (undoable)"],["⌘⇧M","Mini mode"],["⌘⇧P","Keep the window on top"],["⌘Z","Undo last save (empty box)"],["⌘/","This list"],["esc","Hide window"]]],
+  ["Keys",[["⌘↵","Save"],["⌥⇧N","Open from anywhere"],["⌥⇧V","Capture clipboard from anywhere (notes the app you copied from)"],["⌘T / ⌘W","New tab / close tab"],["⌘⇧T","Reopen closed tab"],["⌘1–9","Jump to tab"],["⌘J","Switch Capture / Agent"],["⌘G","Knowledge graph: click to select, double-click to open, pinch to zoom, 3 for 3D, WASD to fly, the Spacing slider (or [ and ]) to spread notes out or pull them in"],["⌘L","Life map: areas, goals, projects and tasks as areas, a graph, a timeline, a board or an outline. Click anything to tick, drop, change status or add to it. Arrows move, ↵ zooms in, − zooms out, 1–5 lenses, E edits the selected task, ? the key. Edit here opens the note in a tab. On the Board, drag a card to another column or use its status menu, and + Add task adds one"],["⌘⇧S","Stats: headline numbers, a year of activity, vault health"],["⌘⇧C","Your cairn, full screen: a stone per day of your streak, with old notes resurfacing"],["⌘K","Search vault (↵ open note, ⌥↵ link)"],["Search filters","Type them or use the chips under the box: /img (notes with an image), type:area, goal, project, daily or other, in:mocs (a folder), modified:7d or modified:today, since:2026-11-01"],["⌘E","Inbox hub (⌥1–8 or ⌘[ ⌘] for its tabs)"],["⌥7 in the hub","This week: a weekly review on top (stale projects, neglected areas, routines, wins, carry-overs, Needs you, due soon); Write the weekly review saves it to daily/YYYY-Www.md, with Undo"],["⌥8 in the hub","Plan: Today on top (energy, top 3 and the evening check-in, and a check sheet that ticks routines day by day, all in daily/YYYY-MM-DD.md), then one goal as a Harada chart, 8 pillars of 8 actions. Arrows move, ↵ edits a cell, space ticks an action, Fill blanks asks Claude for ideas you accept or discard"],["⌘P","Preview"],["⌘B / ⌘I","Bold / italic the selected text"],["⌘⇧F","File the inbox now, and bring back what you completed in Todoist (undoable)"],["⌘⇧M","Mini mode"],["⌘⇧P","Keep the window on top"],["⌘Z","Undo last save (empty box)"],["⌘/","This list"],["esc","Hide window"]]],
   ["Writing",[["/","Commands menu"],["[[","Link to a note"],["Tab / ⇧Tab in a table","Next / previous cell (adds a row at the end)"],["↵ in a table","New row (↵ on an empty last row leaves the table)"],["/addcol /addrow /delcol /delrow","Change the table you are in"],["/aligncenter /tidytable","Align a column, line up columns"],["↵ in a list","Continues the list"],["Tab / ⇧Tab on a bullet","Nest / un-nest it (works on several selected bullets)"],["Paste or drop image","Saved to wiki/assets. Write a few words with it: they're how File now, search and Ask find it"],["Click a thumbnail","Full size. esc closes, Open in Obsidian opens the file"]]],
   ["Formatting",[["/h1 /h2 /h3","Headings"],["/todo /bullet /numbered","Lists"],["/table","Table"],["/quote /code /divider","Blocks"],["/link /bold","Inline"],["/date /time","Today, now"]]],
   ["Filing tags",[["/task","Todoist task"],["/idea","Idea"],["/project","Project hub update"],["/job","Job search"],["/learn /til","Learning note, today I learned"],["/content","Content idea"],["/watch","Read and Watch list"],["/health /home","Health, home and admin"]]],
@@ -3874,7 +3875,7 @@ function gPick(ev){const c=$("gC"),r=c.getBoundingClientRect(),{W,H}=gSize();con
 // tasks by ⛔. Colour is status; brightness is how lately anything under a node was touched: a note's modified time
 // (not hubs', which build-index rewrites on every File now), and its mentions in wiki/log.md and "## Log" entries of
 // hubs, areas, goals and projects (Todoist completions are logged there by File now).
-const LM={on:false,data:null,at:0,area:null,lens:"now",goal:"",days:7,notes:false,view:"regions",showDropped:false,keyOn:false,undo:null,msg:"",sel:null,edit:null,drag:null,focus:null,sideOff:false,zacc:0,zt:0};
+const LM={on:false,data:null,at:0,area:null,lens:"now",goal:"",days:7,notes:false,view:"regions",showDropped:false,keyOn:false,undo:null,msg:"",sel:null,edit:null,adding:null,lastAdd:localStorage.getItem("cairn.lmLastAdd")||"",drag:null,focus:null,sideOff:false,zacc:0,zt:0};
 try{const s=JSON.parse(localStorage.getItem("cairn.lm")||"{}");for(const k of ["lens","goal","days","notes","view","showDropped"])if(k in s)LM[k]=s[k]}catch{}
 // Neglected defaults to 7 days for the two-week trial: at 21, nothing written when the life map was set up could fade in time.
 const lmSave=()=>{try{localStorage.setItem("cairn.lm",JSON.stringify({lens:LM.lens,goal:LM.goal,days:LM.days,notes:LM.notes,view:LM.view,showDropped:LM.showDropped}))}catch{}};
@@ -4073,7 +4074,7 @@ function lmPlanTask(prev,line){const L=prev.split("\n");let h=L.findIndex(l=>/^#
     let at=L.findIndex(l=>/^<!-- auto:start/.test(l));if(at<0)at=L.length;while(at>0&&L[at-1].trim()==="")at--;L.splice(at,0,"","## Next actions","",line,...(at<L.length?[""]:[]));return L.join("\n").replace(/\n*$/,"\n")}
   let end=L.findIndex((l,i)=>i>h&&/^(#{1,2} |<!-- )/.test(l));if(end<0)end=L.length;let last=-1;for(let i=h+1;i<end;i++)if(/^\s*[-*] \[.\]/.test(L[i]))last=i;
   if(last>=0)L.splice(last+1,0,line);else{let i=h+1;while(i<end&&L[i].trim()==="")i++;L.splice(h+1,i-h-1,"",line,...(i<end?[""]:[]))}return L.join("\n")}
-async function lmAddTask(n,text,due){const t=text.replace(/\s+/g," ").trim();if(!t)throw new Error("Write the task first.");const line=`- [ ] ${t}${due?` 📅 ${due}`:""}`;
+async function lmAddTask(n,text,due,prog){const t=text.replace(/\s+/g," ").trim();if(!t)throw new Error("Write the task first.");const line=`- [${prog?"/":" "}] ${t}${due?` 📅 ${due}`:""}`;
   const a=await lmEdit(n.d.p,prev=>lmPlanTask(prev,line)),b=await lmLog(`- added task to [[${n.title}]]: ${t} (Life map)`);return async()=>{await b.undo();await a.undo()}}
 // Edits one task line in place: new words, a new or cleared 📅 date, every other mark kept. The note is read again first and
 // the line found by its number and text (naFind), so a line changed in Obsidian meanwhile is never overwritten.
@@ -4121,7 +4122,7 @@ function lmKeyPanel(s){const row=(icon,label,desc)=>{const r=el("div","lmkrow");
     row(bar("s-someday"),"Someday","Not now: its tasks count as blocked."),row(bar("s-done"),"Done","Finished."),row(bar("s-dropped"),"Dropped","No longer relevant. Hidden unless Dropped is ticked."),
     el("div","lmsh","Brightness"),el("p","lmcm","Bright means something under it changed in the last few days (a note edited, a log entry, a task ticked). It fades over about six weeks of nothing happening, so neglected areas look dim."),
     el("div","lmsh","Lenses light up part of the map"),el("p","lmcm","Now: tasks you can do now. Path: everything between you and one goal, in order. Neglected: areas and goals nothing has touched for a while. This week: what moved in the last 7 days. All: no highlighting."),
-    el("div","lmsh","Views"),el("p","lmcm","Areas: one box per area; click one to zoom in. Graph: everything as boxes and arrows. Timeline: what has a due date, on a calendar. Board: tasks in columns by state, like a kanban board: drag a card or use its status menu to move it. Outline: an indented list."),
+    el("div","lmsh","Views"),el("p","lmcm","Areas: one box per area; click one to zoom in. Graph: everything as boxes and arrows. Timeline: what has a due date, on a calendar. Board: tasks in columns by state, like a kanban board: drag a card or use its status menu to move it, and + Add task to add one. Outline: an indented list."),
     el("div","lmsh","Using it"),el("p","lmcm","Click any dot or bar for details. From there you can tick a task, edit its words or due date (click them, or press E), drop it, change a goal's status, or add a task or a new goal straight into the vault; every change has Undo. Edit here opens the note in a capture tab. Keys: arrows move, Enter opens or zooms in, − zooms out, E edits the selected task, 1–5 switch lens, ? shows this key."))}
 // ---- other views. All of them use the same model, lens highlighting and side panel; zooming into an area filters them to it.
 function lmScope(area){const D=LM.data;if(!area)return {nodes:D.nodes.filter(n=>n.kind!=="area"),tasks:D.T,areas:[...D.areas,...(D.nodes.some(n=>n.kind!=="area"&&!n.area)||D.T.some(t=>!t.area)?[D.loose]:[])]};
@@ -4161,10 +4162,12 @@ function lmTimeline(area,lit){const {nodes,tasks,areas}=lmScope(area),box=el("di
 // Board: tasks in columns by state, grouped by area; the last column is what got done this week. It works as a kanban
 // board: drag a card to Ready, In progress or Done (or onto Drop, shown while dragging), or use the status menu on the card,
 // the keyboard way to do the same. Each move rewrites that one task line (naSetLine) and can be undone from the footer.
-// Blocked isn't a state you set: it comes from ⛔ links and paused or someday goals, so it takes no drops.
+// Blocked isn't a state you set: it comes from ⛔ links and paused or someday goals, so it takes no drops. "+ Add task" at
+// the top of Ready and In progress writes a new task into the goal or project you pick (lmAddTask).
 const LM_BSET=[["ready","Ready"],["prog","In progress"],["done","Done"],["drop","Drop"]];
 function lmBoardView(area,lit){const {tasks,areas}=lmScope(area),D=LM.data,box=el("div","lmboardv");
   const col=(title,ts,cls,to)=>{const c=el("section","lmbcol "+cls);c.dataset.to=to;c.append(el("h4","",`${title} · ${ts.length}`));
+    if(to==="ready"||to==="prog")c.append(lmBoardAdd(to,area));
     if(to==="blocked")c.append(el("p","lmbhint","Blocked comes from ⛔ links and paused or someday goals, so a card can't be moved here. Open it to see what it waits on."));
     if(to==="todoist")c.append(el("p","lmbhint","Tasks in Todoist are completed there: the next File now ticks them here."));
     for(const a of areas){const its=ts.filter(t=>lmAreaOf(t)===a);if(!its.length)continue;c.append(el("div","lmsh",a.title));for(const t of its.sort((p,q)=>p.rel.localeCompare(q.rel)||p.n-q.n))c.append(lmBoardCard(t,lit))}
@@ -4208,6 +4211,24 @@ async function lmBoardSet(t,to,ctl){const was=t.state==="/"?"prog":"ready";if(t.
   const said=lmTS(t)==="blocked"?`${label} It stays under Blocked: ${naWaitText(t,LM.data.ids)}.`:label;LM.undo={label:said,undo};lmNote(said);
   const keep=$("lmBoard").scrollTop;lmRender();$("lmBoard").scrollTop=keep;
   if(ctl)$("lmBoard").querySelector(`.lmbcard[data-t="${CSS.escape(t.k)}"] select`)?.focus({preventScroll:true})}
+// "+ Add task" at the top of Ready and In progress: words, an optional due date, and the goal or project it goes into
+// (the last one used, else the most recently touched goal in view). Goes under that note's ## Next actions.
+function lmBoardAdd(to,area){const D=LM.data;
+  if(LM.adding!==to){const b=el("button","lmbadd","+ Add task");b.type="button";b.onclick=()=>{LM.adding=to;lmRender();$("lmBoard").querySelector("form.lmbform input")?.focus()};return b}
+  const ns=D.nodes.filter(n=>n.status!=="done"&&n.status!=="dropped"&&n.d&&(!area||lmAreaOf(n)===area)),ord={area:0,goal:1,project:2};
+  const f=el("form","lmadd lmbform"),inp=el("input"),due=el("input"),pick=el("select"),go=el("button","primary","Add"),no=el("button","","Cancel");
+  inp.placeholder=to==="prog"?"A task you've started…":"A new task…";inp.setAttribute("aria-label",`New ${to==="prog"?"in progress":"ready"} task`);due.type="date";due.setAttribute("aria-label","Due date (optional)");
+  pick.setAttribute("aria-label","Goal or project it goes into");go.type="submit";no.type="button";
+  const byArea=new Map();for(const n of ns.sort((x,y)=>ord[x.kind]-ord[y.kind]||x.title.localeCompare(y.title))){const a=lmAreaOf(n);(byArea.get(a)||byArea.set(a,[]).get(a)).push(n)}
+  for(const [a,list] of [...byArea].sort((x,y)=>x[0].title.localeCompare(y[0].title))){const g=document.createElement("optgroup");g.label=a.title;for(const n of list)g.append(new Option(`${n.kind==="goal"?"🎯 ":n.kind==="project"?"· ":""}${n.title}${n.kind==="area"?" (area)":""}`,n.k));pick.append(g)}
+  const recent=ns.filter(n=>n.kind==="goal").sort((x,y)=>(y.touch.ms||0)-(x.touch.ms||0))[0];pick.value=ns.some(n=>n.k===LM.lastAdd)?LM.lastAdd:(recent||ns[0])?.k||"";
+  const quit=()=>{LM.adding=null;lmRender();$("lmBoard").querySelector(`.lmbcol[data-to="${to}"] .lmbadd`)?.focus()};no.onclick=quit;
+  f.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();quit()}});
+  f.onsubmit=e=>{e.preventDefault();const n=D.byK.get(pick.value);if(!inp.value.trim()){inp.focus();return}if(!n){pick.focus();return}
+    LM.lastAdd=n.k;localStorage.setItem("cairn.lmLastAdd",n.k);LM.adding=null;
+    lmAct(`Added "${inp.value.trim()}" to ${n.title}${to==="prog"?", in progress":""}.`,()=>lmAddTask(n,inp.value,due.value,to==="prog"),go).then(()=>$("lmBoard").querySelector(`.lmbcol[data-to="${to}"] .lmbadd`)?.focus({preventScroll:true}))};
+  if(!ns.length){f.append(el("p","lmcm","No goal or project here to add to yet."),no);return f}
+  f.append(inp,due,pick,go,no);return f}
 // Outline: area › goal › project › task as an indented list.
 function lmOutline(area,lit){const {nodes,tasks,areas}=lmScope(area),box=el("div","lmoutline"),shown=new Set(nodes);
   const item=(e,lv)=>{const li=el("div","lmorow");li.style.paddingLeft=lv*18+"px";li.append(e);box.append(li)};
@@ -4316,14 +4337,14 @@ async function lmLoad(force){const b=$("lmBoard");if(!desktop?.fs){b.textContent
   // A reload after a write keeps the view where it was: the same scroll (zoom, lens and selection are already kept).
   if(force){b.scrollTop=sv[0];b.scrollLeft=sv[1];$("lmSide").scrollTop=sv[2]}}
 async function startLifeMap(){LM.on=true;if(!localStorage.getItem("cairn.lmKey"))LM.keyOn=true;if(!LM.data||Date.now()-LM.at>60000)await lmLoad();else lmRender();if(LM.on)($("lmBoard").querySelector(".lmn[tabindex='0']")||$("lmBoard")).focus({preventScroll:true})}
-function stopLifeMap(){LM.on=false}
+function stopLifeMap(){LM.on=false;LM.edit=LM.adding=LM.drag=null}
 {const b=$("lmBoard");
  $("lmLens").addEventListener("click",e=>{const x=e.target.closest("button");if(x)lmSetLens(x.dataset.l)});
  $("lmGoal").onchange=e=>{LM.goal=e.target.value;LM.sel=null;LM.sideOff=false;lmSave();lmRender()};
  $("lmDays").onchange=e=>{LM.days=+e.target.value||7;lmSave();lmRender()};
  $("lmNotes").onchange=e=>{LM.notes=e.target.checked;lmSave();lmRender()};
  $("lmRefresh").onclick=()=>lmLoad(true);
- $("lmViews").addEventListener("click",e=>{const x=e.target.closest("button");if(!x)return;LM.view=x.dataset.v;LM.edges=null;lmSave();$("lmBoard").scrollTo(0,0);lmRender()});
+ $("lmViews").addEventListener("click",e=>{const x=e.target.closest("button");if(!x)return;LM.view=x.dataset.v;LM.edges=null;LM.adding=null;lmSave();$("lmBoard").scrollTo(0,0);lmRender()});
  $("lmDropped").onchange=e=>{LM.showDropped=e.target.checked;lmSave();lmRender()};
  $("lmKeyBtn").onclick=()=>{LM.keyOn=!LM.keyOn;if(!LM.keyOn)localStorage.setItem("cairn.lmKey","1");lmRender()};
  b.addEventListener("focusin",e=>{const x=e.target.closest(".lmn");if(x){for(const y of b.querySelectorAll(".lmn[tabindex='0']"))if(y!==x)y.tabIndex=-1;x.tabIndex=0;LM.focus=x.dataset.k}});
@@ -4360,7 +4381,7 @@ window.addEventListener("focus",()=>backSoon());
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")backSoon()});
 // Typing, or a form or editor open, in the map or the inbox hub.
 function backBusy(){const a=document.activeElement,typing=a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable)&&a.closest("#mapView,#browse");
-  return !!(typing||LM.edit||LM.drag||PL.abort||PL.wrap?.querySelector(".pled")||$("pane").querySelector(".naedit,.naform"))}
+  return !!(typing||(LM.on&&(LM.edit||LM.adding||LM.drag))||PL.abort||PL.wrap?.querySelector(".pled")||$("pane").querySelector(".naedit,.naform"))}
 async function comeBack(){if(!desktop?.fs||document.visibilityState==="hidden")return;idxAt=0;idxGen++;
   // A capture tab editing a note: say once if the note changed on disk (Save will ask which version to keep).
   const x=tabs[cur];if(x?.src?.kind==="file"&&x.src.base){const c=await desktop.fs.readFile(x.src.path,"utf8").catch(()=>null),g=c==null?"":textSig(c);
