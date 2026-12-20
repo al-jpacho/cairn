@@ -4,6 +4,18 @@ All notable changes to Cairn. The format follows [Keep a Changelog](https://keep
 and versions follow [Semantic Versioning](https://semver.org/). New entries are written by
 release-please from Conventional Commits on `main`; see [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
+## [0.17.0](https://github.com/al-jpacho/cairn/compare/v0.16.0...v0.17.0) (2026-12-20)
+
+
+### Added
+
+* **week:** add a weekly review that writes daily/YYYY-Www.md ([79e9572](https://github.com/al-jpacho/cairn/commit/79e9572f8bd6f6a91879c12f103d4794435e5a23))
+
+
+### Docs
+
+* describe the weekly review and its note ([2db609c](https://github.com/al-jpacho/cairn/commit/2db609cdcd681287f19dbee94e551e8ec83b5e7b))
+
 ## [0.16.0](https://github.com/al-jpacho/cairn/compare/v0.15.0...v0.16.0) (2026-12-20)
 
 
