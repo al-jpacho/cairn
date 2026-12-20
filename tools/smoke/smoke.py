@@ -769,9 +769,28 @@ async def today(s, pg):
     await pg.keyboard.press("ControlOrMeta+e")
     await pg.wait_for_selector("#browse", state="hidden")
     assert await pg.evaluate("document.getElementById('todayView').contains(document.activeElement)"), "focus left Today with the hub"
+    # A held Escape's repeats, and Escape while the File now screen shows, leave Today where it is.
+    esc = """r => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', repeat: r, bubbles: true, cancelable: true}))"""
+    await pg.evaluate(esc, True)
+    await pg.wait_for_timeout(200)
+    assert await pg.evaluate(TODAY), "a repeated Escape left Today"
+    await pg.evaluate("document.getElementById('filing').hidden = false")
+    await pg.evaluate(esc, False)
+    await pg.evaluate("document.getElementById('filing').hidden = true")
+    await pg.wait_for_timeout(200)
+    assert await pg.evaluate(TODAY), "Escape over the File now screen left Today"
     await pg.evaluate("document.activeElement.blur()")  # Escape works even with focus on the page itself, as after a redraw
     await pg.keyboard.press("Escape")
     await pg.wait_for_function("!" + TODAY)
+    # Holding Escape on Today goes back to Capture once: its repeats then reach the capture box, which mustn't hide the window.
+    await pg.evaluate("async () => { const d = await claude.use('desktop'); window.__hides = 0; d.window.hide = async () => { window.__hides++ } }")
+    await pg.keyboard.press("ControlOrMeta+d")
+    await pg.wait_for_selector("#tdChartB .plc")
+    for _ in range(4):
+        await pg.keyboard.down("Escape")
+    await pg.keyboard.up("Escape")
+    await pg.wait_for_function("!" + TODAY)
+    assert await pg.evaluate("window.__hides") == 0, "holding Escape on Today hid the window"
     # With no Harada chart, Today offers to make one but doesn't pull focus into it, on opening or on a redraw.
     await pg.evaluate("""() => { for (const k of Object.keys(window.__files)) if (typeof window.__files[k] === 'string')
       window.__files[k] = window.__files[k].replace(/^harada: true$/m, 'harada: false') }""")

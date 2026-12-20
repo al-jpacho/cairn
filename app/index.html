@@ -1283,7 +1283,7 @@ t.addEventListener("keydown",e=>{
       const mark=m[3]?`${+m[3]+1}. `:m[2].replace("[x]","[ ]");insert("\n"+m[1]+mark);return}
     return;
   }
-  if(e.key==="Escape"){e.preventDefault();desktop?.window?.hide().catch(()=>{});return}
+  if(e.key==="Escape"){e.preventDefault();if(!e.repeat)desktop?.window?.hide().catch(()=>{});return}
   if(e.key==="z"&&(e.metaKey||e.ctrlKey)&&!e.shiftKey&&!t.value&&lastSave){e.preventDefault();undo()}
 });
 t.addEventListener("blur",()=>setTimeout(closePop,120));
@@ -3039,8 +3039,10 @@ async function renderToday(quiet){
 }
 $("tdRefresh").onclick=()=>{staleIndex();renderToday()};
 // Escape on Today goes back to Capture, wherever focus is (a redraw can leave it on the page itself), unless an overlay is
-// open or you're in a field, an editor or a form: those handle Escape themselves.
-document.addEventListener("keydown",e=>{if(e.key!=="Escape"||e.defaultPrevented||!todayOn()||!brw.hidden||!$("search").hidden||!$("help").hidden||$("dlg").open||$("lbox").open||CV.on)return;
+// open (the File now screen too, while it fades out) or you're in a field, an editor or a form: those handle Escape
+// themselves. A held key's repeats are ignored here, so a held Escape that closes an overlay doesn't also leave Today, and
+// in the capture box, so holding Escape on Today goes back to Capture once without hiding the window.
+document.addEventListener("keydown",e=>{if(e.key!=="Escape"||e.repeat||e.defaultPrevented||!todayOn()||!brw.hidden||!$("search").hidden||!$("help").hidden||$("dlg").open||$("lbox").open||CV.on||!$("filing").hidden)return;
   const a=e.target;if(a.closest&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable||a.closest("form,.pled")))return;e.preventDefault();setMode("capture")});
 
 // ---------- today: a routine check sheet and a daily diary, written to daily/YYYY-MM-DD.md ----------
