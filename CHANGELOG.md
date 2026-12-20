@@ -4,6 +4,19 @@ All notable changes to Cairn. The format follows [Keep a Changelog](https://keep
 and versions follow [Semantic Versioning](https://semver.org/). New entries are written by
 release-please from Conventional Commits on `main`; see [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
+## [0.22.0](https://github.com/al-jpacho/cairn/compare/v0.21.2...v0.22.0) (2026-12-20)
+
+
+### Added
+
+* **hub:** open the inbox hub at a tab with ⌥1–8 from other views ([17eb6d6](https://github.com/al-jpacho/cairn/commit/17eb6d62afe04b90ded3a083b4b330caa45b4d31))
+* **search:** go to any view or hub tab from ⌘K ([6953ea5](https://github.com/al-jpacho/cairn/commit/6953ea5a031fb0ad438f5717ff4640aa0af8f487))
+
+
+### Docs
+
+* describe ⌥1–8 for hub tabs and Go to in ⌘K, add a ⌘K screenshot ([4be0b95](https://github.com/al-jpacho/cairn/commit/4be0b95d6aa4017645c54c52d1586aa981953e73))
+
 ## [0.21.2](https://github.com/al-jpacho/cairn/compare/v0.21.1...v0.21.2) (2026-12-20)
 
 
