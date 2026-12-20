@@ -4,6 +4,24 @@ All notable changes to Cairn. The format follows [Keep a Changelog](https://keep
 and versions follow [Semantic Versioning](https://semver.org/). New entries are written by
 release-please from Conventional Commits on `main`; see [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
+## [0.18.0](https://github.com/al-jpacho/cairn/compare/v0.17.1...v0.18.0) (2026-12-20)
+
+
+### Added
+
+* **todoist:** list an unmatched completion once, and add Show again ([f0991fc](https://github.com/al-jpacho/cairn/commit/f0991fc757db920a85a386a5f543f5c014fd66a9))
+
+
+### Changed
+
+* **search:** rebuild the vault index incrementally by modified time ([64e73ef](https://github.com/al-jpacho/cairn/commit/64e73efb2874028cb41feba508b28265ac18ea6d))
+
+
+### Docs
+
+* describe the incremental vault index ([903c050](https://github.com/al-jpacho/cairn/commit/903c050db659c09f2c2733355a4256c147514281))
+* describe unmatched completions listed once and the quiet list ([45716da](https://github.com/al-jpacho/cairn/commit/45716da1ef36185d09477ba18cc92366cf187608))
+
 ## [0.17.1](https://github.com/al-jpacho/cairn/compare/v0.17.0...v0.17.1) (2026-12-20)
 
 
