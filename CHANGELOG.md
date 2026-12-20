@@ -4,6 +4,19 @@ All notable changes to Cairn. The format follows [Keep a Changelog](https://keep
 and versions follow [Semantic Versioning](https://semver.org/). New entries are written by
 release-please from Conventional Commits on `main`; see [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
+## [0.21.2](https://github.com/al-jpacho/cairn/compare/v0.21.1...v0.21.2) (2026-12-20)
+
+
+### Fixed
+
+* **a11y:** fix the serious axe-core violations the smoke check finds, in both themes ([0a7c4b9](https://github.com/al-jpacho/cairn/commit/0a7c4b9fab93858513aab41caf87d81de81a70fe))
+
+
+### Docs
+
+* describe the accessibility rules and the axe-core step ([6e8d3a6](https://github.com/al-jpacho/cairn/commit/6e8d3a657a2b7c0b5ae24ba385d9822ff05386e6))
+* retake screenshots for the accessibility fixes ([45732e0](https://github.com/al-jpacho/cairn/commit/45732e067bad7d7d72a1a5166a4c48cf852e649d))
+
 ## [0.21.1](https://github.com/al-jpacho/cairn/compare/v0.21.0...v0.21.1) (2026-12-20)
 
 
