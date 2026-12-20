@@ -82,7 +82,8 @@ commit stays readable. The PR template's checklist asks for both.
 
 | Tool | What it does |
 |---|---|
-| **CI** (`.github/workflows/ci.yml`) | Personal-details check, ruff lint, vault-script smoke test, and the app smoke test (`smoke`: every view on the demo vault, see [SYNCING.md](SYNCING.md#smoke-test)) on every PR |
+| **Evals** (`evals/file-now/`) | Not in CI (they need a model): run them by hand before and after a change to the filing skill or File now's prompt; CI only tests the scorer |
+| **CI** (`.github/workflows/ci.yml`) | Personal-details check, ruff lint, the File now eval scorer's tests, vault-script smoke test, and the app smoke test (`smoke`: every view on the demo vault, see [SYNCING.md](SYNCING.md#smoke-test)) on every PR |
 | **Commit checks** (`pr-title.yml`) | Fails a PR if any commit isn't a Conventional Commit, is a merge commit or has a co-author trailer (`tools/check_commits.py`), or if the PR title isn't one |
 | **release-please** (`release-please.yml`) | Keeps a release PR open that bumps `version.txt` and writes `CHANGELOG.md` from the commits on `main`. Merging it tags `vX.Y.Z`, creates the GitHub Release and attaches `cairn-vX.Y.Z.html` |
 | **CLA** (`.github/workflows/cla.yml`) | Asks outside contributors to accept the [CLA](../CLA.md) on their first PR and records it on the `cla-signatures` branch. The owner and bots are exempt |

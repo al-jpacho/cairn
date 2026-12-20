@@ -247,6 +247,7 @@ tools/sync_app.py       copies the working build in and strips personal details
 tools/vendor/codemirror/ pinned CodeMirror 6 and the script that writes it into app/index.html
 tools/screenshots/      demo vault + scripts that regenerate the screenshots and GIFs
 tools/smoke/            a smoke test that opens every view on the demo vault (runs in CI)
+evals/file-now/         invented captures with expected results, a runner and a scorer for File now
 ```
 
 ## Getting started
