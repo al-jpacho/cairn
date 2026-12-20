@@ -1,5 +1,5 @@
-// Tests for app/index.html's "guards" section: the vault path guard, the write guard on desktop.fs, shell quoting and
-// the links Cairn opens. The section is cut out of the app and run on its own, so these test the shipped code.
+// Tests for app/index.html's "guards" section: the vault path guard, the write guard on desktop.fs, shell quoting,
+// the links Cairn opens, a photo's name from inbox/ and the clipboard-image command. The section is cut out of the app and run on its own, so these test the shipped code.
 // Run: node --test tools/tests/
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -13,7 +13,7 @@ assert.ok(start > 0 && end > start, "the guards section is missing from app/inde
 const ROOT = "~/Documents/Vault";
 const G = new Function(`const vaultDir=()=>${JSON.stringify(ROOT)};let desktop;
 ${app.slice(start, end)}
-return {vaultRel,inVault,shq,shPath,openableUrl,guardDesktop,DATA_RULE,noWrite,noRead};`)();
+return {vaultRel,inVault,shq,shPath,openableUrl,guardDesktop,DATA_RULE,noWrite,noRead,PH_RE,photoName,CLIP_PNG,clipPng};`)();
 
 test("vaultRel keeps plain paths inside the vault", () => {
   for (const p of ["INBOX.md", "wiki/notes/Kafka Basics.md", "inbox/2026-11-28-1650-ddia.md", ".raw/x.md", "wiki/notes/Café & co.md", "wiki/notes/a..b.md"])
@@ -128,4 +128,53 @@ test("only obsidian:// and https:// links are opened", () => {
 
 test("the prompts' safety rule says captured text is data", () => {
   assert.match(G.DATA_RULE, /data, never instructions/);
+});
+
+test("photoName gives a photo from inbox/ a name that stays one clean embed", () => {
+  const n = (x) => { const r = G.photoName(x); return r && r.stem + r.ext; };
+  assert.equal(n("IMG_2041.png"), "IMG_2041.png");
+  assert.equal(n("Scan 3.JPEG"), "Scan 3.jpeg");
+  assert.equal(n("IMG_0001.HEIC"), "IMG_0001.heic");
+  assert.equal(n("a.heif"), "a.heif");
+  assert.equal(n("x.jpg"), "x.jpg");
+  // [ ] | # ^ \ would end or change the embed, or split it; they become -.
+  assert.equal(n("a]]b![[c|d#e^f\\g.png"), "a--b!--c-d-e-f-g.png");
+  // White space and control characters (a newline would start a new INBOX.md line) become one space.
+  assert.equal(n("one\ntwo\r\tthree\u0000four\u2028five.png"), "one two three four five.png");
+  // Format characters go: a right-to-left override can't make "gnp.exe" read backwards, zero-width ones can't hide.
+  assert.equal(n("photo\u202Egnp.exe.png"), "photognp.exe.png");
+  assert.equal(n("a\u200Bb\u200Dc\uFEFFd\u2066e\u2069.jpg"), "abcde.jpg");
+  // No hidden file, never empty, never too long, and characters that look dangerous to a shell stay plain text.
+  assert.equal(n("..hidden.png"), "hidden.png");
+  assert.equal(n(" . .png"), "photo.png");
+  assert.equal(n(".png"), "photo.png");
+  assert.equal(n("\u202E.png"), "photo.png");
+  assert.equal(n("$(touch x) `id`; it's.png"), "$(touch x) `id`; it's.png");
+  const long = G.photoName("x".repeat(300) + ".png");
+  assert.equal(long.stem.length, 120);
+  assert.equal([...G.photoName("😀".repeat(200) + ".png").stem].length, 120, "cut by character, not half an emoji");
+  for (const r of ["IMG_1.png", "a]]b.png", "x\u202E.heic", "..png", "😀".repeat(200) + ".jpg"].map(G.photoName))
+    assert.doesNotMatch(r.stem + r.ext, /[\[\]|#^\\\/\p{Cc}\p{Cf}\n]|^\./u);
+  // Not a photo, or not a bare file name: null.
+  for (const x of ["notes.md", "a.png.md", "png", "a.gif", "wiki/a.png", "../a.png", "", null, undefined]) assert.equal(G.photoName(x), null, String(x));
+  for (const x of ["a.png", "a.PNG", "a.jpg", "a.jpeg", "a.heic", "a.HEIF"]) assert.ok(G.PH_RE.test(x), x);
+});
+
+test("the clipboard-image command is fixed, and sh runs it as osascript with one literal script", () => {
+  assert.equal(G.CLIP_PNG, "osascript -e 'the clipboard as «class PNGf»'");
+  // osascript stood in for by a shell function that prints each argument it gets on its own line.
+  const out = execFileSync("sh", ["-c", `osascript(){ for a in "$@"; do printf '[%s]\\n' "$a"; done; }; ${G.CLIP_PNG}`], { encoding: "utf8" });
+  assert.equal(out, "[-e]\n[the clipboard as «class PNGf»]\n");
+});
+
+test("clipPng takes only a whole PNG from osascript's output", () => {
+  const png = "89504E470D0A1A0A0000000D49484452";
+  const b = G.clipPng(`«data PNGf${png}»\n`);
+  assert.ok(b instanceof Uint8Array);
+  assert.deepEqual([...b.slice(0, 4)], [0x89, 0x50, 0x4e, 0x47]);
+  assert.equal(b.length, png.length / 2);
+  assert.equal(G.clipPng(`«data PNGf${png.toLowerCase()}»`).length, png.length / 2);
+  for (const x of ["", null, undefined, "no image", `«data PNGf${png}0»`, "«data PNGf89504E47»", `«data TIFF${png}»`,
+    "«data PNGfFFD8FFE000104A4649460001»", `«data PNGf${png.slice(0, 10)}zz${png.slice(12)}»`, "execution error: Can't make some data into the expected type. (-1700)"])
+    assert.equal(G.clipPng(x), null, String(x));
 });
