@@ -63,7 +63,7 @@ If you add dated demo data, keep it on or before 1 Dec 2026.
 ## Smoke test
 
 `tools/smoke/smoke.py` builds the same demo page as the screenshots and walks the app: Capture
-(type, ⌘Z, save a line and Undo it), every inbox hub tab, Next actions (tick and Undo), the Audit tab's orphan list (link a note and Undo), the weekly review (write it and Undo), Plan with
+(type, ⌘Z, save a line and Undo it), every inbox hub tab, Next actions (tick and Undo), photos in `inbox/` (two Adds clicked together each get their line, each Undo puts its photo and its words back, a double Enter leaves a photo added, a double-click on the second photo's Add or on the first Undo changes that photo only, a redraw while an Add runs on a slowed disk keeps every row where it was, and of two photos named `image.png` Enter undoes only the one just added), the clipboard image shortcut, the Audit tab's orphan list (link a note and Undo), the weekly review (write it and Undo), Plan with
 Today (tick a routine day and Undo), every Map view and lens (tick a task from an area and Undo; edit a task in place, move one on the
 Board and add one from it, each with Undo),
 every graph lens (Path between notes too) and 3D, Agent (ask for a write, Approve it, Undo it),
@@ -74,7 +74,7 @@ top note for a partial word, after a chip, for `now` (but not `go to now`), for 
 note titled "Open questions"; `↵` straight after reopening while the index is read; arrows into the
 notes; none for a filter or in Ask), Stats, Settings and Help. The accessibility step runs axe-core (from the
 `axe-playwright-python` package, which carries it) in the dark and the light theme on: Capture
-(and, in the dark theme, with two note tabs), each inbox hub tab as it opens, the five Map views,
+(and, in the dark theme, with two note tabs), each inbox hub tab as it opens (Waiting with two photos waiting for their words), the five Map views,
 the Map's All, Now, Neglected and This week lenses, an area with its panel and a panel with blocked tasks, the Graph's default lens, Agent, Stats,
 Settings, Help, Search with results, Search with Go to rows and Search with `/img` (thumbnails in the results), and Plan's chart with
 Today closed and scrolled into view. It fails on any violation axe rates serious or critical,

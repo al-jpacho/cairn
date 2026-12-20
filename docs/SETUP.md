@@ -97,7 +97,7 @@ or connector tool (compare the declaration with the capability table in
    | Permission | For | Without it |
    |---|---|---|
    | `full-access` (files and commands) | Reading and writing the vault, running the vault scripts, opening Obsidian | Nothing reaches the vault: "File access is off". Fix it under **Permissions** |
-   | `shortcuts` | The global capture shortcut and `⌥⇧V` clipboard capture | Open Cairn from the Dock or menu bar instead |
+   | `shortcuts` | The global capture shortcut, `⌥⇧V` clipboard capture and `⌥⇧I` clipboard image capture | Open Cairn from the Dock or menu bar instead |
    | `menu-bar` | The menu bar icon (Capture, Capture clipboard, Search, Open INBOX.md, Mini mode, Settings) | No menu bar icon |
 
    A fourth, `overlay` (floating windows), is asked for only when you first turn on **Mini mode**,
@@ -107,7 +107,9 @@ or connector tool (compare the declaration with the capability table in
 
 The default is `⌥⇧N` (`Alt+Shift+N` in Settings). It must be two modifiers and a key;
 Control+Option chords are reserved by VoiceOver. If another app already has it, Cairn says so:
-pick another in Settings. `⌥⇧V` (capture the clipboard) is fixed.
+pick another in Settings. `⌥⇧V` (capture the clipboard) and `⌥⇧I` (capture the clipboard's image)
+are fixed; while Cairn runs, they take those keys from other apps (so `⌥⇧V` and `⌥⇧I` no longer
+type `◊` and `ˆ`).
 
 **Check it works.** Press `⌥⇧N` from another app: Cairn comes to the front with the cursor in
 the capture box. The menu bar shows Cairn's icon.
@@ -391,6 +393,19 @@ git add -A && git commit -qm "Cairn $CAIRN_PHASE File now" --allow-empty
 ```
 
 ## 10. Other capture sources
+
+**Images.** `⌥⇧I` from any app (or `⌘⇧I` in Cairn) opens a new capture with the clipboard's
+image already saved to `wiki/assets` and embedded: copy a screenshot (`⌃⇧⌘4`), press `⌥⇧I`,
+write what it is, save. Cairn reads the image with macOS's own `osascript`, so nothing else needs
+installing. **Photos** you drop into `inbox/` (from the iPhone's share sheet into a synced vault
+folder, AirDrop, a scanner) show at the top of the inbox hub's Waiting tab with a box for their
+words; **Add to inbox** moves the photo to `wiki/assets` and adds one `INBOX.md` line with your
+words and the photo, so the next File now files them together. jpg and png show a preview; HEIC
+files are filed the same way but can't be previewed, here or in Obsidian (export them as JPEG
+on the phone if you want to see them in your notes). Words you type ahead in several boxes stay,
+and you can add several photos in a row without waiting: each shows Adding… until its turn. Each
+photo keeps its place in the list once added, with its Undo, which puts the words back in its box. Photos count in the footer's waiting number, but File now
+leaves them alone until they have their words.
 
 Anything that can append a line to `INBOX.md` in the format
 `- YYYY-MM-DD HH:mm · source · text` is a capture source: an iOS Shortcut writing to the

@@ -11,7 +11,7 @@ run in CI).
 | Capability | Used for | Limit |
 |---|---|---|
 | `desktop.fs` writes, `mkdir`, `rename`, `shell.trashItem` | Captures, notes, logs, Undo | Only inside the vault folder (see Paths); every other non-read `fs` and `shell` method is held to the same rule, and none but `mkdir` and opening may name the vault folder itself (so a path built wrong can't send the whole vault to the Trash) |
-| `desktop.childProcess.exec` | `open` for links, `pbpaste`, `lsappinfo`, the vault's two scripts and `scripts/run-lint.py` | Fixed commands; the only variable parts are quoted (see Shell) |
+| `desktop.childProcess.exec` | `open` for links, `pbpaste`, `lsappinfo`, `osascript` for a clipboard image, the vault's two scripts and `scripts/run-lint.py` | Fixed commands; the only variable parts are quoted (see Shell) |
 | `desktop.childProcess.exec`, your command | Your own command before and after File now (`runHook`), only when you turn it on in Settings | Not confined: it runs as you wrote it, starting in the vault folder (see Shell and Risk that's left) |
 | `sample` | Ask, the agent, File now, Fill blanks, chat compaction | Tools are listed per call; see Prompt injection |
 | `mcp` (Todoist) | Sending and reading back tasks | See Todoist |
@@ -58,6 +58,23 @@ with `/ \ : * ? " < > | # ^ [ ]` removed. The ones that come from outside Cairn 
   and `.git/config` can hold tokens.
 - The wrapper reads the runtime's own objects through Proxies over fresh empty objects, so it
   works even if the runtime hands over frozen objects (tested).
+- Claude's own writes are `.md` only (File now's `write_file`, the agent's note tools). Its one
+  other change to a file is File now's `move_to_raw`: a rename of a file Claude picks in `inbox/`
+  (any kind but a photo waiting for its words) to `.raw/`, never over a file there, without
+  touching its contents, and undone by File now's Undo. Every other file Cairn writes that isn't
+  `.md` stays inside the vault like any other write, and comes from what you do, never from what
+  Claude asks:
+  - **an image** you paste, drop or capture with `⌥⇧I` / `⌘⇧I`: saved to `wiki/assets` as
+    `capture-<date and time>.<png, jpg, …>`, a name Cairn makes;
+  - **a photo** in `inbox/` you give words to and click **Add to inbox** (or press Enter): moved
+    into `wiki/assets`, never over a file there, with Undo. Its name comes from whoever made the
+    photo, so `photoName` (in the guards section, tested) cleans it before it's used as a file name or put into the
+    `INBOX.md` line's `![[…]]` embed: `[ ] | # ^ \` become `-`, white space and control characters
+    (a newline would start a new line) become a space, format characters go (a right-to-left
+    override like U+202E, zero-width ones), and so do leading dots. The name never reaches a shell;
+  - **Cairn's own state** in `wiki/meta/`: `todoist-sync.json` (Todoist completions already
+    brought back) and `todoist-routines.json` (the routine tasks Cairn made), written by Cairn's
+    own code (the Todoist read-back and routine sync after File now, and a report's Show again).
 
 ## Shell
 
@@ -84,7 +101,10 @@ Agent, never sent to Claude. It is not held by the vault guard (see Risk that's 
   comes back unchanged.
 - `openUrl` is the only way Cairn opens a link: `obsidian://` or `https://` only, no spaces or
   control characters, quoted with `shq`.
-- `pbpaste` and `lsappinfo` are fixed strings. `run_script` takes only `build-index` or
+- `pbpaste`, `lsappinfo` and the clipboard-image `osascript` command (`CLIP_PNG`) are fixed
+  strings, with no input from anywhere. The test runs `CLIP_PNG` through `sh` with a stand-in
+  `osascript` and checks it gets exactly `-e` and the one script; `clipPng` takes only a whole PNG
+  from its output. `run_script` takes only `build-index` or
   `normalize-tags`, mapped to fixed commands in code.
 
 ## Prompt injection
@@ -112,7 +132,9 @@ the read-only folders and add Todoist tasks, with nobody approving.
   instructions; text that asks for something is treated as ordinary text, and File now puts a risky
   request under `## Needs you` instead of doing it.
 - The rule is a second line of defence. The limits that hold whatever the model does are in code:
-  - paths (above), `.md` only, and never (`noWrite`, compared without regard to case, since macOS
+  - paths (above); File now's `write_file` writes `.md` only (its only other change is
+    `move_to_raw`'s rename from `inbox/` to `.raw/`; the writes that aren't `.md` are ones you start
+    yourself, listed under Paths); and never (`noWrite`, compared without regard to case, since macOS
     treats `Skills/` and `skills/` as one folder) `wiki/mirrors`, `archive`, `skills`, `templates`,
     `scripts`, any dot-folder (`.obsidian`, `.git`, `.claude`, `.raw`, …), or a file other agents
     read as instructions (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, in any folder). So a capture
