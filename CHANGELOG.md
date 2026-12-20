@@ -4,6 +4,13 @@ All notable changes to Cairn. The format follows [Keep a Changelog](https://keep
 and versions follow [Semantic Versioning](https://semver.org/). New entries are written by
 release-please from Conventional Commits on `main`; see [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
+## [0.17.1](https://github.com/al-jpacho/cairn/compare/v0.17.0...v0.17.1) (2026-12-20)
+
+
+### Docs
+
+* point to the File now evals ([efc6b5d](https://github.com/al-jpacho/cairn/commit/efc6b5d25da891f4348be10198991e7092f21012))
+
 ## [0.17.0](https://github.com/al-jpacho/cairn/compare/v0.16.0...v0.17.0) (2026-12-20)
 
 
