@@ -2730,6 +2730,17 @@ function renderAgent(){
       if(ev.type==="tool"){log.append(el("div","atool",ev.label));continue}
       // Your command before or after File now: its output, shown here only (the turn's text, which Claude may read later, has just the one-line result).
       if(ev.type==="hook"){const c=el("div","acard ahook");c.__ev=ev;c.append(el("div","actitle",ev.title));const pr=el("pre","acprev");pr.textContent=ev.out;c.append(pr);log.append(c);continue}
+      // Completions File now couldn't place: listed once, then counted. Show again lists the hidden ones here and has the
+      // next File now list all of them again.
+      if(ev.type==="quiet"){const c=el("div","acard aquiet");c.__ev=ev;const n=ev.items.length;
+        c.append(el("div","actitle",n?`${sPl(n,"unmatched completion")} seen before, not listed`:"Unmatched completions are listed once"));
+        c.append(el("p","acwhy",ev.shown?`${n?"Listed below. ":""}The next time you complete ${n||ev.fresh>1?"any of these tasks":"this task"}, File now lists it again.`:`${ev.fresh?`The unmatched ${ev.fresh===1?"completion":"completions"} in this report ${ev.fresh===1?"is":"are"} listed here once; later completions of the same task are counted instead. `:""}${n?`${n===1?"This one was":"These were"} listed on an earlier File now. `:""}Show again ${n?`lists ${n===1?"it":"them"} here, and `:""}has File now list the next completion of each again.`));
+        if(ev.shown&&n){const p=el("pre","acprev");p.textContent=ev.items.map(x=>`- ${x}`).join("\n");c.append(p)}
+        const row=el("div","acrow");
+        if(ev.shown)row.append(Object.assign(el("span","acstate","✓ Shown again"),{tabIndex:-1}));
+        else{const b=el("button","","Show again");b.type="button";b.title="List these here, and list the next completion of each task again";
+          b.onclick=async()=>{if(agentBusy){say("Wait for File now to finish, then try again.","err");return}b.disabled=true;try{if(!(await tdShowAgain(ev.keys)))say("Nothing to show again: those tasks are already out of the quiet list.","ok");ev.shown=true;saveAgent();renderAgent()}catch(e){say(e.message,"err");b.disabled=false}};row.append(b)}
+        c.append(row);log.append(c);continue}
       const c=el("div",`acard ${ev.state}`);c.__ev=ev;c.append(el("div","actitle",ev.title));
       if(ev.ctx){const x=ev.ctx,sec=x.section?x.section.replace(/^#+\s*/,""):"";const isNew=!x.del.length&&!x.before.length&&!x.after.length;
         c.append(el("div","acpath",x.path+(sec?` › ${sec}`:isNew?" · new file":!x.after.length?" · end of note":"")));
@@ -4264,10 +4275,16 @@ async function tdPages(tool,args,key){const out=[];let cursor;
 // snap(rel) is File now's snapshot (call before the first write to a file); step(label,rel) shows progress.
 // routines: task id → {text}, from tdRoutines (else read from wiki/meta/todoist-routines.json).
 async function tdReadBack({snap,step,routines}){
-  const V=vaultDir(),abs=r=>`${V}/${r}`,R={logged:0,ticked:0,weekly:0,days:0,already:0,unmatched:[],excluded:0,lines:[]},now=new Date();
+  const V=vaultDir(),abs=r=>`${V}/${r}`,R={logged:0,ticked:0,weekly:0,days:0,already:0,unmatched:[],quieted:[],newQuiet:[],excluded:0,lines:[]},now=new Date();
   let rt=routines;if(!rt){rt=new Map();try{for(const [id,x] of Object.entries(JSON.parse(await desktop.fs.readFile(abs(TD_ROUT),"utf8")).routines||{}))rt.set(id,{text:x.text})}catch{}}
   let state={};try{state=JSON.parse(await desktop.fs.readFile(abs(TD_SYNC),"utf8"))}catch{}
   const seen=state.seen&&typeof state.seen==="object"?{...state.seen}:{},first=now.getTime()-TD_FIRST_DAYS*864e5;
+  // Completions it can't place are listed once. "quiet" remembers each by project and task text, so the next one (a
+  // recurring Inbox task done again, or the same task made again) is counted, not listed. "Show again" forgets them.
+  const quiet=state.quiet&&typeof state.quiet==="object"?{...state.quiet}:{};
+  const unplaced=(it,text,where,label)=>{const k=tdQuietKey(where,text);
+    if(quiet[k]){quiet[k]={...quiet[k],last:it.day>(quiet[k].last||"")?it.day:quiet[k].last,n:(quiet[k].n||1)+1};if(!R.newQuiet.includes(k)&&!R.quieted.some(x=>x.k===k))R.quieted.push({k,text:label})}
+    else{quiet[k]={text,where,first:it.day,last:it.day,n:1};R.unmatched.push(label);R.newQuiet.push(k)}};
   // Two days of overlap with the last sync, so late completions aren't missed; seen ids keep it from logging twice.
   const from=new Date(Math.max(first,Date.parse(state.cursor||"")-2*864e5||first));
   // One-off tasks first: they say which tasks aren't recurring. Without this tool nothing is read.
@@ -4314,7 +4331,7 @@ async function tdReadBack({snap,step,routines}){
         else R.already++;seen[it.key]=it.day;continue}
       const rel=tdLinkRel(it.description);
       if(it.recurring){const h=rel?homeOf(rel,""):null,a=areaNamed(pn)||h?.chain.find(x=>type(x)==="area")||null;
-        if(!a){R.unmatched.push(`${text} (recurring, ${where})`);seen[it.key]=it.day;continue}
+        if(!a){unplaced(it,text,where,`${text} (recurring, ${where})`);seen[it.key]=it.day;continue}
         if(out(a)){R.excluded++;seen[it.key]=it.day;continue}
         const w=tdWeek(it.day),aw=weeks.get(a)||new Map(),n=aw.get(w)||new Map(),nm=text.replace(/ · /g," - ");n.set(nm,(n.get(nm)||0)+1);aw.set(w,n);weeks.set(a,aw);seen[it.key]=it.day;continue}
       // From a note: the line its link points to (one open "(in Todoist)" line, else one open line, else the only line with
@@ -4330,7 +4347,7 @@ async function tdReadBack({snap,step,routines}){
         else{R.logged++;R.lines.push(`${text} → ticked in ${title}; no hub, goal or area to log it on`)}
         seen[it.key]=it.day;continue}
       // Born in Todoist: project → area, 🎯 section → goal.
-      const a=areaNamed(pn);if(!a){const x=pn&&map.find(pn);if(x&&out(x))R.excluded++;else R.unmatched.push(`${text} (${where})`);seen[it.key]=it.day;continue}
+      const a=areaNamed(pn);if(!a){const x=pn&&map.find(pn);if(x&&out(x))R.excluded++;else unplaced(it,text,where,`${text} (${where})`);seen[it.key]=it.day;continue}
       if(out(a)){R.excluded++;seen[it.key]=it.day;continue}
       const sn=it.sectionId?((await tdSections(it.projectId).catch(()=>[])).find(x=>String(x.id)===it.sectionId)?.name||""):"",g=sn?goalIn(a,sn):null,tgt=g&&!out(g)?g:a;
       await logDone(tgt,`- ${it.day}: Done: ${text} (Todoist)`,it.day);R.logged++;R.lines.push(`${text} → ${tgt.title}${sn&&!g?` (section "${sn}" names no goal)`:""}`);step(`Todoist: logged "${text}" in ${tgt.title}`,tgt.rel);seen[it.key]=it.day}
@@ -4340,12 +4357,21 @@ async function tdReadBack({snap,step,routines}){
     catch(e){R.lines.push(`${a.title} ${w}: not logged (${e?.message||e})`)}}
   // Forget ids old enough that no window reaches them again.
   const keep=stamp(new Date(now.getTime()-TD_KEEP_DAYS*864e5)).slice(0,10);for(const k of Object.keys(seen))if(!(seen[k]>=keep))delete seen[k];
+  for(const k of Object.keys(quiet))if(!(quiet[k]?.last>=keep))delete quiet[k];
   // Written only when something was read, so a run with nothing new changes nothing (the window stays within 14 days).
   if(todo.length){await snap(TD_SYNC);await desktop.fs.mkdir(abs("wiki/meta"),{recursive:true}).catch(()=>{});
-  await desktop.fs.writeFile(abs(TD_SYNC),JSON.stringify({about:"Cairn: Todoist completions already logged in this vault. Delete to start over (the last 14 days are read again).",cursor:now.toISOString(),seen},null,1)+"\n","utf8")}
+  await desktop.fs.writeFile(abs(TD_SYNC),JSON.stringify({about:"Cairn: Todoist completions already logged in this vault, and (quiet) the ones it couldn't place that it has already reported. Delete to start over (the last 14 days are read again).",cursor:now.toISOString(),seen,quiet},null,1)+"\n","utf8")}
   R.read=todo.length;R.noRecurring=noActs;R.from=from;return R}
+// The key a completion Cairn couldn't place is remembered by: its project (or Inbox) and its text, both normalised.
+const tdQuietKey=(where,text)=>`${tdNorm(where||"Inbox")}|${tdNorm(text)}`;
+// "Show again" on a File now report: forget those tasks in wiki/meta/todoist-sync.json's "quiet", so their next
+// completion is listed again. Completions already read stay in "seen" (nothing reads them twice). Changes only "quiet",
+// outside File now's snapshot. Undoing a run puts the rest of the file back but keeps these out.
+async function tdShowAgain(keys){const p=`${vaultDir()}/${TD_SYNC}`;let st;try{st=JSON.parse(await desktop.fs.readFile(p,"utf8"))}catch{return 0}
+  const q=st.quiet&&typeof st.quiet==="object"?st.quiet:{};let n=0;for(const k of keys)if(k in q){delete q[k];n++}
+  if(n){st.quiet=q;await desktop.fs.writeFile(p,JSON.stringify(st,null,1)+"\n","utf8")}return n}
 // "Todoist: 4 completions logged, 1 note ticked, 2 unmatched"
-const tdReadBackLine=R=>R.off?"":!R.read?"Todoist: nothing new completed":`Todoist: ${sPl(R.logged,"completion")} logged, ${sPl(R.ticked,"note")} ticked, ${R.days||R.already?`${sPl(R.days,"routine day")} ticked${R.already?` (${R.already} already were)`:""}, `:""}${R.unmatched.length} unmatched${R.excluded?`, ${R.excluded} under cairn: exclude left alone`:""}`;
+const tdReadBackLine=R=>R.off?"":!R.read?"Todoist: nothing new completed":`Todoist: ${sPl(R.logged,"completion")} logged, ${sPl(R.ticked,"note")} ticked, ${R.days||R.already?`${sPl(R.days,"routine day")} ticked${R.already?` (${R.already} already were)`:""}, `:""}${R.unmatched.length||!R.quieted?.length?`${R.unmatched.length} unmatched${R.quieted?.length?` (${R.quieted.length} more seen before)`:""}`:`${R.quieted.length} unmatched seen before`}${R.excluded?`, ${R.excluded} under cairn: exclude left alone`:""}`;
 
 // ---------- your command before and after File now ----------
 // Off unless you turn it on in Settings. Runs your command with sh in the vault folder, with CAIRN_PHASE set to "before"
@@ -4483,7 +4509,9 @@ async function fileNow(){
       step("Checking Todoist for completed tasks");
       rb=await tdReadBack({snap,step,routines:rt.off?null:rt.ids}).catch(e=>({off:true,why:e?.message||String(e)}));
       turn.text=(turn.text?turn.text+"\n\n":"")+(rb.off?`Todoist completions weren't read: ${rb.why}. Reading them needs Cairn's Todoist access to include find-completed-tasks (see Setup).`
-        :`${tdReadBackLine(rb)}.${rb.lines.length?"\n"+rb.lines.map(x=>`- ${x}`).join("\n"):""}${rb.unmatched.length?`\nUnmatched (no area named like its project; nothing written):\n${rb.unmatched.map(x=>`- ${x}`).join("\n")}`:""}${rb.noRecurring?`\nRecurring tasks weren't counted: ${rb.noRecurring}.`:""}`);renderAgent()}}
+        :`${tdReadBackLine(rb)}.${rb.lines.length?"\n"+rb.lines.map(x=>`- ${x}`).join("\n"):""}${rb.unmatched.length?`\nUnmatched (no area named like its project; nothing written; listed here once):\n${rb.unmatched.map(x=>`- ${x}`).join("\n")}`:""}${rb.noRecurring?`\nRecurring tasks weren't counted: ${rb.noRecurring}.`:""}`);
+      if(!rb.off&&(rb.unmatched.length||rb.quieted.length))turn.events.push({type:"quiet",fresh:rb.unmatched.length,keys:[...new Set([...rb.newQuiet,...rb.quieted.map(x=>x.k)])],items:rb.quieted.map(x=>x.text)});
+      renderAgent()}}
   catch(e){turn.text=(turn.text?turn.text+"\n\n":"")+(e?.name==="AbortError"||e?.code==="aborted"?"Stopped. Anything already filed stays filed; you can undo it below.":e?.code==="rate_limited"?"Too many requests just now. Try again in a minute.":e?.code==="not_granted"?"Claude access wasn't allowed for this app.":`Filing stopped: ${e?.message||e}`)}
   finally{
     // Before the run's INBOX.md is recorded, so Undo takes the health-check line away with the run.
@@ -4500,6 +4528,10 @@ async function fileNow(){
             // Keep anything captured since the run finished.
             const now_=await desktop.fs.readFile(abs(r),"utf8").catch(()=>"");const had=new Set(inboxAfter.split("\n"));
             let next=c;for(const l of now_.split("\n"))if(/^- /.test(l)&&!had.has(l)&&!c.includes(l))next=placeLine(next,l);
+            await desktop.fs.writeFile(abs(r),next,"utf8");continue}
+          // The sync file: tasks Show again took out of "quiet" since stay out, so Undo doesn't hide them again.
+          if(r===TD_SYNC){let next=c;try{const was=JSON.parse(c),live=JSON.parse(await desktop.fs.readFile(abs(r),"utf8"));
+            if(was.quiet&&live?.quiet&&typeof live.quiet==="object"){for(const k of Object.keys(was.quiet))if(!(k in live.quiet))delete was.quiet[k];next=JSON.stringify(was,null,1)+"\n"}}catch{}
             await desktop.fs.writeFile(abs(r),next,"utf8");continue}
           await desktop.fs.writeFile(abs(r),c,"utf8")}
         for(const r of created)await desktop.shell.trashItem(abs(r)).catch(()=>{});
