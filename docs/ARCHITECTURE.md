@@ -29,7 +29,7 @@ Capabilities come from `claude.use(...)`:
 
 | Capability | Used for |
 |---|---|
-| `desktop` | `fs` (read, write, readdir, mkdir, rename, exists, stat), `globalShortcut`, `tray`, `window` (always-on-top, all Spaces, mini mode), `Menu`, `app.dock.setIcon`, `shell.trashItem`, `childProcess.exec` (open `obsidian://` links, `pbpaste`, the vault scripts), `permissions`, `install` |
+| `desktop` | `fs` (read, write, readdir, mkdir, rename, exists, stat), `globalShortcut`, `tray`, `window` (always-on-top, all Spaces, mini mode), `Menu`, `app.dock.setIcon`, `shell.trashItem`, `childProcess.exec` (open `obsidian://` links, `pbpaste`, the vault scripts, and your own command before and after File now when you turn it on), `permissions`, `install` |
 | `sample` | Claude completions with tool use: Ask mode, the agent, File now, Fill blanks in Plan, chat compaction |
 | `mcp` | Optional connector calls; today only Todoist. Sending: `find-projects`, `find-sections`, `find-labels`, `add-tasks`, all through one helper (`tdAdd`, which returns the new task's id) that matches project names without their emoji and never guesses. With no project named, it files a task by the life map: the area's project (its title, then its aliases), the section named like its goal, and only labels that already exist (unknown ones are dropped, never created). Reading back: `find-completed-tasks`, `find-activity` and `user-info`, only in File now's read-back (`tdReadBack`, below). `update-tasks` only in File now's routine sync (`tdRoutines`), to rename a routine's task or change its recurrence. The installed artifact declares its Todoist tools in its `mcp` capability; a tool it doesn't declare can't be called, and without the read tools File now says so and files as before |
 | `dictation` | Voice capture |
@@ -70,7 +70,8 @@ The module is split by `// ---------- section ----------` comments. In file orde
 | knowledge graph | Canvas 2D/3D graph of `[[links]]`: clusters by hub, bridges, tag map, timeline, path between two notes. A force layout (`gTick`): every force length (link length, repulsion reach, tag spacing) is multiplied by the Spacing slider's `G.spread` (50–250%, `[` and `]` on the canvas), with repulsion scaled by its cube so the layout keeps its shape at the new size. Changing it reheats the layout at the current zoom, with the camera gliding so the middle of the view stays put. Saved as `cfg.gSpread`; off in the timeline, which has no forces |
 | life map | `⌘L`, its own mode. Builds on Next actions' model (`naMap`, `naCollect`, `naBlockers`), so `cairn: exclude` hides the same things. Areas are regions in title order; zooming into one shows its goals and projects as lanes (tree order, then `depends_on`) with tasks in columns by depth in the `⛔` and `depends_on` graph. Drawn as DOM, not a simulation: the same vault gives the same picture, every box is a focusable button (arrow keys move by position), and a container query stacks it for narrow windows. Colour is status (tasks in Todoist are dotted and counted apart, never ready); brightness is "last touched": the newest of a note's modified time (except hubs, which `build-index.py` rewrites), its mentions in `wiki/log.md` and in the `## Log` entries of hubs and of areas, goals and projects (where Todoist completions land), rolled up from tasks, notes and children. Lenses: Now, Path (a goal's open tasks, their `⛔` blockers in any area, and the goals it depends on), Neglected (areas and goals untouched for N days, default 7 for now: the life map is new, so a longer default would show nothing for weeks), This week. Views: Areas, Graph (a layered tree, left to right, with part_of and ⛔ arrows), Timeline (due dates), Board (tasks by state, an In Todoist column when any are, plus `Done:` log lines from the last week) and Outline. A Key panel (shown the first time) explains the encodings. Writes, each with Undo through `undoChange` and a `wiki/log.md` line under `## DATE · life map`: tick and drop (`- [-]`, `naDrop`) through `naSetLine`, `status` and `due` (`lmSetProp`), a task line (`lmPlanTask`), a new goal or project note (`lmNewNote`). `status: dropped` hides a node and everything under it unless Dropped is ticked; Next actions hides tasks under done or dropped goals and projects |
 | stats | Headline numbers, a year of activity, vault health |
-| todoist read-back | `tdRoutines` then `tdReadBack`, run by File now in plain code: the Harada charts' routines become recurring Todoist tasks, and Todoist completions come back into the vault (see Filing, step 8) |
+| todoist read-back | `tdRoutines` then `tdReadBack`, run by File now in plain code: the Harada charts' routines become recurring Todoist tasks, and Todoist completions come back into the vault (see Filing, step 9) |
+| your command before and after File now | `runHook`, off unless Settings turns it on: your command, run with `sh` after a `cd` into the vault folder on a line of its own (`|| exit 97`), with `CAIRN_PHASE`; refused if it obviously uses the network (`HOOK_NET`); a non-zero exit, a null code or a signal is a failure; output only in a card in Agent (`hookCard`), never in text sent to Claude |
 | file now (+ animation) | See below |
 | audit | Lists links and tags Claude added, and the `part_of` and task links File now suggested, with per-item undo |
 | boot | Opening animation, then `claude.use("desktop")`, window options, menu, permissions, global shortcut |
@@ -93,14 +94,20 @@ The module is split by `// ---------- section ----------` comments. In file orde
 4. Before the first write to any file, its content is snapshotted (or it's marked as created),
    so **Undo** restores every file, moves created ones to the Trash and moves archived files back, while
    keeping anything captured after the run. Todoist tasks can't be undone from the app.
-5. After a successful run, if the vault has `scripts/run-lint.py`, Cairn runs it itself (no AI,
+5. With **Before and after File now** on (Settings, off by default), `runHook("before")` runs your
+   command in the vault folder after the skill and the inbox are read and before Claude is called or
+   anything is written; if it fails (a non-zero exit, the vault folder missing, or stopped by the
+   two-minute limit or a signal), File now stops unless you ticked "File anyway". `runHook("after")`
+   runs once the run ends, stopped or not. Each output goes into a card in Agent (`hookCard`); the
+   report's text, which the agent may send to Claude later, has only the one-line result.
+6. After a successful run, if the vault has `scripts/run-lint.py`, Cairn runs it itself (no AI,
    so a clean vault costs nothing). Problems become one `· cairn · Health check:` line under
    `## Needs you`, never a second one, and Undo takes it away with the run.
-6. **Life map.** The prompt lists the vault's areas, goals and projects (none under `cairn: exclude`).
+7. **Life map.** The prompt lists the vault's areas, goals and projects (none under `cairn: exclude`).
    The filer may set `part_of` on a note it creates, and link tasks with `🆔`/`⛔` where a capture
    clearly says one waits on another. Each is logged in `wiki/log.md` (`- part_of: …`,
    `- task link: …`) and can be undone from the Audit tab.
-7. **Checklists.** With Todoist connected, after a successful run Cairn collects the `- [ ]`
+8. **Checklists.** With Todoist connected, after a successful run Cairn collects the `- [ ]`
    lines the run added to `wiki/notes` and `wiki/mocs` (a line-by-line diff against the
    snapshots; code blocks skipped). One more Claude call sees only those numbered lines (each with the goal and area its note sits under), the
    Todoist project and label names and the skill, and has two tools: `send_to_todoist` (project, date,
@@ -110,7 +117,7 @@ The module is split by `// ---------- section ----------` comments. In file orde
    The filing call is told to leave checklists alone, so nothing is sent twice. Lines with `🆔`
    or `⛔` stay in their note, since they're part of a chain of tasks. Claude decides;
    code finds, sends and marks.
-8. **Todoist read-back.** With Todoist connected, after filing (or on its own when nothing is
+9. **Todoist read-back.** With Todoist connected, after filing (or on its own when nothing is
    waiting), `tdReadBack` reads what was completed since the last sync, at most the last 14 days:
    `find-completed-tasks` for finished one-off tasks (with their section) and `find-activity`
    (completed events by you, from `user-info`) for every completion, including each occurrence of
@@ -149,7 +156,7 @@ The module is split by `// ---------- section ----------` comments. In file orde
    occurrence's id in `seen` keeps a second run from reading it again. Those completions skip the
    area's weekly line. The report adds "Routines: 2 added to Todoist, 1 renamed there" and
    "3 routine days ticked (2 already were)". It's one way: ticking in Cairn completes nothing in Todoist.
-9. Nothing runs on a schedule: the inbox is filed only when you press File now, so an inbox
+10. Nothing runs on a schedule: the inbox is filed only when you press File now, so an inbox
    with items in it always means "not filed yet", never "a run failed". Asking Claude in chat
    to "process my inbox" follows the same skill.
 
@@ -178,4 +185,7 @@ Both are deterministic and spend no AI tokens.
   `wiki/log.md` with a reason, and undoable.
 - The agent asks for approval on every write. Ask mode is read-only.
 - Shell access is limited to fixed commands (`open` for `obsidian://` and `https://` links,
-  `pbpaste`, `lsappinfo`, the two vault scripts, and `scripts/run-lint.py` when the vault has one).
+  `pbpaste`, `lsappinfo`, the two vault scripts, and `scripts/run-lint.py` when the vault has one),
+  plus, only when you turn it on, your own command before and after File now (Settings › Before and
+  after File now, `runHook`). That command comes only from Settings, never from a note or Claude;
+  one that obviously uses the network is refused, and it's off by default.

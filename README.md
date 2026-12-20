@@ -41,6 +41,9 @@ and can be undone.
   the vault's health check, if it has one, and puts any problems under Needs you.
   It can also put a new note under one of your goals or areas (`part_of`) and link tasks where a
   capture says one waits on another; both are logged and undoable from Audit.
+- **A command around File now (optional).** Off by default: Settings can run a command of yours
+  before and after each File now, such as a local snapshot of the vault. If the one before fails,
+  nothing is filed. Its output shows in the run's report in Agent and is never sent to Claude.
 - **Checklists to Todoist.** When File now writes a `- [ ]` checklist into a note (from a longer
   capture, say), Cairn offers each new line to Todoist: Claude picks the project, date and
   priority, or keeps a line in the note (for example, a task your team tracks in another tool). Sent
@@ -206,6 +209,8 @@ Your capture streak as a stack of stones, one per day, standing on a grid floor 
 | Stats | Settings |
 |---|---|
 | ![Stats](docs/images/screens/11-stats.png) | ![Settings](docs/images/screens/12-settings.png) |
+| **A command before and after File now** | **File now stopped because that command failed** |
+| ![Settings, Before and after File now](docs/images/screens/43-settings-file-now-command.png) | ![File now stopped: the command before it failed](docs/images/screens/44-file-now-command-stopped.png) |
 | **Shortcuts and conventions** | **Light theme** |
 | ![Help](docs/images/screens/13-help.png) | ![Light theme](docs/images/screens/14-light.png) |
 
