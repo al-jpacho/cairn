@@ -296,7 +296,7 @@ body.mini .vchip{height:18px;min-height:18px;padding:0 5px}body.mini #vstat{heig
 .dyc.cover{background:color-mix(in srgb,var(--acc) 22%,transparent)}.dyc[aria-disabled=true]{opacity:.35;border-style:dashed;cursor:default}
 .dytab td.dyn{font-size:11px;color:var(--mute);padding-left:6px;white-space:nowrap}
 .dynote{font-size:10px;color:var(--mute);margin:4px 0 0}
-.vchip.vday{border-style:dashed}body.mini .vchip.vday{display:none}
+.vchip.vday{border-style:dashed}body.mini .vchip.vday{display:none}.vchip.vlate{color:var(--acc)}body.mini .vchip.vlate{display:none}
 .plnew{max-width:560px;font-size:12px}.plnew h3{margin:6px 0 2px;font:700 15px "Space Grotesk",sans-serif}.plnew p{margin:4px 0;color:var(--mute)}
 .plnewf{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}.plnewf input:not([type=checkbox]){flex:1 1 220px;font-size:13px;padding:5px 8px}.plnewf select{font:inherit;font-size:12px;color:var(--ink);background:var(--panel);border:1px solid var(--edge);padding:4px 6px;min-height:28px}.plnewf button{min-height:28px}
 .plerr{color:var(--acc);font-size:12px;margin:4px 0}.plerr:empty{display:none}
@@ -377,7 +377,7 @@ body.lmap .mapv{display:flex}body.lmap main,body.lmap .tabs-strip,body.lmap .age
 .lmedges path.po{stroke:var(--line);stroke-width:1.2}.lmedges path.dep{stroke:var(--lm-blocked);stroke-dasharray:4 3}
 .lmgraph{position:relative;min-height:60px}.lmgn{position:absolute;width:195px;height:32px}.lmgn.lmtask,.lmgn.lmchip{flex-wrap:nowrap;align-items:center;overflow:hidden}.lmgn .lmct,.lmgn .lmtt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lmgn .lmcm{display:none}.lmgarea{border:0;padding:0;min-height:0;font:700 14px/1.2 "Space Grotesk",sans-serif;color:var(--ink);text-align:left;width:190px}
 .lmtime{position:relative;padding-top:22px}.lmtaxis{position:absolute;top:0;left:0;height:18px;font-size:10px;color:var(--mute)}.lmtaxis span{position:absolute;white-space:nowrap;border-left:1px solid var(--line);padding-left:3px}.lmtoday{position:absolute;top:0;bottom:0;width:0;border-left:2px solid var(--acc);z-index:1}
-.lmtlane{position:relative;border-top:1px solid var(--line);min-height:42px}.lmtlab{position:absolute;left:0;top:6px;width:140px;font:700 12px/1.2 "Space Grotesk",sans-serif;overflow:hidden;text-overflow:ellipsis}.lmtitem{position:absolute;margin-top:6px;white-space:nowrap;overflow:hidden}.lmtitem .lmtt,.lmtitem .lmct{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lmtitem .lmcm{display:none}.lmtitem.late{border-color:var(--lm-blocked)}
+.lmtlane{position:relative;border-top:1px solid var(--line);min-height:42px}.lmtlab{position:absolute;left:0;top:6px;width:140px;font:700 12px/1.2 "Space Grotesk",sans-serif;overflow:hidden;text-overflow:ellipsis}.lmtitem{position:absolute;margin-top:6px;white-space:nowrap;overflow:hidden}.lmtitem .lmtt,.lmtitem .lmct{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lmtitem .lmcm{display:none}.lmtitem.lmtask{flex-wrap:nowrap}.lmtitem.lmtask .lmdue{flex:none;width:auto;padding:0}.lmtitem.late{border-color:var(--lm-blocked)}
 .lmboardv{display:grid;grid-template-columns:repeat(4,minmax(170px,1fr));gap:10px;align-items:start}.lmboardv.c5{grid-template-columns:repeat(5,minmax(140px,1fr))}.lmbcol{display:flex;flex-direction:column;gap:6px;border-top:3px solid var(--sc);padding-top:6px;min-width:0}.lmbcol h4{margin:0;font:700 13px "Space Grotesk",sans-serif}.lmlogged{cursor:default}
 .lmoutline{display:flex;flex-direction:column;gap:3px;max-width:760px}.lmorow{min-width:0}.lmorow .lmtask{width:auto}.lmoarea{display:flex;align-items:baseline;gap:6px;border:0;padding:8px 0 2px;min-height:0;text-align:left;font:700 15px "Space Grotesk",sans-serif}.lmoarea small{font:400 10px "Space Mono",monospace;color:var(--mute)}
 @container lm (max-width:640px){.lmboardv,.lmboardv.c5{grid-template-columns:1fr}.lmcrow>.lmdots{max-width:40%}}
@@ -865,10 +865,12 @@ function renderSeg(){const n=todayCount(),vs=$("vstat");
   // After the waiting chip, so it is the first to wrap out of sight; mini mode hides it.
   if(vInfo.checkin){const c=el("button","vchip vday","Morning check-in");c.type="button";c.title="Today's check-in isn't done: your energy and top 3, in Plan  ⌥8";c.setAttribute("aria-label",`Morning check-in. ${c.title}`);
     c.onclick=e=>{e.stopPropagation();DY.focus=true;openBrowser("plan")};kids.push(c)}
+  // Overdue tasks (Next actions' Overdue group), last of the chips so it wraps out of sight first; mini mode hides it.
+  if(vInfo.late){const c=el("button","vchip vlate",`${vInfo.late} overdue`);c.type="button";c.dataset.v="next";c.title=`${vInfo.late} open task${vInfo.late===1?"":"s"} past ${vInfo.late===1?"its":"their"} 📅 date, in Next actions  ⌥3`;c.setAttribute("aria-label",`${c.textContent}. ${c.title}`);kids.push(c)}
   if(n)kids.push(el("span","vtxt",`${n} captured today`));
   if(vInfo.run)kids.push(el("span","vtxt vrun",vInfo.run));
   vs.replaceChildren(...kids)}
-$("vstat").addEventListener("click",e=>{const b=e.target.closest(".vchip");if(b)openBrowser(b.dataset.v)});
+$("vstat").addEventListener("click",e=>{const b=e.target.closest(".vchip");if(!b)return;if(b.classList.contains("vlate"))naShut.delete("📅 Overdue");openBrowser(b.dataset.v)});
 function save_cfg(){try{localStorage.setItem("cfg",JSON.stringify(cfg))}catch{}}
 function hkLabel(){$("saveBtn").title="Save  ⌘↵"+(hkOn?"\nOpen from anywhere  "+cfg.shortcut.replace("Control","⌃").replace("Alt","⌥").replace("Shift","⇧").replace(/CmdOrCtrl|Command/,"⌘").replace(/\+/g,""):"")}
 function banner(text,btn,fn){$("banner").hidden=!text;$("bannerText").textContent=text||"";$("bannerBtn").textContent=btn||"";$("bannerBtn").onclick=fn||null}
@@ -1282,11 +1284,20 @@ async function refreshVault(){
     // The morning check-in nudge: only in a vault that keeps daily notes (a daily/ folder or the template).
     const td=today(),dn=await desktop.fs.readFile(`${vaultDir()}/daily/${td}.md`,"utf8").catch(()=>null);
     const daily=dn!=null||(await desktop.fs.readdir(`${vaultDir()}/daily`).catch(()=>[])).length>0||await desktop.fs.exists(`${vaultDir()}/templates/daily-note.md`).catch(()=>false);
-    const w=lines+files;{const mc=$("mcInbox");mc.hidden=!w;mc.textContent=w>99?"99+":String(w);const bb=$("browseBtn");bb.title=(w?`Inbox hub · ${w} waiting`:"Inbox hub")+"  ⌘E";bb.setAttribute("aria-label",w?`Inbox hub, ${w} waiting`:"Inbox hub");requestAnimationFrame(placeUline)}vInfo={w,needs,run,age,checkin:daily&&!dyParse(dn).morning};renderSeg();
+    const w=lines+files;{const mc=$("mcInbox");mc.hidden=!w;mc.textContent=w>99?"99+":String(w);const bb=$("browseBtn");bb.title=(w?`Inbox hub · ${w} waiting`:"Inbox hub")+"  ⌘E";bb.setAttribute("aria-label",w?`Inbox hub, ${w} waiting`:"Inbox hub");requestAnimationFrame(placeUline)}vInfo={w,needs,run,age,checkin:daily&&!dyParse(dn).morning,late:vInfo?.late||0};renderSeg();refreshLate();
     $("vstat").title=`${lines} line${lines===1?"":"s"} in INBOX.md, ${files} file${files===1?"":"s"} in inbox/${age?`\nOldest waiting: ${age} day${age===1?"":"s"}`:""}${h?`\nLast run: ${h[1]}`:""}`;
   }catch{}
 }
 window.addEventListener("focus",()=>refreshVault());
+// The footer's overdue count, from Next actions' list. It is recounted when the index is current (cheap), when the
+// index changed since the last count (something was written: a tick on the Map, File now, the agent), or 5 minutes on;
+// otherwise a focus reuses the last count. A tick or drop anywhere (naSetLine) asks for a recount 1.5 s later, once the
+// view that made it has rebuilt the index. Next actions sets it whenever it draws.
+let lateAt=0,lateIdx=null,lateT=0;
+async function refreshLate(){if(!vInfo)return;const fresh=vIndex&&Date.now()-vIndexAt<12e4;if(!fresh&&vIndex===lateIdx&&Date.now()-lateAt<3e5)return;
+  lateAt=Date.now();try{const {tasks}=await naCollect();lateIdx=vIndex;setLate(tasks)}catch{}}
+const lateSoon=()=>{clearTimeout(lateT);lateT=setTimeout(refreshLate,1500)};
+function setLate(tasks){if(!vInfo)return;const n=tasks.filter(t=>!t.done&&naWhen(t)==="Overdue").length;if(n!==vInfo.late){vInfo.late=n;renderSeg()}}
 
 // ---------- tabs: several drafts at once, kept across restarts ----------
 let tabs=[],cur=0,closedTabs=[],tabSeq=0,tabSaveT=0;
@@ -2126,7 +2137,7 @@ function naFind(lines,n,line){if(lines[n]===line)return n;const at=lines.flatMap
   throw new Error(at.length?"That task is in the note more than once now. Tick it in Obsidian.":"That task changed in the note since this list loaded. Open the tab again to refresh it.")}
 function naSetLine(t,next){naWritable(t.rel);
   const run=writeQ.then(async()=>{const lines=(await desktop.fs.readFile(t.path,"utf8")).split("\n"),i=naFind(lines,t.n,t.line),prev=t.line;
-    lines[i]=next;await desktop.fs.writeFile(t.path,lines.join("\n"),"utf8");t.n=i;t.line=next;staleIndex();return {undo:()=>naSetLine(t,prev)}});
+    lines[i]=next;await desktop.fs.writeFile(t.path,lines.join("\n"),"utf8");t.n=i;t.line=next;staleIndex();lateSoon();return {undo:()=>naSetLine(t,prev)}});
   writeQ=run.catch(()=>{});return run}
 // A ticked task goes on its hub's "## Log" too (newest first), so the hub records what got done.
 // Only when the hub has a note in wiki/mocs: Backlog and Other have no log. Undo takes the entry out, unless it is already gone.
@@ -2143,6 +2154,10 @@ const naInTodoist=l=>l.replace(/\s*$/,m=>` (in Todoist ${today()})${m}`);
 const naDrop=l=>l.replace(/\[[ \/]\]/,"[-]");
 // What holds a task back, in words: the tasks it waits on (⛔), then paused or blocked goals and projects above it.
 const naWaitText=(t,ids)=>[...naBlockers(t,ids).map(b=>`waiting on "${b.text.length>60?b.text.slice(0,57)+"…":b.text}"${b.title!==t.title?` (${b.title})`:""}`),...t.hold].join("; ");
+// Which date group a task goes in, by its 📅 date: Overdue, Today or This week (the next 7 days); none for tasks in Todoist.
+const NA_WHEN=[["Overdue","Open tasks whose 📅 date has passed"],["Today","Open tasks due today"],["This week","Open tasks due in the next 7 days"]];
+function naWhen(t){if(t.todoist||!t.due)return "";const T=today();if(t.due<T)return "Overdue";if(t.due===T)return "Today";
+  const d=dyDate(T);return t.due<=dyIso(new Date(d.getFullYear(),d.getMonth(),d.getDate()+7))?"This week":""}
 function naRow(t,redraw,ids){
   if(t.todoist&&!t.done){const row=el("div",`prow natask nablocked${t.sub?" nasub":""}`),txt=el("div","ptext");row.append(el("span","tick natdbox"),txt);
     txt.append(el("span","natd","in Todoist"),t.text);taskThumbs(txt,t);if(t.due)txt.append(el("small",t.due<today()?"nadue late":"nadue",` 📅 ${t.due}`));
@@ -2198,7 +2213,10 @@ async function paneNext(p){
   if(!mapped&&!localStorage.getItem("cairn.naSetupOff"))p.append(naSetupCard());
   if(!tasks.length){p.append(el("p","empty",`No open tasks in your notes. Any "- [ ]" line in wiki/notes, wiki/mocs or backlog.md shows up here.${hid}`));return}
   // Groups: goals first, then areas, then hubs as before (active hubs, other hubs, Backlog, Other); busiest first within each.
-  const groups=new Map();for(const t of tasks){if(!groups.has(t.group))groups.set(t.group,{kind:t.gkind,area:t.area,items:[]});groups.get(t.group).items.push(t)}
+  // Dated tasks first, in three groups by their 📅 date (naWhen), and not again under their goal: Overdue, Today, This week
+  // (the next 7 days, as the weekly review's "due soon"). Tasks in Todoist keep their place: Todoist has their date.
+  const when=new Map(tasks.map(t=>[t,naWhen(t)]));
+  const groups=new Map();for(const t of tasks){if(when.get(t))continue;if(!groups.has(t.group))groups.set(t.group,{kind:t.gkind,area:t.area,items:[]});groups.get(t.group).items.push(t)}
   const ready=t=>!t.todoist&&!naBlockers(t,ids).length&&!t.hold.length;
   const rank=h=>{const g=groups.get(h);return g.kind==="goal"?0:g.kind==="area"?1:h==="Other"?5:h==="Backlog"?4:active.has(h)?2:3};
   const order=[...groups.keys()].sort((a,b)=>rank(a)-rank(b)||groups.get(b).items.filter(ready).length-groups.get(a).items.filter(ready).length||groups.get(b).items.length-groups.get(a).items.length||a.localeCompare(b));
@@ -2207,6 +2225,16 @@ async function paneNext(p){
   const draw=()=>{
     const words=naQ.toLowerCase().split(/\s+/).filter(Boolean),hit=t=>words.every(w=>`${t.text} ${t.title} ${t.hub} ${t.sec} ${t.group} ${t.area}`.toLowerCase().includes(w));
     const open=tasks.filter(t=>!t.done),inTd=open.filter(t=>t.todoist).length,due=open.filter(t=>!t.todoist&&t.due&&t.due<=today()).length,nReady=open.filter(ready).length,nProg=open.filter(t=>t.state==="/"&&!t.todoist).length;let shown=0;list.textContent="";
+    for(const [h,tip] of NA_WHEN){const items=tasks.filter(t=>when.get(t)===h&&hit(t));if(!items.length)continue;shown+=items.length;const key="📅 "+h,shut=!words.length&&naShut.has(key);
+      items.sort((a,b)=>a.due.localeCompare(b.due)||a.rel.localeCompare(b.rel)||a.n-b.n);const live=items.filter(t=>!t.done),nr=live.filter(ready).length;
+      const g=el("button","pgroup nag nawhen",`${shut?"▸":"▾"} 📅 ${h}`);g.type="button";g.title=tip;g.setAttribute("aria-expanded",String(!shut));
+      g.append(el("small","",`${live.length}${live.length>nr?` · ${live.length-nr} blocked`:""}`));
+      g.onclick=()=>{naShut.has(key)?naShut.delete(key):naShut.add(key);localStorage.setItem("cairn.naShut",JSON.stringify([...naShut]));draw()};list.append(g);if(shut)continue;
+      let last=null;for(const t of items){const k=t.rel+"|"+t.group;
+        if(k!==last){last=k;const s=el("div","nanote"),a=el("span","plink",t.rel==="backlog.md"?`backlog${t.sec?` · ${t.sec}`:""}`:t.title);a.tabIndex=0;a.title="Open in Obsidian";a.onclick=()=>openNote(t.title);
+          a.onkeydown=e=>{if(e.key==="Enter")openNote(t.title)};s.append(a);if(t.group!==t.title)s.append(el("small",""," · "+t.group));list.append(s)}
+        // Away from its parent here, so a subtask isn't indented.
+        const row=naRow(t,draw,ids);row.classList.remove("nasub");list.append(row)}}
     for(const h of order){const G=groups.get(h),items=G.items.filter(hit);if(!items.length)continue;shown+=items.length;const shut=!words.length&&naShut.has(h);
       // Ready now first (in progress at the very top), then blocked; otherwise the order they have in their notes.
       const pos=new Map(G.items.map((t,i)=>[t,i])),st=t=>t.done?1:t.todoist?3:!ready(t)?2:t.state==="/"?0:1;items.sort((a,b)=>st(a)-st(b)||pos.get(a)-pos.get(b));
@@ -2221,7 +2249,7 @@ async function paneNext(p){
         list.append(naRow(t,draw,ids))}}
     head.textContent=`${nReady} ready now${open.length-inTd>nReady?` · ${open.length-inTd-nReady} blocked`:""}${inTd?` · ${inTd} in Todoist`:""}${nProg?` · ${nProg} in progress`:""} · in ${new Set(open.map(t=>t.rel)).size} notes${due?` · ${due} due`:""}${hidden?` · ${hidden} hidden`:""}${closed?` · ${closed} under done or dropped`:""}${routines?` · ${routines} routine${routines===1?"":"s"} not listed`:""}${words.length?` · ${shown} match${shown===1?"":"es"}`:""}`;
     head.title=[hidden?`${hidden} open task${hidden===1?"":"s"} under notes marked cairn: exclude`:"",routines?"Routines (tasks with 🔁) keep going, so they aren't next actions. The Plan tab shows them.":""].filter(Boolean).join("\n");
-    if(words.length&&!shown)list.append(el("p","empty","No tasks match."));
+    if(words.length&&!shown)list.append(el("p","empty","No tasks match."));setLate(tasks);
   };
   q.addEventListener("input",()=>{naQ=q.value;draw()});q.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();if(q.value){q.value=naQ="";draw()}else closeBrowser()}});
   draw();
@@ -4039,8 +4067,10 @@ function lmTimeline(area,lit){const {nodes,tasks,areas}=lmScope(area),box=el("di
   const axis=el("div","lmtaxis");axis.style.width=width+"px";for(let d=lo;d<=hi;d++){const dt=new Date(d*864e5);if(dt.getUTCDate()!==1&&d!==lo)continue;const m=el("span","",dt.toLocaleString(undefined,{month:"short",...(dt.getUTCMonth()===0||d===lo?{year:"numeric"}:{})}));m.style.left=L+(d-lo)*px+"px";axis.append(m)}box.append(axis);
   const tl=el("div","lmtoday");tl.style.left=X(T0)+"px";tl.title=`Today, ${T0}`;box.append(tl);
   for(const a of areas){const its=items.filter(i=>lmAreaOf(i.x)===a).sort((p,q)=>p.d.localeCompare(q.d));if(!its.length)continue;const lane=el("div","lmtlane"),lab=el("div","lmtlab",a.title);lane.append(lab);const rows=[];
-    for(const i of its){const left=X(i.d),w=Math.min(190,40+(i.x.text??i.x.title).length*6.5);let r=rows.findIndex(e=>e<left-4);if(r<0){r=rows.length;rows.push(0)}rows[r]=left+w;
-      const e=i.x.text!=null?lmTaskCard(i.x,lit):lmChip(i.x,lit,false);e.classList.add("lmtitem");if(i.d<T0&&!(i.x.done||i.x.status==="done"))e.classList.add("late");e.style.left=left+"px";e.style.top=r*34+"px";e.style.width=w+"px";e.title=`${i.x.text||i.x.title}: due ${i.d}`;lane.append(e)}
+    for(const i of its){const tk=i.x.text!=null,left=X(i.d),w=Math.min(190,40+(i.x.text??i.x.title).length*6.5)+(tk?72:0);let r=rows.findIndex(e=>e<left-4);if(r<0){r=rows.length;rows.push(0)}rows[r]=left+w;
+      const e=tk?lmTaskCard(i.x,lit):lmChip(i.x,lit,false);e.classList.add("lmtitem");if(i.d<T0&&!(i.x.done||i.x.status==="done"))e.classList.add("late");
+      // A task's 📅 date, as a goal's chip shows its due date (the card's own date line is hidden here).
+      if(tk)e.append(el("small",i.d<T0&&!i.x.done?"lmdue late":"lmdue",i.d));e.style.left=left+"px";e.style.top=r*34+"px";e.style.width=w+"px";e.title=`${i.x.text||i.x.title}: due ${i.d}`;lane.append(e)}
     lane.style.height=Math.max(1,rows.length)*34+8+"px";box.append(lane)}
   return box}
 // Board: tasks in columns by state, grouped by area; the last column is what got done this week.
