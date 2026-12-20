@@ -4,6 +4,20 @@ All notable changes to Cairn. The format follows [Keep a Changelog](https://keep
 and versions follow [Semantic Versioning](https://semver.org/). New entries are written by
 release-please from Conventional Commits on `main`; see [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
+## [0.23.0](https://github.com/al-jpacho/cairn/compare/v0.22.0...v0.23.0) (2026-12-20)
+
+
+### Added
+
+* **capture:** capture a clipboard image from anywhere, and give photos in inbox/ their words ([b5f8e0a](https://github.com/al-jpacho/cairn/commit/b5f8e0a34377b01336ad7a0a101314e40966cc50))
+* **today:** add a Today tab for the check-in, what's due, the weekly review and the chart ([25847aa](https://github.com/al-jpacho/cairn/commit/25847aa26cc1a1860c63a454bd3a05f46640062c))
+
+
+### Docs
+
+* describe image capture from anywhere and photos in inbox/ ([5dd9246](https://github.com/al-jpacho/cairn/commit/5dd9246b6ad44f033b010ed7ea678967dc066022))
+* describe the Today tab and the triage hub, retake screenshots ([e4b85f9](https://github.com/al-jpacho/cairn/commit/e4b85f9467cec29b5d31a9021a7ac124578e46ed))
+
 ## [0.22.0](https://github.com/al-jpacho/cairn/compare/v0.21.2...v0.22.0) (2026-12-20)
 
 
