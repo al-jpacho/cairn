@@ -4,6 +4,18 @@ All notable changes to Cairn. The format follows [Keep a Changelog](https://keep
 and versions follow [Semantic Versioning](https://semver.org/). New entries are written by
 release-please from Conventional Commits on `main`; see [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
+## [0.21.0](https://github.com/al-jpacho/cairn/compare/v0.20.0...v0.21.0) (2026-12-20)
+
+
+### Added
+
+* **settings:** move your name and personal prompt rules into Settings › Your wording ([20e43ca](https://github.com/al-jpacho/cairn/commit/20e43caf3a9d251e7a0dd5a979b7275b7eda77eb))
+
+
+### Docs
+
+* describe Your wording and the one-publish release once wording is in Settings ([349a908](https://github.com/al-jpacho/cairn/commit/349a9086f004595878be573566adc1bde81e192d))
+
 ## [0.20.0](https://github.com/al-jpacho/cairn/compare/v0.19.0...v0.20.0) (2026-12-20)
 
 
