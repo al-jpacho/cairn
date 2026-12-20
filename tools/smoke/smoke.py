@@ -1,6 +1,7 @@
-"""Smoke test: open every view of Cairn on the demo vault (Capture, the inbox hub's tabs, Next
-actions, photos in inbox/, the clipboard image shortcut, the Audit tab's orphan list, the weekly review, Plan with Today, every Map view and lens, every graph lens and 3D, Agent, Search and Ask,
-⌥1–8 from any view, Go to rows in ⌘K, Stats, Settings and Help), do one safe thing in each, and fail on
+"""Smoke test: open every view of Cairn on the demo vault (Capture, the inbox hub's tabs, photos in
+inbox/, the clipboard image shortcut, the Audit tab's orphan list, Today (its check-in, Next actions, weekly review
+and chart), every Map view and lens, every graph lens and 3D, Agent, Search and Ask, ⌥1–8 from any view,
+Go to rows in ⌘K, Stats, Settings and Help), do one safe thing in each, and fail on
 any console error or uncaught exception.
 
 usage: python3 tools/smoke/smoke.py   Chrome from CAIRN_CHROME, else /usr/bin/google-chrome, else
@@ -774,6 +775,31 @@ async def today(s, pg):
     await pg.wait_for_function(TODAY)
     await pg.wait_for_selector("#tdChartB .plc")
     assert await pg.evaluate("localStorage.getItem('cairn.openToday')") is None
+    # The same from mini mode with ⌘K's "All next actions": Today opens on every task, not only what's due.
+    await pg.evaluate("(() => { const c = JSON.parse(localStorage.getItem('cfg') || '{}'); c.mini = true; localStorage.setItem('cfg', JSON.stringify(c)) })()")
+    await pg.reload()
+    await pg.wait_for_function("document.body.classList.contains('mini')")
+    await pg.wait_for_timeout(1000)
+    await pg.keyboard.press("ControlOrMeta+k")
+    await pg.fill("#sQ", "go to all next actions")
+    await pg.wait_for_timeout(400)
+    await pg.keyboard.press("Enter")
+    await pg.wait_for_function("localStorage.getItem('cairn.openToday') === 'all'")
+    await pg.reload()
+    await pg.wait_for_function(TODAY)
+    await pg.wait_for_selector("#tdNextB .pgroup:not(.nawhen)")
+    # On a Mac only ⌘D opens Today: Ctrl-D is left to the text box (it deletes the character after the cursor).
+    pg3 = await s.page(init="Object.defineProperty(navigator, 'platform', {get: () => 'MacIntel'});"
+                             "Object.defineProperty(navigator, 'userAgentData', {get: () => ({platform: 'macOS'})})")
+    try:
+        await pg3.click("#t")
+        ctrl = await pg3.evaluate("""() => { const e = new KeyboardEvent('keydown', {key: 'd', code: 'KeyD', ctrlKey: true, bubbles: true, cancelable: true});
+          document.activeElement.dispatchEvent(e); return e.defaultPrevented }""")
+        assert not ctrl and not await pg3.evaluate(TODAY), "Ctrl-D on a Mac opened Today"
+        await pg3.evaluate("""() => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {key: 'd', code: 'KeyD', metaKey: true, bubbles: true, cancelable: true}))""")
+        await pg3.wait_for_function(TODAY)
+    finally:
+        await pg3.close()
 
 
 async def go_to(s, pg):

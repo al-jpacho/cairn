@@ -1900,7 +1900,7 @@ const SNAV=[
   ["Waiting","Inbox hub: what's waiting to be filed","⌥1",["inbox","hub"],()=>openBrowser("waiting")],
   ["Needs you","Inbox hub: what File now couldn't place","⌥2",["questions"],()=>openBrowser("needs")],
   ["Next actions","Today: what's overdue, due today and this week","⌥3",["todo","to do","overdue"],()=>openToday("next")],
-  ["All next actions","Today: every open task, by goal and area","",["every task","by goal"],()=>{TD.all=true;if(todayOn())renderToday(true).then(()=>tdShow("next"));else openToday("next")}],
+  ["All next actions","Today: every open task, by goal and area","",["every task","by goal"],()=>{if(todayOn()){TD.all=true;renderToday(true).then(()=>tdShow("next"))}else openToday("all")}],
   ["Plan","Today: the Harada chart","⌥8",["harada","chart","goal chart","pillars"],()=>openToday("chart")],
   ["Last run","Inbox hub: what the last File now filed","⌥4",["file now"],()=>openBrowser("run")],
   ["Read and Watch","Inbox hub: links to read or watch","⌥5",["reading list","watch list","articles","videos"],()=>openBrowser("rw")],
@@ -3000,7 +3000,11 @@ function plNewForm(docs,charts){const box=el("div","plnew"),isT=(d,t)=>/^wiki\/n
 // Mini mode has no room for it: ⌘D leaves mini mode (the window reloads) and Today opens when it's back.
 const TD={on:false,all:false,weekOpen:undefined,run:0,goto:""},TD_SEC={check:"tdCheck",next:"tdNext",week:"tdWeek",chart:"tdChart"};
 const todayOn=()=>document.body.classList.contains("today");
+// ⌘D on a Mac, Ctrl+D elsewhere. On a Mac, Ctrl-D deletes the character after the cursor in a text box, so it's left alone.
+const ON_MAC=/mac|iphone|ipad/i.test(navigator.userAgentData?.platform||navigator.platform||navigator.userAgent);
 function openToday(sec=""){
+  // "all": Next actions with every task, kept through mini mode's reload as the section name.
+  if(sec==="all"&&!cfg.mini){TD.all=true;sec="next"}
   if(cfg.mini){localStorage.setItem("cairn.openToday",sec||"top");toggleMini();setTimeout(()=>{if(cfg.mini)localStorage.removeItem("cairn.openToday")},3000);return}
   if(!brw.hidden)closeBrowser();if(CV.on)closeCairn();
   if(sec==="check")DY.focus=DY.force=true;
@@ -3328,7 +3332,7 @@ $("modeSw").addEventListener("keydown",e=>{const bs=[...$("modeSw").querySelecto
 document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==="g"&&!$("dlg").open){e.preventDefault();setMode(document.body.classList.contains("graph")?"capture":"graph")}},true);
 document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.shiftKey&&!e.altKey&&e.key.toLowerCase()==="s"&&!$("dlg").open){e.preventDefault();setMode(document.body.classList.contains("stats")?"capture":"stats")}},true);
 document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==="l"&&!$("dlg").open){e.preventDefault();setMode(document.body.classList.contains("lmap")?"capture":"map")}},true);
-document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==="d"&&!$("dlg").open){e.preventDefault();if(cfg.mini||!todayOn())openToday();else setMode("capture")}},true);
+document.addEventListener("keydown",e=>{if((ON_MAC?e.metaKey&&!e.ctrlKey:e.ctrlKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==="d"&&!$("dlg").open){e.preventDefault();if(cfg.mini||!todayOn())openToday();else setMode("capture")}},true);
 document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&e.key.toLowerCase()==="j"){e.preventDefault();setMode(document.body.classList.contains("agent")?"capture":"agent")}},true);
 
 const notePath=title=>{const d=vIndex?.find(x=>x.title.toLowerCase()===String(title).toLowerCase());return d?`${vaultDir()}/${d.rel}`:null};
