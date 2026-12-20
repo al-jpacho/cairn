@@ -67,13 +67,26 @@ If you add dated demo data, keep it on or before 1 Dec 2026.
 Today (tick a routine day and Undo), every Map view and lens (tick a task from an area and Undo; edit a task in place, move one on the
 Board and add one from it, each with Undo),
 every graph lens (Path between notes too) and 3D, Agent (ask for a write, Approve it, Undo it),
-Search and Ask, Stats, Settings and Help. A step that writes checks the demo vault changed and that
+Search and Ask, Stats, Settings and Help. The accessibility step runs axe-core (from the
+`axe-playwright-python` package, which carries it) in the dark and the light theme on: Capture
+(and, in the dark theme, with two note tabs), each inbox hub tab as it opens, the five Map views,
+the Map's All, Now, Neglected and This week lenses, an area with its panel and a panel with blocked tasks, the Graph's default lens, Agent, Stats,
+Settings, Help, Search with results and Search with `/img` (thumbnails in the results), and Plan's chart with
+Today closed and scrolled into view. It fails on any violation axe rates serious or critical,
+colour contrast included. The Map's arrows are an SVG laid over its text, which leaves axe unable to
+read the colours under it (it calls contrast "incomplete" and passes), so the step hides that SVG
+while it checks the Map. axe checks contrast only for what is on screen, so a state whose text sits
+below the fold (Plan's chart under Today) is scrolled into view first. Known and not covered yet, all also on main: a search list long enough to scroll (`#sList`) and a
+capture box longer than the window fail axe's `scrollable-region-focusable`, and Tab can leave the
+Help and Search overlays for the page behind them. It doesn't visit every state (graph lenses, Ask answers, Plan's cell
+editor, written reviews): a new view or state worth guarding needs adding to its list. A step that writes checks the demo vault changed and that
 every file is back as it was after Undo. Any console error or uncaught exception, while a page loads or during its step, fails that step
 and the run. The page makes no network requests: the web fonts get an empty answer, so the test
 runs offline. After a write or an Undo it waits up to 5 s for the files to settle, not a fixed time.
-It takes under a minute and CI runs it as the `smoke` job.
+It takes about a minute and a half and CI runs it as the `smoke` job.
 
 ```sh
+/tmp/cairn-shots/bin/pip install playwright==1.66.1 axe-playwright-python==0.1.10   # once
 CAIRN_CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" /tmp/cairn-shots/bin/python tools/smoke/smoke.py
 ```
 

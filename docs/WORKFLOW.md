@@ -44,7 +44,7 @@ every commit has to be clean.
    only), a run of the vault scripts on the starter vault, the guard tests (`tools/tests/`, see
    [SECURITY.md](SECURITY.md)), and the app smoke test
    (`tools/smoke/smoke.py`), which opens every view on the demo vault and fails on any
-   console error.
+   console error or on a serious or critical accessibility violation (axe-core, both themes).
 4. Docs and screenshots change in the same PR as the code they describe (see below).
 5. The owner reviews and **rebase-merges** ("Rebase and merge"). `main` is protected: no
    direct pushes, linear history, no force pushes, and the checks must pass.
@@ -63,7 +63,8 @@ wording on screen), retake them in the same PR:
 - A new view or lens gets its own shot: add the step to `shoot.py`, and add demo data to
   `fake-vault.js` so the shot shows something (dates on or before 1 Dec 2026).
 - A new view also gets a step in `tools/smoke/smoke.py`: open it, do one safe thing (an edit
-  and Undo where it has one), and let the test check the vault is back as it was.
+  and Undo where it has one), and let the test check the vault is back as it was. Add it to the
+  accessibility step's list of views too.
 - Look at the images before committing them.
 
 **Docs.** If a PR changes behaviour, update every doc that describes it:
