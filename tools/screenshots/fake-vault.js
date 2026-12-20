@@ -9,7 +9,7 @@
 // Binary files (the demo images) are Uint8Arrays; readFile(p,"base64") and stat's size work like the real desktop.fs.
 const b64=u=>{let s="";for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const mtimes={};const fs={readFile:async(p,enc)=>{if(!(p in files))throw new Error("ENOENT: "+p);const v=files[p];if(v instanceof Uint8Array)return enc==="base64"?b64(v):enc?new TextDecoder().decode(v):v;return enc==="base64"?b64(new TextEncoder().encode(v)):v},writeFile:async(p,d)=>{files[p]=d;mtimes[p]=new Date().toISOString()},appendFile:async(p,d)=>{files[p]=(files[p]||"")+d;mtimes[p]=new Date().toISOString()},exists:async p=>p in files,
- readdir:async d=>{const set=new Map();for(const k of Object.keys(files)){if(!k.startsWith(d+"/"))continue;const rest=k.slice(d.length+1),n=rest.split("/")[0];set.set(n,!rest.includes("/"))}return [...set].map(([name,f])=>({name,isFile:f,isDirectory:!f}))},stat:async p=>{if(!(p in files))throw new Error("ENOENT: "+p);const v=files[p];return {mtimeMs:Date.parse(mtimes[p]||"2026-11-28T16:50:00"),size:v instanceof Uint8Array?v.length:new TextEncoder().encode(v).length}},mkdir:async()=>{},rename:async(a,b)=>{files[b]=files[a];delete files[a]}};
+ readdir:async d=>{const set=new Map();for(const k of Object.keys(files)){if(!k.startsWith(d+"/"))continue;const rest=k.slice(d.length+1),n=rest.split("/")[0];set.set(n,!rest.includes("/"))}return [...set].map(([name,f])=>({name,isFile:f,isDirectory:!f}))},stat:async p=>{if(!(p in files))throw new Error("ENOENT: "+p);const v=files[p];return {mtimeMs:Date.parse(mtimes[p]||"2026-11-28T16:50:00"),size:v instanceof Uint8Array?v.length:new TextEncoder().encode(v).length}},mkdir:async()=>{},rename:async(a,b)=>{files[b]=files[a];delete files[a];const w=window.__slowRename;if(w&&String(a).includes(w.match))await new Promise(z=>setTimeout(z,w.ms))}};
 window.__files=files;
 // What the fake Todoist says was completed: from a note (linked back), from a note (text only), born in Todoist under a
 // 🎯 goal section, under an area, under a cairn: exclude project, one with no area, and a recurring task done 3 times.
@@ -43,6 +43,12 @@ topics.forEach((t_,i)=>{const links=[hubs[i%4]];for(let j=0;j<1+Math.floor(r()*3
 files[V+"notes/Lonely Note.md"]="# lonely";
 // Images: a flight confirmation filed with the words that find it, and a course slide pasted into a capture still in the inbox.
 for(const [n,d] of Object.entries(window.__assets||{}))files[V+"assets/"+n]=Uint8Array.from(atob(d),c=>c.charCodeAt(0));
+// Photos dropped into inbox/ (the hub's Waiting tab asks for their words), added only by the steps that show them, so
+// the other shots' waiting count stays as it was: one photo it can show, and a HEIC it can't.
+// A test can slow the move of a file whose path contains `match` (window.__slowRename={match,ms}): the file has moved,
+// then the call waits, like a slow or synced disk.
+window.__addPhotos=()=>{if(window.__assets?.["lisbon-flight.png"])files["~/Documents/Obsidian Vault/inbox/IMG_2041.png"]=Uint8Array.from(atob(window.__assets["lisbon-flight.png"]),c=>c.charCodeAt(0));
+ files["~/Documents/Obsidian Vault/inbox/IMG_2042.heic"]=new Uint8Array([0,0,0,24,102,116,121,112,104,101,105,99])};
 files[V+"notes/Lisbon trip.md"]="---\ntype: note\ntitle: \"Lisbon trip\"\nsummary: \"Long weekend in Lisbon, 28 Nov to 1 Dec 2026: flights, stay, plans\"\ncreated: 2026-11-20\nupdated: 2026-11-26\ntags: [travel]\n---\n# Lisbon trip\n\nLong weekend, Sat 28 Nov to Tue 1 Dec 2026.\n\n## Flights\n\nFlight to Lisbon, 28 Nov, TP1351 from Heathrow T2 at 08:40, seat 14C, booking ref QX7P2L. Back on TP1350, 1 Dec at 19:05.\n\n![[lisbon-flight.png]]\n\n## Stay\n\n- Guesthouse in Alfama, check-in from 15:00\n- Tram 28 early, before the queues\n";
 // Life map: areas and goals (wiki/notes), a team hub kept out with cairn: exclude, and tasks that are ready, in progress or blocked.
 const fm=(type,title,extra)=>"---\ntype: "+type+"\ntitle: \""+title+"\"\nsummary: \""+title+"\"\nstatus: active\n"+extra+"created: 2026-11-20\nupdated: 2026-11-30\ntags: []\n---\n# "+title+"\n";
@@ -107,7 +113,7 @@ files[V+"log.md"]=files[V+"log.md"].replace("# Wiki Log\n\n","# Wiki Log\n\n## 2
  day("2026-12-01",{e:"medium",top:["x Unpack and do the laundry","  Pick the pricing page copy"],w:"Rest day after the flight.",r:[W],eod:["- What carries over: Email the meetup organiser about a lightning talk"]});
  mtimes[R+"daily/2026-12-01.md"]="2026-12-01T21:40:00"}
 })();const ok=async()=>{};
-const desktop={fs,permissions:{state:async()=>({"full-access":"granted",shortcuts:"denied","menu-bar":"denied"})},window:{setOptions:ok,show:ok,hide:ok},app:{dock:{setIcon:ok}},Menu:{setApplicationMenu:ok},shell:{trashItem:async p=>{delete files[p]}},childProcess:{exec:async c=>c==="pbpaste"?{stdout:"Article: why CDC beats batch, read by friday"}:{stdout:""}},install:{state:async()=>"installed"}};
+const desktop={fs,permissions:{state:async()=>({"full-access":"granted",shortcuts:"denied","menu-bar":"denied"})},window:{setOptions:ok,show:ok,hide:ok},app:{dock:{setIcon:ok}},Menu:{setApplicationMenu:ok},shell:{trashItem:async p=>{delete files[p]}},childProcess:{exec:async c=>c==="pbpaste"?{stdout:"Article: why CDC beats batch, read by friday"}:/PNGf/.test(c)&&window.__assets?.["capture-20261128171000.png"]?{code:0,stdout:"«data PNGf"+[...atob(window.__assets["capture-20261128171000.png"])].map(x=>x.charCodeAt(0).toString(16).padStart(2,"0")).join("").toUpperCase()+"»\n"}:{stdout:""}},install:{state:async()=>"installed"}};
 const sampler=async(input,o)=>{if(o.tools&&o.tools.some(x=>x.name==="suggest_cells")){window.__planAsk=input[0].content;await new Promise(r=>setTimeout(r,300));
  await o.tools[0].execute({pillars:[{name:"Talk topic",actions:[{text:"Turn the abstract into a one-line promise"},{text:"Read last year's accepted talks"}]},
   {name:"Slides and demo",actions:[{text:"Rehearse the demo with the wifi off"},{text:"Record a backup video of the demo"}]},
