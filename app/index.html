@@ -496,6 +496,9 @@ body.lmap .mapv{display:flex}body.lmap main,body.lmap .tabs-strip,body.lmap .age
 .aform textarea:focus{border-color:var(--acc)}
 body.agent .tabs-strip{display:none}
 body.mini .modesw{display:none}
+.wrbox{border:1px solid var(--line);padding:6px 10px 10px;margin:2px 0 12px}.wrbox>summary{cursor:pointer;font:700 13px/1.6 "Space Grotesk",sans-serif;color:var(--acc)}
+.wrbox>summary:focus-visible{outline:1px solid var(--acc);outline-offset:2px}.wrstep h4{font:700 12px/1.4 "Space Grotesk",sans-serif;margin:10px 0 3px;color:var(--ink)}
+.wrlist{margin:0;padding-left:18px;font-size:12px;line-height:1.55}.wrlist small{color:var(--mute)}.wrpct{font-size:12px}.wrrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
 .wstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:4px 0 10px}
 .wstat{border:1px solid var(--line);padding:6px 8px;display:flex;flex-direction:column}.wstat b{font:700 22px/1 "Space Grotesk",sans-serif;color:var(--acc)}.wstat span{font-size:11px;color:var(--mute)}
 .prow strong{font-size:13px}
@@ -1723,7 +1726,7 @@ document.addEventListener("keydown",e=>{const mod=e.metaKey||e.ctrlKey;if(!mod||
 
 // ---------- shortcuts and conventions ----------
 const HELP=[
-  ["Keys",[["⌘↵","Save"],["⌥⇧N","Open from anywhere"],["⌥⇧V","Capture clipboard from anywhere (notes the app you copied from)"],["⌘T / ⌘W","New tab / close tab"],["⌘⇧T","Reopen closed tab"],["⌘1–9","Jump to tab"],["⌘J","Switch Capture / Agent"],["⌘G","Knowledge graph: click to select, double-click to open, pinch to zoom, 3 for 3D, WASD to fly, the Spacing slider (or [ and ]) to spread notes out or pull them in"],["⌘L","Life map: areas, goals, projects and tasks as areas, a graph, a timeline, a board or an outline. Click anything to tick, drop, change status or add to it. Arrows move, ↵ zooms in, − zooms out, 1–5 lenses, ? the key"],["⌘⇧S","Stats: headline numbers, a year of activity, vault health"],["⌘⇧C","Your cairn, full screen: a stone per day of your streak, with old notes resurfacing"],["⌘K","Search vault (↵ open note, ⌥↵ link)"],["⌘E","Inbox hub (⌥1–8 or ⌘[ ⌘] for its tabs)"],["⌥8 in the hub","Plan: Today on top (energy, top 3 and the evening check-in, and a check sheet that ticks routines day by day, all in daily/YYYY-MM-DD.md), then one goal as a Harada chart, 8 pillars of 8 actions. Arrows move, ↵ edits a cell, space ticks an action, Fill blanks asks Claude for ideas you accept or discard"],["⌘P","Preview"],["⌘B / ⌘I","Bold / italic the selected text"],["⌘⇧F","File the inbox now, and bring back what you completed in Todoist (undoable)"],["⌘⇧M","Mini mode"],["⌘⇧P","Keep the window on top"],["⌘Z","Undo last save (empty box)"],["⌘/","This list"],["esc","Hide window"]]],
+  ["Keys",[["⌘↵","Save"],["⌥⇧N","Open from anywhere"],["⌥⇧V","Capture clipboard from anywhere (notes the app you copied from)"],["⌘T / ⌘W","New tab / close tab"],["⌘⇧T","Reopen closed tab"],["⌘1–9","Jump to tab"],["⌘J","Switch Capture / Agent"],["⌘G","Knowledge graph: click to select, double-click to open, pinch to zoom, 3 for 3D, WASD to fly, the Spacing slider (or [ and ]) to spread notes out or pull them in"],["⌘L","Life map: areas, goals, projects and tasks as areas, a graph, a timeline, a board or an outline. Click anything to tick, drop, change status or add to it. Arrows move, ↵ zooms in, − zooms out, 1–5 lenses, ? the key"],["⌘⇧S","Stats: headline numbers, a year of activity, vault health"],["⌘⇧C","Your cairn, full screen: a stone per day of your streak, with old notes resurfacing"],["⌘K","Search vault (↵ open note, ⌥↵ link)"],["⌘E","Inbox hub (⌥1–8 or ⌘[ ⌘] for its tabs)"],["⌥7 in the hub","This week: a weekly review on top (stale projects, neglected areas, routines, wins, carry-overs, Needs you, due soon); Write the weekly review saves it to daily/YYYY-Www.md, with Undo"],["⌥8 in the hub","Plan: Today on top (energy, top 3 and the evening check-in, and a check sheet that ticks routines day by day, all in daily/YYYY-MM-DD.md), then one goal as a Harada chart, 8 pillars of 8 actions. Arrows move, ↵ edits a cell, space ticks an action, Fill blanks asks Claude for ideas you accept or discard"],["⌘P","Preview"],["⌘B / ⌘I","Bold / italic the selected text"],["⌘⇧F","File the inbox now, and bring back what you completed in Todoist (undoable)"],["⌘⇧M","Mini mode"],["⌘⇧P","Keep the window on top"],["⌘Z","Undo last save (empty box)"],["⌘/","This list"],["esc","Hide window"]]],
   ["Writing",[["/","Commands menu"],["[[","Link to a note"],["Tab / ⇧Tab in a table","Next / previous cell (adds a row at the end)"],["↵ in a table","New row (↵ on an empty last row leaves the table)"],["/addcol /addrow /delcol /delrow","Change the table you are in"],["/aligncenter /tidytable","Align a column, line up columns"],["↵ in a list","Continues the list"],["Tab / ⇧Tab on a bullet","Nest / un-nest it (works on several selected bullets)"],["Paste or drop image","Saved to wiki/assets. Write a few words with it: they're how File now, search and Ask find it"],["Click a thumbnail","Full size. esc closes, Open in Obsidian opens the file"]]],
   ["Formatting",[["/h1 /h2 /h3","Headings"],["/todo /bullet /numbered","Lists"],["/table","Table"],["/quote /code /divider","Blocks"],["/link /bold","Inline"],["/date /time","Today, now"]]],
   ["Filing tags",[["/task","Todoist task"],["/idea","Idea"],["/project","Project hub update"],["/job","Job search"],["/learn /til","Learning note, today I learned"],["/content","Content idea"],["/watch","Read and Watch list"],["/health /home","Health, home and admin"]]],
@@ -4672,6 +4675,82 @@ async function paneAudit(p){
   auditOrphans(p,orRes);
 }
 
+// ---------- weekly review: a guided pass over the week, written to daily/YYYY-Www.md ----------
+// No Claude call. The week reviewed is an ISO week, Monday to Sunday: this one (to today) from Thursday on, else last
+// week, so a review done on Monday covers the week just gone. The note is named for that week, and routines, wins and
+// carry-overs come from its daily notes. Routines are counted as Today counts them (dyCount's rules): every day out of
+// the days, every weekday out of the weekdays, every week out of the weeks; the active charts' routines are listed even
+// with no tick. Stale projects (14 days), neglected areas (7), Needs you and tasks due in the next 7 days are as of
+// today. "Write the weekly review" creates daily/YYYY-Www.md (after templates/weekly*.md, if there is one), never
+// overwrites one, and can be undone (the new note goes to the Trash).
+const WR={undo:null,week:""};
+const WR_STALE=14,WR_AREA=7;
+const wrRel=w=>`daily/${w}.md`;
+// The week to review: Monday of this ISO week from Thursday on (to today), else last week's Monday to Sunday.
+function wrSpan(td){const t=dyDate(td),dow=(t.getDay()+6)%7,mon=new Date(t.getFullYear(),t.getMonth(),t.getDate()-dow-(dow<3?7:0));
+  const days=[];for(let i=0;i<7;i++){const d=dyIso(new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i));if(d<=td)days.push(d)}return days}
+async function wrGather(){const td=today(),now=Date.now(),D=await lmBuild(),age=n=>n.touch?.ms?Math.floor((now-n.touch.ms)/864e5):Infinity,cmp=(a,b)=>(b.days===a.days?0:b.days>a.days?1:-1)||a.title.localeCompare(b.title);
+  const stale=D.nodes.filter(n=>n.kind==="project"&&n.status==="active"&&!n.gone&&age(n)>=WR_STALE).map(n=>({title:n.title,days:age(n)})).sort(cmp);
+  const areas=D.areas.filter(a=>age(a)>=WR_AREA).map(a=>({title:a.title,days:age(a)})).sort(cmp);
+  const days=wrSpan(td),notes=await Promise.all(days.map(d=>desktop.fs.readFile(dyPath(d),"utf8").then(dyParse,()=>null)));
+  // Routines: the active charts' 🔁 actions (with their recurrence), plus anything else ticked under ## Routines.
+  const rt=new Map(),wins=[],carry=[];
+  for(const d of (await buildIndex()).filter(plIsChart))for(const A of plParse(d.body).pillars.slice(0,8).flatMap(P=>P.actions.slice(0,8)).filter(A=>A.routine&&A.state!=="-")){const k=dyKey(A.text);if(!rt.has(k))rt.set(k,{text:A.text,routine:A.routine,on:new Set()})}
+  notes.forEach((o,i)=>{if(!o)return;for(const [k,txt] of o.ticks){const r=rt.get(k)||{text:txt,routine:"every day",on:new Set()};r.on.add(days[i]);rt.set(k,r)}
+    if(o.win)wins.push({day:days[i],text:o.win});for(const c of o.carry)carry.push({day:days[i],text:c.text,to:c.to})});
+  const routines=[...rt.values()].map(r=>{const k=dyKind(r);let n,of,unit;
+    if(k==="week"){const wk=[...new Set(days.map(dyWeek))];n=wk.filter(w=>[...r.on].some(d=>dyWeek(d)===w)).length;of=wk.length;unit=of===1?"week":"weeks"}
+    else{const due=days.filter(d=>k==="day"||!dyWeekend(d));n=due.filter(d=>r.on.has(d)).length;of=due.length;unit=k==="day"?"days":"weekdays"}
+    return {text:r.text,routine:r.routine,n,of,unit,pct:of?Math.round(100*n/of):0}}).sort((a,b)=>b.pct-a.pct||a.text.localeCompare(b.text));
+  const needs=(await needsItems().catch(()=>[])).map(l=>l.replace(/^- (\d{4}-\d{2}-\d{2} \d{2}:\d{2} · [^·]+ · )?/,"").trim()).filter(Boolean);
+  const t0=dyDate(td),until=dyIso(new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+7));
+  const due=D.T.filter(t=>t.due&&t.due<=until&&!t.todoist&&!t.gone).sort((a,b)=>a.due.localeCompare(b.due)).map(t=>({text:t.text,due:t.due,late:t.due<td,where:t.title}));
+  return {week:tdWeek(days[0]),from:days[0],to:days.at(-1),notes:notes.filter(Boolean).length,stale,areas,routines,wins,carry,needs,due}}
+// The note: plain Markdown, each section a list, so it reads well in Obsidian and Cairn can find it again.
+function wrNote(R,tpl){const L=[],sec=(h,xs,f,none)=>{L.push(`## ${h}`,"");if(xs.length)for(const x of xs)L.push(`- ${f(x)}`);else L.push(`- ${none}`);L.push("")};
+  const ago=x=>x.days===Infinity?"never touched":`untouched for ${x.days} days`;
+  sec("Stale projects",R.stale,x=>`[[${x.title}]]: ${ago(x)}`,`None untouched for ${WR_STALE} days.`);
+  sec("Neglected areas",R.areas,x=>`[[${x.title}]]: ${ago(x)}`,`Every area was touched in the last ${WR_AREA} days.`);
+  sec("Routines",R.routines,x=>`${x.text} (${x.routine}): ${x.n} of ${x.of} ${x.unit} (${x.pct}%)`,"No routines on a chart, and none ticked in the daily notes.");
+  sec("Wins",R.wins,x=>`${x.day}: ${x.text}`,"None written down.");
+  sec("Carried over",R.carry,x=>`${x.day}: ${x.text}${x.to?` (→ ${x.to})`:""}`,"Nothing carried over.");
+  sec("Needs you",R.needs,x=>x,"Nothing waiting on you.");
+  sec("Due soon",R.due,x=>`${x.late?"overdue: ":""}${x.text} 📅 ${x.due} ([[${x.where}]])`,"Nothing due in the next 7 days.");
+  L.push("## Focus next week","","- ","");
+  const body=L.join("\n");
+  if(tpl)return dyFill(tpl.replace(/\{\{\s*week\s*\}\}/gi,R.week),today()).replace(/\n*$/,"\n\n")+body;
+  return `---\ntype: weekly\nweek: ${R.week}\ncreated: ${today()}\n---\n# Weekly review ${R.week}\n\n${R.from} to ${R.to}, from ${sPl(R.notes,"daily note")}.\n\n${body}`}
+async function wrTemplate(){const fs_=await desktop.fs.readdir(`${vaultDir()}/templates`).catch(()=>[]);
+  // A weekly template: templates/weekly.md, weekly-review.md, Weekly Note.md… (not "weekend" or "biweekly").
+  const f=fs_.filter(e=>e.isFile&&/^weekly\b[\w -]*\.md$/i.test(e.name)).sort((a,b)=>a.name.length-b.name.length)[0];return f?{name:f.name,text:await desktop.fs.readFile(`${vaultDir()}/templates/${f.name}`,"utf8")}:null}
+async function wrWrite(R){const rel=wrRel(R.week),p=`${vaultDir()}/${rel}`;naWritable(rel);
+  if(await desktop.fs.exists(p))throw new Error(`${rel} already exists. Open it in Obsidian instead.`);
+  const tpl=await wrTemplate(),body=wrNote(R,tpl?.text);
+  await desktop.fs.mkdir(`${vaultDir()}/daily`,{recursive:true}).catch(()=>{});const run=writeQ.then(()=>desktop.fs.writeFile(p,body,"utf8"));writeQ=run.catch(()=>{});await run;
+  return {rel,tpl:tpl?.name||"",undo:async()=>{const c=await desktop.fs.readFile(p,"utf8").catch(()=>null);if(c==null)return;
+    if(c!==body)throw new Error(`${rel} changed since it was written. Delete it in Obsidian if you don't want it.`);await desktop.shell.trashItem(p)}}}
+async function wrBox(p){const box=el("details","wrbox");box.open=true;const sm=el("summary","","Weekly review");box.append(sm);p.append(box);
+  let R;try{R=await wrGather()}catch(e){box.append(el("p","empty",`Couldn't gather the week: ${e.message}`));return}
+  const exists=await desktop.fs.exists(`${vaultDir()}/${wrRel(R.week)}`).catch(()=>false);
+  box.append(el("p","phead",`${R.week}: ${dyNice(R.from)} to ${dyNice(R.to)}${R.to<today()?" (last week)":" (this week so far)"}. Routines, wins and carry-overs are from that week's daily notes; the rest is as of today. Nothing here calls Claude.`));
+  const step=(n,h,xs,f,none)=>{const s=el("section","wrstep");s.append(el("h4","",`${n}. ${h}`));if(!xs.length)s.append(el("p","empty",none));else{const ul=el("ul","wrlist");for(const x of xs){const li=el("li");f(li,x);ul.append(li)}s.append(ul)}box.append(s)};
+  const link=(li,t,rest)=>{const a=el("span","plink",t);a.tabIndex=0;a.setAttribute("role","link");a.onclick=()=>openNote(t);a.onkeydown=e=>{if(e.key==="Enter")openNote(t)};li.append(a,rest?el("small",""," "+rest):"")};
+  const ago=x=>x.days===Infinity?"never touched":`untouched for ${x.days} days`;
+  step(1,"Stale projects",R.stale,(li,x)=>link(li,x.title,ago(x)),`No active project has gone ${WR_STALE} days untouched.`);
+  step(2,"Neglected areas",R.areas,(li,x)=>link(li,x.title,ago(x)),`Every area was touched in the last ${WR_AREA} days.`);
+  step(3,"Routines",R.routines,(li,x)=>{li.append(el("span","",x.text),el("small",""," "),el("b","wrpct",`${x.pct}%`),el("small",""," "+`${x.n} of ${x.of} ${x.unit} · ${x.routine}`))},"No routines on a chart, and none ticked in the daily notes.");
+  step(4,"Wins",R.wins,(li,x)=>li.append(el("small","",dyNice(x.day)+" "),x.text),"None written down this week.");
+  step(5,"Carried over",R.carry,(li,x)=>li.append(el("small","",dyNice(x.day)+" "),x.text,x.to?el("small",""," → "+x.to):""),"Nothing carried over.");
+  step(6,"Needs you",R.needs,(li,x)=>li.append(x),"Nothing waiting on you.");
+  step(7,"Due soon",R.due,(li,x)=>{li.append(el("small",x.late?"nadue late":"nadue",(x.late?"overdue ":"")+"📅 "+x.due+" "),x.text);li.append(el("small",""," · "));link(li,x.where)},"Nothing due in the next 7 days.");
+  const row=el("div","wrrow");
+  if(WR.undo&&WR.week===R.week){row.append(el("span","pdone",`Written to ${wrRel(R.week)}.`));const o=el("button","","Open in Obsidian");o.type="button";o.onclick=()=>openInObsidian(wrRel(R.week).replace(/\.md$/,""));
+    const u=el("button","","Undo");u.type="button";u.onclick=async()=>{u.disabled=true;try{await WR.undo();WR.undo=null;say(`Removed ${wrRel(R.week)}.`,"ok");refreshVault();await renderPane();document.querySelector(".wrrow button")?.focus()}catch(e){say(e.message,"err");u.disabled=false}};row.append(o,u)}
+  else if(exists){row.append(el("span","pdone",`${wrRel(R.week)} is already written.`));const o=el("button","","Open in Obsidian");o.type="button";o.onclick=()=>openInObsidian(wrRel(R.week).replace(/\.md$/,""));row.append(o)}
+  else{const w=el("button","primary","Write the weekly review");w.type="button";w.title=`Creates ${wrRel(R.week)} with these lists and a Focus next week section`;
+    w.onclick=async()=>{w.disabled=true;try{const r=await wrWrite(R);WR.undo=r.undo;WR.week=R.week;say(`Wrote ${r.rel}${r.tpl?` from templates/${r.tpl}`:""}.`,"ok");refreshVault();await renderPane();document.querySelector(".wrrow button:last-child")?.focus()}catch(e){say(e.message,"err");w.disabled=false}};row.append(w)}
+  box.append(row)}
+
 // ---------- this week: what got filed, hub logs, links, new notes ----------
 async function paneWeek(p){
   const since=new Date();since.setDate(since.getDate()-7);const from=`${since.getFullYear()}-${pad(since.getMonth()+1)}-${pad(since.getDate())}`;
@@ -4682,6 +4761,7 @@ async function paneWeek(p){
     for(const l of c.slice(m.index).split(/\n## /)[0].split("\n")){const d=l.match(/^- (\d{4}-\d{2}-\d{2}):?\s*(.*)/);if(d&&d[1]>=from)hubLogs.push({hub:e.name.slice(0,-3),date:d[1],text:d[2]})}}
   const fresh=(vIndex||[]).filter(d=>d.rel.startsWith("wiki/notes/")&&((d.body.match(/^created:\s*(\d{4}-\d{2}-\d{2})/m)||[])[1]||"")>=from);
   p.textContent="";
+  await wrBox(p);
   const stat=el("div","wstats");for(const [n,l] of [[filed.length,"filed"],[fresh.length,"new notes"],[hubLogs.length,"hub log entries"],[links.length,"links added"]]){const b=el("div","wstat");b.append(el("b","",String(n)),el("span","",l));stat.append(b)}
   p.append(el("div","phead",`Since ${from}`),stat);
   const go=el("button","primary","Review my week with the agent");go.type="button";go.onclick=()=>{closeBrowser();setMode("agent");$("aIn").value="Run my weekly review from the vault: what got filed this week, what moved on each hub, links worth checking, and what to focus on next week.";$("aIn").focus()};p.append(go);
