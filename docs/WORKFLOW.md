@@ -41,7 +41,8 @@ every commit has to be clean.
 2. CI checks every commit in the PR (`conventional-commits`) and the PR title
    (`conventional-title`). Each commit feeds the version bump and the changelog.
 3. CI must pass: the personal-details check on `app/index.html`, a Python lint (ruff, errors
-   only), a run of the vault scripts on the starter vault, and the app smoke test
+   only), a run of the vault scripts on the starter vault, the guard tests (`tools/tests/`, see
+   [SECURITY.md](SECURITY.md)), and the app smoke test
    (`tools/smoke/smoke.py`), which opens every view on the demo vault and fails on any
    console error.
 4. Docs and screenshots change in the same PR as the code they describe (see below).
@@ -71,6 +72,7 @@ wording on screen), retake them in the same PR:
 |---|---|
 | Something a user can do or see | `README.md` (What it does, Screenshots) and the shortcuts list in the app |
 | How the app is built: a section, a capability, a write path | `docs/ARCHITECTURE.md` (code map, safety model) |
+| A write path, shell command, prompt that reads captured text, or anything sent to Todoist | `docs/SECURITY.md`, and a case in `tools/tests/guards.test.mjs` if it's a path or a command |
 | A path, file format or note property Cairn reads or writes | `docs/VAULT-CONVENTIONS.md`, and the vault kit if it ships one |
 | Something needed to install or connect Cairn | `docs/SETUP.md` |
 | How we branch, review, release or take screenshots | this file, `docs/SYNCING.md`, the PR template |

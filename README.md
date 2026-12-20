@@ -274,12 +274,13 @@ vault-kit/              a starter vault layout Cairn expects (copy into your vau
   scripts/                build-index.py, normalize-tags.py (no AI, deterministic)
   wiki/meta/              tags.md (tag vocabulary) and hubs.json (hub rules)
   templates/              note templates offered as / commands
-docs/                   architecture, setup, vault conventions, release checklist
+docs/                   architecture, security, setup, vault conventions, release checklist
 tools/sync_app.py       copies the working build in and strips personal details
 tools/vendor/codemirror/ pinned CodeMirror 6 and the script that writes it into app/index.html
 tools/screenshots/      demo vault + scripts that regenerate the screenshots and GIFs
 tools/smoke/            a smoke test that opens every view on the demo vault (runs in CI)
 evals/file-now/         invented captures with expected results, a runner and a scorer for File now
+tools/tests/            unit tests for the app's path guard and shell quoting (node --test)
 ```
 
 ## Getting started

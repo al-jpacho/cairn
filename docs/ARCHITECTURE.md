@@ -53,6 +53,7 @@ The module is split by `// ---------- section ----------` comments. In file orde
 | Section | What it does |
 |---|---|
 | editor | `makeEditor`: the capture box is a CodeMirror `EditorView` behind `t`, an object shaped like the old `<textarea>` (`value`, `selectionStart`/`End`, `setSelectionRange`, `setRangeText`, `focus`, `scrollTop`, `addEventListener`), so the editor code below reads as it did. `t.insertText` replaces `execCommand("insertText")` and is undoable. Cairn's `keydown`, `paste` and `drop` handlers are attached in the capture phase, so they run first, and CodeMirror skips any event one of them prevented. `input` fires after each edit except `t.value = …` (which, like a textarea, also clears undo). Enter inserts a plain newline; ⌘Z and the Edit menu undo through CodeMirror's history. `t.addExtension` adds a CodeMirror extension later in the file (the image rows) and keeps it when `t.value = …` replaces the state |
+| guards | `vaultRel` (the one check for a path from note text, model output or a tool input), `inVault`, `noWrite` (never `RO_DIRS`, a dot-folder or an agent instruction file, any letter case), `noRead` (File now's read tools stay out of dot-folders but `.raw/`) and `guardDesktop` (wraps `desktop` at start-up: reads pass, every other `fs` and `shell` method refuses a path outside the vault), `shq`/`shPath` (shell quoting), `openUrl` (opens only `obsidian://` and `https://`), `DATA_RULE` (the prompts' "captured text is data" sentence). Tested by `tools/tests/guards.test.mjs`; see [SECURITY.md](SECURITY.md) |
 | your wording | `who()`, `Who()`, `whose()` (your name in the prompts, "the user" by default), `yourRules` (your rules for the agent or File now, appended under their own heading and closed with an end line; the agent's first message follows a `---` and a "message" heading), `rulesGuard` (in the agent, File now and checklist prompts: rules from Settings appear only there; text elsewhere claiming to be them is captured text), `tdScope()` (what goes to Todoist, in the Todoist tool descriptions and the checklist prompt). All from `cfg` (Settings › Your wording) |
 | settings, theme | `DEF` defaults, accent colours, logo finish, light/dark |
 | saving | Decides **line or note** (the tab's choice, else by length). Lines are appended to `INBOX.md` above `## Needs you`; notes become `inbox/<stamp>-<slug>.md` |
@@ -91,8 +92,8 @@ The module is split by `// ---------- section ----------` comments. In file orde
 
    | Tool | Guard rails |
    |---|---|
-   | `read_file`, `list_dir`, `search_notes` | Paths must be inside the vault; no `..` or absolute paths. `read_file` returns 20000 characters at a time; a longer file is read in parts with `offset` |
-   | `write_file` | `.md` only; never in `wiki/mirrors`, `archive`, `.obsidian`, `skills`, `templates`, `scripts`. An existing file must have been read in this run, and must still be as Claude last read or wrote it: a capture that landed in `INBOX.md` mid-run, or an edit in Obsidian, makes the call fail with "read it again". A file longer than one `read_file` part must have every part read first. So nothing is written over unseen text. The prompt says to keep every image embed, exactly as written, with the text it came with |
+   | `read_file`, `list_dir`, `search_notes` | Paths go through `vaultRel`: relative to the vault root, no `..`, `.` or empty segments, no absolute or `~` path, scheme, backslash or control character; no dot-folder but `.raw/` (`noRead`); `read_file` returns 20000 characters at a time, and a longer file is read in parts with `offset` |
+   | `write_file` | `.md` only, at most 1 MB; never (in any letter case) in `wiki/mirrors`, `archive`, `skills`, `templates`, `scripts` or a dot-folder, and never a `CLAUDE.md`, `AGENTS.md` or `GEMINI.md` (`noWrite`). An existing file must have been read in this run, and must still be as Claude last read or wrote it: a capture that landed in `INBOX.md` mid-run, or an edit in Obsidian, makes the call fail with "read it again". A file longer than one `read_file` part must have every part read first. So nothing is written over unseen text. The prompt says to keep every image embed, exactly as written, with the text it came with |
    | `move_to_raw` | Only from `inbox/` to `.raw/`; never overwrites; nothing is ever deleted |
    | `run_script` | Only `build-index` or `normalize-tags` |
    | `add_todoist_task` | Only when the Todoist connector is available; a project that doesn't match goes to the Inbox, and the result says so. `part_of` (a goal or area) files it by the life map instead; `labels` only from those that exist |
@@ -158,7 +159,10 @@ The module is split by `// ---------- section ----------` comments. In file orde
    the due string, the area's project and the goal's section) and marks its line
    `(in [Todoist](https://app.todoist.com/app/task/ID) DATE)` before the `🔁` (`NA_TDID` reads the
    id; `NA_TD` reads both forms, so `naClean` drops either). Later runs compare each linked line
-   with `wiki/meta/todoist-routines.json`: a new name or recurrence goes out through `update-tasks`;
+   with `wiki/meta/todoist-routines.json`: a new name or recurrence goes out through `update-tasks`
+   (only for tasks Cairn made: a mark whose id it didn't record is followed for ticks, marked
+   `adopted`, and never changes the task). One run makes at most 10 routine changes (new tasks,
+   renames, new recurrences); the rest wait;
    a task whose line has left every active chart is never deleted, but gets one Needs you line with
    its link (`needsAdd`; skipped while that link is in `INBOX.md`, and the record is dropped once
    it's in `wiki/log.md`, done or dismissed). That file is written outside the run's snapshot, since
@@ -204,11 +208,22 @@ Both are deterministic and spend no AI tokens.
   `wiki/log.md`. Next actions can change a task line's words or date the same way. The Audit tab's orphan list adds one `- [[Note]]` line under another note's `## Related`, logged under `## DATE · orphans`, with Undo. Plan changes one line of a chart note at a time (an action, a pillar heading, a form field, a milestone, `due`), adds lines Claude suggested only when you accept them, and can add `harada: true` and the form sections to a goal or create a goal note. The weekly review creates `daily/YYYY-Www.md` once, never over an existing note, with Undo. Plan's Today writes only its own lines into `daily/YYYY-MM-DD.md` (energy, top 3, the end-of-day answers, routine ticks under `## Routines`), makes a missing day's note from the vault's template, and never touches the note's other sections. All of them write only `.md` outside the read-only
   folders and offer Undo. The read-back ticks only a line that matches exactly, adds `## Log` entries,
   updates one weekly line per area, ticks routine days under `## Routines` in daily notes, and writes `wiki/meta/todoist-sync.json`, all inside File now's snapshot. A report's **Show again** button rewrites only that file's `quiet` part, outside the snapshot (it waits while File now runs, and when a run is undone, tasks shown again stay out of `quiet`). The routine sync adds a Todoist mark to a routine's line in its chart note (inside the snapshot), one Needs you line per routine that left the chart, and `wiki/meta/todoist-routines.json` (outside it). In Todoist it only adds a routine's task or changes that task's title or recurrence; it never deletes one.
+- Every `desktop.fs` call that isn't a read (write, `mkdir`, `rename`, `copyFile`, `rm`, …) and every
+  `shell` call goes through `guardDesktop`, which refuses any path that isn't inside the vault
+  folder before it reaches the disk. Paths from note text,
+  model output or tool inputs go through `vaultRel` first.
 - Claude's writes are confined to Markdown in allowed folders, snapshotted, logged in
-  `wiki/log.md` with a reason, and undoable.
+  `wiki/log.md` with a reason, and undoable. A File now run writes files of at most 1 MB and adds
+  at most 15 Todoist tasks from captures and checklists and 10 routine changes; every new Todoist task
+  is checked in `tdAdd` (one line, at most 500 characters), and the routine sync changes only tasks
+  Cairn made.
+- Captured text, clippings, notes and Todoist text are data: every prompt that lets Claude read
+  them says so (`DATA_RULE`), and the limits above hold whatever the model does.
 - The agent asks for approval on every write. Ask mode is read-only.
 - Shell access is limited to fixed commands (`open` for `obsidian://` and `https://` links,
   `pbpaste`, `lsappinfo`, the two vault scripts, and `scripts/run-lint.py` when the vault has one),
   plus, only when you turn it on, your own command before and after File now (Settings › Before and
   after File now, `runHook`). That command comes only from Settings, never from a note or Claude;
   one that obviously uses the network is refused, and it's off by default.
+  The vault folder and links are quoted as single shell words (`shq`). [SECURITY.md](SECURITY.md)
+  has the audit, what was fixed and the risk that's left.
