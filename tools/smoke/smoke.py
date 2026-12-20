@@ -265,6 +265,14 @@ async def search_and_ask(s, pg):
     await pg.wait_for_function("[...document.querySelectorAll('#sList li strong')].some(x=>x.textContent==='Lisbon trip')")
     await pg.click('#sChips button:text-is("Images")')
     assert "/img" not in await pg.input_value("#sQ"), "the Images chip didn't toggle /img off"
+    # Enter straight after typing opens the new words' top result, never one listed for the old words.
+    await pg.fill("#sQ", "kafka")
+    await pg.wait_for_function("document.querySelector('#sList li strong')?.textContent.startsWith('Kafka')")
+    await pg.fill("#sQ", "type:daily")
+    await pg.keyboard.press("Enter")
+    await pg.wait_for_function("document.body.innerText.includes('Rest day after the flight.')")  # 2026-12-01, newest daily
+    assert "Kafka" not in await pg.inner_text("#tabs"), "Enter opened a result listed for the previous words"
+    await pg.click("#searchBtn")
     await pg.click('#smode button[data-v="ask"]')
     await pg.fill("#sQ", "What do my notes say about CDC?")
     await pg.keyboard.press("Enter")
