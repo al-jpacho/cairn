@@ -138,6 +138,10 @@ input:focus-visible{outline-offset:-2px}
 .drag .left{grid-column:1;justify-self:start;app-region:no-drag;-webkit-app-region:no-drag}
 .overlay{position:fixed;inset:0;z-index:20;background:#0008;display:flex;justify-content:center;align-items:flex-start;padding-top:40px}
 #sQ{border:0;border-bottom:1px solid var(--edge);background:transparent;padding:10px 12px}
+.schips{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:6px 12px;border-bottom:1px solid var(--line)}.schips[hidden]{display:none}
+.schips button{font:inherit;font-size:11px;padding:1px 8px;min-height:22px;border:1px solid var(--line);background:transparent;color:var(--mute);cursor:pointer}
+.schips button[aria-pressed=true]{border-color:var(--acc);color:var(--ink)}.schips button:focus-visible,.schips select:focus-visible{outline:1px solid var(--acc);outline-offset:1px}
+.schips select{font:inherit;font-size:11px;padding:1px 4px;min-height:22px;border:1px solid var(--line);background:var(--panel);color:var(--mute)}
 .slist{list-style:none;margin:0;padding:4px;overflow:auto}
 .slist li{display:flex;flex-direction:column;padding:6px 8px;cursor:pointer;gap:1px}
 .slist strong{font-weight:700;font-size:13px}.slist small{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -589,7 +593,8 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
 </div>
 <div id="search" class="overlay" hidden><div class="bpanel" role="dialog" aria-label="Search vault">
   <div class="ptabs" id="smode" role="tablist"><button type="button" data-v="search" aria-selected="true">Search</button><button type="button" data-v="ask">Ask my vault</button></div>
-  <input id="sQ" placeholder="Search your vault…" spellcheck="false" aria-label="Search vault">
+  <input id="sQ" placeholder="Search your vault…" spellcheck="false" aria-label="Search vault" aria-describedby="sChipsHelp">
+  <div class="schips" id="sChips" role="group" aria-label="Filters"></div><span id="sChipsHelp" hidden>Filters you can type: /img, type:goal, in:mocs, modified:7d, since:2026-11-01</span>
   <ul id="sList" class="slist" role="listbox"></ul><p id="sEmpty" class="empty" hidden></p>
   <div id="askOut" class="askout" hidden></div><div class="bfoot" id="sFoot">↵ open note · ⌥↵ insert link · ⌘↵ open in Obsidian</div></div></div>
 <div id="help" class="overlay" hidden><div class="bpanel hpanel" role="dialog" aria-label="Shortcuts and conventions">
@@ -1477,29 +1482,93 @@ async function buildIndex(){
 function nearImg(ls,terms,tl){const img=l=>[...l.matchAll(EMB_RE)].find(m=>IMG_RE.test(embPath(m)))?.[0]||"";
   for(let i=0;i<ls.length;i++)if(terms.some(x=>ls[i].toLowerCase().includes(x)))for(let j=Math.max(0,i-1);j<Math.min(ls.length,i+4);j++){const m=img(ls[j]);if(m)return m}
   if(terms.some(x=>tl.includes(x)))for(const l of ls){const m=img(l);if(m)return m}return ""}
-function runSearch(q){
-  const terms=q.toLowerCase().split(/\s+/).filter(Boolean);if(!terms.length||!vIndex)return [];
+// ---- search filters: typed into the box or toggled with the chips under it (the chips only edit the typed words)
+// /img (or has:image) notes with an image · type:area|goal|project|daily|other (comma for several) · in:FOLDER (a path
+// prefix: in:mocs, in:wiki/notes, in:daily) · modified:7d, :2w, :today · since:YYYY-MM-DD. Daily notes aren't in the
+// index: they're read (and kept a minute) only when type:daily or in:daily asks for them. Modified dates need a stat
+// per note, so they're checked only for notes that already match everything else.
+const SF_TYPES=["area","goal","project","daily","other"];
+const sfWords=q=>String(q||"").match(/(?:in|folder):"[^"]*"?|\S+/gi)||[];
+function sfParse(q,plain){const f={terms:[],img:false,types:new Set(),folder:"",days:0,from:""};
+  for(const w of sfWords(q)){const l=w.toLowerCase();let m;if(plain){f.terms.push(l);continue}
+    if(l==="/img"||l==="has:image"||l==="has:img")f.img=true;
+    else if((m=l.match(/^type:([a-z,]+)$/))){for(const t of m[1].split(","))if(SF_TYPES.includes(t))f.types.add(t)}
+    else if((m=w.match(/^(?:in|folder):"?([^"]+)"?$/i)))f.folder=m[1].replace(/^\/+|\/+$/g,"").toLowerCase();
+    else if((m=l.match(/^(?:modified|mod):(\d+)([dw])$/)))f.days=Math.max(1,+m[1]*(m[2]==="w"?7:1));
+    else if(l==="modified:today"||l==="mod:today")f.days=1;
+    else if((m=l.match(/^(?:since|after):(\d{4}-\d{2}-\d{2})$/)))f.from=m[1];
+    else f.terms.push(l)}
+  f.dated=!!(f.days||f.from);f.any=f.img||f.types.size>0||!!f.folder||f.dated;return f}
+// Types as the Life map counts them: the type: property, and an active hub (wiki/meta/hubs.json) counts as a project.
+let sfHubs={at:-1,active:new Set()};
+async function sfLoadHubs(){if(sfHubs.at===vIndexAt||!vIndex)return;const {hubs}=await naHubs(vIndex);sfHubs={at:vIndexAt,active:new Set(hubs.filter(h=>h.active).map(h=>h.low))}}
+const sfType=d=>/^daily\//.test(d.rel)?"daily":(t=>["area","goal","project"].includes(t)?t:sfHubs.active.has(d.title.toLowerCase())?"project":"other")(String(naProps(d.body).type||"").toLowerCase().trim());
+const sfFolder=(d,f)=>{const r=d.rel.toLowerCase();return r.startsWith(f+"/")||r.startsWith("wiki/"+f+"/")||r===f};
+let sfDaily={at:0,root:"",docs:[]};
+async function sfLoadDaily(){const V=vaultDir();if(sfDaily.root===V&&Date.now()-sfDaily.at<60000)return sfDaily.docs;
+  const paths=[];await walk(`${V}/daily`,paths);const docs=await Promise.all(paths.map(async p=>({p,title:p.split("/").pop().slice(0,-3),rel:p.slice(V.length+1),body:await desktop.fs.readFile(p,"utf8").catch(()=>"")})));
+  sfDaily={at:Date.now(),root:V,docs};return docs}
+function runSearch(q,opt={}){
+  const f=sfParse(q,opt.plain),terms=f.terms;if((!terms.length&&!f.any)||!vIndex)return [];
+  const pool=!opt.plain&&(f.types.has("daily")||/^daily/.test(f.folder))?[...vIndex,...sfDaily.docs]:vIndex;
   const out=[];
-  for(const d of vIndex){const tl=d.title.toLowerCase(),bl=d.body.toLowerCase();if(!terms.every(x=>tl.includes(x)||bl.includes(x)))continue;
+  for(const d of pool){const tl=d.title.toLowerCase(),bl=d.body.toLowerCase();if(!terms.every(x=>tl.includes(x)||bl.includes(x)))continue;
+    if(f.img&&![...d.body.matchAll(EMB_RE)].some(m=>IMG_RE.test(embPath(m))))continue;
+    if(f.types.size&&!f.types.has(sfType(d)))continue;if(f.folder&&!sfFolder(d,f.folder))continue;
     let score=terms.reduce((a,x)=>a+(tl.includes(x)?10:0)+Math.min((bl.split(x).length-1),5),0);if(tl.startsWith(terms[0]))score+=5;
     const ls=d.body.split("\n"),li=ls.findIndex(l=>terms.some(x=>l.toLowerCase().includes(x))&&!/^(---|\w+:)/.test(l)),line=li<0?"":ls[li];
 
-    out.push({...d,score,img:d.body.includes("![")?nearImg(ls,terms,tl):"",snip:line.replace(/^[#>\-*\s]+/,"").trim().slice(0,140)})}
-  return out.sort((a,b)=>b.score-a.score).slice(0,30);
+    const snip=terms.length?line:(ls.find(l=>l.trim()&&!/^(---|#|\w+:)/.test(l))||"");
+    out.push({...d,score,img:d.body.includes("![")?nearImg(ls,terms.length?terms:[""],tl):"",snip:snip.replace(/^[#>\-*\s]+/,"").trim().slice(0,140)})}
+  out.sort((a,b)=>b.score-a.score||a.title.localeCompare(b.title));
+  // A date filter is applied afterwards (sfDated), so it gets every match, not just the first 30.
+  return f.dated?out:out.slice(0,opt.limit||30);
 }
+// The modified-date filter, for search results: stats only the notes that matched everything else.
+// Stats are kept 15 s, so typing more words after a date filter doesn't stat everything again.
+const sfStat=new Map();
+async function sfDated(q,list){const f=sfParse(q);if(!f.dated)return list;
+  const since=f.from?Date.parse(f.from+"T00:00:00"):(()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(f.days-1));return d.getTime()})(),now=Date.now();
+  const st=await Promise.all(list.map(r=>{const c=sfStat.get(r.p);if(c&&now-c.at<15000)return c.m;return desktop.fs.stat(r.p).then(x=>x?.mtimeMs||0,()=>0).then(m=>{sfStat.set(r.p,{m,at:now});return m})}));
+  const hit=list.map((r,i)=>({r,m:st[i]})).filter(x=>x.m>=since);
+  // Filters alone: newest first. With words: by score, as usual.
+  if(!f.terms.length)hit.sort((a,b)=>b.m-a.m);return hit.slice(0,30).map(x=>x.r)}
+// The chips: each toggles its word in the search box, so typing and clicking stay one thing.
+function sfChips(){const box=$("sChips");if(!box)return;const q=$("sQ").value,f=sfParse(q);box.hidden=smode!=="search";if(box.hidden)return;
+  const had=document.activeElement&&box.contains(document.activeElement)?document.activeElement.dataset.k:"";box.textContent="";
+  box.onkeydown=e=>{if(e.key==="Escape"){e.preventDefault();closeSearch()}};
+  // Edits the typed words; focus stays on the chip you used.
+  const setQ=(fn,k)=>{const w=sfWords($("sQ").value);$("sQ").value=fn(w).join(" ")+" ";srchSel=0;renderSearch().then(()=>{if(k)box.querySelector(`[data-k="${k}"]`)?.focus()})};
+  const chip=(label,on,k,fn,title)=>{const b=el("button","",label);b.type="button";b.dataset.k=k;b.setAttribute("aria-pressed",String(on));b.title=title;b.onclick=()=>setQ(fn,k);box.append(b)};
+  const imgRe=/^(\/img|has:img|has:image)$/i;
+  chip("Images",f.img,"img",w=>f.img?w.filter(x=>!imgRe.test(x)):[...w,"/img"],"Only notes with an image (/img)");
+  for(const t of SF_TYPES)chip(t[0].toUpperCase()+t.slice(1),f.types.has(t),"t-"+t,w=>{const ts=new Set(f.types);ts.has(t)?ts.delete(t):ts.add(t);return [...w.filter(x=>!/^type:/i.test(x)),...(ts.size?[`type:${[...ts].join(",")}`]:[])]},
+    `Only ${t==="other"?"notes that aren't an area, goal, project or daily note":t==="project"?"projects (active hubs count)":t+"s"} (type:${t})`);
+  const sel=(label,k,cur,opts,re,make)=>{const s=el("select");s.dataset.k=k;s.setAttribute("aria-label",label);for(const [v,t] of opts){const o=el("option","",t);o.value=v;if(v===cur)o.selected=true;s.append(o)}
+    s.onchange=()=>setQ(w=>[...w.filter(x=>!re.test(x)),...(s.value?[make(s.value)]:[])],k);box.append(s)};
+  // Folders: the real ones, two levels deep (wiki/notes, wiki/mocs…), plus daily/.
+  const dirs=[...new Set([...(vIndex||[]).map(d=>d.rel.split("/")).filter(x=>x.length>2).map(x=>x.slice(0,2).join("/")),"daily"])].sort();
+  const fcur=f.folder?dirs.find(x=>x.toLowerCase()===f.folder||x.toLowerCase()==="wiki/"+f.folder)||"?":"";
+  sel("Folder","fold",fcur,[["","Any folder"],...(fcur==="?"?[["?",`in:${f.folder}`]]:[]),...dirs.map(x=>[x,x])],/^(in|folder):/i,v=>v==="?"?`in:${f.folder}`:/\s/.test(v)?`in:"${v}"`:`in:${v}`);
+  const dv=f.from?"?":f.days===1?"1":f.days===7?"7":f.days===30?"30":f.days?"?":"";
+  sel("Modified","mod",dv,[["","Any time"],...(dv==="?"?[["?",f.from?`since ${f.from}`:`last ${f.days} days`]]:[]),["1","Today"],["7","Last 7 days"],["30","Last 30 days"]],/^(modified|mod|since|after):/i,v=>v==="?"?(f.from?`since:${f.from}`:`modified:${f.days}d`):v==="1"?"modified:today":`modified:${v}d`)}
+let srchRun=0;
 async function openSearch(){
   if(!desktop?.fs){say("Install the app to search your vault.","err");return}
   $("search").hidden=false;$("sQ").focus();$("sQ").select();$("sEmpty").hidden=false;$("sEmpty").textContent=vIndex?"Type to search every note in wiki/.":"Reading your vault…";
   await buildIndex().catch(e=>say(e.message,"err"));renderSearch();
 }
 function closeSearch(){$("search").hidden=true;t.focus()}
-function renderSearch(){
-  const q=$("sQ").value;srch=runSearch(q);srchSel=Math.min(srchSel,Math.max(srch.length-1,0));
+async function renderSearch(){
+  const q=$("sQ").value,f=sfParse(q),run=++srchRun;sfChips();
+  if(f.types.has("daily")||/^daily/.test(f.folder))await sfLoadDaily().catch(()=>[]);if(f.types.size)await sfLoadHubs().catch(()=>{});
+  let r=runSearch(q);if(f.dated)r=await sfDated(q,r).catch(()=>r.slice(0,30));if(run!==srchRun)return;
+  srch=r;srchSel=Math.min(srchSel,Math.max(srch.length-1,0));
   const ul=$("sList");ul.textContent="";
   srch.forEach((r,i)=>{const li=document.createElement("li");li.setAttribute("role","option");li.setAttribute("aria-selected",String(i===srchSel));
     const a=document.createElement("strong");a.textContent=r.title;const sn=(r.snip||r.rel).replace(/!\[[^\]]*$|!\[\[[^\]]*$/,"").trim(),b=textWithImgs(document.createElement("small"),sn+(r.img&&!sn.includes(r.img)?" "+r.img:""));li.append(a,b);
     li.onclick=e=>{srchSel=i;pickSearch(e.metaKey||e.ctrlKey?"obsidian":e.altKey?"link":"tab")};ul.append(li)});
-  $("sEmpty").hidden=!!srch.length;$("sEmpty").textContent=q.trim()?"No notes match.":`Type to search ${vIndex?.length||""} notes in wiki/.`;
+  $("sEmpty").hidden=!!srch.length;$("sEmpty").textContent=q.trim()?(f.any?"No notes match these filters.":"No notes match."):`Type to search ${vIndex?.length||""} notes in wiki/, or pick a filter below.`;
   ul.querySelector("[aria-selected=true]")?.scrollIntoView({block:"nearest"});
 }
 function pickSearch(how){
@@ -1746,7 +1815,7 @@ document.addEventListener("keydown",e=>{const mod=e.metaKey||e.ctrlKey;if(!mod||
 
 // ---------- shortcuts and conventions ----------
 const HELP=[
-  ["Keys",[["⌘↵","Save"],["⌥⇧N","Open from anywhere"],["⌥⇧V","Capture clipboard from anywhere (notes the app you copied from)"],["⌘T / ⌘W","New tab / close tab"],["⌘⇧T","Reopen closed tab"],["⌘1–9","Jump to tab"],["⌘J","Switch Capture / Agent"],["⌘G","Knowledge graph: click to select, double-click to open, pinch to zoom, 3 for 3D, WASD to fly, the Spacing slider (or [ and ]) to spread notes out or pull them in"],["⌘L","Life map: areas, goals, projects and tasks as areas, a graph, a timeline, a board or an outline. Click anything to tick, drop, change status or add to it. Arrows move, ↵ zooms in, − zooms out, 1–5 lenses, ? the key"],["⌘⇧S","Stats: headline numbers, a year of activity, vault health"],["⌘⇧C","Your cairn, full screen: a stone per day of your streak, with old notes resurfacing"],["⌘K","Search vault (↵ open note, ⌥↵ link)"],["⌘E","Inbox hub (⌥1–8 or ⌘[ ⌘] for its tabs)"],["⌥7 in the hub","This week: a weekly review on top (stale projects, neglected areas, routines, wins, carry-overs, Needs you, due soon); Write the weekly review saves it to daily/YYYY-Www.md, with Undo"],["⌥8 in the hub","Plan: Today on top (energy, top 3 and the evening check-in, and a check sheet that ticks routines day by day, all in daily/YYYY-MM-DD.md), then one goal as a Harada chart, 8 pillars of 8 actions. Arrows move, ↵ edits a cell, space ticks an action, Fill blanks asks Claude for ideas you accept or discard"],["⌘P","Preview"],["⌘B / ⌘I","Bold / italic the selected text"],["⌘⇧F","File the inbox now, and bring back what you completed in Todoist (undoable)"],["⌘⇧M","Mini mode"],["⌘⇧P","Keep the window on top"],["⌘Z","Undo last save (empty box)"],["⌘/","This list"],["esc","Hide window"]]],
+  ["Keys",[["⌘↵","Save"],["⌥⇧N","Open from anywhere"],["⌥⇧V","Capture clipboard from anywhere (notes the app you copied from)"],["⌘T / ⌘W","New tab / close tab"],["⌘⇧T","Reopen closed tab"],["⌘1–9","Jump to tab"],["⌘J","Switch Capture / Agent"],["⌘G","Knowledge graph: click to select, double-click to open, pinch to zoom, 3 for 3D, WASD to fly, the Spacing slider (or [ and ]) to spread notes out or pull them in"],["⌘L","Life map: areas, goals, projects and tasks as areas, a graph, a timeline, a board or an outline. Click anything to tick, drop, change status or add to it. Arrows move, ↵ zooms in, − zooms out, 1–5 lenses, ? the key"],["⌘⇧S","Stats: headline numbers, a year of activity, vault health"],["⌘⇧C","Your cairn, full screen: a stone per day of your streak, with old notes resurfacing"],["⌘K","Search vault (↵ open note, ⌥↵ link)"],["Search filters","Type them or use the chips under the box: /img (notes with an image), type:area, goal, project, daily or other, in:mocs (a folder), modified:7d or modified:today, since:2026-11-01"],["⌘E","Inbox hub (⌥1–8 or ⌘[ ⌘] for its tabs)"],["⌥7 in the hub","This week: a weekly review on top (stale projects, neglected areas, routines, wins, carry-overs, Needs you, due soon); Write the weekly review saves it to daily/YYYY-Www.md, with Undo"],["⌥8 in the hub","Plan: Today on top (energy, top 3 and the evening check-in, and a check sheet that ticks routines day by day, all in daily/YYYY-MM-DD.md), then one goal as a Harada chart, 8 pillars of 8 actions. Arrows move, ↵ edits a cell, space ticks an action, Fill blanks asks Claude for ideas you accept or discard"],["⌘P","Preview"],["⌘B / ⌘I","Bold / italic the selected text"],["⌘⇧F","File the inbox now, and bring back what you completed in Todoist (undoable)"],["⌘⇧M","Mini mode"],["⌘⇧P","Keep the window on top"],["⌘Z","Undo last save (empty box)"],["⌘/","This list"],["esc","Hide window"]]],
   ["Writing",[["/","Commands menu"],["[[","Link to a note"],["Tab / ⇧Tab in a table","Next / previous cell (adds a row at the end)"],["↵ in a table","New row (↵ on an empty last row leaves the table)"],["/addcol /addrow /delcol /delrow","Change the table you are in"],["/aligncenter /tidytable","Align a column, line up columns"],["↵ in a list","Continues the list"],["Tab / ⇧Tab on a bullet","Nest / un-nest it (works on several selected bullets)"],["Paste or drop image","Saved to wiki/assets. Write a few words with it: they're how File now, search and Ask find it"],["Click a thumbnail","Full size. esc closes, Open in Obsidian opens the file"]]],
   ["Formatting",[["/h1 /h2 /h3","Headings"],["/todo /bullet /numbered","Lists"],["/table","Table"],["/quote /code /divider","Blocks"],["/link /bold","Inline"],["/date /time","Today, now"]]],
   ["Filing tags",[["/task","Todoist task"],["/idea","Idea"],["/project","Project hub update"],["/job","Job search"],["/learn /til","Learning note, today I learned"],["/content","Content idea"],["/watch","Read and Watch list"],["/health /home","Health, home and admin"]]],
@@ -2658,7 +2727,7 @@ function dySheet(rs){const w=el("section","dysheet"),ds=DY.range.length?DY.range
 let sampler=null,askMsgs=[],askBusy=false,askAbort=null,smode="search";
 Promise.resolve().then(()=>claude.use("sample")).then(s=>{sampler=s}).catch(()=>{});
 function setSMode(m){smode=m;for(const b of $("smode").children)b.setAttribute("aria-selected",String(b.dataset.v===m));
-  $("sList").hidden=m!=="search";$("sEmpty").hidden=m!=="search"||!!srch.length;$("askOut").hidden=m!=="ask";
+  $("sList").hidden=m!=="search";if($("sChips"))$("sChips").hidden=m!=="search";$("sEmpty").hidden=m!=="search"||!!srch.length;$("askOut").hidden=m!=="ask";
   $("sQ").placeholder=m==="ask"?"Ask your vault a question…":"Search your vault…";
   $("sFoot").textContent=m==="ask"?"↵ ask · answers come only from your notes · esc close":"↵ open note · ⌥↵ insert link · ⌘↵ open in Obsidian";
   if(m==="ask"&&!askMsgs.length)renderAsk();if(m==="search")renderSearch();$("sQ").focus()}
@@ -2681,7 +2750,7 @@ async function ask(q){
   const input=[{role:"user",content:sys+"\n\nQuestion: "+askMsgs[0].content},...askMsgs.slice(1)];
   const tools=[
     {name:"search_notes",description:"Search the vault's notes. Returns up to 8 note titles with a matching line.",inputSchema:{type:"object",properties:{query:{type:"string"}},required:["query"]},
-      execute:({query})=>runSearch(String(query||"")).slice(0,8).map(r=>({title:r.title,path:r.rel,line:r.snip}))},
+      execute:({query})=>runSearch(String(query||""),{plain:true}).slice(0,8).map(r=>({title:r.title,path:r.rel,line:r.snip}))},
     {name:"read_note",description:"Read one note by its exact title. Returns up to 6000 characters.",inputSchema:{type:"object",properties:{title:{type:"string"}},required:["title"]},
       execute:({title})=>{const d=vIndex?.find(x=>x.title.toLowerCase()===String(title).toLowerCase());if(!d)throw new Error("No note with that title. Use search_notes.");return {title:d.title,path:d.rel,body:d.body.slice(0,6000)}}}];
   askAbort=new AbortController();
@@ -2886,7 +2955,7 @@ function agentTools(turn){
   const REASON={reason:{type:"string",description:"One short sentence on why you are making this change. Shown to the user on the approval card."}};
   const tools=[
     {name:"search_notes",description:"Search all notes in wiki/. Returns up to 8 titles with a matching line.",inputSchema:{type:"object",properties:{query:{type:"string"}},required:["query"]},
-      execute:async({query})=>{await buildIndex();note(turn,`Searched notes for "${query}"`);return runSearch(String(query||"")).slice(0,8).map(r=>({title:r.title,path:r.rel,line:r.snip}))}},
+      execute:async({query})=>{await buildIndex();note(turn,`Searched notes for "${query}"`);return runSearch(String(query||""),{plain:true}).slice(0,8).map(r=>({title:r.title,path:r.rel,line:r.snip}))}},
     {name:"read_note",description:"Read a note by exact title (up to 8000 characters).",inputSchema:{type:"object",properties:{title:{type:"string"}},required:["title"]},
       execute:async({title})=>{await buildIndex();const d=vIndex.find(x=>x.title.toLowerCase()===String(title).toLowerCase());if(!d)throw new Error("No note with that title. Use search_notes.");note(turn,`Read [[${d.title}]]`);return {title:d.title,path:d.rel,body:d.body.slice(0,8000)}}},
     {name:"list_inbox",description:"What's waiting: INBOX.md lines, files in inbox/, and items under Needs you.",inputSchema:{type:"object",properties:{}},
@@ -4455,7 +4524,7 @@ async function fileNow(){
     {name:"list_dir",description:"List a folder in the vault (path from the vault root, '' for the root).",inputSchema:{type:"object",properties:{path:{type:"string"}}},
       execute:async({path})=>{const r=String(path||"").replace(/^\/+|\/+$/g,"");if(r)rel(r);return (await desktop.fs.readdir(r?abs(r):V)).map(e=>e.name+(e.isDirectory?"/":""))}},
     {name:"search_notes",description:"Search all notes in wiki/. Returns up to 8 titles with path and a matching line.",inputSchema:{type:"object",properties:{query:{type:"string"}},required:["query"]},
-      execute:({query})=>runSearch(String(query||"")).slice(0,8).map(r=>({title:r.title,path:r.rel,line:r.snip}))},
+      execute:({query})=>runSearch(String(query||""),{plain:true}).slice(0,8).map(r=>({title:r.title,path:r.rel,line:r.snip}))},
     {name:"write_file",description:"Create or replace a .md file in the vault with the full new content. To change an existing file, read it first and send the whole updated text. Use for notes, hub logs, wiki/log.md, wiki/hot.md, wiki/meta/tags.md and INBOX.md.",inputSchema:{type:"object",properties:{path:{type:"string"},content:{type:"string"}},required:["path","content"]},
       execute:async({path,content})=>{const r=rel(path);writable(r);await snap(r);const dir=r.includes("/")?r.slice(0,r.lastIndexOf("/")):"";if(dir)await desktop.fs.mkdir(abs(dir),{recursive:true}).catch(()=>{});
         await desktop.fs.writeFile(abs(r),String(content),"utf8");step(`${created.has(r)?"Created":"Updated"} ${r}`,r);return {done:true}}},
