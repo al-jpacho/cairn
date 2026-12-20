@@ -1,5 +1,5 @@
 """Smoke test: open every view of Cairn on the demo vault (Capture, the inbox hub's tabs, Next
-actions, the Audit tab's orphan list, Plan with Today, every Map view and lens, every graph lens and 3D, Agent, Search and Ask,
+actions, the Audit tab's orphan list, the weekly review, Plan with Today, every Map view and lens, every graph lens and 3D, Agent, Search and Ask,
 Stats, Settings and Help), do one safe thing in each, and fail on
 any console error or uncaught exception.
 
@@ -170,6 +170,20 @@ async def orphans(s, pg):
     await s.same(pg, before, "Orphan link, then Undo")
 
 
+async def weekly_review(s, pg):
+    """This week's weekly review: write daily/YYYY-Www.md, then Undo moves it out."""
+    await pg.click("#browseBtn")
+    await pg.click('#ptabs button[data-v="week"]')
+    await pg.wait_for_selector(".wrbox .wrstep")
+    before = await s.files(pg)
+    await pg.click(".wrrow button.primary")
+    await pg.wait_for_selector(".wrrow button:text-is('Undo')")
+    d = await s.changed(pg, before, "Weekly review")
+    assert any("/daily/" in k and "-W" in k for k in d), f"no weekly note written: {d}"
+    await pg.click(".wrrow button:text-is('Undo')")
+    await s.same(pg, before, "Weekly review, then Undo")
+
+
 async def plan(s, pg):
     """Plan with Today: tick a routine day in the check sheet, then Undo."""
     await pg.click("#browseBtn")
@@ -281,6 +295,7 @@ async def main():
             s = Smoke(b, "file://" + out)
             t0 = time.time()
             for name, fn in [("capture", capture), ("inbox hub tabs", hub), ("next actions", next_actions), ("orphans", orphans),
+                             ("weekly review", weekly_review),
                              ("plan and today", plan), ("life map", life_map), ("graph", graph), ("agent", agent),
                              ("search and ask", search_and_ask), ("stats", stats),
                              ("settings and help", settings_and_help)]:
