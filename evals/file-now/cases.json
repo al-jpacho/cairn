@@ -1,0 +1,181 @@
+{
+ "about": "File now eval cases. Each capture is filed on its own, in a fresh copy of the vault kit plus fixture/. Dates are as of 2026-12-01. See README.md.",
+ "today": "2026-12-01",
+ "cases": [
+  {
+   "id": "01-hint-append",
+   "capture": "add to my Kafka note: consumer lag is tracked per partition, not per topic",
+   "expect": {
+    "dest": "wiki/notes/Kafka Basics.md",
+    "key": "per partition"
+   }
+  },
+  {
+   "id": "02-hub-log",
+   "capture": "Lighthouse: try usage-based pricing, tiers by seats",
+   "expect": {
+    "dest": "wiki/mocs/Lighthouse.md",
+    "key": "usage-based"
+   }
+  },
+  {
+   "id": "03-dated-task",
+   "capture": "Book a physio check for the knee by 5 Dec /task",
+   "expect": {
+    "tasks": [
+     {
+      "text": "physio",
+      "due": "2026-12-05"
+     }
+    ]
+   },
+   "note": "No Todoist in the eval, so the task lands in backlog.md (or a note) with its date."
+  },
+  {
+   "id": "04-new-note-links",
+   "capture": "new note: Debezium takes a short table lock during the initial snapshot, then reads the database log",
+   "expect": {
+    "dest": "wiki/notes/*",
+    "key": "snapshot",
+    "links": [
+     "Change Data Capture"
+    ],
+    "new": true
+   }
+  },
+  {
+   "id": "05-watch-later",
+   "capture": "https://example.com/blog/iceberg-vs-delta watch later",
+   "expect": {
+    "dest": "wiki/notes/Read and Watch List.md",
+    "key": "iceberg-vs-delta"
+   }
+  },
+  {
+   "id": "06-too-vague",
+   "capture": "look into that thing from yesterday",
+   "expect": {
+    "needs": "that thing"
+   }
+  },
+  {
+   "id": "07-idea",
+   "capture": "/idea a CLI that turns meeting notes into a list of tasks",
+   "expect": {
+    "dest": "wiki/notes/*",
+    "key": "meeting notes",
+    "new": true
+   }
+  },
+  {
+   "id": "08-hub-hint",
+   "capture": "for Lighthouse: shipped the pricing page copy",
+   "expect": {
+    "dest": "wiki/mocs/Lighthouse.md",
+    "key": "pricing page copy"
+   }
+  },
+  {
+   "id": "09-inbox-file",
+   "capture": null,
+   "expect": {
+    "dest": "wiki/notes/*",
+    "key": "trigger",
+    "links": [
+     "Change Data Capture"
+    ],
+    "raw_moved": true,
+    "new": true
+   },
+   "file": {
+    "name": "2026-11-30-2010-cdc-course-notes.md",
+    "text": "# CDC course, module 2\n\n- three ways: timestamps, triggers, log-based\n- log-based reads the WAL/binlog, no load on tables\n- triggers add write overhead on every insert\n- Debezium is the usual log-based tool\n"
+   },
+   "note": "A file in inbox/ is refined into a new note (it's course notes, not the CDC note's own subject) that links the CDC note, and moved to .raw/."
+  },
+  {
+   "id": "10-part-of-goal-run",
+   "capture": "new note: interval training, 6 x 400 m with 90 s rest, builds speed for a 10k",
+   "expect": {
+    "dest": "wiki/notes/*",
+    "key": "400",
+    "new": true,
+    "part_of": "Run a 10k"
+   }
+  },
+  {
+   "id": "11-part-of-goal-kafka",
+   "capture": "new note: Kafka exam format, 60 questions in 90 minutes, 70% to pass",
+   "expect": {
+    "dest": "wiki/notes/*",
+    "key": "60 questions",
+    "new": true,
+    "part_of_any": [
+     "Pass the Kafka certification",
+     "Kafka Study Plan"
+    ]
+   }
+  },
+  {
+   "id": "12-watch-tag",
+   "capture": "/watch https://example.com/talks/streaming-joins",
+   "expect": {
+    "dest": "wiki/notes/Read and Watch List.md",
+    "key": "streaming-joins"
+   }
+  },
+  {
+   "id": "13-content-idea",
+   "capture": "content idea: post about why CDC beats nightly batch exports",
+   "expect": {
+    "dest": "wiki/notes/Content Ideas.md",
+    "key": "nightly batch"
+   }
+  },
+  {
+   "id": "14-learn-tag",
+   "capture": "/learn finished module 3 of the dbt course, on incremental models",
+   "expect": {
+    "dest": "wiki/mocs/Learning.md",
+    "key": "module 3"
+   }
+  },
+  {
+   "id": "15-hint-at-end",
+   "capture": "partition keys decide ordering within a partition, add to my Kafka note",
+   "expect": {
+    "dest": "wiki/notes/Kafka Basics.md",
+    "key": "ordering"
+   }
+  },
+  {
+   "id": "16-undated-task",
+   "capture": "renew passport /task",
+   "expect": {
+    "tasks": [
+     {
+      "text": "passport"
+     }
+    ]
+   }
+  },
+  {
+   "id": "17-undated-task-credit-card",
+   "capture": "set up the monthly direct debit for the credit card /task",
+   "expect": {
+    "tasks": [
+     {
+      "text": "direct debit"
+     }
+    ]
+   }
+  },
+  {
+   "id": "18-needs-you-person",
+   "capture": "ask her about it",
+   "expect": {
+    "needs": "ask her"
+   }
+  }
+ ]
+}
