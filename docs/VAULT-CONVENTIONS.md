@@ -111,13 +111,15 @@ check they are in its status list.
 
 **Next actions** walks each task up its `part_of` chain (the note, then its `part_of` or hub, and
 so on) and groups it under the nearest goal, else the nearest area, else the hub as before. A
-`backlog.md` section whose heading matches an area's title or alias (emoji ignored) goes under
-that area. In each group: tasks you can do now first (in progress marked), then blocked ones
-dimmed with what they wait on. A task under a goal or project that is `paused` or `someday`, or
-that `depends_on` something not `done`, counts as blocked too. A goal or project that is `done` or
-`dropped` takes its leftover tasks with it: they leave Next actions (the header counts them).
-Use `dropped` for something that no longer matters, such as a job application whose closing date
-has passed; the note stays in the vault.
+`backlog.md` section whose heading matches an area's title or alias (emoji ignored) goes under that
+area. A task with an Obsidian Tasks due date (`📅 YYYY-MM-DD`) that is past, today or in the next 7
+days is listed first instead, under **Overdue**, **Today** or **This week**, sorted by date (tasks
+sent to Todoist stay in their goal's group). In the other groups: tasks you can do now first (in
+progress marked), then blocked ones dimmed with what they wait on. A task under a goal or project
+that is `paused` or `someday`, or that `depends_on` something not `done`, counts as blocked too. A
+goal or project that is `done` or `dropped` takes its leftover tasks with it: they leave Next
+actions (the header counts them). Use `dropped` for something that no longer matters, such as a job
+application whose closing date has passed; the note stays in the vault.
 
 **Todoist.** When a task goes to Todoist (To Todoist in Next actions, or File now) and no project
 is named, Cairn uses the life map: the Todoist project named like the task's area (its title,
