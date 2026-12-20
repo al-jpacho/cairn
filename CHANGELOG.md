@@ -4,6 +4,27 @@ All notable changes to Cairn. The format follows [Keep a Changelog](https://keep
 and versions follow [Semantic Versioning](https://semver.org/). New entries are written by
 release-please from Conventional Commits on `main`; see [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
+## [0.20.0](https://github.com/al-jpacho/cairn/compare/v0.19.0...v0.20.0) (2026-12-20)
+
+
+### Added
+
+* **map:** add tasks from the Board ([72f6fb1](https://github.com/al-jpacho/cairn/commit/72f6fb10bd6f0ee3281beadc8503b66405807709))
+* **map:** edit a task's words and due date in place, and Edit here ([3eff63a](https://github.com/al-jpacho/cairn/commit/3eff63a1d4b422b094c00ccad59d6d6a5c8c4762))
+* **map:** move tasks on the Board like a kanban board ([906d619](https://github.com/al-jpacho/cairn/commit/906d619fd309940deb8d38fb2d7d5c9ea319fbec))
+* redraw the map, Next actions and Plan when an edit lands outside Cairn ([fe9bf9e](https://github.com/al-jpacho/cairn/commit/fe9bf9e53c3f8499a34ee369d93d77be982eaa7e))
+
+
+### Fixed
+
+* check a note for outside changes before Save writes over it ([8eb5448](https://github.com/al-jpacho/cairn/commit/8eb544875a6f32807416c308fc80ba78f6732333))
+
+
+### Docs
+
+* describe editing tasks and notes without losing Obsidian edits ([3962261](https://github.com/al-jpacho/cairn/commit/3962261c573ff56ec8eebbee9879bd37b591023b))
+* describe the Board as a kanban board and adding tasks from it ([bf2cdcb](https://github.com/al-jpacho/cairn/commit/bf2cdcb74372da0b246199a79f1ddbed80732f1c))
+
 ## [0.19.0](https://github.com/al-jpacho/cairn/compare/v0.18.0...v0.19.0) (2026-12-20)
 
 
