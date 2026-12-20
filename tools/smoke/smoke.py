@@ -715,8 +715,16 @@ async def today(s, pg):
     await pg.keyboard.press("Enter")
     await pg.wait_for_selector("#tdNextB .pgroup:not(.nawhen)")
     await pg.wait_for_function("document.getElementById('tdNextH').contains(document.activeElement) || document.activeElement?.id === 'tdNextH'")
-    await pg.click("#tdNextB [data-k=td-all]")
+    # ⌥3 is what's due again, and so is Today after leaving it with every task showing.
+    await pg.keyboard.press("Alt+3")
     await pg.wait_for_function("!document.querySelector('#tdNextB .pgroup:not(.nawhen)')")
+    await pg.click("#tdNextB [data-k=td-all]")
+    await pg.wait_for_selector("#tdNextB .pgroup:not(.nawhen)")
+    await pg.keyboard.press("Escape")
+    await pg.wait_for_function("!" + TODAY)
+    await pg.keyboard.press("ControlOrMeta+d")
+    await pg.wait_for_selector("#tdNextB .nawhen")
+    assert not await pg.locator("#tdNextB .pgroup:not(.nawhen)").count(), "every task still showed after leaving Today"
     # New chart keeps the check-in card, and Cancel puts focus back on the chart.
     await pg.click('#tdChartB button:text-is("New chart")')
     await pg.wait_for_selector('#tdChartB .plnew input[aria-label="Goal"]')
