@@ -73,7 +73,9 @@ Today (`⌘D` from a view and back; its four cards; the weekly review card open 
 Tuesday once written, open on a Monday with the clock pinned to 30 Nov through `window.__pin`; Last 7 days on Stats;
 `⌘D` in mini mode leaves it and Today opens after the reload, as does `⌘K`'s All next actions, which
 lands on every task; on a Mac, Ctrl-D is left to the text box and only `⌘D` opens Today; All next actions
-while Today shows draws every task at once, and ⌥3 or leaving Today goes back to what's due), Go to rows in `⌘K` (`today`,
+while Today shows draws every task at once, and ⌥3 or leaving Today goes back to what's due; Escape goes
+back to Capture, also with nothing focused, but not on a held key's repeats or over the File now screen, and
+holding it never hides the window), Go to rows in `⌘K` (`today`,
 `plan`, `kanban`, `weekly review`, `go to stats`, `settings`, and `graph` from over the hub; `↵` stays on the
 top note for a partial word, after a chip, for `now` (but not `go to now`), for `routines` and for a
 note titled "Open questions"; `↵` straight after reopening while the index is read; arrows into the
