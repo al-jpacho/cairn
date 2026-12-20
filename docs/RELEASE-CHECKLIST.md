@@ -6,11 +6,14 @@ What stands between this private repo and an open-source release.
 
 The working build is scrubbed by `tools/sync_app.py` on every sync, using a private scrub
 file kept out of the repo. The script
-refuses to write if a blocked term survives. These should become real settings so the
-scrubbing can go away:
+refuses to write if a blocked term survives. Your wording was the last personal content; once it
+is in Settings the scrub has nothing left to remove, and the release is one publish with no scrub
+step (WORKFLOW, SETUP). The unticked items below are the same in everyone's copy, so they
+don't block that; they should still become real settings:
 
-- [ ] **Owner name** in the agent, Ask and File now prompts and the approve/skip messages
-      (currently replaced with "the user").
+- [x] **Owner name and personal rules** in the agent, Ask and File now prompts, the approve/skip
+      messages and the Todoist tool descriptions: Settings › Your wording
+      ([SETUP.md](SETUP.md#your-wording)), "the user" by default.
 - [ ] **Hubs and filing tags.** `/project`, `/job`, `/learn`, `/health`, `/home` and the
       example hubs are baked into the slash menu, help text and agent tool descriptions.
       Read them from `wiki/meta/hubs.json` instead.

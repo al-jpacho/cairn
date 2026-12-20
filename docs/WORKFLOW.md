@@ -126,7 +126,13 @@ working file ──publish──► installed app (live)
      └─ sync/<stamp> branch ─► tools/sync_app.py ─► PR ─► rebase-merge ─► release PR ─► vX.Y.Z
 ```
 
-Every published build is synced through a `sync/` PR the same day. Once the personal values
-listed in [RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md) become settings, the scrub step goes
-away and the repo becomes the source: changes are made on a branch here first, and the app is
-deployed from the release tag.
+Every published build is synced through a `sync/` PR the same day. The personal wording in the
+prompts (your name, your rules for the agent and File now, what goes to Todoist) is now in
+Settings › Your wording ([SETUP.md](SETUP.md#your-wording)). Once the installed copy's wording has
+moved there, the scrub step goes away and the repo becomes the source: changes are made on a branch
+here first, and the app is deployed from the release tag as **one whole-page publish** of that
+tag's `app/index.html`, byte-for-byte the same as the repo's:
+
+```
+branch ─► PR ─► rebase-merge ─► release PR ─► vX.Y.Z ─► publish cairn-vX.Y.Z.html as the installed app
+```

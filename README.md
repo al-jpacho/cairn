@@ -41,6 +41,9 @@ and can be undone.
   writes it to `daily/YYYY-Www.md` (or your weekly template), with Undo. No AI call.
 - **Related notes.** As you write, up to three existing notes that look connected appear under
   the box; one click adds the `[[link]]`. No AI call: it matches titles, tags and rarer shared words.
+- **Your own wording.** Settings › Your wording holds what Claude's prompts call you, your own
+  rules for the agent and for File now, and what goes to Todoist. They live in the app's settings,
+  not in the app file or the vault, so the app is the same file for everyone.
 - **Steer the filing.** Tags like `/task`, `/idea`, `/project`, `/learn`, `/watch`, or phrases
   like "add to my Kafka note" and "new note: …" tell the filer where things go.
 - **File now.** The only way the inbox gets filed. Runs the vault's own filing skill (`skills/skill-process-inbox.md`) in
@@ -248,10 +251,12 @@ Your capture streak as a stack of stones, one per day, standing on a grid floor 
 | Stats | Settings |
 |---|---|
 | ![Stats](docs/images/screens/11-stats.png) | ![Settings](docs/images/screens/12-settings.png) |
-| **A command before and after File now** | **File now stopped because that command failed** |
-| ![Settings, Before and after File now](docs/images/screens/43-settings-file-now-command.png) | ![File now stopped: the command before it failed](docs/images/screens/44-file-now-command-stopped.png) |
-| **Shortcuts and conventions** | **Light theme** |
-| ![Help](docs/images/screens/13-help.png) | ![Light theme](docs/images/screens/14-light.png) |
+| **Your wording: your name and rules in Claude's prompts** | **A command before and after File now** |
+| ![Settings, Your wording](docs/images/screens/42-settings-wording.png) | ![Settings, Before and after File now](docs/images/screens/43-settings-file-now-command.png) |
+| **File now stopped because that command failed** | **Shortcuts and conventions** |
+| ![File now stopped: the command before it failed](docs/images/screens/44-file-now-command-stopped.png) | ![Help](docs/images/screens/13-help.png) |
+| **Light theme** | |
+| ![Light theme](docs/images/screens/14-light.png) | |
 
 ## How it's built
 
