@@ -38,6 +38,11 @@ async def main():
             await pg.click(f'#ptabs button[data-v="{v}"]'); await snap(pg,f"03-hub-{i+1}-{v}",900)
         await pg.click('#ptabs button[data-v="next"]'); await snap(pg,"26-next-actions",900)
         await pg.keyboard.press("Escape"); await pg.wait_for_timeout(300)
+        # Notes nothing links to (the Audit tab's last section): link one from a related note, so its row shows Undo.
+        await pg.close(); pg=await fresh(b,960,1300)
+        await pg.click("#browseBtn"); await pg.click('#ptabs button[data-v="audit"]'); await pg.wait_for_timeout(1200)
+        await pg.click('.orrow[data-t="Networking"] .rchip >> nth=0'); await pg.wait_for_timeout(900)
+        await pg.evaluate('document.querySelector(".orsec").scrollIntoView()'); await snap(pg,"47-audit-orphans",400)
         await pg.close(); pg=await fresh(b,960,900)
         await pg.click("#browseBtn"); await pg.click('#ptabs button[data-v="plan"]'); await pg.wait_for_timeout(900)
         await snap(pg,"33-plan-today",300)
