@@ -68,6 +68,10 @@ async def main():
         await pg.close(); pg=await fresh(b,960,840)
         # File now's report: the chart's routines handed to Todoist, and their completions ticked in the daily notes.
         await pg.keyboard.press("Control+Shift+F"); await pg.wait_for_timeout(12000); await snap(pg,"37-file-now-routines",300)
+        # A completion it can't place is listed once; one seen before is counted, and Show again lists it again.
+        el=await pg.query_selector(".aquiet"); await el.screenshot(path=OUT+"45-file-now-unmatched-once.png"); print("shot 45-file-now-unmatched-once")
+        await pg.click(".aquiet button"); await pg.wait_for_timeout(500)
+        el=await pg.query_selector(".aquiet"); await el.screenshot(path=OUT+"46-file-now-show-again.png"); print("shot 46-file-now-show-again")
         await pg.close(); pg=await fresh(b)
         await pg.click("#searchBtn"); await pg.keyboard.type("kafka",delay=20); await snap(pg,"04-search",900)
         await pg.click('#smode button[data-v="ask"]'); await pg.fill("#sQ",""); await pg.keyboard.type("What do my notes say about CDC?",delay=5); await pg.keyboard.press("Enter")
