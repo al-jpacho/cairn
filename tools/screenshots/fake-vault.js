@@ -26,7 +26,12 @@ window.__files=files;
   // 27 Nov isn't, and 29 Nov has no note yet. "r-old" left the chart. A second File now finds nothing new.
   ev("r-win","2026-11-27T21:10:00Z","Write down one win","p-work"),ev("r-win","2026-11-29T22:30:00Z","Write down one win","p-work"),
   ev("r-win","2026-11-30T21:00:00Z","Write down one win","p-work"),ev("r-win","2026-12-01T20:45:00Z","Write down one win","p-work"),
-  ev("r-talk","2026-11-29T18:00:00Z","Watch one great talk","p-work")]}})();
+  ev("r-talk","2026-11-29T18:00:00Z","Watch one great talk","p-work"),
+  // A recurring task in the Todoist Inbox: no area, so it can't be placed. It was reported on an earlier File now
+  // (todoist-sync.json's "quiet", below), so this run counts it instead of listing it again.
+  ev("r-plants","2026-11-29T09:00:00Z","Water the plants","inbox-1"),ev("r-plants","2026-12-01T09:00:00Z","Water the plants","inbox-1")]}})();
+window.__files["~/Documents/Obsidian Vault/wiki/meta/todoist-sync.json"]=JSON.stringify({about:"Cairn: Todoist completions already logged in this vault.",seen:{},
+ quiet:{"inbox|water the plants":{text:"Water the plants",where:"Inbox",first:"2026-11-22",last:"2026-11-26",n:2}}},null,1)+"\n";
 window.__files["~/Documents/Obsidian Vault/wiki/meta/todoist-routines.json"]=JSON.stringify({about:"Cairn: the recurring Todoist tasks it made for Harada chart routines, by Todoist task id.",routines:{
  "r-win":{note:"wiki/notes/Speak at a data conference.md",text:"Write down one win",every:"every day",added:"2026-11-20"},
  "r-talk":{note:"wiki/notes/Speak at a data conference.md",text:"Watch one great talk",every:"every week",added:"2026-11-20"},
