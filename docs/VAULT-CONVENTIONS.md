@@ -284,6 +284,10 @@ than that can't come back.
 The top of the Plan tab is **Today**: a morning and an evening check-in and a routine check sheet,
 all written to the day's note, `daily/YYYY-MM-DD.md`. There are no Claude calls in it.
 
+Search (`⌘K`) reads daily notes too, but only when you ask for them with `type:daily` or
+`in:daily`. Its `type:` filter uses the same rule as the life map: the note's `type:` property, and
+an active hub counts as a project.
+
 The first time Today writes to a day, it makes that day's note from `templates/daily-note.md`, with
 `{{date}}` filled in. Without the template it uses the same sections. Cairn writes only these
 lines, each into its own section, and leaves the rest of the note alone: **Startup thoughts**,

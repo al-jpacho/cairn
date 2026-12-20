@@ -129,8 +129,9 @@ and can be undone.
   (active, paused, someday, done, dropped) or due date, add a task, or create a goal or project,
   straight into the vault with no inbox step. Every change has Undo and is logged. **Key** (`?`)
   explains the colours and shapes. Keyboard and narrow windows work.
-- **Search and ask.** `⌘K` searches the vault; Ask mode answers questions only from your notes,
-  citing them as `[[links]]`.
+- **Search and ask.** `⌘K` searches the vault; filter by images (`/img`), type (`type:goal`,
+  `type:daily`…), folder (`in:mocs`) or date modified (`modified:7d`), typed or with the chips
+  under the box. Ask mode answers questions only from your notes, citing them as `[[links]]`.
 - **Agent.** A separate chat that can read the vault and act on it. Every write waits for your
   Approve.
 - **Full-screen Cairn.** `⌘⇧C` shows your streak as a 3D stack of stones, lets you travel
@@ -192,6 +193,8 @@ Your capture streak as a stack of stones, one per day, standing on a grid floor 
 | Search | Ask my vault |
 |---|---|
 | ![Search](docs/images/screens/04-search.png) | ![Ask](docs/images/screens/05-ask.png) |
+| **Search filters: a goal, modified in the last 30 days** | |
+| ![Search with the Goal chip and Last 30 days](docs/images/screens/49-search-filters.png) | |
 | **Agent** | **Every change waits for Approve** |
 | ![Agent](docs/images/screens/06-agent-start.png) | ![Agent approval](docs/images/screens/07-agent-approve.png) |
 | **An image in an answer** | **Click it to see it full size** |
