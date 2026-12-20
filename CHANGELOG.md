@@ -4,6 +4,18 @@ All notable changes to Cairn. The format follows [Keep a Changelog](https://keep
 and versions follow [Semantic Versioning](https://semver.org/). New entries are written by
 release-please from Conventional Commits on `main`; see [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
+## [0.15.0](https://github.com/al-jpacho/cairn/compare/v0.14.1...v0.15.0) (2026-12-20)
+
+
+### Added
+
+* **file-now:** run an optional command of yours before and after File now ([ee887ff](https://github.com/al-jpacho/cairn/commit/ee887ff1292f012cdef242adcfc77e34b696088b))
+
+
+### Docs
+
+* describe the command before and after File now and its risks ([80eac60](https://github.com/al-jpacho/cairn/commit/80eac60ef229a0acd597010ba092a1b11020f246))
+
 ## [0.14.1](https://github.com/al-jpacho/cairn/compare/v0.14.0...v0.14.1) (2026-12-20)
 
 
