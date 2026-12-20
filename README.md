@@ -22,7 +22,8 @@ and can be undone.
   and notes which app it came from. A mini mode floats over every Space, full-screen apps included.
 - **Line or note.** Short thoughts become one timestamped line in `INBOX.md`
   (`- YYYY-MM-DD HH:mm · source · text`). Longer ones become their own file in `inbox/`.
-- **A real editor.** Tabs that survive restarts, `/` commands, `[[` link suggestions, tables
+- **A real editor.** Tabs that survive restarts (from the keyboard too: Tab reaches the open
+  tab, arrows and Home/End switch, Delete closes), `/` commands, `[[` link suggestions, tables
   with Tab navigation, lists, Markdown preview, pasted images saved to `wiki/assets`, dictation,
   plain-English dates (`tomorrow 3pm` becomes a 📅 due date) and vault templates.
 - **Images you can see again.** Paste a screenshot with a few words ("Flight to Lisbon, 28 Nov,
@@ -129,7 +130,7 @@ and can be undone.
 - **Life map.** `⌘L` draws your areas, goals, projects and tasks as a map. It opens zoomed out
   to one region per area; click or pinch into one to see its goals and projects as lanes, with
   tasks left to right in the order they can happen (`⛔` and `depends_on`). Colour is status,
-  brightness is how recently anything under it was touched. Lenses: **Now** (what you can do
+  the strength of that colour is how recently anything under it was touched. Lenses: **Now** (what you can do
   now), **Path** (everything between you and a goal, step by step), **Neglected** (areas and
   goals untouched for N days, 7 by default) and **This week**. Five views: **Areas**, **Graph**
   (boxes and arrows), **Timeline** (goals, projects and tasks with a due date), **Board** (tasks by state, used like a

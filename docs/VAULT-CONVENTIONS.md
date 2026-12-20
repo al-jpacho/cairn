@@ -141,7 +141,7 @@ nothing under `cairn: exclude` is written to.
 **Life map** (`⌘L`) draws the same model: areas as regions, then each area's goals and projects as
 lanes with their tasks left to right in the order they can happen. Status sets the colour; how
 recently anything under a node was touched (a note's modified time, `wiki/log.md` and `## Log`
-mentions) sets the brightness, so a neglected area fades. It can also show the map as a graph, a
+mentions) sets how strong its colour bar is (an area's name has one too), so a neglected area fades. It can also show the map as a graph, a
 timeline of due dates, a board by state or an outline. From its side panel you can tick or drop a
 task (`- [x]` / `- [-]`), change a task's words or its due date (written as the Obsidian Tasks
 `📅 YYYY-MM-DD` mark, or taken off; its `🆔`, `⛔`, `🔁`, `(in Todoist …)` and other marks stay as they
