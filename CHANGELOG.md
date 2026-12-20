@@ -4,6 +4,18 @@ All notable changes to Cairn. The format follows [Keep a Changelog](https://keep
 and versions follow [Semantic Versioning](https://semver.org/). New entries are written by
 release-please from Conventional Commits on `main`; see [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
+## [0.21.1](https://github.com/al-jpacho/cairn/compare/v0.21.0...v0.21.1) (2026-12-20)
+
+
+### Fixed
+
+* **security:** confine writes to the vault, quote shell words and treat captured text as data ([b260544](https://github.com/al-jpacho/cairn/commit/b260544f63ee8ce7f4c0ebcb9f7b7e5abbff78e6))
+
+
+### Docs
+
+* add SECURITY.md with the audit, the fixes and the risk that's left ([1fa5a70](https://github.com/al-jpacho/cairn/commit/1fa5a7002020a5e3e85cca8699a5b8c1799d4289))
+
 ## [0.21.0](https://github.com/al-jpacho/cairn/compare/v0.20.0...v0.21.0) (2026-12-20)
 
 
