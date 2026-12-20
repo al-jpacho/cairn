@@ -79,6 +79,9 @@ async def main():
         await pg.click("#searchBtn"); await pg.keyboard.type("kafka",delay=20); await snap(pg,"04-search",900)
         # Filters: a word plus the Goal chip and Last 30 days.
         await pg.click('#sChips button:text-is("Goal")'); await pg.select_option('#sChips select[aria-label="Modified"]',"30"); await snap(pg,"49-search-filters",700)
+        # Go to rows: places in the app above the notes that match.
+        await pg.click('#sChips button:text-is("Goal")'); await pg.select_option('#sChips select[aria-label="Modified"]',"")
+        await pg.fill("#sQ","plan"); await snap(pg,"50-search-go-to",700)
         await pg.fill("#sQ","kafka"); await pg.wait_for_timeout(300)
         await pg.click('#smode button[data-v="ask"]'); await pg.fill("#sQ",""); await pg.keyboard.type("What do my notes say about CDC?",delay=5); await pg.keyboard.press("Enter")
         await snap(pg,"05-ask",2000)
