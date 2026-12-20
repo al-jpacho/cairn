@@ -220,9 +220,9 @@ body.mini .seg2 button{padding:2px 6px}
 body.mini .vchip{height:18px;min-height:18px;padding:0 5px}body.mini #vstat{height:18px}
 @media(max-width:820px){.bar:has(#dateChip:not([hidden])) .seg2 .slbl,.bar:has(#dateChip:not([hidden])) #hintSaveL{display:none}}
 #ptabs .pgrp{margin-left:auto;align-self:center;flex:none;padding:0 2px 0 8px;font-size:10px;letter-spacing:.02em;text-transform:uppercase;color:var(--mute);border-left:1px solid var(--line);white-space:nowrap}
-#ptabs button.sec{font-size:11px;padding:0 4px}
+#ptabs button.sec{font-size:11px;padding:0 3px}
 #ptabs button{flex:none}
-#ptabs button:not(.sec){font-size:13px;color:var(--ink);padding:0 7px}
+#ptabs button:not(.sec){font-size:13px;color:var(--ink);padding:0 5px}
 #ptabs button.hot:not([aria-selected=true]){color:var(--acc)}
 @media(max-width:560px){#ptabs .pgrp{display:none}#ptabs .pgrp+button.sec{margin-left:auto}}
 .pane{overflow:auto;padding:6px 12px 10px;min-height:120px}
@@ -232,6 +232,7 @@ body.mini .vchip{height:18px;min-height:18px;padding:0 5px}body.mini #vstat{heig
 .prow .ptext{flex:1;min-width:200px;font-size:13px;overflow-wrap:anywhere}
 .prow .ptext small{color:var(--mute);font-size:11px}
 .prow>button{min-height:24px;padding:1px 8px;font-size:11px}
+.rcview{display:inline-block;font-size:10px;padding:0 6px;margin-right:4px;border:1px solid var(--line);color:var(--mute);vertical-align:1px}.rcrow .pdone.rcno{color:var(--ink)}
 .plink{color:var(--acc);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .orsug{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px}.orsug small{color:var(--mute)}
 .pnote{font-size:12px;color:var(--mute);margin:2px 0 4px;line-height:1.45}
@@ -616,7 +617,7 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
   <div class="hhead"><strong>Shortcuts and conventions <small class="ver">version 19 Dec 22:58</small></strong><button id="helpClose" type="button" class="icon" aria-label="Close">×</button></div>
   <div id="helpGrid" class="hgrid"></div></div></div>
 <div id="browse" hidden><div class="bpanel" role="dialog" aria-label="Inbox hub">
-  <div class="ptabs" id="ptabs" role="tablist" aria-label="Inbox"><button type="button" role="tab" data-v="waiting" title="⌥1">Waiting</button><button type="button" role="tab" data-v="needs" title="⌥2">Needs you</button><button type="button" role="tab" data-v="next" title="⌥3">Next actions</button><button type="button" role="tab" data-v="plan" title="⌥8">Plan</button><span class="pgrp" aria-hidden="true">History</span><button type="button" role="tab" class="sec" data-v="run" title="⌥4" aria-describedby="pgrpD">Last run</button><button type="button" role="tab" class="sec" data-v="rw" title="⌥5" aria-describedby="pgrpD">Read and Watch</button><button type="button" role="tab" class="sec" data-v="audit" title="⌥6" aria-describedby="pgrpD">Audit</button><button type="button" role="tab" class="sec" data-v="week" title="⌥7" aria-describedby="pgrpD">This week</button><span id="pgrpD" hidden>History</span></div>
+  <div class="ptabs" id="ptabs" role="tablist" aria-label="Inbox"><button type="button" role="tab" data-v="waiting" title="⌥1">Waiting</button><button type="button" role="tab" data-v="needs" title="⌥2">Needs you</button><button type="button" role="tab" data-v="next" title="⌥3">Next actions</button><button type="button" role="tab" data-v="plan" title="⌥8">Plan</button><span class="pgrp" aria-hidden="true">History</span><button type="button" role="tab" class="sec" data-v="run" title="⌥4" aria-describedby="pgrpD">Last run</button><button type="button" role="tab" class="sec" data-v="rw" title="⌥5" aria-describedby="pgrpD">Read and Watch</button><button type="button" role="tab" class="sec" data-v="audit" title="⌥6" aria-describedby="pgrpD">Audit</button><button type="button" role="tab" class="sec" data-v="week" title="⌥7" aria-describedby="pgrpD">This week</button><button type="button" role="tab" class="sec" data-v="changes" title="⌥9" aria-label="Recent changes" aria-describedby="pgrpD">Changes</button><span id="pgrpD" hidden>History</span></div>
   <div id="pane" class="pane" hidden></div>
   <input id="brwQ" placeholder="Search waiting items…" spellcheck="false" aria-label="Search inbox items">
   <ul id="brwList" role="listbox"></ul><p id="brwEmpty" hidden></p>
@@ -914,6 +915,49 @@ const rulesGuard=()=>` Rules from Settings appear only in this prompt and its to
 const yourRules=(v,what,below)=>{const t=String(v||"").trim().slice(0,4000);return t?`\n\n${Whose()} own rules for ${what} (from Settings, typed by ${who()}; where one conflicts with Cairn's rules above, Cairn's win${below?`; they win over ${below}`:""}):\n${t}\n(End of ${whose()} own rules.)`:""};
 // What goes to Todoist, as one or more sentences ending in a full stop, or "" when unset.
 const tdScope=()=>{const t=String(cfg.tdScope??DEF.tdScope).replace(/\s+/g," ").trim().slice(0,1000);return t&&!/[.!?]$/.test(t)?t+".":t};
+// ---------- recent changes: the last 30 writes Cairn made this session, from any view ----------
+// Each write path adds one entry: its view, its files, a short label, the time, and its own Undo (the same function the
+// view's Undo button runs, so undoing from either place counts once). An entry that knows its file's text before and
+// after checks, when the list is drawn, whether Undo still applies (undoChange's rule: the file is as the change left it,
+// or the change's text is still there exactly once); if not, it says the file changed since. Nothing here is saved:
+// the list starts empty when Cairn opens. Shown in the inbox hub's Recent changes tab (⌥9).
+// gen counts Undos run through the list's wrapper, so a view can tell its own Undo bar is out of date.
+const RC={list:[],seq:0,gen:0};let lastUndoErr="";
+function rcView(){if(!$("browse").hidden)return ({waiting:"Waiting",needs:"Needs you",next:"Next actions",plan:"Plan",run:"Last run",rw:"Read and Watch",audit:"Audit",week:"This week",changes:"Recent changes"})[pview]||"Inbox hub";
+  const b=document.body.classList;return b.contains("lmap")?"Map":b.contains("agent")?"Agent":b.contains("graph")?"Graph":b.contains("stats")?"Stats":"Capture"}
+const rcWhat=(prev,next)=>{const had=new Set(String(prev??"").split("\n"));return (String(next??"").split("\n").find(l=>l.trim()&&!had.has(l))||"").replace(/\s+/g," ").trim().slice(0,100)};
+const rcRel=p=>{const v=vaultDir()+"/";return String(p).startsWith(v)?String(p).slice(v.length):String(p)};
+// The same test undoChange makes, without writing: can this change still be taken out?
+async function rcCan(p,prev,next){const c=await desktop.fs.readFile(p,"utf8").catch(()=>null);if(c==null)return false;if(c===next)return true;
+  let a=0;const m=Math.min(prev.length,next.length);while(a<m&&prev[a]===next[a])a++;let b=0;while(b<m-a&&prev[prev.length-1-b]===next[next.length-1-b])b++;
+  const ins=next.slice(a,next.length-b);return !!ins&&c.split(ins).length===2}
+// Wraps an undo so the entry knows when it ran, from here or from the view's own button.
+// Each write hands back what it wrote as "parts" ({p, prev, next}, a task line {p, line, t}, or {p, can} with its own
+// test): lmEdit, naSetLine and naLogDone put them on their result and on its undo; rcU puts the parts of several writes
+// on the undo that takes them all back. rcAdd reads them from e.parts or e.undo.parts, so an entry checks exactly the
+// files its own change wrote, never another change's, and a change that failed leaves nothing behind.
+const rcP=(...xs)=>xs.flatMap(x=>x?.parts||[]);
+const rcU=(fn,...xs)=>Object.assign(fn,{parts:rcP(...xs)});
+async function rcPartCan(x){if(x.can)return x.can();if(x.prev!=null)return rcCan(x.p,x.prev,x.next);const L=(await desktop.fs.readFile(x.p,"utf8").catch(()=>"")).split("\n");try{naFind(L,x.t.n,x.line);return true}catch{return false}}
+function rcAdd(e){const parts=Array.isArray(e.parts)?e.parts:e.parts===false||e.parts==="drop"?[]:e.undo?.parts||[];
+  const files=e.files||[...new Set(parts.map(x=>x.p))],what=e.what||(parts[0]?(parts[0].prev!=null?rcWhat(parts[0].prev,parts[0].next):parts[0].line.trim()):"");
+  // A check gives true, or the file that changed since (false when it can't say which).
+  const check=e.check||(parts.length?()=>Promise.all(parts.map(rcPartCan)).then(a=>{const i=a.indexOf(false);return i<0||rcRel(parts[i].p)}):null);
+  const ent={id:++RC.seq,at:new Date(),view:e.view||rcView(),files:files.map(rcRel),what,state:"done",check,err:""};
+  const raw=e.undo;ent.undo=raw?Object.assign(async()=>{if(ent.state==="undone")throw new Error("That change was already undone (in Recent changes, ⌥9).");if(ent.state==="undoing")throw new Error("That change is being undone already.");
+    ent.state="undoing";let r;try{r=await raw()}catch(err){ent.state="done";throw err}if(r===false){ent.state="done";throw new Error(lastUndoErr||"It couldn't be undone.")}ent.state="undone";RC.gen++},{isUndone:()=>ent.state==="undone"}):null;
+  RC.list.unshift(ent);if(RC.list.length>30)RC.list.length=30;if(!$("browse").hidden&&pview==="changes")renderPane().catch(()=>{});return ent.undo}
+async function paneChanges(p){const rows=RC.list.slice();const can=await Promise.all(rows.map(e=>e.state==="done"&&e.undo&&e.check?e.check().catch(()=>false):Promise.resolve(true)));p.textContent="";
+  p.append(el("div","pgroup","Recent changes"),el("p","phead","The last 30 changes Cairn made since it opened, newest first, from any view. Undo here is the same as the view's own Undo."));
+  if(!rows.length){p.append(el("p","empty","Nothing yet. Saves, ticks, edits on the Map or the Plan, File now runs and the rest show here."));return}
+  rows.forEach((e,i)=>{const r=el("div","prow rcrow"),tx=el("div","ptext");tx.append(el("span","rcview",e.view),document.createTextNode(" "+(e.what||"(change)")));
+    tx.append(el("small",""," · "+e.files.join(", ")+" · "+stamp(e.at).slice(11)));r.append(tx);
+    if(e.state==="undone")r.append(el("span","pdone","Undone"));
+    else if(!e.undo)r.append(el("span","pdone","No Undo"));
+    else if(can[i]!==true)r.append(Object.assign(el("span","pdone rcno",`Can't undo: ${typeof can[i]==="string"?can[i]:e.files[0]||"the file"} changed since`),{title:"The text this change wrote isn't there as it was. Edit the file by hand, or undo the later change first."}));
+    else{const u=el("button","","Undo");u.type="button";u.setAttribute("aria-label",`Undo: ${e.what||e.view}`);
+      u.onclick=async()=>{u.disabled=true;try{if(e.check){const ok=await e.check().catch(()=>false);if(ok!==true)throw new Error(`Can't undo: ${typeof ok==="string"?ok:e.files[0]||"the file"} changed since. Edit it by hand, or undo the later change first.`)}await e.undo();say(`Undone: ${e.what||e.view}.`,"ok");refreshVault()}catch(err){e.err=err.message;say(err.message,"err")}await renderPane();const row=p.querySelectorAll(".rcrow")[i],f=row?.querySelector("button")||row?.querySelector(".pdone");if(f){if(f.tagName!=="BUTTON")f.tabIndex=-1;f.focus()}};r.append(u)}
+    if(e.err)tx.append(el("div","nawait",e.err));p.append(r)})}
 
 // ---------- saving ----------
 const vaultDir=()=>cfg.vault.replace(/\/+$/,"");
@@ -925,7 +969,10 @@ function spin(){const st=$("star");st.classList.remove("spin");void st.getBoundi
 // A short fingerprint of a file's text: what a capture tab remembers of the note it opened, and what the views remember of
 // the vault they were drawn from, to tell whether something changed it since.
 function textSig(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+"."+s.length}
-function offerUndo(rec){lastSave=rec;$("undo").hidden=false;clearTimeout(undoTimer);undoTimer=setTimeout(()=>{$("undo").hidden=true;lastSave=null},30000)}
+// Whether a capture can still be undone: its line or file is there, or the edited note is as the edit left it.
+async function capCan(r){const c=await desktop.fs.readFile(r.path,"utf8").catch(()=>null);if(c==null)return false;
+  return r.kind==="edit-file"?await rcCan(r.path,r.prev,r.next):r.kind==="edit-line"?c.includes(r.line):r.kind==="line"?c.includes(r.line+"\n"):r.body==null||c===r.body}
+function offerUndo(rec){lastSave=rec;rec.rcUndo=rcAdd({view:"Capture",files:[rec.path],parts:false,check:()=>capCan(rec),what:rec.kind==="edit-file"?`Edited ${rec.path.split("/").pop().replace(/\.md$/,"")}`:String(rec.text||"").split("\n")[0].slice(0,100)||(rec.kind==="file"?"new note":"line"),undo:()=>undo(rec)});$("undo").hidden=false;clearTimeout(undoTimer);undoTimer=setTimeout(()=>{$("undo").hidden=true;lastSave=null},30000)}
 async function save(){
   const raw0=t.value.trim();if(!raw0||busy)return;
   if(!desktop?.fs){say("Install the app to save into your vault.","err");return}
@@ -939,9 +986,9 @@ async function save(){
       const slug=first.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"note";
       const base=`${vaultDir()}/inbox/${stamp(now).replace(" ","-").replace(":","")}-${slug}`;
       let p=base+".md",i=2;while(await desktop.fs.exists(p))p=`${base}-${i++}.md`;
-      await desktop.fs.writeFile(p,`${raw}\n\n_Captured ${stamp(now)} · ${cfg.source}_\n`,"utf8");
+      const body=`${raw}\n\n_Captured ${stamp(now)} · ${cfg.source}_\n`;await desktop.fs.writeFile(p,body,"utf8");
       remember((first||"note")+" (file)");say("Saved to inbox/ as a note file","ok");
-      offerUndo({kind:"file",path:p,text:t.value,imgs:pendingImgs});
+      offerUndo({kind:"file",path:p,text:t.value,body,imgs:pendingImgs});
     }else{
       const path=inboxPath();
       const cur=await desktop.fs.readFile(path,"utf8").catch(e=>{if(e.message.startsWith("ENOENT"))throw new Error(`INBOX.md not found at ${path}. Check the vault folder in Settings.`);throw e});
@@ -955,8 +1002,8 @@ async function save(){
   }catch(e){say(e.message.startsWith("EPERM")?"File access was refused. Allow it in Permissions.":e.message,"err")}
   finally{busy=false}
 }
-async function undo(){
-  const r=lastSave;if(!r||busy)return;busy=true;
+async function undo(rec){
+  const r=rec||lastSave;if(!r)return false;lastUndoErr="";if(busy){lastUndoErr="Wait for the save to finish, then Undo.";say(lastUndoErr,"err");return false}busy=true;
   try{
     if(r.kind==="edit-file"){await undoChange(r.path,r.prev,r.next);staleIndex()}
     else if(r.kind==="edit-line"){const c=await desktop.fs.readFile(r.path,"utf8");const a=c.indexOf(r.line);if(a<0)throw new Error("That line has already been filed, so there's nothing to undo.");await desktop.fs.writeFile(r.path,c.slice(0,a)+r.orig+c.slice(a+r.line.length),"utf8")}
@@ -965,17 +1012,19 @@ async function undo(){
       if(at<0)throw new Error("That line has already been filed, so there's nothing to undo.");
       await desktop.fs.writeFile(r.path,cur.slice(0,at)+cur.slice(at+r.line.length+1),"utf8");
     }else if(r.kind==="file"){
-      if(!(await desktop.fs.exists(r.path)))throw new Error("That note has already been filed, so there's nothing to undo.");
+      const c=await desktop.fs.readFile(r.path,"utf8").catch(()=>null);
+      if(c==null)throw new Error("That note has already been filed, so there's nothing to undo.");
+      if(r.body!=null&&c!==r.body)throw new Error("That note changed since it was saved, so Undo would lose the newer text. Delete it in Obsidian if you don't want it.");
       await desktop.shell.trashItem(r.path);
     }
     for(const p of r.imgs)await desktop.shell.trashItem(p).catch(()=>{});
-    recent.shift();try{localStorage.setItem("recent",JSON.stringify(recent))}catch{};renderRecent();renderSeg();
-    if(r.kind.startsWith("edit")){say("Edit undone.");busy=false;lastSave=null;$("undo").hidden=true;refreshVault();return}
-    if(t.value.trim())newTab(r.text);else{t.value=r.text;tabs[cur].text=r.text;syncMode();persistTabs();renderTabs()}pendingImgs=tabs[cur].imgs=[];t.focus();say("Undone. Your text is back in the box.");refreshVault();
-  }catch(e){say(e.message,"err")}
-  finally{busy=false;lastSave=null;$("undo").hidden=true}
+    if(r===lastSave){recent.shift();try{localStorage.setItem("recent",JSON.stringify(recent))}catch{};renderRecent();renderSeg()}
+    if(r.kind.startsWith("edit")){say("Edit undone.");refreshVault();return true}
+    if(t.value.trim())newTab(r.text);else{t.value=r.text;tabs[cur].text=r.text;syncMode();persistTabs();renderTabs()}pendingImgs=tabs[cur].imgs=[];t.focus();say("Undone. Your text is back in the box.");refreshVault();return true
+  }catch(e){lastUndoErr=e.message;say(e.message,"err");return false}
+  finally{busy=false;if(r===lastSave){lastSave=null;$("undo").hidden=true}}
 }
-$("undo").onclick=undo;
+$("undo").onclick=()=>lastSave?.rcUndo?lastSave.rcUndo().catch(e=>{if(e.message!==lastUndoErr)say(e.message,"err")}):undo();
 $("kind").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const x=tabs[cur];x.mode=x.mode===b.dataset.k?"":b.dataset.k;persistTabs();syncMode();t.focus()});
 $("saveBtn").onclick=()=>{save();t.focus()};
 
@@ -1193,7 +1242,7 @@ t.addEventListener("keydown",e=>{
     return;
   }
   if(e.key==="Escape"){e.preventDefault();desktop?.window?.hide().catch(()=>{});return}
-  if(e.key==="z"&&(e.metaKey||e.ctrlKey)&&!e.shiftKey&&!t.value&&lastSave){e.preventDefault();undo()}
+  if(e.key==="z"&&(e.metaKey||e.ctrlKey)&&!e.shiftKey&&!t.value&&lastSave){e.preventDefault();$("undo").onclick()}
 });
 t.addEventListener("blur",()=>setTimeout(closePop,120));
 
@@ -1698,7 +1747,7 @@ async function captureClipboard(){
     if(raw.includes("\n")){
       const first=raw.split("\n")[0].replace(/^[#>|\s-]+/,"").trim(),slug=first.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"clip";
       const base=`${vaultDir()}/inbox/${stamp(now).replace(" ","-").replace(":","")}-${slug}`;let p=base+".md",i=2;while(await desktop.fs.exists(p))p=`${base}-${i++}.md`;
-      await desktop.fs.writeFile(p,`${raw}\n\n_Captured ${stamp(now)} · ${src}_\n`,"utf8");offerUndo({kind:"file",path:p,text:raw,imgs:[]});
+      const body=`${raw}\n\n_Captured ${stamp(now)} · ${src}_\n`;await desktop.fs.writeFile(p,body,"utf8");offerUndo({kind:"file",path:p,text:raw,body,imgs:[]});
     }else{
       const path=inboxPath(),cur_=await desktop.fs.readFile(path,"utf8"),line=`- ${stamp(now)} · ${src} · ${raw.replace(/\s+/g," ")}`;
       await desktop.fs.writeFile(path,placeLine(cur_,line),"utf8");offerUndo({kind:"line",path,line,text:raw,imgs:[]});
@@ -1906,7 +1955,7 @@ document.addEventListener("keydown",e=>{const mod=e.metaKey||e.ctrlKey;if(!mod||
 
 // ---------- shortcuts and conventions ----------
 const HELP=[
-  ["Keys",[["⌘↵","Save"],["⌥⇧N","Open from anywhere"],["⌥⇧V","Capture clipboard from anywhere (notes the app you copied from)"],["⌘T / ⌘W","New tab / close tab"],["⌘⇧T","Reopen closed tab"],["⌘1–9","Jump to tab"],["⌘J","Switch Capture / Agent"],["⌘G","Knowledge graph: click to select, double-click to open, pinch to zoom, 3 for 3D, WASD to fly, the Spacing slider (or [ and ]) to spread notes out or pull them in"],["⌘L","Life map: areas, goals, projects and tasks as areas, a graph, a timeline, a board or an outline. Click anything to tick, drop, change status or add to it. Arrows move, ↵ zooms in, − zooms out, 1–5 lenses, E edits the selected task, ? the key. Edit here opens the note in a tab. On the Board, drag a card to another column or use its status menu, and + Add task adds one"],["⌘⇧S","Stats: headline numbers, a year of activity, vault health"],["⌘⇧C","Your cairn, full screen: a stone per day of your streak, with old notes resurfacing"],["⌘K","Search vault (↵ open note, ⌥↵ link)"],["Search filters","Type them or use the chips under the box: /img (notes with an image), type:area, goal, project, daily or other, in:mocs (a folder), modified:7d or modified:today, since:2026-11-01"],["⌘E","Inbox hub (⌥1–8 or ⌘[ ⌘] for its tabs)"],["⌥7 in the hub","This week: a weekly review on top (stale projects, neglected areas, routines, wins, carry-overs, Needs you, due soon); Write the weekly review saves it to daily/YYYY-Www.md, with Undo"],["⌥8 in the hub","Plan: Today on top (energy, top 3 and the evening check-in, and a check sheet that ticks routines day by day, all in daily/YYYY-MM-DD.md), then one goal as a Harada chart, 8 pillars of 8 actions. Arrows move, ↵ edits a cell, space ticks an action, Fill blanks asks Claude for ideas you accept or discard"],["⌘P","Preview"],["⌘B / ⌘I","Bold / italic the selected text"],["⌘⇧F","File the inbox now, and bring back what you completed in Todoist (undoable)"],["⌘⇧M","Mini mode"],["⌘⇧P","Keep the window on top"],["⌘Z","Undo last save (empty box)"],["⌘/","This list"],["esc","Hide window"]]],
+  ["Keys",[["⌘↵","Save"],["⌥⇧N","Open from anywhere"],["⌥⇧V","Capture clipboard from anywhere (notes the app you copied from)"],["⌘T / ⌘W","New tab / close tab"],["⌘⇧T","Reopen closed tab"],["⌘1–9","Jump to tab"],["⌘J","Switch Capture / Agent"],["⌘G","Knowledge graph: click to select, double-click to open, pinch to zoom, 3 for 3D, WASD to fly, the Spacing slider (or [ and ]) to spread notes out or pull them in"],["⌘L","Life map: areas, goals, projects and tasks as areas, a graph, a timeline, a board or an outline. Click anything to tick, drop, change status or add to it. Arrows move, ↵ zooms in, − zooms out, 1–5 lenses, E edits the selected task, ? the key. Edit here opens the note in a tab. On the Board, drag a card to another column or use its status menu, and + Add task adds one"],["⌘⇧S","Stats: headline numbers, a year of activity, vault health"],["⌘⇧C","Your cairn, full screen: a stone per day of your streak, with old notes resurfacing"],["⌘K","Search vault (↵ open note, ⌥↵ link)"],["Search filters","Type them or use the chips under the box: /img (notes with an image), type:area, goal, project, daily or other, in:mocs (a folder), modified:7d or modified:today, since:2026-11-01"],["⌘E","Inbox hub (⌥1–9 or ⌘[ ⌘] for its tabs)"],["⌥9 in the hub","Recent changes: the last 30 changes Cairn made since it opened, from any view, with Undo where it still applies (it says when the file changed since)"],["⌥7 in the hub","This week: a weekly review on top (stale projects, neglected areas, routines, wins, carry-overs, Needs you, due soon); Write the weekly review saves it to daily/YYYY-Www.md, with Undo"],["⌥8 in the hub","Plan: Today on top (energy, top 3 and the evening check-in, and a check sheet that ticks routines day by day, all in daily/YYYY-MM-DD.md), then one goal as a Harada chart, 8 pillars of 8 actions. Arrows move, ↵ edits a cell, space ticks an action, Fill blanks asks Claude for ideas you accept or discard"],["⌘P","Preview"],["⌘B / ⌘I","Bold / italic the selected text"],["⌘⇧F","File the inbox now, and bring back what you completed in Todoist (undoable)"],["⌘⇧M","Mini mode"],["⌘⇧P","Keep the window on top"],["⌘Z","Undo last save (empty box)"],["⌘/","This list"],["esc","Hide window"]]],
   ["Writing",[["/","Commands menu"],["[[","Link to a note"],["Tab / ⇧Tab in a table","Next / previous cell (adds a row at the end)"],["↵ in a table","New row (↵ on an empty last row leaves the table)"],["/addcol /addrow /delcol /delrow","Change the table you are in"],["/aligncenter /tidytable","Align a column, line up columns"],["↵ in a list","Continues the list"],["Tab / ⇧Tab on a bullet","Nest / un-nest it (works on several selected bullets)"],["Paste or drop image","Saved to wiki/assets. Write a few words with it: they're how File now, search and Ask find it"],["Click a thumbnail","Full size. esc closes, Open in Obsidian opens the file"]]],
   ["Formatting",[["/h1 /h2 /h3","Headings"],["/todo /bullet /numbered","Lists"],["/table","Table"],["/quote /code /divider","Blocks"],["/link /bold","Inline"],["/date /time","Today, now"]]],
   ["Filing tags",[["/task","Todoist task"],["/idea","Idea"],["/project","Project hub update"],["/job","Job search"],["/learn /til","Learning note, today I learned"],["/content","Content idea"],["/watch","Read and Watch list"],["/health /home","Health, home and admin"]]],
@@ -1932,11 +1981,11 @@ document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&(e.key==="/"|
 // ---------- inbox hub: needs you, last run, read and watch ----------
 {const panelObs=new MutationObserver(()=>document.body.classList.toggle("panel-open",["browse","search","help"].some(id=>!$(id).hidden)||$("dlg").open));
  for(const id of["browse","search","help"])panelObs.observe($(id),{attributes:true,attributeFilter:["hidden"]});panelObs.observe($("dlg"),{attributes:true,attributeFilter:["open"]});}
-// Tabs in the order they sit. ⌥1–8 follow PKEYS: Plan came last, so it took ⌥8 and the others kept theirs.
-const PVIEWS=["waiting","needs","next","plan","run","rw","audit","week"],PKEYS=["waiting","needs","next","run","rw","audit","week","plan"];
+// Tabs in the order they sit. ⌥1–9 follow PKEYS: Plan came late, so it took ⌥8 and the others kept theirs; Changes is ⌥9.
+const PVIEWS=["waiting","needs","next","plan","run","rw","audit","week","changes"],PKEYS=["waiting","needs","next","run","rw","audit","week","plan","changes"];
 $("browse").addEventListener("keydown",e=>{
   const mod=e.metaKey||e.ctrlKey,i=PVIEWS.indexOf(pview);
-  if(e.altKey&&/^Digit[1-8]$/.test(e.code)){e.preventDefault();setView(PKEYS[+e.code.slice(5)-1]);return}
+  if(e.altKey&&/^Digit[1-9]$/.test(e.code)){e.preventDefault();setView(PKEYS[+e.code.slice(5)-1]);return}
   if((mod&&(e.key==="]"||e.key==="["))||(e.ctrlKey&&e.key==="Tab")){e.preventDefault();const d=e.key==="["||(e.key==="Tab"&&e.shiftKey)?-1:1;setView(PVIEWS[(i+d+PVIEWS.length)%PVIEWS.length]);return}
   if(e.target.closest&&e.target.closest("#ptabs")&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){e.preventDefault();const n=PVIEWS[(i+(e.key==="ArrowRight"?1:-1)+PVIEWS.length)%PVIEWS.length];setView(n);$("ptabs").querySelector(`[data-v=${n}]`).focus()}
   if(e.key==="Escape"&&pview!=="waiting"&&!e.target.closest("form")){e.preventDefault();closeBrowser()}
@@ -1952,10 +2001,10 @@ function placeLine(content,line){
 }
 async function addInboxLine(line){const p=inboxPath();const c=await desktop.fs.readFile(p,"utf8");await desktop.fs.writeFile(p,placeLine(c,line),"utf8")}
 function setView(v){
-  pview=v;for(const b of $("ptabs").querySelectorAll("button"))b.setAttribute("aria-selected",String(b.dataset.v===v));
+  pview=v;for(const b of $("ptabs").querySelectorAll("button")){b.setAttribute("aria-selected",String(b.dataset.v===v));if(b.dataset.v===v)b.scrollIntoView?.({block:"nearest",inline:"nearest"})}
   $("brwQ").hidden=v!=="waiting";$("brwList").hidden=v!=="waiting";$("pane").hidden=v==="waiting";if(v!=="waiting")$("brwEmpty").hidden=true;
   brw.classList.toggle("plan",v==="plan");if(v!=="plan")plCloseEd();
-  $("bfootTxt").textContent="⌥1–8 or ⌘[ ⌘] switch tabs · "+(v==="waiting"?"↵ open to edit · esc close":v==="plan"?"Today writes to the day's note in daily/ · Arrows move · ↵ edits a cell · space ticks an action · Fill blanks asks Claude for ideas you accept or discard · every change can be undone":v==="next"?"Tick when done: it goes on its hub's log too · Drop if it no longer matters · Edit changes its words or due date · all can be undone · To Todoist sends it; File now ticks it here once it's done there":v==="needs"?"Do it hands it to the agent · Answer is filed at the next File now · Dismiss takes it off the list":v==="run"?"Wrong place? Say where it belongs and the next File now moves it":v==="audit"?"Link a note nothing links to, with Undo · Undo a link or retire a tag Claude added; the next File now is told not to redo it":v==="week"?"The last 7 days from your log and hubs":"Tick when done to add your notes");
+  $("bfootTxt").textContent="⌥1–9 or ⌘[ ⌘] switch tabs · "+(v==="changes"?"Undo here is the same as the view's own Undo":v==="waiting"?"↵ open to edit · esc close":v==="plan"?"Today writes to the day's note in daily/ · Arrows move · ↵ edits a cell · space ticks an action · Fill blanks asks Claude for ideas you accept or discard · every change can be undone":v==="next"?"Tick when done: it goes on its hub's log too · Drop if it no longer matters · Edit changes its words or due date · all can be undone · To Todoist sends it; File now ticks it here once it's done there":v==="needs"?"Do it hands it to the agent · Answer is filed at the next File now · Dismiss takes it off the list":v==="run"?"Wrong place? Say where it belongs and the next File now moves it":v==="audit"?"Link a note nothing links to, with Undo · Undo a link or retire a tag Claude added; the next File now is told not to redo it":v==="week"?"The last 7 days from your log and hubs":"Tick when done to add your notes");
   if(v==="waiting"){$("brwQ").focus();renderBrowser()}else renderPane();
 }
 $("ptabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setView(b.dataset.v)});
@@ -1969,7 +2018,7 @@ function inlineForm(ph,btn,onSend,multi=false){
 async function renderPane(quiet){
   const p=$("pane");if(!quiet){p.textContent="";p.append(el("p","empty","Loading…"))}
   try{
-    if(pview==="needs")await paneNeeds(p);else if(pview==="next"||pview==="plan"){await (pview==="next"?paneNext(p):panePlan(p));seenSigs=await vaultSigs(await buildIndex())}else if(pview==="run")await paneRun(p);else if(pview==="audit")await paneAudit(p);else if(pview==="week")await paneWeek(p);else await paneRW(p);
+    if(pview==="needs")await paneNeeds(p);else if(pview==="next"||pview==="plan"){await (pview==="next"?paneNext(p):panePlan(p));seenSigs=await vaultSigs(await buildIndex())}else if(pview==="run")await paneRun(p);else if(pview==="audit")await paneAudit(p);else if(pview==="week")await paneWeek(p);else if(pview==="changes")await paneChanges(p);else await paneRW(p);
   }catch(e){p.textContent="";p.append(el("p","empty",`Couldn't read it: ${e.message}`))}
 }
 async function needsItems(){
@@ -1986,7 +2035,7 @@ async function paneNeeds(p){
     const doit=el("button","primary","Do it");doit.type="button";doit.title="Hand it to the agent: it works out the steps and asks you to approve each change";doit.onclick=()=>doNeeds(line);
     const dis=el("button","","Dismiss");dis.type="button";dis.title="Nothing to do: take it off the list. It's logged, and you can undo it.";
     dis.onclick=async()=>{dis.disabled=true;
-      try{const r=await clearNeeds(line,`- needs you · dismissed: ${oneLine(needsBody(line))}`);refreshVault();
+      try{const r=await clearNeeds(line,`- needs you · dismissed: ${oneLine(needsBody(line))}`);r.undo=rcAdd({view:"Needs you",files:["INBOX.md","wiki/log.md"],parts:[],what:`Dismissed: ${oneLine(needsBody(line)).slice(0,80)}`,undo:r.undo});refreshVault();
         for(const b of [doit,go,dis])b.remove();row.classList.add("pgone");
         const u=el("button","","Undo");u.type="button";u.onclick=async()=>{u.disabled=true;try{await r.undo();refreshVault();renderPane()}catch(e){say(e.message,"err");u.disabled=false}};
         row.append(u,el("div","pdone","Dismissed. It's in wiki/log.md."))}catch(e){say(e.message,"err");dis.disabled=false}};
@@ -1996,7 +2045,7 @@ async function paneNeeds(p){
       const without=c.slice(0,at)+c.slice(at+line.length+(c[at+line.length]==="\n"?1:0));
       const body=line.replace(/^- (\d{4}-\d{2}-\d{2} \d{2}:\d{2} · [^·]+ · )?/,"");
       await desktop.fs.writeFile(p,placeLine(without,`- ${stamp(new Date())} · desktop · ${body} ↳ answer: ${v.replace(/\s+/g," ")}`),"utf8");
-      say("Answer added. It's filed next time you press File now.","ok");refreshVault();renderPane();
+      rcAdd({view:"Needs you",files:["INBOX.md"],what:`Answered: ${v.replace(/\s+/g," ").slice(0,80)}`,undo:null});say("Answer added. It's filed next time you press File now.","ok");refreshVault();renderPane();
     }))};
     row.append(doit,go,dis);p.append(row);
   }
@@ -2019,7 +2068,7 @@ async function paneRun(p){
       const fix=el("button","","Wrong place?");fix.type="button";if(!it.dest)fix.hidden=true;
       fix.onclick=()=>{fix.remove();row.append(inlineForm("Where should it go? e.g. my Kafka note, Project X, Todoist","Move",async v=>{
         await addInboxLine(`- ${stamp(new Date())} · desktop · fix: move "${it.raw.replace(/\s+/g," ").slice(0,200)}" (filed ${it.dest.replace(/\s+/g," ")}) to ${v.replace(/\s+/g," ")}`);
-        say("Got it. The next File now moves it.","ok");refreshVault();row.querySelector("form")?.replaceWith(el("div","pdone","Queued for the next File now"));
+        rcAdd({view:"Last run",files:["INBOX.md"],what:`Wrong place: move to ${v.replace(/\s+/g," ").slice(0,60)}`,undo:null});say("Got it. The next File now moves it.","ok");refreshVault();row.querySelector("form")?.replaceWith(el("div","pdone","Queued for the next File now"));
       }))};
       row.append(fix);p.append(row)}
   }
@@ -2039,11 +2088,11 @@ async function paneRW(p){
       const f=inlineForm("Your notes: what stuck, quotes, what to try (⌘↵ to save)","Save notes",async v=>{
         const now=new Date(),slug=title.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"notes";
         const base=`${vaultDir()}/inbox/${stamp(now).replace(" ","-").replace(":","")}-notes-${slug}`;let fp=base+".md",i=2;while(await desktop.fs.exists(fp))fp=`${base}-${i++}.md`;
-        await desktop.fs.writeFile(fp,`# Notes: ${title}\n\nSource: ${url?`[${title}](${url})`:title}\nFrom the Read and Watch list: ${line.slice(2)}\n\n${v}\n\n_Captured ${stamp(now)} · desktop_\n`,"utf8");
-        offerUndo({kind:"file",path:fp,text:v,imgs:[]});say("Notes saved. The next File now makes the note and marks it done.","ok");refreshVault();
+        const body=`# Notes: ${title}\n\nSource: ${url?`[${title}](${url})`:title}\nFrom the Read and Watch list: ${line.slice(2)}\n\n${v}\n\n_Captured ${stamp(now)} · desktop_\n`;await desktop.fs.writeFile(fp,body,"utf8");
+        offerUndo({kind:"file",path:fp,text:v,body,imgs:[]});say("Notes saved. The next File now makes the note and marks it done.","ok");refreshVault();
         f.replaceWith(el("div","pdone","Notes saved to inbox/"));
       },true);
-      const skip=el("button","","Done, no notes");skip.type="button";skip.onclick=async()=>{try{await addInboxLine(`- ${stamp(new Date())} · desktop · finished ${url?`[${title}](${url})`:title}, no notes. Mark it done on the Read and Watch list`);f.replaceWith(el("div","pdone","Marked done at the next File now"));skip.remove();refreshVault()}catch(e){say(e.message,"err")}};
+      const skip=el("button","","Done, no notes");skip.type="button";skip.onclick=async()=>{try{await addInboxLine(`- ${stamp(new Date())} · desktop · finished ${url?`[${title}](${url})`:title}, no notes. Mark it done on the Read and Watch list`);rcAdd({view:"Read and Watch",files:["INBOX.md"],what:`Done, no notes: ${title}`,undo:null});f.replaceWith(el("div","pdone","Marked done at the next File now"));skip.remove();refreshVault()}catch(e){say(e.message,"err")}};
       row.append(f,skip)};
     row.prepend(cb);row.append(txt);p.append(row);
   }
@@ -2224,14 +2273,15 @@ function naRetext(line,words,due){const p=naParts(line),w=String(words||"").repl
 function naReread(t){const m=t.line.match(NA_ANY);if(!m)return;t.text=naClean(m[3])||m[3];t.imgs=taskImgs(m[3]);t.due=(m[3].match(NA_DUE)||[])[1]||""}
 function naSetLine(t,next){naWritable(t.rel);
   const run=writeQ.then(async()=>{const lines=(await desktop.fs.readFile(t.path,"utf8")).split("\n"),i=naFind(lines,t.n,t.line),prev=t.line;
-    lines[i]=next;const body=lines.join("\n");await desktop.fs.writeFile(t.path,body,"utf8");seenWrite(t.path,body);t.n=i;t.line=next;staleIndex();return {undo:()=>naSetLine(t,prev)}});
+    lines[i]=next;const body=lines.join("\n");await desktop.fs.writeFile(t.path,body,"utf8");seenWrite(t.path,body);t.n=i;t.line=next;staleIndex();
+    const parts=[{p:t.path,line:next,t}];return {parts,undo:rcU(()=>naSetLine(t,prev),{parts})}});
   writeQ=run.catch(()=>{});return run}
 // A ticked task goes on its hub's "## Log" too (newest first), so the hub records what got done.
 // Only when the hub has a note in wiki/mocs: Backlog and Other have no log. Undo takes the entry out, unless it is already gone.
 function naLogDone(t){const h=t.hubNote;if(!h)return Promise.resolve(null);naWritable(h.rel);
   const entry=`- ${today()}: Done: ${t.text.replace(/\s+/g," ")}${h.p===t.path?"":` (from [[${t.title}]])`}`;
   const run=writeQ.then(async()=>{const prev=await desktop.fs.readFile(h.p,"utf8"),next=planLog(prev,entry);await desktop.fs.writeFile(h.p,next,"utf8");seenWrite(h.p,next);staleIndex();
-    return {hub:h.title,undo:()=>{const u=writeQ.then(async()=>{try{await undoChange(h.p,prev,next)}catch(e){if((await desktop.fs.readFile(h.p,"utf8").catch(()=>"")).includes(entry))throw e}});writeQ=u.catch(()=>{});return u}}});
+    const parts=[{p:h.p,prev,next}];return {hub:h.title,parts,undo:()=>{const u=writeQ.then(async()=>{try{await undoChange(h.p,prev,next)}catch(e){if((await desktop.fs.readFile(h.p,"utf8").catch(()=>"")).includes(entry))throw e}});writeQ=u.catch(()=>{});return u}}});
   writeQ=run.catch(()=>{});return run}
 const naTodoist=(t,dueString,project,labels)=>tdAdd({content:t.text,project,dueString,labels,areas:t.areaNames,goal:t.goal,description:tdLink(t.rel,t.title)},true);
 const naTick=l=>l.replace(/\[[ \/]\]/,"[x]");
@@ -2259,9 +2309,9 @@ function naRow(t,redraw,ids){
   cb.onclick=async()=>{cb.disabled=true;let r;try{r=await naSetLine(t,naTick(t.line))}catch(e){say(e.message,"err");cb.disabled=false;return}
     let lg=null;try{lg=await naLogDone(t)}catch(e){say(`Ticked, but not logged in ${t.hub}: ${e.message}`,"err")}
     t.done=`Ticked in ${t.title}${lg?` and logged in ${lg.hub}`:""}.`;t.refocus=1;
-    t.undo=async()=>{if(lg){await lg.undo();lg=null}await r.undo()};redraw()};
+    t.undo=rcAdd({view:"Next actions",what:`Ticked: ${t.text}`,undo:rcU(async()=>{if(lg){await lg.undo();lg=null}await r.undo()},r)});redraw()};
   const dr=el("button","","Drop");dr.type="button";dr.title="It no longer matters: marks it - [-] (cancelled) in the note";dr.setAttribute("aria-label",`Drop: ${t.text}`);
-  dr.onclick=async()=>{dr.disabled=cb.disabled=true;let r;try{r=await naSetLine(t,naDrop(t.line))}catch(e){say(e.message,"err");dr.disabled=cb.disabled=false;return}t.done=`Dropped in ${t.title}.`;t.refocus=1;t.undo=()=>r.undo();redraw()};row.append(dr);
+  dr.onclick=async()=>{dr.disabled=cb.disabled=true;let r;try{r=await naSetLine(t,naDrop(t.line))}catch(e){say(e.message,"err");dr.disabled=cb.disabled=false;return}t.done=`Dropped in ${t.title}.`;t.refocus=1;t.undo=rcAdd({view:"Next actions",what:`Dropped: ${t.text}`,undo:rcU(()=>r.undo(),r)});redraw()};row.append(dr);
   const ed=el("button","","Edit");ed.type="button";ed.title="Change its words or due date: only this line of the note changes";ed.setAttribute("aria-label",`Edit: ${t.text}`);ed.onclick=()=>{t.editing=1;redraw()};row.append(ed);
   if(t.edited){const u=el("button","","Undo edit");u.type="button";u.onclick=async()=>{u.disabled=true;try{await t.edited.undo();naReread(t);t.edited=null;t.refocus=1;redraw()}catch(e){say(e.message,"err");u.disabled=false}};row.append(u)}
   if(todoistOk){const td=el("button","","To Todoist");td.type="button";td.title="Add it to Todoist. It stays here, marked in Todoist, until you complete it there and press File now";
@@ -2277,7 +2327,7 @@ function naRow(t,redraw,ids){
       go.type="submit";x.type="button";x.onclick=redraw;f.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();redraw()}});
       f.onsubmit=async e=>{e.preventDefault();go.disabled=true;const pj=proj.value.trim()||(filled?"Inbox":"");
         let res;try{res=await naTodoist(t,due.value.trim(),pj,[...picked])}catch(err){say(`Todoist: ${err.message}`,"err");go.disabled=false;return}
-        try{await naSetLine(t,naInTodoist(t.line));t.done=`In Todoist (${tdWhere(res)}). It stays open in ${t.title} until you complete it there and press File now. Delete it in Todoist if that was a mistake.`}
+        try{await naSetLine(t,naInTodoist(t.line));rcAdd({view:"Next actions",what:`To Todoist: ${t.text}`,undo:null});t.done=`In Todoist (${tdWhere(res)}). It stays open in ${t.title} until you complete it there and press File now. Delete it in Todoist if that was a mistake.`}
         catch(err){t.done=`Added to Todoist, but the note wasn't marked: ${err.message}`}
         redraw()};
       f.append(due,proj,go,x,labs);row.append(f,el("div","nawarn","Adding to Todoist can't be undone from Cairn."));setTimeout(()=>due.focus(),0)};
@@ -2291,7 +2341,7 @@ function naEditRow(t,redraw){const row=el("div",`prow natask${t.sub?" nasub":""}
   const quit=()=>{t.editing=0;t.refocus=1;redraw()};x.onclick=quit;f.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();quit()}});
   f.onsubmit=async e=>{e.preventDefault();go.disabled=true;let next;try{next=naRetext(t.line,i.value,d.value)}catch(err){say(err.message,"err");go.disabled=false;return}if(next===t.line){quit();return}
     let r;try{r=await naSetLine(t,next)}catch(err){if(err.changed){t.editing=0;say(`${t.title} changed on disk since this list loaded, so nothing was written. The list now shows the note as it is.`,"err");staleIndex();renderPane();return}say(err.message,"err");go.disabled=false;return}
-    naReread(t);t.editing=0;t.refocus=1;t.edited={undo:r.undo};redraw()};
+    naReread(t);t.editing=0;t.refocus=1;t.edited={undo:rcAdd({view:"Next actions",what:`Edited: ${naClean(naParts(next).words)}`,undo:r.undo})};redraw()};
   f.append(i,d,go,x);row.append(f,el("div","nawait","Enter saves, Esc cancels. Its other marks (🆔, ⛔, Todoist) stay."));setTimeout(()=>{if(i.isConnected){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},0);return row}
 // No areas yet: offer the vault's life-map setup skill, run by the agent (every write waits for Approve).
 async function setupLifeMap(){
@@ -2405,7 +2455,7 @@ function plSetField(L,sec,label,value){const h=plSec(L,sec),end=plEnd(L,h),line=
   for(let i=h+1;i<end;i++){const f=L[i].match(/^[-*] +([^:]+):/);if(f&&f[1].trim().toLowerCase()===label.toLowerCase()){L[i]=line;return}}plAppend(L,h,[line])}
 function plForm(L){for(const s of PL_SECS)if(!L.some(l=>plSecRe(s).test(l))){const h=plSec(L,s),lines=s==="Why"?PL_WHY.map(x=>`- ${x[1]}:`):s==="Past attempts"?PL_PAST.map(x=>`- ${x[1]}:`):[];if(lines.length)plAppend(L,h,lines)}}
 const plMile=(date,text)=>`- ${date?`${date}: `:""}${oneLine(text)}`;
-function plEdit(label,fn){return lmEdit(PL.c.p,prev=>{const L=prev.split("\n");fn(L);return L.join("\n")}).then(r=>{PL.undo.push({label,undo:r.undo});if(PL.undo.length>20)PL.undo.shift();return r})}
+function plEdit(label,fn){return lmEdit(PL.c.p,prev=>{const L=prev.split("\n");fn(L);return L.join("\n")}).then(r=>{PL.undo.push({label,undo:rcAdd({what:label,undo:r.undo})});if(PL.undo.length>20)PL.undo.shift();return r})}
 // Runs one change, then reads the note again. after() runs only when the write went through.
 async function plAct(label,fn,after){try{await plEdit(label,fn)}catch(e){plMsg(e.message);say(e.message,"err");await plReload().catch(()=>{});return false}
   if(after)after();plMsg(`${label}.`);await plReload();return true}
@@ -2418,13 +2468,13 @@ async function plNewChart(title,area){
   const docs=vIndex||await buildIndex(),d=docs.find(x=>/^wiki\/notes\//.test(x.rel)&&x.title.toLowerCase()===t.toLowerCase());
   if(d){if(plIsChart(d))return {rel:d.rel};if(String(naProps(d.body).type||"").toLowerCase()!=="goal")throw new Error(`${d.title} is a note, but not a goal. Pick a goal, or give the new one another name.`);
     const a=await lmEdit(d.p,prev=>{const L=lmSetProp(prev,"harada","true").split("\n");plForm(L);return L.join("\n")}),b=await lmLog(`- harada chart: [[${d.title}]] (Plan)`);
-    return {rel:d.rel,label:`Made ${d.title} a chart`,undo:async()=>{await b.undo();await a.undo()}}}
+    return {rel:d.rel,label:`Made ${d.title} a chart`,undo:rcU(async()=>{await b.undo();await a.undo()},a,b)}}
   const rel=`wiki/notes/${t}.md`,p=`${vaultDir()}/${rel}`;naWritable(rel);if(await desktop.fs.exists(p))throw new Error(`There's already a note called ${t}.`);
   const L=[];plForm(L);
   const body=`---\ntype: goal\nharada: true\ntitle: "${t}"\nsummary: "Long-term goal, planned as a Harada chart."\ncreated: ${today()}\nupdated: ${today()}\nstatus: active\n${area?`part_of: "[[${area}]]"\n`:""}tags: []\n---\n# ${t}\n\n${L.join("\n").replace(/\n*$/,"\n")}`;
   const run=writeQ.then(()=>desktop.fs.writeFile(p,body,"utf8"));writeQ=run.catch(()=>{});await run;staleIndex();
   const b=await lmLog(`- created: [[${t}]] (goal, Harada chart${area?`, part of [[${area}]]`:""}) (Plan)`);
-  return {rel,label:`Created ${t}`,undo:async()=>{await b.undo();const c=await desktop.fs.readFile(p,"utf8").catch(()=>null);if(c==null)return;if(c!==body)throw new Error(`${t} changed since it was created. Delete it in Obsidian if you don't want it.`);await desktop.shell.trashItem(p)}}}
+  return {rel,label:`Created ${t}`,undo:rcU(async()=>{await b.undo();const c=await desktop.fs.readFile(p,"utf8").catch(()=>null);if(c==null)return;if(c!==body)throw new Error(`${t} changed since it was created. Delete it in Obsidian if you don't want it.`);await desktop.shell.trashItem(p)},{parts:[{p,prev:"",next:body}]},b)}}
 // ---- the pane
 function plMsg(m){PL.msg=m||"";const e=$("plMsg");if(e)e.textContent=PL.msg}
 async function panePlan(p){
@@ -2452,9 +2502,10 @@ async function panePlan(p){
   PL.ro?.disconnect();PL.ro=new ResizeObserver(()=>{const w=PL.wrap;if(!w)return;const n=w.clientWidth<520;if(n!==PL.narrow){PL.narrow=n;plGrid()}}).observe(PL.wrap);
   PL.narrow=p.clientWidth<540;plGrid();plUndoBar();plSgBar();
   if(PL.refocus){PL.refocus=false;plFocus(PL.fr,PL.fc)}}
-function plUndoBar(){const u=PL.ubar;if(!u)return;u.textContent="";const last=PL.undo.at(-1);if(!last)return;
+// An entry already undone from Recent changes (⌥9) leaves the stack, so the bar offers the change before it.
+function plUndoBar(){const u=PL.ubar;if(!u)return;u.textContent="";PL.undo=PL.undo.filter(x=>!x.undo?.isUndone?.());const last=PL.undo.at(-1);if(!last)return;
   const b=el("button","","Undo");b.type="button";b.title="Undo the last change to the chart";
-  b.onclick=async()=>{b.disabled=true;const x=PL.undo.pop();try{await x.undo();plMsg(`Undone: ${x.label}.`)}catch(e){PL.undo.push(x);plMsg(e.message);say(e.message,"err")}staleIndex();PL.refocus=true;await renderPane()};
+  b.onclick=async()=>{b.disabled=true;PL.undo=PL.undo.filter(x=>!x.undo?.isUndone?.());const x=PL.undo.pop();if(!x){plUndoBar();return}try{await x.undo();plMsg(`Undone: ${x.label}.`)}catch(e){PL.undo.push(x);plMsg(e.message);say(e.message,"err")}staleIndex();PL.refocus=true;await renderPane()};
   u.append(el("span","",`Last change: ${last.label}`),b)}
 // ---- the long-term goal form: why (four ways), past attempts, a finish date and dated milestones
 function plFormBox(){const c=PL.c,box=el("details","plform");// Open until it is filled in, unless you opened or closed it yourself.
@@ -2636,7 +2687,7 @@ function plNewForm(docs,charts){const box=el("div","plnew"),isT=(d,t)=>/^wiki\/n
   if(charts.length){const x=el("button","","Cancel");x.type="button";x.onclick=()=>{PL.making=false;renderPane()};f.append(x)}
   f.addEventListener("keydown",e=>{if(e.key==="Escape"&&charts.length){e.preventDefault();e.stopPropagation();PL.making=false;renderPane()}});
   f.onsubmit=async e=>{e.preventDefault();go.disabled=true;err.textContent="";
-    try{const r=await plNewChart(i.value,ar.hidden?"":ar.value);PL.rel=r.rel;localStorage.setItem("cairn.plan",r.rel);PL.making=false;PL.sg=null;if(r.undo){PL.undo.push({label:r.label,undo:r.undo});plMsg(`${r.label}. Name a pillar to start: click any "+ pillar" cell.`)}PL.fr=PL.fc=4;await renderPane()}
+    try{const r=await plNewChart(i.value,ar.hidden?"":ar.value);PL.rel=r.rel;localStorage.setItem("cairn.plan",r.rel);PL.making=false;PL.sg=null;if(r.undo){PL.undo.push({label:r.label,undo:rcAdd({what:r.label,undo:r.undo})});plMsg(`${r.label}. Name a pillar to start: click any "+ pillar" cell.`)}PL.fr=PL.fc=4;await renderPane()}
     catch(er){err.textContent=er.message;go.disabled=false}};
   box.append(f,err);setTimeout(()=>{if(!PL.today?.contains(document.activeElement))i.focus()},0);return box}
 
@@ -2689,7 +2740,7 @@ async function dyEdit(d,fn){const p=dyPath(d),had=await desktop.fs.exists(p);
   if(!had)await desktop.fs.mkdir(`${vaultDir()}/daily`,{recursive:true}).catch(()=>{});
   let made=false,out="";const r=await lmEdit(p,prev=>{const base=prev.trim()?prev:(made=true,tpl);const L=base.split("\n");fn(L);out=L.join("\n");return made&&out===base&&!prev?prev:out},true);
   if(!made)return r;
-  return {undo:()=>{const u=writeQ.then(async()=>{const c=await desktop.fs.readFile(p,"utf8").catch(()=>null);if(c==null)return;
+  return {parts:r.parts,undo:()=>{const u=writeQ.then(async()=>{const c=await desktop.fs.readFile(p,"utf8").catch(()=>null);if(c==null)return;
     if(c!==out)throw new Error(`${dyRel(d)} changed since Cairn made it. Change it in Obsidian instead.`);await desktop.shell.trashItem(p)});writeQ=u.catch(()=>{});return u}}}
 const dyChanged=()=>new Error("The day's note changed since it was read. It has been read again: try once more.");
 function dyAt(L,x){if(L[x.n]===x.line)return x.n;const at=L.flatMap((l,i)=>l===x.line?[i]:[]);if(at.length===1)return at[0];throw dyChanged()}
@@ -2725,7 +2776,7 @@ function dySetRoutine(L,text,on){const k=dyKey(text);let h=dyHead(L,"Routines");
 async function dyMulti(label,steps,chart){const done=[];
   try{for(const s of steps)done.push(await s())}
   catch(e){for(const r of done.reverse())await r.undo().catch(()=>{});plMsg(e.message);say(e.message,"err");await dyRefresh(chart);return false}
-  PL.undo.push({label,undo:async()=>{for(const r of [...done].reverse())await r.undo()}});if(PL.undo.length>20)PL.undo.shift();
+  PL.undo.push({label,undo:rcAdd({what:label,undo:rcU(async()=>{for(const r of [...done].reverse())await r.undo()},...done)})});if(PL.undo.length>20)PL.undo.shift();
   plMsg(`${label}.`);await dyRefresh(chart);return true}
 const dyAct=(label,d,fn)=>dyMulti(label,[()=>dyEdit(d,fn)]);
 // A top 3 item that is one of your actions ticks that action too, in the same Undo: the chart's line (as the grid ticks
@@ -2739,7 +2790,7 @@ async function dySource(text,on){const k=dyKey(text),c=PL.c,flip=(l,x)=>l.replac
   if(on){const ts=DY.na.filter(t=>dyKey(t.text)===k);if(ts.length>1)return {why:`it matches ${ts.length} tasks in Next actions, so tick the right one there`};
     const t=ts[0];if(!t)return {};
     return {where:`in ${t.title}`,step:async()=>{const a=await naSetLine(t,naTick(t.line));let b=null;try{b=await naLogDone(t)}catch{}
-      return {undo:async()=>{if(b)await b.undo();await a.undo()}}}}}
+      return {parts:rcP(a),undo:async()=>{if(b)await b.undo();await a.undo()}}}}}
   // Unticking: the one ticked line with this text, and the Done: line that ticking it today put on its hub.
   const docs=vIndex||await buildIndex(),hits=[];
   for(const d of docs){if(!/^wiki\/(notes|mocs)\//.test(d.rel)||!/\[[xX]\]/.test(d.body))continue;
@@ -2749,7 +2800,7 @@ async function dySource(text,on){const k=dyKey(text),c=PL.c,flip=(l,x)=>l.replac
   const logs=docs.filter(d=>/^wiki\/mocs\//.test(d.rel)&&d.body.split("\n").some(l=>entries.includes(l)));
   return {where:`in ${h.d.title}`,step:async()=>{const a=await naSetLine(t,flip(h.line,false));let b=null;
     if(logs.length===1)try{b=await lmEdit(logs[0].p,prev=>{const L=prev.split("\n"),i=L.findIndex(l=>entries.includes(l));if(i>=0)L.splice(i,1);return L.join("\n")})}catch{}
-    return {undo:async()=>{if(b)await b.undo();await a.undo()}}}}}
+    return {parts:rcP(a,b),undo:async()=>{if(b)await b.undo();await a.undo()}}}}}
 async function dyTopToggle(td,x,on){const name=naClean(x.text)||x.text;let s={};try{s=await dySource(name,on)}catch{}
   const steps=[()=>dyEdit(td,L=>dyTopTick(L,x,on))];if(s.step)steps.push(s.step);
   const ok=await dyMulti(`${on?"Ticked":"Unticked"} ${plShort(name)}${s.where?` here and ${s.where}`:""}`,steps,s.chart);
@@ -3083,11 +3134,16 @@ function approve(turn,title,preview,ctx,reason){return new Promise(res=>{const e
 function note(turn,label){turn.events.push({type:"tool",label});renderAgent()}
 function agentTools(turn){
   const act=(title,preview,fn,ctx,reason)=>async()=>{const {ok,ev}=await approve(turn,title,preview,ctx,cleanReason(reason));if(!ok)return {skipped:true,message:`${Who()} skipped this action. Don't retry it.`};
-    try{const run=writeQ.then(()=>fn(ev));writeQ=run.catch(()=>{});const r=await run;ev.state="done";staleIndex();refreshVault();renderAgent();saveAgent();return r||{done:true}}catch(e){ev.state="failed";ev.err=e.message;renderAgent();throw e}};
+    try{const run=writeQ.then(()=>fn(ev));writeQ=run.catch(()=>{});const r=await run;ev.state="done";staleIndex();
+      // Listed in Recent changes; the card's Undo and the list's are the same one.
+      if(ev.undo||ev.ctx?.path)ev.undo=rcAdd({view:"Agent",files:ev.ctx?.path?[ev.ctx.path]:[],what:title,undo:ev.undo||null})||undefined;refreshVault();renderAgent();saveAgent();return r||{done:true}}catch(e){ev.state="failed";ev.err=e.message;renderAgent();throw e}};
   // Reads happen before the card so it can show where the change lands; if a read fails the card falls back to the plain preview.
   const rd=p=>desktop.fs.readFile(p,"utf8").catch(()=>null);
   // Undo only this card's own change, so cards that wrote to the same note later keep theirs.
-  const undoOf=(p,prev,next)=>()=>undoChange(p,prev,next);
+  // A note the agent made goes to the Trash only while it's exactly as written, so Undo never loses later edits.
+  const trashIfSame=(p,body)=>rcU(async()=>{const c=await desktop.fs.readFile(p,"utf8").catch(()=>null);if(c==null)return;
+    if(c!==body)throw new Error("That note changed since the agent made it, so Undo would lose the newer text. Delete it in Obsidian if you don't want it.");await desktop.shell.trashItem(p)},{parts:[{p,prev:"",next:body}]});
+  const undoOf=(p,prev,next)=>rcU(()=>undoChange(p,prev,next),{parts:[{p,prev,next}]});
   const mkCtx=(p,prev,next)=>{if(prev==null||next==null)return undefined;try{return {path:p.replace(vaultDir()+"/",""),...diffCtx(prev,next)}}catch{return undefined}};
   const REASON={reason:{type:"string",description:`One short sentence on why you are making this change. Shown to ${who()} on the approval card.`}};
   const tools=[
@@ -3104,7 +3160,7 @@ function agentTools(turn){
     {name:"add_to_inbox",description:`Capture something into the inbox; it's filed next time ${who()} presses File now. kind 'line' for one line in INBOX.md, 'note' for a file in inbox/. Give a one-line 'reason'.`,inputSchema:{type:"object",properties:{text:{type:"string"},kind:{type:"string",enum:["line","note"]},...REASON},required:["text"]},
       execute:async({text,kind,reason})=>{const now=new Date();
         if(kind==="note"){const first=String(text).split("\n")[0].replace(/^[#\s]+/,"");const slug=first.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"note";const p=`${vaultDir()}/inbox/${stamp(now).replace(" ","-").replace(":","")}-${slug}.md`;const body=`${text}\n\n_Captured ${stamp(now)} · agent_\n`;
-          return act("Add to inbox as a note",text,async ev=>{if(await desktop.fs.exists(p))throw new Error("A note with that name already exists.");await desktop.fs.writeFile(p,body,"utf8");ev.undo=()=>desktop.shell.trashItem(p);return {done:true,file:p}},mkCtx(p,"",body),reason)()}
+          return act("Add to inbox as a note",text,async ev=>{if(await desktop.fs.exists(p))throw new Error("A note with that name already exists.");await desktop.fs.writeFile(p,body,"utf8");ev.undo=trashIfSame(p,body);return {done:true,file:p}},mkCtx(p,"",body),reason)()}
         const line=`- ${stamp(now)} · agent · ${String(text).replace(/\s+/g," ")}`;const cur=await rd(inboxPath());
         return act("Add to inbox",text,async ev=>{const prev=await desktop.fs.readFile(inboxPath(),"utf8");await desktop.fs.writeFile(inboxPath(),placeLine(prev,line),"utf8");
           ev.undo=async()=>{const c=await desktop.fs.readFile(inboxPath(),"utf8");const i=c.indexOf(line+"\n");if(i<0)throw new Error("Already filed.");await desktop.fs.writeFile(inboxPath(),c.slice(0,i)+c.slice(i+line.length+1),"utf8")};return {done:true}},cur==null?undefined:mkCtx(inboxPath(),cur,placeLine(cur,line)),reason)()}},
@@ -3129,7 +3185,7 @@ function agentTools(turn){
           const next=prev.replace(find,()=>replace);await desktop.fs.writeFile(p,next,"utf8");ev.undo=undoOf(p,prev,next)},mkCtx(p,cur_,cur_.replace(find,()=>replace)),reason)()}},
     {name:"create_note",description:"Create a new note in wiki/notes. Include frontmatter (type, title, created, tags). Fails if a note with that title exists. Give a one-line 'reason'.",inputSchema:{type:"object",properties:{title:{type:"string"},body:{type:"string"},...REASON},required:["title","body"]},
       execute:async({title,body,reason})=>{await buildIndex();const tt=safeTitle(title);if(!tt)throw new Error("Give the note a title.");if(notePath(tt))throw new Error("A note with that title exists. Use append_to_note.");const p=`${vaultDir()}/wiki/notes/${tt}.md`,content=String(body).replace(/\n*$/,"\n");
-        return act(`Create note [[${tt}]]`,body,async ev=>{if(await desktop.fs.exists(p))throw new Error("That note already exists.");await desktop.fs.writeFile(p,content,"utf8");ev.undo=()=>desktop.shell.trashItem(p)},mkCtx(p,"",content),reason)()}},
+        return act(`Create note [[${tt}]]`,body,async ev=>{if(await desktop.fs.exists(p))throw new Error("That note already exists.");await desktop.fs.writeFile(p,content,"utf8");ev.undo=trashIfSame(p,content)},mkCtx(p,"",content),reason)()}},
     {name:"log_to_hub",description:"Add a dated entry to a hub's '## Log' (newest first), e.g. hub 'Project X', 'Job Search', 'Learning'. Give a one-line 'reason'.",inputSchema:{type:"object",properties:{hub:{type:"string"},text:{type:"string"},...REASON},required:["hub","text"]},
       execute:async({hub,text,reason})=>{const p=`${vaultDir()}/wiki/mocs/${safeTitle(hub)}.md`;if(!(await desktop.fs.exists(p)))throw new Error("No hub with that name. Use list_hubs.");
         const entry=`- ${today()}: ${String(text).replace(/\s+/g," ")}`;const cur=await rd(p);
@@ -4084,7 +4140,8 @@ function lmRender(){
 // wiki/log.md under "## DATE · life map" so recency and the audit trail see it.
 function lmEdit(p,fn,missingOk){const rel=p.slice(vaultDir().length+1);naWritable(rel);
   const run=writeQ.then(async()=>{const prev=await desktop.fs.readFile(p,"utf8").catch(e=>{if(missingOk)return "";throw e}),next=fn(prev);if(next===prev)return {undo:async()=>{}};
-    await desktop.fs.writeFile(p,next,"utf8");staleIndex();seenWrite(p,next);return {undo:()=>{const u=writeQ.then(()=>undoChange(p,prev,next));writeQ=u.catch(()=>{});return u}}});
+    await desktop.fs.writeFile(p,next,"utf8");staleIndex();seenWrite(p,next);
+    const parts=[{p,prev,next}];return {parts,undo:rcU(()=>{const u=writeQ.then(()=>undoChange(p,prev,next));writeQ=u.catch(()=>{});return u},{parts})}});
   writeQ=run.catch(()=>{});return run}
 function lmPlanLog(prev,entry,label="life map"){const head=`## ${today()} · ${label}`,first=prev.search(/^## /m);
   if(first>=0&&prev.startsWith(head+"\n",first)){const at=first+head.length+1;return prev.slice(0,at)+"\n"+entry+"\n"+prev.slice(at).replace(/^\n+/,"")}
@@ -4095,9 +4152,9 @@ const lmLog=entry=>lmEdit(`${vaultDir()}/wiki/log.md`,prev=>lmPlanLog(prev,entry
 function lmSetProp(text,key,val){if(!text.startsWith("---"))throw new Error("That note has no properties block.");const end=text.indexOf("\n---",3);if(end<0)throw new Error("That note's properties block isn't closed.");
   let fm=text.slice(0,end);const re=new RegExp(`^${key}:.*$`,"m");fm=re.test(fm)?fm.replace(re,`${key}: ${val}`):fm+`\n${key}: ${val}`;
   if(key!=="updated"&&/^updated:/m.test(fm))fm=fm.replace(/^updated:.*$/m,`updated: ${today()}`);return fm+text.slice(end)}
-async function lmSetDue(n,v){const a=await lmEdit(n.d.p,t=>v?lmSetProp(t,"due",v):t.replace(/^due:.*\n/m,"")),b=await lmLog(`- due: [[${n.title}]] ${n.due||"none"} → ${v||"none"} (Life map)`);return async()=>{await b.undo();await a.undo()}}
+async function lmSetDue(n,v){const a=await lmEdit(n.d.p,t=>v?lmSetProp(t,"due",v):t.replace(/^due:.*\n/m,"")),b=await lmLog(`- due: [[${n.title}]] ${n.due||"none"} → ${v||"none"} (Life map)`);return rcU(async()=>{await b.undo();await a.undo()},a,b)}
 async function lmSetStatus(n,v){const was=n.status,a=await lmEdit(n.d.p,t=>lmSetProp(t,"status",v)),b=await lmLog(`- ${v==="dropped"?"dropped":"status"}: [[${n.title}]] ${was} → ${v} (Life map)`);
-  return async()=>{await b.undo();await a.undo()}}
+  return rcU(async()=>{await b.undo();await a.undo()},a,b)}
 // A task goes under the note's "## Next actions" (a hub's "## Current focus"), after its last task. With no such heading it
 // goes after the note's last task, and only a note with no tasks at all gets a "## Next actions" heading.
 function lmPlanTask(prev,line){const L=prev.split("\n");let h=L.findIndex(l=>/^## +(Next actions|Current focus)\s*$/i.test(l));
@@ -4107,13 +4164,13 @@ function lmPlanTask(prev,line){const L=prev.split("\n");let h=L.findIndex(l=>/^#
   let end=L.findIndex((l,i)=>i>h&&/^(#{1,2} |<!-- )/.test(l));if(end<0)end=L.length;let last=-1;for(let i=h+1;i<end;i++)if(/^\s*[-*] \[.\]/.test(L[i]))last=i;
   if(last>=0)L.splice(last+1,0,line);else{let i=h+1;while(i<end&&L[i].trim()==="")i++;L.splice(h+1,i-h-1,"",line,...(i<end?[""]:[]))}return L.join("\n")}
 async function lmAddTask(n,text,due,prog){const t=text.replace(/\s+/g," ").trim();if(!t)throw new Error("Write the task first.");const line=`- [${prog?"/":" "}] ${t}${due?` 📅 ${due}`:""}`;
-  const a=await lmEdit(n.d.p,prev=>lmPlanTask(prev,line)),b=await lmLog(`- added task to [[${n.title}]]: ${t} (Life map)`);return async()=>{await b.undo();await a.undo()}}
+  const a=await lmEdit(n.d.p,prev=>lmPlanTask(prev,line)),b=await lmLog(`- added task to [[${n.title}]]: ${t} (Life map)`);return rcU(async()=>{await b.undo();await a.undo()},a,b)}
 // Edits one task line in place: new words, a new or cleared 📅 date, every other mark kept. The note is read again first and
 // the line found by its number and text (naFind), so a line changed in Obsidian meanwhile is never overwritten.
 async function lmEditTask(t,words,due){const next=naRetext(t.line,words,due),was=naParts(t.line).words,now=naParts(next).words;if(next===t.line)return null;
   const a=await lmEdit(t.path,prev=>{const L=prev.split("\n"),i=naFind(L,t.n,t.line);L[i]=next;return L.join("\n")});
   const what=[was!==now?`"${naClean(was)}" → "${naClean(now)}"`:"",(t.due||"")!==(due||"")?`due ${t.due||"none"} → ${due||"none"}`:""].filter(Boolean).join(", ");
-  const b=await lmLog(`- task: [[${t.title}]] ${what} (Life map)`);return async()=>{await b.undo();await a.undo()}}
+  const b=await lmLog(`- task: [[${t.title}]] ${what} (Life map)`);return rcU(async()=>{await b.undo();await a.undo()},a,b)}
 // Saves a task edit from the panel. If the line changed on disk, nothing is written: the map reads the vault again and says so.
 // A date field writes once, not at every keystroke: typing a date fires change for each part of it.
 // It writes on Enter or when you leave the field, or after a short pause once the year looks complete (a pick from the calendar).
@@ -4122,18 +4179,18 @@ function dateCommit(di,fn){let tm=0,last=di.value;const go=()=>{clearTimeout(tm)
   di.addEventListener("blur",go);di.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();go()}})}
 async function lmTaskSave(t,words,due,ctl){if(ctl)ctl.disabled=true;let undo;
   try{undo=await lmEditTask(t,words,due)}catch(e){if(ctl)ctl.disabled=false;if(e.changed){LM.edit=null;await lmLoad(true);const m=`${t.title} changed on disk since the map loaded (in Obsidian, or a sync), so nothing was written. The map now shows the note as it is: edit the task again if you still want to.`;lmNote(m);alertSoft(m)}else{lmNote(e.message);alertSoft(e.message)}return false}
-  LM.edit=null;if(!undo){lmRender();return true}const label=`Edited a task in ${t.title}.`;LM.undo={label,undo};lmNote(label);await lmLoad(true);
+  LM.edit=null;if(!undo){lmRender();return true}const label=`Edited a task in ${t.title}.`;undo=rcAdd({view:"Map",what:label,undo});LM.undo={label,undo};lmNote(label);await lmLoad(true);
   $("lmSide").querySelector(".lmtitle")?.focus();return true}
 async function lmNewNote(kind,title,parent,due){const t=title.replace(/[\\/:*?"<>|#^[\]]/g,"").replace(/\s+/g," ").trim();if(!t)throw new Error("Give it a title.");
   if((vIndex||await buildIndex()).some(d=>d.title.toLowerCase()===t.toLowerCase()))throw new Error(`There's already a note called ${t}.`);
   const p=`${vaultDir()}/wiki/notes/${t}.md`;naWritable(`wiki/notes/${t}.md`);if(await desktop.fs.exists(p))throw new Error(`There's already a note called ${t}.`);
   const body=`---\ntype: ${kind}\ntitle: "${t}"\nsummary: "${kind==="goal"?"Goal":"Project"} under ${parent.title.replace(/"/g,"'")}."\ncreated: ${today()}\nupdated: ${today()}\nstatus: active\npart_of: "[[${parent.title}]]"\n${due?`due: ${due}\n`:""}tags: []\n---\n# ${t}\n\n## Next actions\n\n`;
   const run=writeQ.then(()=>desktop.fs.writeFile(p,body,"utf8"));writeQ=run.catch(()=>{});await run;staleIndex();const b=await lmLog(`- created: [[${t}]] (${kind}, part of [[${parent.title}]]) (Life map)`);
-  return async()=>{await b.undo();const c=await desktop.fs.readFile(p,"utf8").catch(()=>null);if(c==null)return;if(c!==body)throw new Error(`${t} changed since it was created. Delete it in Obsidian if you don't want it.`);await desktop.shell.trashItem(p)}}
+  return rcU(async()=>{await b.undo();const c=await desktop.fs.readFile(p,"utf8").catch(()=>null);if(c==null)return;if(c!==body)throw new Error(`${t} changed since it was created. Delete it in Obsidian if you don't want it.`);await desktop.shell.trashItem(p)},{parts:[{p,prev:"",next:body}]},b)}
 // Runs one change, keeps its Undo in the footer, and reads the vault again so the map shows it.
-async function lmAct(label,fn,ctl){if(ctl)ctl.disabled=true;LM.msg="";try{const undo=await fn();LM.undo={label,undo};lmNote(label);await lmLoad(true)}catch(e){lmNote(e.message);if(ctl)ctl.disabled=false;alertSoft(e.message)}}
+async function lmAct(label,fn,ctl){if(ctl)ctl.disabled=true;LM.msg="";try{const u0=await fn(),undo=u0?rcAdd({view:"Map",what:label,undo:u0}):u0;LM.undo={label,undo};lmNote(label);await lmLoad(true)}catch(e){lmNote(e.message);if(ctl)ctl.disabled=false;alertSoft(e.message)}}
 function alertSoft(m){const s=$("lmSide");if(s.hidden)return;const p=el("p","lmerr",m);s.prepend(p)}
-async function lmUndo(){const u=LM.undo;if(!u)return;LM.undo=null;LM.msg="";try{await u.undo();lmNote(`Undone: ${u.label}`)}catch(e){LM.undo=u;lmNote(e.message);alertSoft(e.message)}await lmLoad(true)}
+async function lmUndo(){const u=LM.undo;if(!u)return;LM.undo=null;LM.msg="";if(u.undo?.isUndone?.()){lmNote(`Already undone in Recent changes: ${u.label}`);await lmLoad(true);return}try{await u.undo();lmNote(`Undone: ${u.label}`)}catch(e){LM.undo=u;lmNote(e.message);alertSoft(e.message)}await lmLoad(true)}
 function lmAddForms(s,x){
   const f=el("form","lmadd"),inp=el("input"),due=el("input"),go=el("button","","Add");inp.placeholder=`Add a task to ${x.title}…`;inp.setAttribute("aria-label",`New task in ${x.title}`);due.type="date";due.setAttribute("aria-label","Due date (optional)");go.type="submit";
   f.onsubmit=e=>{e.preventDefault();if(!inp.value.trim()){inp.focus();return}lmAct(`Added "${inp.value.trim()}" to ${x.title}.`,()=>lmAddTask(x,inp.value,due.value),go)};
@@ -4237,9 +4294,10 @@ async function lmBoardSet(t,to,ctl){const was=t.state==="/"?"prog":"ready";if(t.
   const next=to==="done"?naTick(t.line):to==="drop"?naDrop(t.line):t.line.replace(/\[[ \/]\]/,to==="prog"?"[/]":"[ ]");let r;
   try{r=await naSetLine(t,next)}catch(e){if(ctl)ctl.disabled=false;LM.msg=e.changed?`${t.title} changed on disk since the map loaded, so nothing was written. The board now shows it as it is.`:e.message;lmNote(LM.msg);if(e.changed)await lmLoad(true);else lmRender();return}
   let lg=null;if(to==="done"){try{lg=await naLogDone(t)}catch(e){lmNote(`Ticked, but not logged in ${t.hub}: ${e.message}`)}}
-  const undo=async()=>{if(lg){await lg.undo();lg=null}await r.undo()},name=`"${t.text.length>50?t.text.slice(0,47)+"…":t.text}"`;
-  if(to==="done"){t.done=`Ticked in ${t.title}${lg?` and logged in ${lg.hub}`:""}.`;t.undo=undo}else if(to==="drop"){t.done=`Dropped in ${t.title}.`;t.dropped=true;t.undo=undo}else t.state=to==="prog"?"/":" ";
+  const raw=rcU(async()=>{if(lg){await lg.undo();lg=null}await r.undo()},r),name=`"${t.text.length>50?t.text.slice(0,47)+"…":t.text}"`;let undo=raw;
   const label=to==="done"?`Done: ${name}${lg?`, logged in ${lg.hub}`:""}.`:to==="drop"?`Dropped ${name}.`:`${name} is ${to==="prog"?"in progress":"ready"} in ${t.title}.`;
+  undo=rcAdd({view:"Map",what:label.replace(/\.$/,""),undo:raw});
+  if(to==="done"){t.done=`Ticked in ${t.title}${lg?` and logged in ${lg.hub}`:""}.`;t.undo=undo}else if(to==="drop"){t.done=`Dropped in ${t.title}.`;t.dropped=true;t.undo=undo}else t.state=to==="prog"?"/":" ";
   const said=lmTS(t)==="blocked"?`${label} It stays under Blocked: ${naWaitText(t,LM.data.ids)}.`:label;LM.undo={label:said,undo};lmNote(said);
   const keep=$("lmBoard").scrollTop;lmRender();$("lmBoard").scrollTop=keep;
   if(ctl)$("lmBoard").querySelector(`.lmbcard[data-t="${CSS.escape(t.k)}"] select`)?.focus({preventScroll:true})}
@@ -4346,10 +4404,10 @@ function lmRow(t){const st=lmTS(t),row=el("div",`prow natask lmrow${st==="blocke
   if(t.done){row.classList.add("pgone");cb.classList.add("on");cb.disabled=true;if(t.undo){const u=el("button","","Undo");u.type="button";u.onclick=async()=>{u.disabled=true;try{await t.undo();t.done=t.undo=null;t.dropped=false;lmNote("Undone.");lmRender();lmRefocus(t)}catch(e){lmNote(e.message);u.disabled=false}};row.append(u)}row.append(el("div","pdone",t.done));return row}
   cb.onclick=async()=>{cb.disabled=true;let r;try{r=await naSetLine(t,naTick(t.line))}catch(e){lmNote(e.message);cb.disabled=false;return}
     let lg=null;try{lg=await naLogDone(t)}catch(e){lmNote(`Ticked, but not logged in ${t.hub}: ${e.message}`)}
-    t.done=`Ticked in ${t.title}${lg?` and logged in ${lg.hub}`:""}.`;t.undo=async()=>{if(lg){await lg.undo();lg=null}await r.undo()};lmNote(t.done);lmRender();lmRefocus(t)};
+    t.done=`Ticked in ${t.title}${lg?` and logged in ${lg.hub}`:""}.`;t.undo=rcAdd({view:"Map",what:`Ticked: ${t.text}`,undo:rcU(async()=>{if(lg){await lg.undo();lg=null}await r.undo()},r)});lmNote(t.done);lmRender();lmRefocus(t)};
   const dr=el("button","lmdrop","Drop");dr.type="button";dr.title="It no longer matters: marks it - [-] (cancelled) in its note";dr.setAttribute("aria-label",`Drop: ${t.text}`);
   dr.onclick=async()=>{dr.disabled=cb.disabled=true;let r;try{r=await naSetLine(t,naDrop(t.line))}catch(e){lmNote(e.message);dr.disabled=cb.disabled=false;return}
-    t.done=`Dropped in ${t.title}.`;t.dropped=true;t.undo=()=>r.undo();lmNote(t.done);lmRender();lmRefocus(t)};
+    t.done=`Dropped in ${t.title}.`;t.dropped=true;t.undo=rcAdd({view:"Map",what:`Dropped: ${t.text}`,undo:rcU(()=>r.undo(),r)});lmNote(t.done);lmRender();lmRefocus(t)};
   row.append(dr);return row}
 // After a tick or undo the panel is redrawn: put focus back on that task's row.
 function lmRefocus(t){$("lmSide").querySelector(`[data-t="${CSS.escape(t.k)}"] button:not(:disabled)`)?.focus()}
@@ -4892,6 +4950,9 @@ async function fileNow(){
     if(changed.length||moved.length||todo.length){
       const ev={type:"card",title:!waiting.length?"Todoist synced":ok?"Filing run finished":"Filing run stopped",preview:[...created].map(r=>`+ ${r}`).concat([...snaps.keys()].map(r=>`~ ${r}`),moved.map(([a,b])=>`→ ${a} to ${b}`),todo.map(x=>`Todoist: ${x}`)).join("\n"),state:"done"};
       if(changed.length||moved.length)ev.undo=async()=>{
+        // Only while every file is as the run left it (INBOX.md aside), and never while a run is writing.
+        if(agentBusy)throw new Error("Wait for File now to finish, then Undo.");
+        const bad=await runCan();if(bad!==true)throw new Error(`Can't undo this run: ${bad} changed since it ran, so Undo would lose the newer text. Change it by hand in Obsidian.`);
         for(const [a,b] of moved.slice().reverse())if(await desktop.fs.exists(abs(b))&&!(await desktop.fs.exists(abs(a))))await desktop.fs.rename(abs(b),abs(a));
         for(const [r,c] of snaps){
           if(r==="INBOX.md"&&inboxAfter!=null){
@@ -4907,6 +4968,11 @@ async function fileNow(){
         for(const r of created)await desktop.shell.trashItem(abs(r)).catch(()=>{});
         if(todo.length)say("Note changes undone. Todoist tasks stay: remove them in Todoist if you need to.","ok");
       };
+      // The files as the run left them (INBOX.md aside: its Undo keeps later captures), for Recent changes' check.
+      const after=new Map(await Promise.all(changed.filter(r=>r!=="INBOX.md").map(async r=>[r,await desktop.fs.readFile(abs(r),"utf8").catch(()=>null)])));
+      const runCan=async()=>{for(const [r,c] of after)if((await desktop.fs.readFile(abs(r),"utf8").catch(()=>null))!==c)return r;return true};
+      if(ev.undo){const u=ev.undo;ev.undo=rcAdd({view:"File now",files:changed,parts:"drop",check:runCan,what:`${ev.title}: ${sPl(changed.length,"file")}${moved.length?`, ${moved.length} archived`:""}`,undo:u})}
+      else rcAdd({view:"File now",files:[],parts:"drop",what:`${ev.title}${todo.length?`: ${todo.length} Todoist`:""}`,undo:null});
       turn.events.push(ev);
     }
     if(hookOn()){step("Running your command after File now");const h=await runHook("after");hookTxt+=(hookTxt?" ":"")+hookLine("after",h);turn.events.push(hookCard("after",h))}
@@ -4979,7 +5045,9 @@ async function orLink(orphan,from){const line=`- [[${orphan.title}]]`,entry=`- o
   const N={},G={},back=(x,head,ln)=>c=>c===x.next?x.prev:orUnline(c,ln,head),RH=/^## Related\s*$/,OH=/^## \d{4}-\d{2}-\d{2} · orphans\s*$/;
   await lmEdit(from.p,prev=>(N.prev=prev,N.next=orRelate(prev,orphan.title)));
   try{await lmEdit(lp,prev=>(G.prev=prev,G.next=lmPlanLog(prev,entry,"orphans")),true)}catch(e){await lmEdit(from.p,back(N,RH,line));throw e}
-  return async()=>{await lmEdit(from.p,back(N,RH,line));await lmEdit(lp,back(G,OH,entry),true)}}
+  // Recent changes' check is back()'s own rule: Undo works while the file is as the link left it or still has the line.
+  const can=(p,x,ln)=>async()=>{const c=await desktop.fs.readFile(p,"utf8").catch(()=>null);return c!=null&&(c===x.next||c.replace(/\n+$/,"").split("\n").includes(ln))};
+  return rcU(async()=>{await lmEdit(from.p,back(N,RH,line));await lmEdit(lp,back(G,OH,entry),true)},{parts:[{p:from.p,can:can(from.p,N,line)},{p:lp,can:can(lp,G,entry)}]})}
 // Draws from a list worked out before the pane was cleared, so two renders in flight can't both append.
 function auditOrphans(p,res){
   const sec=el("section","orsec");sec.append(el("div","pgroup","Notes nothing links to"));p.append(sec);p=sec;
@@ -4998,7 +5066,7 @@ function auditOrphans(p,res){
     else{sug.append(el("small","","Link from: "));
       for(const from of hits){const h={title:from.title};
         const b=el("button","rchip");b.type="button";b.append(el("span","rplus","+"),document.createTextNode(" "+h.title));b.title=`Add [[${d.title}]] under ## Related in ${h.title}`;b.setAttribute("aria-label",`Link ${d.title} from ${h.title}`);
-        b.onclick=async()=>{for(const x of sug.querySelectorAll("button"))x.disabled=true;try{const undo=await orLink(d,from);OR.done.set(d.title,{doc:d,from:h.title,undo});staleIndex();say(`Linked [[${d.title}]] from [[${h.title}]].`,"ok");await renderPane();[...document.querySelectorAll(".orrow")].find(r=>r.dataset.t===d.title)?.querySelector("button")?.focus()}catch(e){say(e.message,"err");for(const x of sug.querySelectorAll("button"))x.disabled=false}};
+        b.onclick=async()=>{for(const x of sug.querySelectorAll("button"))x.disabled=true;try{const undo=rcAdd({view:"Audit",what:`Linked [[${d.title}]] from [[${h.title}]]`,undo:await orLink(d,from)});OR.done.set(d.title,{doc:d,from:h.title,undo});staleIndex();say(`Linked [[${d.title}]] from [[${h.title}]].`,"ok");await renderPane();[...document.querySelectorAll(".orrow")].find(r=>r.dataset.t===d.title)?.querySelector("button")?.focus()}catch(e){say(e.message,"err");for(const x of sug.querySelectorAll("button"))x.disabled=false}};
         sug.append(b)}}
     tx.append(sug);row.append(tx);p.append(row)}
 }
@@ -5050,7 +5118,7 @@ function auditStructure(p,secs){
   for(const k of out.slice(0,80)){const row=el("div","prow"),tx=el("div","ptext"),A=el("span","plink",k.a),B=el("span","plink",k.b);A.onclick=()=>openNote(k.a);B.onclick=()=>openNote(k.b);
     tx.append(A,k.what,B,el("small","",` ${k.why} · ${k.date}`));row.append(tx);
     if(undoneAudit[k.key])row.append(el("span","pdone","Removed"));else{const b=el("button","","Undo");b.type="button";
-      b.onclick=async()=>{b.disabled=true;try{await k.undo();await addInboxLine(`- ${stamp(new Date())} · desktop · ${k.note}`);undoneAudit[k.key]=1;saveUndone();staleIndex();say("Undone","ok");renderPane()}catch(e){say(e.message,"err");b.disabled=false}};row.append(b)}
+      b.onclick=async()=>{b.disabled=true;try{await k.undo();await addInboxLine(`- ${stamp(new Date())} · desktop · ${k.note}`);rcAdd({view:"Audit",files:["INBOX.md"],what:k.note,undo:null});undoneAudit[k.key]=1;saveUndone();staleIndex();say("Undone","ok");renderPane()}catch(e){say(e.message,"err");b.disabled=false}};row.append(b)}
     p.append(row)}}
 async function paneAudit(p){
   const log=await desktop.fs.readFile(`${vaultDir()}/wiki/log.md`,"utf8").catch(()=>"");const secs=logSections(log);const {rows}=await addedTags();
@@ -5062,7 +5130,7 @@ async function paneAudit(p){
       b.onclick=async()=>{try{const path=`${vaultDir()}/wiki/meta/tags.md`;const c=await desktop.fs.readFile(path,"utf8");
         const next=c.split("\n").filter(l=>!(l===r.line||(/^\|/.test(l)&&l.split("|")[1]?.trim().replace(/^#|`/g,"")===r.tag))).join("\n");
         await desktop.fs.writeFile(path,next,"utf8");await addInboxLine(`- ${stamp(new Date())} · desktop · retired tag #${r.tag}: remove it from notes (use the closest existing tag) and don't recreate it`);
-        undoneAudit[key]=1;saveUndone();say(`Retired #${r.tag}. The next File now cleans it from notes.`,"ok");renderPane()}catch(e){say(e.message,"err")}};row.append(b)}
+        undoneAudit[key]=1;saveUndone();rcAdd({view:"Audit",files:["wiki/meta/tags.md","INBOX.md"],what:`Retired tag #${r.tag}`,undo:null});say(`Retired #${r.tag}. The next File now cleans it from notes.`,"ok");renderPane()}catch(e){say(e.message,"err")}};row.append(b)}
     p.append(row)}
   p.append(el("div","pgroup","Links Claude added"));
   const links=[];for(const s of secs)for(const l of s.lines){const m=l.match(/^- link: \[\[([^\]|]+)[^\]]*\]\] → \[\[([^\]|]+)[^\]]*\]\]\s*(?:\((.*)\))?/);if(m)links.push({a:m[1],b:m[2],why:m[3]||"",date:s.date})}
@@ -5070,7 +5138,7 @@ async function paneAudit(p){
   for(const k of links.slice(0,80)){const key=`link:${k.a}→${k.b}`;const row=el("div","prow");const tx=el("div","ptext");
     const A=el("span","plink",k.a),B=el("span","plink",k.b);A.onclick=()=>openNote(k.a);B.onclick=()=>openNote(k.b);tx.append(A," → ",B,el("small","",` ${k.why} · ${k.date}`));row.append(tx);
     if(undoneAudit[key])row.append(el("span","pdone","Removed"));else{const b=el("button","","Undo");b.type="button";
-      b.onclick=async()=>{try{await unlink(k.a,k.b);await addInboxLine(`- ${stamp(new Date())} · desktop · removed link [[${k.a}]] → [[${k.b}]]: not a real relationship, don't re-add it`);
+      b.onclick=async()=>{try{await unlink(k.a,k.b);await addInboxLine(`- ${stamp(new Date())} · desktop · removed link [[${k.a}]] → [[${k.b}]]: not a real relationship, don't re-add it`);rcAdd({view:"Audit",files:[`[[${k.a}]]`,"INBOX.md"],what:`Removed link [[${k.a}]] → [[${k.b}]]`,undo:null});
         undoneAudit[key]=1;saveUndone();staleIndex();say("Link removed","ok");renderPane()}catch(e){say(e.message,"err")}};row.append(b)}
     p.append(row)}
   auditStructure(p,secs);
@@ -5129,8 +5197,10 @@ async function wrWrite(R){const rel=wrRel(R.week),p=`${vaultDir()}/${rel}`;naWri
   if(await desktop.fs.exists(p))throw new Error(`${rel} already exists. Open it in Obsidian instead.`);
   const tpl=await wrTemplate(),body=wrNote(R,tpl?.text);
   await desktop.fs.mkdir(`${vaultDir()}/daily`,{recursive:true}).catch(()=>{});const run=writeQ.then(()=>desktop.fs.writeFile(p,body,"utf8"));writeQ=run.catch(()=>{});await run;
-  return {rel,tpl:tpl?.name||"",undo:async()=>{const c=await desktop.fs.readFile(p,"utf8").catch(()=>null);if(c==null)return;
-    if(c!==body)throw new Error(`${rel} changed since it was written. Delete it in Obsidian if you don't want it.`);await desktop.shell.trashItem(p)}}}
+  const undo=rcAdd({view:"This week",files:[rel],what:`Weekly review ${R.week} written`,check:async()=>(await desktop.fs.readFile(p,"utf8").catch(()=>null))===body,
+    undo:async()=>{const c=await desktop.fs.readFile(p,"utf8").catch(()=>null);if(c==null)return;
+    if(c!==body)throw new Error(`${rel} changed since it was written. Delete it in Obsidian if you don't want it.`);await desktop.shell.trashItem(p)}});
+  return {rel,tpl:tpl?.name||"",undo}}
 async function wrBox(p){const box=el("details","wrbox");box.open=true;const sm=el("summary","","Weekly review");box.append(sm);p.append(box);
   let R;try{R=await wrGather()}catch(e){box.append(el("p","empty",`Couldn't gather the week: ${e.message}`));return}
   const exists=await desktop.fs.exists(`${vaultDir()}/${wrRel(R.week)}`).catch(()=>false);

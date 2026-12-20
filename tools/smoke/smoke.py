@@ -1,5 +1,5 @@
 """Smoke test: open every view of Cairn on the demo vault (Capture, the inbox hub's tabs, Next
-actions, the Audit tab's orphan list, the weekly review, Plan with Today, every Map view and lens, every graph lens and 3D, Agent, Search and Ask,
+actions, Recent changes, the Audit tab's orphan list, the weekly review, Plan with Today, every Map view and lens, every graph lens and 3D, Agent, Search and Ask,
 Stats, Settings and Help), do one safe thing in each, and fail on
 any console error or uncaught exception.
 
@@ -229,6 +229,107 @@ async def weekly_review(s, pg):
     await s.same(pg, before, "Weekly review, then Undo")
 
 
+async def recent_changes(s, pg):
+    """Recent changes (⌥9): a save and a tick show up; a changed file blocks Undo; undo both and every file is back."""
+    before = await s.files(pg)
+    await pg.click("#t")
+    await pg.keyboard.type("Smoke test recent change", delay=2)
+    await pg.click("#saveBtn")
+    await pg.wait_for_selector("#undo:not([hidden])")
+    await pg.click("#browseBtn")
+    await pg.click('#ptabs button[data-v="next"]')
+    await pg.click(".natask:not(.nablocked) button.tick >> nth=0")
+    await pg.wait_for_selector(".natask.pgone button:text('Undo')")
+    await pg.click('#ptabs button[data-v="changes"]')
+    await pg.wait_for_selector(".rcrow")
+    assert await pg.locator(".rcrow").count() >= 2, "Recent changes doesn't list the save and the tick"
+    # Take the saved line out behind Cairn's back (as filing would): its row must stop offering Undo.
+    inbox = await pg.evaluate('Object.keys(window.__files).find(k=>k.endsWith("/INBOX.md"))')
+    held = await pg.evaluate("k=>{const v=window.__files[k];window.__files[k]=v.split('\\n').filter(l=>!l.includes('Smoke test recent change')).join('\\n');return v}", inbox)
+    await pg.click('#ptabs button[data-v="changes"]')
+    await pg.wait_for_selector(".rcrow .rcno")
+    await pg.evaluate("([k,v])=>{window.__files[k]=v}", [inbox, held])
+    await pg.click('#ptabs button[data-v="changes"]')
+    await pg.wait_for_function("!document.querySelector('.rcrow .rcno')")
+    for _ in range(2):
+        await pg.click(".rcrow button:text-is('Undo') >> nth=0")
+        await pg.wait_for_timeout(400)
+    await s.same(pg, before, "Recent changes, both undone")
+
+
+async def recent_guards(s, pg):
+    """Recent changes never undoes over newer text: a saved note that changed since can't be trashed, and two
+    orphan links in a row can each still be undone from the list."""
+    before = await s.files(pg)
+    await pg.click("#t")
+    await pg.keyboard.type("Smoke note for undo\nsecond line", delay=2)
+    await pg.click("#saveBtn")
+    await pg.wait_for_selector("#undo:not([hidden])")
+    note = await pg.evaluate('Object.keys(window.__files).find(k=>/\\/inbox\\/.*smoke-note-for-undo/.test(k))')
+    assert note, "the note wasn't saved to inbox/"
+    await pg.evaluate("k=>{window.__files[k]+='edited in Obsidian\\n'}", note)
+    await pg.click("#browseBtn")
+    await pg.click('#ptabs button[data-v="changes"]')
+    await pg.wait_for_selector(".rcrow .rcno")
+    await pg.keyboard.press("Escape")
+    await pg.click("#undo")
+    await pg.wait_for_timeout(400)
+    assert note in await pg.evaluate("Object.keys(window.__files)"), "Undo trashed a note that changed since it was saved"
+    await pg.evaluate("k=>{delete window.__files[k]}", note)
+    before = await s.files(pg)
+    await pg.click("#browseBtn")
+    await pg.click('#ptabs button[data-v="audit"]')
+    await pg.wait_for_selector(".orrow .rchip")
+    await pg.click(".orrow .rchip >> nth=0")
+    await pg.wait_for_selector(".orrow button:text-is('Undo')")
+    await pg.click(".orrow .rchip >> nth=0")
+    await pg.wait_for_function("document.querySelectorAll('.orrow button').length>=2&&[...document.querySelectorAll('.orrow button')].filter(b=>b.textContent==='Undo').length>=2")
+    await pg.click('#ptabs button[data-v="changes"]')
+    await pg.wait_for_selector(".rcrow")
+    assert not await pg.locator(".rcrow:nth-child(-n+4) .rcno").count(), "a second orphan link blocked the first one's Undo"
+    for _ in range(2):
+        await pg.click(".rcrow button:text-is('Undo') >> nth=0")
+        await pg.wait_for_timeout(400)
+    await s.same(pg, before, "Two orphan links, both undone from Recent changes")
+
+
+async def recent_views(s, pg):
+    """Recent changes with File now and Plan: a run whose file changed after the list was drawn is refused (nothing is
+    overwritten), and after a Plan tick is undone from the list, Plan's own Undo still undoes the tick before it."""
+    before = await s.files(pg)
+    await pg.keyboard.press("Control+Shift+F")
+    await pg.wait_for_selector("#agentView button:text-is('Undo')", timeout=20000)
+    await pg.wait_for_function("!document.body.classList.contains('busy')", timeout=20000)
+    await pg.wait_for_timeout(1000)
+    await pg.keyboard.press("Escape")
+    changed = [k for k in await s.diff(pg, before, True) if k.endswith(".md") and not k.endswith("INBOX.md") and k in before]
+    assert changed, "File now changed no note"
+    await pg.click("#browseBtn")
+    await pg.click('#ptabs button[data-v="changes"]')
+    await pg.wait_for_selector(".rcrow:has(.rcview:text-is('File now')) button:text-is('Undo')")
+    await pg.evaluate("k=>{window.__files[k]+='\\nedited in Obsidian after the run\\n'}", changed[0])
+    await pg.click(".rcrow:has(.rcview:text-is('File now')) button:text-is('Undo')")
+    await pg.wait_for_timeout(800)
+    await pg.wait_for_selector(".rcrow:has(.rcview:text-is('File now')) .nawait")
+    assert "edited in Obsidian after the run" in await pg.evaluate("k=>window.__files[k]", changed[0]), \
+        "Undo of the run overwrote a note changed after the list was drawn"
+    # Plan: two routine ticks, the newer undone from the list, then Plan's Undo takes back the older one.
+    await pg.click('#ptabs button[data-v="plan"]')
+    await pg.wait_for_selector(".dysheet button.dyc")
+    base = await s.files(pg)
+    for _ in range(2):
+        await pg.click('.dysheet button.dyc:not(.on):not([aria-disabled="true"]) >> nth=-1')
+        await pg.wait_for_selector(".plundo button:text('Undo')")
+        await pg.wait_for_timeout(400)
+    await pg.click('#ptabs button[data-v="changes"]')
+    await pg.click(".rcrow button:text-is('Undo') >> nth=0")
+    await pg.wait_for_timeout(500)
+    await pg.click('#ptabs button[data-v="plan"]')
+    await pg.wait_for_selector(".plundo button:text('Undo')")
+    await pg.click(".plundo button:text('Undo')")
+    await s.same(pg, base, "Two Plan ticks: the newer undone from Recent changes, the older from Plan")
+
+
 async def plan(s, pg):
     """Plan with Today: tick a routine day in the check sheet, then Undo."""
     await pg.click("#browseBtn")
@@ -330,6 +431,15 @@ async def agent(s, pg):
     await pg.click("#agentView button:text-is('Approve')")
     await pg.wait_for_selector("#agentView button:text-is('Undo')")
     await s.changed(pg, before, "Approved agent write")
+    # Recent changes lists the approved write too.
+    await pg.click("#browseBtn")
+    await pg.click('#ptabs button[data-v="changes"]')
+    await pg.wait_for_function("[...document.querySelectorAll('.rcrow .rcview')].some(x=>x.textContent==='Agent')")
+    for _ in range(3):
+        if await pg.evaluate("document.getElementById('browse').hidden"):
+            break
+        await pg.keyboard.press("Escape")
+        await pg.wait_for_timeout(200)
     await pg.click("#agentView button:text-is('Undo')")
     await pg.wait_for_selector("#agentView .acstate:text-is('Undone')")
     await s.same(pg, before, "Agent write, then Undo")
@@ -391,7 +501,7 @@ async def main():
             b = await p.chromium.launch(executable_path=c, args=ARGS) if c else await p.chromium.launch(args=ARGS)
             s = Smoke(b, "file://" + out)
             t0 = time.time()
-            for name, fn in [("capture", capture), ("inbox hub tabs", hub), ("next actions", next_actions), ("due dates", due_dates), ("orphans", orphans),
+            for name, fn in [("capture", capture), ("inbox hub tabs", hub), ("next actions", next_actions), ("recent changes", recent_changes), ("recent changes guards", recent_guards), ("recent changes with views", recent_views), ("due dates", due_dates), ("orphans", orphans),
                              ("weekly review", weekly_review),
                              ("plan and today", plan), ("life map", life_map), ("map edits and board", map_edits),
                              ("graph", graph), ("agent", agent),
