@@ -85,6 +85,11 @@ and can be undone.
 - **Inbox hub.** What's waiting, what needs you, the last run, the Read and Watch list, an
   audit of links, tags and life-map structure Claude added (with undo), and a weekly summary. Each Needs you item
   has **Do it** (the agent carries it out, with your Approve) and **Dismiss** (off the list, logged, undoable).
+  `⌘E` opens it, and `⌥1`–`⌥8` open it straight at a tab from the Graph, Map, Stats or anywhere
+  you aren't typing (`⌥3` Next actions, `⌥8` Plan), and switch tabs in it. On a Mac, `⌥` with a
+  digit always types a character in a text box (`¡ ™` on a US layout, `€ #` on a UK one), so in
+  the capture box, search or the agent it types; there, use `⌘E` then the key, or `⌘K`. On
+  Windows and Linux the keys work in text boxes too, on a keyboard whose top row types digits.
 - **Next actions.** A tab in the inbox hub that answers "what do I do now": every open `- [ ]`
   task hidden in your notes (`wiki/notes`, `wiki/mocs`) and `backlog.md`, grouped by the goal or
   area it serves (through `part_of`, else by hub), with tasks you can do now first and blocked
@@ -151,6 +156,13 @@ and can be undone.
 - **Search and ask.** `⌘K` searches the vault; filter by images (`/img`), type (`type:goal`,
   `type:daily`…), folder (`in:mocs`) or date modified (`modified:7d`), typed or with the chips
   under the box. Ask mode answers questions only from your notes, citing them as `[[links]]`.
+  Type the name of a place in the app and **Go to** rows sit above the notes: a view (Capture,
+  Agent, Graph, Map, Stats), a hub tab (Plan, Next actions, This week…), a Map view or lens
+  (Board, Timeline, Neglected…), Full-screen cairn, Settings or Help. Plain words work too:
+  `today` goes to Plan, `kanban` to the Board, `weekly review` to This week. `↵` goes there when
+  you typed a place's name, or one of those few words, and no note's title starts with it, or you
+  typed `go to …` (which the Map's views and lenses and Help need: `go to board`); otherwise `↵`
+  still opens the top note and the Go to rows are one `↑` away.
 - **Agent.** A separate chat that can read the vault and act on it. Every write waits for your
   Approve.
 - **Full-screen Cairn.** `⌘⇧C` shows your streak as a 3D stack of stones, lets you travel
@@ -212,8 +224,8 @@ Your capture streak as a stack of stones, one per day, standing on a grid floor 
 | Search | Ask my vault |
 |---|---|
 | ![Search](docs/images/screens/04-search.png) | ![Ask](docs/images/screens/05-ask.png) |
-| **Search filters: a goal, modified in the last 30 days** | |
-| ![Search with the Goal chip and Last 30 days](docs/images/screens/49-search-filters.png) | |
+| **Search filters: a goal, modified in the last 30 days** | **Go to: places in the app above the notes** |
+| ![Search with the Goal chip and Last 30 days](docs/images/screens/49-search-filters.png) | ![Search for "plan": Go to Plan above the notes that match](docs/images/screens/50-search-go-to.png) |
 | **Agent** | **Every change waits for Approve** |
 | ![Agent](docs/images/screens/06-agent-start.png) | ![Agent approval](docs/images/screens/07-agent-approve.png) |
 | **An image in an answer** | **Click it to see it full size** |

@@ -67,11 +67,16 @@ If you add dated demo data, keep it on or before 1 Dec 2026.
 Today (tick a routine day and Undo), every Map view and lens (tick a task from an area and Undo; edit a task in place, move one on the
 Board and add one from it, each with Undo),
 every graph lens (Path between notes too) and 3D, Agent (ask for a write, Approve it, Undo it),
-Search and Ask, Stats, Settings and Help. The accessibility step runs axe-core (from the
+Search and Ask, `⌥1–8` from Capture, Graph, Map and Stats (and left alone in the capture box,
+search and the agent when the key types a character, as on a Mac), Go to rows in `⌘K` (`today`,
+`kanban`, `weekly review`, `go to stats`, `settings`, and `graph` from over the hub; `↵` stays on the
+top note for a partial word, after a chip, for `now` (but not `go to now`), for `routines` and for a
+note titled "Open questions"; `↵` straight after reopening while the index is read; arrows into the
+notes; none for a filter or in Ask), Stats, Settings and Help. The accessibility step runs axe-core (from the
 `axe-playwright-python` package, which carries it) in the dark and the light theme on: Capture
 (and, in the dark theme, with two note tabs), each inbox hub tab as it opens, the five Map views,
 the Map's All, Now, Neglected and This week lenses, an area with its panel and a panel with blocked tasks, the Graph's default lens, Agent, Stats,
-Settings, Help, Search with results and Search with `/img` (thumbnails in the results), and Plan's chart with
+Settings, Help, Search with results, Search with Go to rows and Search with `/img` (thumbnails in the results), and Plan's chart with
 Today closed and scrolled into view. It fails on any violation axe rates serious or critical,
 colour contrast included. The Map's arrows are an SVG laid over its text, which leaves axe unable to
 read the colours under it (it calls contrast "incomplete" and passes), so the step hides that SVG
