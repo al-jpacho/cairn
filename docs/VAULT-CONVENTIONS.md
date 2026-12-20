@@ -12,7 +12,7 @@ changing the app, the skill and the scripts together (see the release checklist)
 | `wiki/notes/<Title>.md` | One idea per note, frontmatter below | Filer, agent, you |
 | `wiki/mocs/<Hub>.md` | Hub or Map of Content; active hubs have `## Current focus` and `## Log` (newest first, `- YYYY-MM-DD: text`) | `build-index.py` (auto section), filer (log) |
 | `wiki/index.md` | Every note with its summary | `build-index.py` |
-| `wiki/log.md` | Dated headings; each processed raw line `→` where it went and why; `- link: [[A]] → [[B]] (relationship)`; `- part_of: [[Note]] → [[Goal]] (why)`; `- task link: [[A]] ⛔ id → [[B]] 🆔 id (why)`. Needs you items done or dismissed from Cairn go under `## YYYY-MM-DD · needs you` as `- needs you · done: … ↳ outcome` or `- needs you · dismissed: …`. Changes made from the Life map go under `## YYYY-MM-DD · life map` (`- dropped: [[Note]] active → dropped`, `- status: …`, `- due: …`, `- added task to [[Note]]: …`, `- created: [[Note]] (goal, part of [[Area]])`); the Plan tab adds `- harada chart: [[Note]] (Plan)` or `- created: [[Note]] (goal, Harada chart, part of [[Area]]) (Plan)` there when it starts a chart. Links added from the Audit tab's orphan list go under `## YYYY-MM-DD · orphans` as `- orphan link: [[From]] → [[Orphan]] (Related)` | Filer, Cairn |
+| `wiki/log.md` | Dated headings; each processed raw line `→` where it went and why; `- link: [[A]] → [[B]] (relationship)`; `- part_of: [[Note]] → [[Goal]] (why)`; `- task link: [[A]] ⛔ id → [[B]] 🆔 id (why)`. Needs you items done or dismissed from Cairn go under `## YYYY-MM-DD · needs you` as `- needs you · done: … ↳ outcome` or `- needs you · dismissed: …`. Changes made from the Life map go under `## YYYY-MM-DD · life map` (`- dropped: [[Note]] active → dropped`, `- status: …`, `- due: …`, `- added task to [[Note]]: …`, `- created: [[Note]] (goal, part of [[Area]])`); Today's chart adds `- harada chart: [[Note]] (Plan)` or `- created: [[Note]] (goal, Harada chart, part of [[Area]]) (Plan)` there when it starts a chart. Links added from the Audit tab's orphan list go under `## YYYY-MM-DD · orphans` as `- orphan link: [[From]] → [[Orphan]] (Related)` | Filer, Cairn |
 | `wiki/hot.md` | Recent Changes summary | Filer |
 | `wiki/meta/tags.md` | Vocabulary table, "Dropped as too generic", "Added by Claude" table | You, filer |
 | `wiki/meta/todoist-sync.json` | JSON: `cursor` (when Todoist was last read), `seen` (Todoist task and recurring-occurrence ids already logged, with their day; kept 60 days) and `quiet` (completions Cairn couldn't place and has already reported, keyed by project and task text, both normalised: `text`, `where`, `first` and `last` day, `n` times seen; kept 60 days after the last one). Delete it to start over: the last 14 days are read again, and every unmatched completion is listed again | Cairn (File now) |
@@ -22,8 +22,8 @@ changing the app, the skill and the scripts together (see the release checklist)
 | `wiki/assets/` | Pasted and dropped images, saved as `capture-<stamp>.<ext>` and embedded as `![[name]]`. Cairn shows an embed (`![[name.png]]`, `![[name.png\|300]]`, `![[folder/name.png]]`, `![alt](path.png)`) by looking for a path from the vault root, then `wiki/assets/<name>`, then the one image in the vault with that name, as Obsidian does. Write a few words beside each image: they are what files and finds it, and the filer keeps an embed with its words | Cairn |
 | `templates/*.md` | Offered as `/` commands | You |
 | `templates/daily-note.md` (optional) | The daily note: frontmatter, then `## Energy check`, `## Top 3 today`, `## Notes & captures`, `## Startup thoughts`, `## Workout`, `## End of day`. `{{date}}` (and `{{title}}`) become the day's date | You |
-| `daily/YYYY-Www.md` | The weekly review (`2026-W48.md`, ISO week), written once from the This week tab's **Write the weekly review**. The week is this one (Monday to today) from Thursday on, else last week (Monday to Sunday). Frontmatter `type: weekly`, `week`, `created`; then `## Stale projects`, `## Neglected areas`, `## Routines` (each routine's ticks out of its days, weekdays or weeks, as Today counts them), `## Wins`, `## Carried over`, `## Needs you`, `## Due soon` (one list item each) and an empty `## Focus next week`. If `templates/` has a weekly template (`weekly.md`, `weekly-review.md`, `Weekly note.md`…), it comes first, with `{{week}}` filled with the week and `{{date}}` and `{{title}}` with today. Never overwritten | Cairn (weekly review), you |
-| `daily/YYYY-MM-DD.md` | One note per day, made from `templates/daily-note.md` (or the same sections, without one) the first time Plan's Today, or File now ticking a routine done in Todoist, writes to it. Cairn writes only its own lines, listed under [Daily notes](#daily-notes-plans-today) | You, Cairn (Plan's Today, File now) |
+| `daily/YYYY-Www.md` | The weekly review (`2026-W48.md`, ISO week), written once from the weekly review card's **Write the weekly review** on Today. The week is this one (Monday to today) from Thursday on, else last week (Monday to Sunday). Frontmatter `type: weekly`, `week`, `created`; then `## Stale projects`, `## Neglected areas`, `## Routines` (each routine's ticks out of its days, weekdays or weeks, as Today counts them), `## Wins`, `## Carried over`, `## Needs you`, `## Due soon` (one list item each) and an empty `## Focus next week`. If `templates/` has a weekly template (`weekly.md`, `weekly-review.md`, `Weekly note.md`…), it comes first, with `{{week}}` filled with the week and `{{date}}` and `{{title}}` with today. Never overwritten | Cairn (weekly review), you |
+| `daily/YYYY-MM-DD.md` | One note per day, made from `templates/daily-note.md` (or the same sections, without one) the first time Today's check-in, or File now ticking a routine done in Todoist, writes to it. Cairn writes only its own lines, listed under [Daily notes](#daily-notes-todays-check-in) | You, Cairn (Plan's Today, File now) |
 | `skills/skill-process-inbox.md` | The filing rules | You |
 | `skills/skill-life-map-setup.md` (optional) | How the agent sets up areas and goals when you press **Set up your life map** in Next actions | You |
 | `scripts/run-lint.py` (optional) | Health check: prints JSON with `problems_in_notes_or_mocs` (lists keyed by kind, such as `dead_links`). File now runs it after a successful run and adds one `· cairn · Health check:` line under `## Needs you` when there are problems | You |
@@ -98,7 +98,7 @@ Cairn reads it itself, so the plugin is optional.
 | `- [ ] Pack ⛔ flights` | Open, **blocked** while the task with id `flights` is open or in progress |
 | `- [ ] Pack ⛔ flights,visa` | Waits on both |
 | `- [/] Draft the plan` | In progress |
-| `- [ ] Practise out loud 🔁 every weekday` | A **routine** (the Tasks plugin's recurrence: `every day`, `every weekday`, `every week`, …). It never finishes, so Next actions, the Life map and File now's checklist hand-off leave it out; the Plan tab shows it, and one on an active Harada chart gets its own recurring Todoist task |
+| `- [ ] Practise out loud 🔁 every weekday` | A **routine** (the Tasks plugin's recurrence: `every day`, `every weekday`, `every week`, …). It never finishes, so Next actions, the Life map and File now's checklist hand-off leave it out; Today's chart and check sheet show it, and one on an active Harada chart gets its own recurring Todoist task |
 | `- [x] Done` / `- [-] Dropped` | Done / cancelled (dropped): never blocks anything, and leaves Next actions and the Life map |
 | `- [ ] Book flights (in Todoist 2026-12-10)` | Sent to Todoist on that day and still open there: shown as **in Todoist**, not as work to do here |
 | `- [x] Book flights (in Todoist 2026-12-10) ✅ 2026-12-12` | Completed in Todoist; File now ticked it (`✅` is the Tasks plugin's done date) |
@@ -168,9 +168,9 @@ in another tool. Put `cairn: exclude` on that hub, area or note. Its tasks, and 
 whose `part_of` chain or hub leads to it, are left out of Next actions (the header says how many).
 The notes stay searchable and in the graph.
 
-## Harada charts (the Plan tab)
+## Harada charts (on Today)
 
-The inbox hub's **Plan** tab (`⌥8`) plans one long-term goal with the Harada method's *Open Window
+The Harada chart on **Today** (`⌘D`, `⌥8` goes straight to it) plans one long-term goal with the Harada method's *Open Window
 64* chart: the goal in the middle, 8 pillars around it (the skills, habits and parts of life the
 goal needs), and 8 actions under each pillar, some of them daily routines. A chart is one ordinary
 goal note in `wiki/notes`, so the life map, Next actions, search and Obsidian read it like any
@@ -266,7 +266,7 @@ chart shows. Routines in other notes are never sent.
 | On the chart | In Todoist, at the next File now |
 |---|---|
 | A routine with no Todoist mark | One task, repeating as the line says (`every day`, `every weekday`, `every week`), in the area's project and the goal's `🎯` section, as for other tasks, with a link back to the chart note. The line gets `(in [Todoist](https://app.todoist.com/app/task/ID) DATE)` before its `🔁` |
-| Renamed (in the Plan tab or in Obsidian; the mark stays) | The task's title changes to the new name |
+| Renamed (on Today's chart or in Obsidian; the mark stays) | The task's title changes to the new name |
 | Its `🔁` changed (`every day` → `every weekday`) | The task's recurrence changes to match |
 | Removed, dropped (`[-]`), made a one-off, or its goal paused, done or dropped | **Nothing is deleted.** One Needs you line names it, with its link, so you can delete it in Todoist or put it back on the chart. Done or dismissed, it isn't asked again |
 | Completed in Todoist | That day's note gets `- [x] <routine>` under `## Routines`, exactly as the check sheet writes it (see below) |
@@ -286,9 +286,9 @@ your Todoist account's time zone (else this computer's): a completion at 00:30 b
 it was 00:30 on for you. On Todoist's free plan the activity log keeps 7 days, so completions older
 than that can't come back.
 
-## Daily notes (Plan's Today)
+## Daily notes (Today's check-in)
 
-The top of the Plan tab is **Today**: a morning and an evening check-in and a routine check sheet,
+The top of **Today** is the check-in: a morning and an evening check-in and a routine check sheet,
 all written to the day's note, `daily/YYYY-MM-DD.md`. There are no Claude calls in it.
 
 Search (`⌘K`) reads daily notes too, but only when you ask for them with `type:daily` or
@@ -351,7 +351,7 @@ The same count shows on the routine's cell in the chart, which still can't be ti
 
 **Matching and renaming.** A tick belongs to a routine when its text matches the routine's, with
 case, punctuation, links and Tasks emoji ignored. A daily note is a record of what you did that
-day, so Cairn doesn't rewrite old days on its own: when you rename a routine in the Plan tab and it
+day, so Cairn doesn't rewrite old days on its own: when you rename a routine on Today's chart and it
 was ticked in the last 14 days, Cairn offers **Move them to the new name**. That rewrites the old
 name's `- [x]` lines under `## Routines` in those daily notes (a day already ticked under the new
 name keeps one line), all as one Undo. Leave it, and the count starts again while the old ticks stay
@@ -364,7 +364,7 @@ gets its new name there at the next File now.
 Today. Mini mode hides it.
 
 Every write re-reads the note, changes only its own lines (and stops if one changed meanwhile),
-and can be undone from the Plan tab's Undo. Undoing the write that made a day's note moves the
+and can be undone from the Undo under Today's chart. Undoing the write that made a day's note moves the
 note to the Trash.
 
 ## Filing tags and hints

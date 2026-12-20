@@ -37,7 +37,7 @@ normally do, through `claude.use(...)`:
 | Capability | What Cairn uses it for | Without it |
 |---|---|---|
 | `desktop` | Read and write files in the vault, the global shortcut, the menu bar icon, the always-on-top and mini windows, the app menu and Dock icon, moving created files to the Trash on Undo, and a few fixed shell commands (`open`, `pbpaste`, `lsappinfo`, `python3 scripts/…`) | Cairn shows an install banner and does nothing else |
-| `sample` | Claude itself: File now, Ask my vault, the agent, Set up your life map, Fill blanks in Plan, sorting checklists into Todoist, compacting long agent chats | Those features say Claude isn't available; capture, search, Next actions (tick), Plan (by hand), graph and stats still work |
+| `sample` | Claude itself: File now, Ask my vault, the agent, Set up your life map, Fill blanks on Today's chart, sorting checklists into Todoist, compacting long agent chats | Those features say Claude isn't available; capture, search, Next actions (tick), Plan (by hand), graph and stats still work |
 | `mcp` | Your claude.ai connectors; today only Todoist | Todoist features are hidden |
 | `dictation` | Voice capture | The mic button points you to macOS dictation instead |
 
@@ -293,8 +293,8 @@ File now says so each run until it is.
    A project name that matches nothing, or matches two projects, is never guessed: the task goes
    to the **Inbox** and Cairn says so. A task whose note has no area goes to the Inbox too.
 
-**Check it works.** Open the inbox hub's **Next actions** tab: each open task has a
-**To Todoist** button. Send one; it appears in Todoist with "From … in Obsidian", and the line
+**Check it works.** Open **Today** (`⌘D`) and, under Next actions, **All next actions, by goal
+and area**: each open task has a **To Todoist** button. Send one; it appears in Todoist with "From … in Obsidian", and the line
 in the note becomes `- [ ] … (in Todoist DATE)`, shown as **in Todoist**. Complete it in
 Todoist and press **File now**: the line is ticked (`✅ DATE`), the report says
 "Todoist: 1 completion logged, 1 note ticked, 0 unmatched", and Undo takes it back.
@@ -315,8 +315,8 @@ section. The format is in [VAULT-CONVENTIONS.md](VAULT-CONVENTIONS.md#life-map-a
 `wiki/notes/`, goals with `part_of: "[[Area]]"`), or let the agent draft them:
 
 1. Make sure `skills/skill-life-map-setup.md` is in the vault (it's in the kit).
-2. Open the inbox hub's **Next actions** tab. While the vault has **no** area notes, a
-   **Set up your life map** card appears. The kit's example area (*Health & Fitness*) counts as
+2. Open **Today** (`⌘D`). While the vault has **no** area notes, a **Set up your life map**
+   card appears in its Next actions. The kit's example area (*Health & Fitness*) counts as
    one, so move the two example notes (*Health & Fitness*, *Run a 10k*) out of `wiki/notes/`
    first, or keep them and ask the agent (`⌘J`) "set up my life map" instead.
 3. The agent asks a few questions, drafts the notes and `part_of` lines, and writes each one
