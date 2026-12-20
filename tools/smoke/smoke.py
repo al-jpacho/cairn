@@ -20,6 +20,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import traceback
 
 from playwright.async_api import async_playwright
 
@@ -108,8 +109,10 @@ class Smoke:
             self.passed.append(name)
             print(f"ok   {name} ({time.time() - t0:.1f}s)")
         except Exception as e:
-            self.errors.append(f"{name}: {e}")
-            print(f"FAIL {name}: {e}")
+            # Name the step's line, so a timeout in CI says which wait it was.
+            at = next((f" (smoke.py:{f.lineno})" for f in reversed(traceback.extract_tb(e.__traceback__)) if os.path.abspath(f.filename) == os.path.abspath(__file__)), "")
+            self.errors.append(f"{name}: {e}{at}")
+            print(f"FAIL {name}{at}: {e}")
         finally:
             if pg:
                 await pg.close()
