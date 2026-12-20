@@ -4,6 +4,27 @@ All notable changes to Cairn. The format follows [Keep a Changelog](https://keep
 and versions follow [Semantic Versioning](https://semver.org/). New entries are written by
 release-please from Conventional Commits on `main`; see [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
+## [0.19.0](https://github.com/al-jpacho/cairn/compare/v0.18.0...v0.19.0) (2026-12-20)
+
+
+### Added
+
+* **next:** group dated tasks into Overdue, Today and This week, with an overdue chip ([d344dc8](https://github.com/al-jpacho/cairn/commit/d344dc88cfd428a5e267dc1284de8dce186e79aa))
+* **search:** filter by images, type, folder and date modified, typed or with chips ([33ebf35](https://github.com/al-jpacho/cairn/commit/33ebf35b5749ddfd493f62e5c25082d5675f83e5))
+
+
+### Fixed
+
+* **next:** recount the overdue chip after every write, with a write counter ([1b46a22](https://github.com/al-jpacho/cairn/commit/1b46a229be45fb2a60fb3b5b2980f1672b4d0166))
+* **search:** open the current words' result on Enter, and list up to 200 for filters alone ([3692535](https://github.com/al-jpacho/cairn/commit/3692535f4534444bb6aad84975d003d63d2ff246))
+
+
+### Docs
+
+* describe the due date groups and the overdue chip ([5539855](https://github.com/al-jpacho/cairn/commit/55398554a341e1d842cddfe30b447102b3cf065b))
+* describe the search filters ([60ccb26](https://github.com/al-jpacho/cairn/commit/60ccb26838663af8fe6a343d52b525a951e42b1f))
+* retake screenshots for the due date groups and the overdue chip ([5aca2f4](https://github.com/al-jpacho/cairn/commit/5aca2f419c1b0d787f7cedad7f8604b650b8bfc1))
+
 ## [0.18.0](https://github.com/al-jpacho/cairn/compare/v0.17.1...v0.18.0) (2026-12-20)
 
 
