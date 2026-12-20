@@ -39,6 +39,11 @@ and can be undone.
   each routine's ticks out of its days, weekdays or weeks (as Today counts them), the week's wins
   and carry-overs, open Needs you items and tasks due soon. One button
   writes it to `daily/YYYY-Www.md` (or your weekly template), with Undo. No AI call.
+- **Recent changes.** The inbox hub's Changes tab (`⌥9`) lists the last 30 changes Cairn made since
+  it opened, from any view: saves, ticks, Map and Plan edits, File now runs, the agent's approved
+  changes, Needs you answers and dismissals, links and reviews. Each has its own Undo (the same as
+  the view's), and says so when a file changed since and the change can no longer be taken out.
+  Nothing is kept after Cairn closes.
 - **Related notes.** As you write, up to three existing notes that look connected appear under
   the box; one click adds the `[[link]]`. No AI call: it matches titles, tags and rarer shared words.
 - **Your own wording.** Settings › Your wording holds what Claude's prompts call you, your own
@@ -191,6 +196,8 @@ Your capture streak as a stack of stones, one per day, standing on a grid floor 
 | ![Audit: notes nothing links to, with one-click links](docs/images/screens/47-audit-orphans.png) | | |
 | **Weekly review, written** | **Next actions: editing a task** | |
 | ![The weekly review: stale projects, neglected areas, routines, wins, carry-overs, Needs you and due soon](docs/images/screens/48-weekly-review.png) | ![Edit on a Next actions row: its words and due date, changed in place](docs/images/screens/42-next-actions-edit.png) | |
+| **Recent changes, from any view** | | |
+| ![Recent changes: a tick from Next actions, with Undo](docs/images/screens/50-recent-changes.png) | | |
 | **Next actions** | **Plan** | **Fill blanks** |
 | ![Next actions, with tasks waiting in Todoist](docs/images/screens/26-next-actions.png) | ![Plan: a goal as a Harada chart](docs/images/screens/30-plan.png) | ![Fill blanks: Claude's ideas greyed out until accepted](docs/images/screens/31-plan-fill-blanks.png) |
 | **Plan: the goal form** | **Plan: Today** | **Morning check-in nudge** |

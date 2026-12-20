@@ -63,7 +63,7 @@ If you add dated demo data, keep it on or before 1 Dec 2026.
 ## Smoke test
 
 `tools/smoke/smoke.py` builds the same demo page as the screenshots and walks the app: Capture
-(type, ⌘Z, save a line and Undo it), every inbox hub tab, Next actions (tick and Undo), the Audit tab's orphan list (link a note and Undo), the weekly review (write it and Undo), Plan with
+(type, ⌘Z, save a line and Undo it), every inbox hub tab, Next actions (tick and Undo), Recent changes (undo a save and a tick from there; a changed note blocks Undo; two orphan links undone from the list; a File now run refused after a file changed; Plan's own Undo after one from the list), the Audit tab's orphan list (link a note and Undo), the weekly review (write it and Undo), Plan with
 Today (tick a routine day and Undo), every Map view and lens (tick a task from an area and Undo; edit a task in place, move one on the
 Board and add one from it, each with Undo),
 every graph lens (Path between notes too) and 3D, Agent (ask for a write, Approve it, Undo it),
