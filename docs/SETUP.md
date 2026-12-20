@@ -175,6 +175,7 @@ Open **Settings** (`⌘,`):
 | Global shortcut | `Alt+Shift+N` (`⌥⇧N`) | Two modifiers and a key |
 | Source tag | `desktop` | Written on every line, so the log shows where captures came from |
 | Accent, theme, logo, opening animation | | Cosmetic |
+| Before and after File now | off | A command of yours run before and after each File now; see [below](#a-command-before-and-after-file-now-optional) |
 
 `⌘/` shows every shortcut and convention.
 
@@ -320,6 +321,36 @@ always tell "nothing to file" from "not filed yet".
 
 You can also ask Claude in chat (Cowork or Claude Code, in the vault folder) to
 "process my inbox"; it follows the same skill.
+
+### A command before and after File now (optional)
+
+**Settings › Before and after File now** can run a shell command of yours before each File now
+and again after it, for example a snapshot of the vault in a local history you keep yourself.
+It's **off by default**. Read this before turning it on:
+
+- It runs as you, with `sh`, in the vault folder, so it can do anything you can. Only use a
+  command you wrote and trust. Nothing from a note, a capture or Claude ever reaches it: the
+  command is only what you type in Settings.
+- `CAIRN_PHASE` is `before` or `after`, so one command can tell the two apart. Each run may take
+  up to two minutes.
+- Cairn makes no network calls for it, and refuses to save or run a command that obviously uses
+  the network (`curl`, `wget`, `ssh`, `scp`, `rsync`, `nc`, `git push`/`pull`/`fetch`/`clone`, a
+  `://` URL). That check is a guard rail, not a sandbox: keep the command local.
+- If the command **before** fails (a non-zero exit), File now stops and nothing is filed or
+  changed. Tick **File anyway if the command before File now fails** to file regardless. A failure
+  **after** is only reported.
+- Its output (the last 1500 characters) shows in a card in the run's report in Agent. It's never
+  sent to Claude: the report's text, which the agent may read later, only says whether it worked.
+- The `cd` into the vault folder is a line of its own: if it fails (the drive isn't mounted, say),
+  nothing else runs and it counts as a failure. A command the two-minute limit or a signal stops
+  counts as a failure too.
+
+For example, if your vault is a Git repository with no remote, this keeps a local history of
+every File now:
+
+```sh
+git add -A && git commit -qm "Cairn $CAIRN_PHASE File now" --allow-empty
+```
 
 ## 10. Other capture sources
 
