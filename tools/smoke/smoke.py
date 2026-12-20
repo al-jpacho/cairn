@@ -1,5 +1,5 @@
 """Smoke test: open every view of Cairn on the demo vault (Capture, the inbox hub's tabs, Next
-actions, the Audit tab's orphan list, the weekly review, Plan with Today, every Map view and lens, every graph lens and 3D, Agent, Search and Ask,
+actions, photos in inbox/, the clipboard image shortcut, the Audit tab's orphan list, the weekly review, Plan with Today, every Map view and lens, every graph lens and 3D, Agent, Search and Ask,
 ⌥1–8 from any view, Go to rows in ⌘K, Stats, Settings and Help), do one safe thing in each, and fail on
 any console error or uncaught exception.
 
@@ -155,6 +155,7 @@ async def accessibility(s, pg):
             await pg.keyboard.press("Meta+t")
             await pg.wait_for_timeout(300)
             await check(f"{theme} capture with two tabs")
+        await pg.evaluate("window.__addPhotos()")  # the Waiting tab with photos waiting for their words
         await pg.click("#browseBtn")
         for v in ["waiting", "needs", "next", "plan", "run", "rw", "audit", "week"]:
             await pg.click(f'#ptabs button[data-v="{v}"]')
@@ -330,6 +331,152 @@ async def weekly_review(s, pg):
     assert any("/daily/" in k and "-W" in k for k in d), f"no weekly note written: {d}"
     await pg.click(".wrrow button:text-is('Undo')")
     await s.same(pg, before, "Weekly review, then Undo")
+
+
+async def photos(s, pg):
+    """Photos in inbox/: two Adds clicked together each get their INBOX.md line, and each Undo works. Each photo keeps
+    its row, so a double Enter, a double-click on a photo's Add or a double-click on an Undo changes that photo only."""
+    await pg.evaluate("window.__addPhotos()")
+    await pg.click("#browseBtn")
+    await pg.click('#ptabs button[data-v="waiting"]')
+    await pg.wait_for_selector("#brwPhotos input >> nth=1")
+    before = await s.files(pg)
+    inbox = next(k for k in before if k.endswith("/INBOX.md"))
+    one, two = "· photo · Smoke test photo one ![[IMG_2041.png]]", "· photo · Smoke test photo two ![[IMG_2042.heic]]"
+    where = "Object.keys(window.__files).filter(k=>k.includes('/%s/')&&/IMG_204[12]/.test(k)).map(k=>k.split('/').pop()).sort()"
+
+    async def state():
+        text = (await s.files(pg))[inbox]
+        return one in text, two in text, await pg.evaluate(where % "wiki/assets"), await pg.locator("#brwPhotos button[data-d]").count()
+
+    async def double_click(sel):
+        # The way a hand does it: a click, then the second click of a double-click on the same point.
+        b = await pg.locator(sel).bounding_box()
+        x, y = b["x"] + b["width"] * 0.6, b["y"] + b["height"] * 0.5
+        await pg.mouse.click(x, y)
+        await pg.wait_for_timeout(150)
+        await pg.mouse.click(x, y, click_count=2)
+        await pg.wait_for_timeout(500)
+
+    async def settled():  # past the 600 ms in which a just-drawn button ignores a press
+        await pg.wait_for_timeout(700)
+
+    await pg.fill('#brwPhotos input[data-n="IMG_2041.png"]', "Smoke test photo one")
+    await pg.fill('#brwPhotos input[data-n="IMG_2042.heic"]', "Smoke test photo two")
+    # Both Add buttons in the same tick: they must queue, not write over each other's line.
+    await pg.evaluate("document.querySelectorAll('#brwPhotos .phform button').forEach(b=>b.click())")
+    await pg.wait_for_function("document.querySelectorAll('#brwPhotos button[data-d]').length===2")
+    await s.changed(pg, before, "Two photos added")
+    assert await state() == (True, True, ["IMG_2041.png", "IMG_2042.heic"], 2), f"two Adds together: {await state()}"
+    await settled()
+    for name in ["IMG_2041.png", "IMG_2042.heic"]:
+        await pg.click(f'#brwPhotos button[data-d="{name}"]')
+        await pg.wait_for_selector(f'#brwPhotos input[data-n="{name}"]')
+    await s.same(pg, before, "Two photos added, then both undone")
+    assert await pg.evaluate(where % "inbox") == ["IMG_2041.png", "IMG_2042.heic"], "Undo didn't move both photos back"
+    assert await pg.input_value('#brwPhotos input[data-n="IMG_2041.png"]') == "Smoke test photo one", "Undo lost the words"
+
+    # Enter twice: the second press lands on the new Undo and must not undo the add.
+    await settled()
+    await pg.fill('#brwPhotos input[data-n="IMG_2041.png"]', "Smoke test photo one")
+    await pg.focus('#brwPhotos input[data-n="IMG_2041.png"]')
+    await pg.keyboard.press("Enter")
+    await pg.wait_for_selector('#brwPhotos button[data-d="IMG_2041.png"]')
+    await pg.keyboard.press("Enter")
+    await pg.wait_for_timeout(400)
+    assert await state() == (True, False, ["IMG_2041.png"], 1), f"a second Enter undid the photo just added: {await state()}"
+    await settled()
+    await pg.click('#brwPhotos button[data-d="IMG_2041.png"]')
+    await s.same(pg, before, "Photo added with Enter, then Undo")
+
+    # A double-click on the second photo's Add adds that photo only, though the first one's box has words too.
+    await settled()
+    for name, words in [("IMG_2041.png", "Smoke test photo one"), ("IMG_2042.heic", "Smoke test photo two")]:
+        await pg.fill(f'#brwPhotos input[data-n="{name}"]', words)
+    await double_click('#brwPhotos .phform:has(input[data-n="IMG_2042.heic"]) button')
+    assert await state() == (False, True, ["IMG_2042.heic"], 1), f"a double-click on the second Add: {await state()}"
+    # With both added, a double-click on the first Undo undoes that photo only.
+    await settled()
+    await pg.click('#brwPhotos .phform:has(input[data-n="IMG_2041.png"]) button')
+    await pg.wait_for_selector('#brwPhotos button[data-d="IMG_2041.png"]')
+    await settled()
+    first = await pg.get_attribute("#brwPhotos button[data-d] >> nth=0", "data-d")
+    other = "IMG_2042.heic" if first == "IMG_2041.png" else "IMG_2041.png"
+    await double_click("#brwPhotos button[data-d] >> nth=0")
+    got = await state()
+    assert got[2] == [other] and got[3] == 1, f"a double-click on the first Undo ({first}) should undo it only: {got}"
+    await settled()
+    await pg.click(f'#brwPhotos button[data-d="{other}"]')
+    await s.same(pg, before, "Photos added and undone")
+
+    # A redraw while an Add is running, on a slow disk: the photo has left inbox/ but isn't added yet, and its row must
+    # stay where it was ("Adding…"), with the other row unmoved.
+    await settled()
+    rows = "[...document.querySelectorAll('#brwPhotos .phrow')].map(r=>r.dataset.n+'@'+Math.round(r.getBoundingClientRect().y))"
+    at = await pg.evaluate(rows)
+    await pg.fill('#brwPhotos input[data-n="IMG_2042.heic"]', "Smoke test photo two")
+    await pg.evaluate("window.__slowRename={match:'IMG_2042',ms:1500}")
+    await pg.click('#brwPhotos .phform:has(input[data-n="IMG_2042.heic"]) button')
+    await pg.wait_for_function("!Object.keys(window.__files).some(k=>k.endsWith('/inbox/IMG_2042.heic'))")
+    await pg.click('#ptabs button[data-v="needs"]')
+    await pg.click('#ptabs button[data-v="waiting"]')
+    await pg.wait_for_timeout(300)
+    assert await pg.evaluate(rows) == at, f"rows moved during an Add: {at} then {await pg.evaluate(rows)}"
+    assert "Adding" in await pg.inner_text('#brwPhotos .phrow[data-n="IMG_2042.heic"]'), "the photo being added lost its row"
+    await pg.wait_for_selector('#brwPhotos button[data-d="IMG_2042.heic"]', timeout=5000)
+    assert await pg.evaluate(rows) == at, "rows moved after the Add"
+    await pg.evaluate("window.__slowRename=null")
+    await settled()
+    await pg.click('#brwPhotos button[data-d="IMG_2042.heic"]')
+    await s.same(pg, before, "Slow Add, then Undo")
+
+    # Two photos with the same name (a phone that always saves image.png): the second is added as image-2.png, focus goes
+    # to its own Undo, and Enter there undoes that one only.
+    inb = "~/Documents/Obsidian Vault/inbox/"
+    drop = f"window.__files['{inb}image.png']=window.__files['{inb}IMG_2041.png'].slice()"
+
+    async def redraw():
+        await pg.click('#ptabs button[data-v="needs"]')
+        await pg.click('#ptabs button[data-v="waiting"]')
+
+    await settled()
+    await pg.evaluate(drop)
+    await redraw()
+    await pg.fill('#brwPhotos input[data-n="image.png"]', "First image")
+    await pg.focus('#brwPhotos input[data-n="image.png"]')
+    await pg.keyboard.press("Enter")
+    await pg.wait_for_selector('#brwPhotos button[data-d="image.png"]')
+    await pg.evaluate(drop)
+    await settled()
+    await redraw()
+    await pg.fill('#brwPhotos input[data-n="image.png"]', "Second image")
+    await pg.focus('#brwPhotos input[data-n="image.png"]')
+    await pg.keyboard.press("Enter")
+    await pg.wait_for_selector('#brwPhotos button[data-d="image-2.png"]')
+    await pg.wait_for_timeout(100)
+    assert await pg.evaluate("document.activeElement.dataset.d") == "image-2.png", "focus isn't on the second image.png's Undo"
+    await settled()
+    await pg.keyboard.press("Enter")
+    await pg.wait_for_selector('#brwPhotos input[data-n="image.png"]')
+    text = (await s.files(pg))[inbox]
+    assets = "Object.keys(window.__files).filter(k=>/\\/wiki\\/assets\\/image(-2)?\\.png$/.test(k)).map(k=>k.split('/').pop())"
+    assert "· photo · First image ![[image.png]]" in text and "Second image" not in text, "Enter undid the wrong image.png"
+    assert await pg.evaluate(assets) == ["image.png"], f"wrong files in wiki/assets: {await pg.evaluate(assets)}"
+    assert await pg.locator('#brwPhotos button[data-d="image.png"]').count() == 1, "the first image.png lost its Undo"
+    # Clean up: move the second image.png out of inbox/ (as you would in Finder), then undo the first.
+    await pg.evaluate(f"delete window.__files['{inb}image.png']")
+    await settled()
+    await redraw()
+    await pg.click('#brwPhotos button[data-d="image.png"]')
+    await pg.wait_for_selector('#brwPhotos input[data-n="image.png"]')
+    await s.same(pg, before, "Two photos named image.png, then Undo")
+
+
+async def clip_image(s, pg):
+    """⌘⇧I: the clipboard's image (from the stand-in osascript) lands in a new capture, saved to wiki/assets."""
+    await pg.click("#t")
+    await pg.keyboard.press("ControlOrMeta+Shift+I")
+    await pg.wait_for_function("document.getElementById('t').innerText.includes('![[capture-')")
 
 
 async def plan(s, pg):
@@ -667,7 +814,7 @@ async def main():
             b = await p.chromium.launch(executable_path=c, args=ARGS) if c else await p.chromium.launch(args=ARGS)
             s = Smoke(b, "file://" + out)
             t0 = time.time()
-            for name, fn in [("capture", capture), ("inbox hub tabs", hub), ("next actions", next_actions), ("due dates", due_dates), ("orphans", orphans),
+            for name, fn in [("capture", capture), ("inbox hub tabs", hub), ("next actions", next_actions), ("due dates", due_dates), ("photos in inbox", photos), ("clipboard image", clip_image), ("orphans", orphans),
                              ("weekly review", weekly_review),
                              ("plan and today", plan), ("life map", life_map), ("map edits and board", map_edits),
                              ("graph", graph), ("agent", agent),
