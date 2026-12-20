@@ -40,6 +40,11 @@ async def main():
         # Edit on a Next actions row: its words and due date, changed in place.
         await pg.click('#pane button[aria-label^="Edit: "] >> nth=0'); await pg.wait_for_timeout(300)
         await snap(pg,"42-next-actions-edit",400)
+        await pg.click('#ptabs button[data-v="next"]'); await pg.wait_for_timeout(500)
+        # Recent changes (⌥9): tick a task here, then see it with the other changes, ready to undo.
+        await pg.click(".natask:not(.nablocked) button.tick >> nth=0"); await pg.wait_for_timeout(500)
+        await pg.click('#ptabs button[data-v="changes"]'); await snap(pg,"50-recent-changes",700)
+        await pg.click(".rcrow button:text-is('Undo') >> nth=0"); await pg.wait_for_timeout(400)
         await pg.keyboard.press("Escape"); await pg.wait_for_timeout(300)
         # Notes nothing links to (the Audit tab's last section): link one from a related note, so its row shows Undo.
         await pg.close(); pg=await fresh(b,960,1300)
