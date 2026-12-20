@@ -191,6 +191,14 @@ async def due_dates(s, pg):
     await pg.click(".lmrow.pgone button:text('Undo')")
     await s.same(pg, before, "Map tick of the overdue task, then Undo")
     await pg.wait_for_selector("#vstat .vlate", state="attached", timeout=8000)
+    # A task added on the Map with a past date counts too (a write through lmEdit, not naSetLine).
+    n0 = await pg.evaluate("parseInt(document.querySelector('#vstat .vlate').textContent)")
+    await pg.click('#lmViews button[data-v="regions"]')
+    await pg.click('.lmreg[data-area*="Finance"] .lmchip')
+    await pg.fill(".lmadd input:not([type=date])", "Smoke overdue task")
+    await pg.fill(".lmadd input[type=date]", "2026-11-02")
+    await pg.click(".lmadd button[type=submit]")
+    await pg.wait_for_function(f"parseInt(document.querySelector('#vstat .vlate')?.textContent)==={n0 + 1}", timeout=8000)
 
 
 async def orphans(s, pg):
