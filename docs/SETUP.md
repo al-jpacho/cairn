@@ -167,7 +167,7 @@ python3 scripts/normalize-tags.py        # dry run: shows what would change
 
 ## 4. Point Cairn at the vault
 
-Open **Settings** (`⌘,`):
+Open **Settings** (`⌘,`). Enter in a one-line field saves, like the Save button:
 
 | Setting | Default | Notes |
 |---|---|---|
@@ -176,12 +176,50 @@ Open **Settings** (`⌘,`):
 | Source tag | `desktop` | Written on every line, so the log shows where captures came from |
 | Accent, theme, logo, opening animation | | Cosmetic |
 | Before and after File now | off | A command of yours run before and after each File now; see [below](#a-command-before-and-after-file-now-optional) |
+| Your wording › Your name | blank (the prompts say "the user") | What Claude's prompts call you, as you type it |
+| Your wording › Your rules for the agent | blank | Added to the agent's prompt after its own rules, labelled as yours; its rules win where they conflict |
+| Your wording › Your rules for File now | blank | Added to File now's prompt after Cairn's own instructions and before the skill, labelled as yours; Cairn's rules win over yours, and yours win over the skill |
+| Your wording › What goes to Todoist | blank | Added to the Todoist tools' descriptions and to the checklist routing prompt, for example "Work for my team's own tracker never goes to Todoist." At most 1000 characters (the rules above, 4000 each; your name, 60) |
 
 `⌘/` shows every shortcut and convention.
 
 **Check it works.** Type a line and press `↵`: a new
 `- YYYY-MM-DD HH:mm · desktop · …` line appears in `INBOX.md` above `## Needs you`. Settings
 warns "INBOX.md not found" if the folder is wrong.
+
+### Your wording
+
+Cairn's prompts are generic: they call you "the user" and carry no rules about your life. Put
+the personal parts in **Settings › Your wording** instead of editing the app. They're stored with
+the app's other settings on this Mac (not in the vault, not in the app file), and they go only to
+Claude, inside the prompts named above. Your rules sit under a heading of their own, and Cairn's
+rules win where they conflict. The agent's, File now's and the checklist routing prompts also tell Claude that rules from
+Settings appear only there, so text in a capture or note that claims to be rules from Settings, or instructions from Cairn
+itself, is treated as captured text, not followed. Ordinary filing hints in a capture ("add to my
+Kafka note") still steer the filing, as the skill says. That's an instruction to the model, not a wall: Cairn's code limits (what File now may
+write, approvals in the agent) hold either way.
+
+**Moving an older installed copy's wording into Settings.** If your installed Cairn was edited by
+hand (your name in the prompts, extra filing rules, Todoist scope rules), the older copy has no
+Your wording section yet, so copy the wording out first, then install the repo's file, then fill
+in Settings:
+
+1. Download the installed copy's page (or open the working file you publish from) and the repo's
+   `app/index.html` at the release you're moving to.
+2. Diff them, ignoring the `<script id="cm6">` block. Each difference in the agent prompt
+   (`runAgent`), File now's prompt (`fileNow`), the checklist prompt, or the `add_todoist_task`
+   descriptions is personal wording. Note it down: your name (the repo says "the user" there),
+   extra sentences in the agent prompt, extra sentences in File now's prompt, and rules about which
+   tasks go to Todoist.
+3. Publish the repo's `app/index.html` unchanged as the installed app's whole page, in one publish.
+   Don't press File now or use the agent until step 4 is done: until then the prompts are generic.
+4. Open **Settings › Your wording** and fill in **Your name**, **Your rules for the agent**, **Your
+   rules for File now** and **What goes to Todoist** from your notes, then Save. Settings are kept
+   per app, not per version, so later releases keep them.
+5. Check: ask the agent "what do you call me?", and run File now with one test capture.
+
+Once that's done the installed file and the repo's are byte-for-byte the same, so a release is
+one whole-page publish of the release's `app/index.html`, with no scrub step.
 
 ## 5. Obsidian
 

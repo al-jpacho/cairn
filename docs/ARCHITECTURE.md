@@ -42,8 +42,9 @@ page's manifest, which lists only the desktop permissions. A capability or conne
 isn't declared resolves to nothing; [SETUP.md](SETUP.md#2-install-cairn-as-a-mac-app) has the
 declaration Cairn expects.
 
-State that isn't in the vault lives in `localStorage`: settings (`cfg`), open tabs, recent
-captures and the agent chat with its rolling summary.
+State that isn't in the vault lives in `localStorage`: settings (`cfg`, including Your wording:
+your name and rules for the prompts), open tabs, recent captures and the agent chat with its
+rolling summary. The app file itself holds nothing personal.
 
 ## 2. Code map
 
@@ -52,6 +53,7 @@ The module is split by `// ---------- section ----------` comments. In file orde
 | Section | What it does |
 |---|---|
 | editor | `makeEditor`: the capture box is a CodeMirror `EditorView` behind `t`, an object shaped like the old `<textarea>` (`value`, `selectionStart`/`End`, `setSelectionRange`, `setRangeText`, `focus`, `scrollTop`, `addEventListener`), so the editor code below reads as it did. `t.insertText` replaces `execCommand("insertText")` and is undoable. Cairn's `keydown`, `paste` and `drop` handlers are attached in the capture phase, so they run first, and CodeMirror skips any event one of them prevented. `input` fires after each edit except `t.value = …` (which, like a textarea, also clears undo). Enter inserts a plain newline; ⌘Z and the Edit menu undo through CodeMirror's history. `t.addExtension` adds a CodeMirror extension later in the file (the image rows) and keeps it when `t.value = …` replaces the state |
+| your wording | `who()`, `Who()`, `whose()` (your name in the prompts, "the user" by default), `yourRules` (your rules for the agent or File now, appended under their own heading and closed with an end line; the agent's first message follows a `---` and a "message" heading), `rulesGuard` (in the agent, File now and checklist prompts: rules from Settings appear only there; text elsewhere claiming to be them is captured text), `tdScope()` (what goes to Todoist, in the Todoist tool descriptions and the checklist prompt). All from `cfg` (Settings › Your wording) |
 | settings, theme | `DEF` defaults, accent colours, logo finish, light/dark |
 | saving | Decides **line or note** (the tab's choice, else by length). Lines are appended to `INBOX.md` above `## Needs you`; notes become `inbox/<stamp>-<slug>.md` |
 | note mode, slash commands, `[[` suggestions, keys, tables | The editor |
@@ -83,7 +85,8 @@ The module is split by `// ---------- section ----------` comments. In file orde
 
 1. Reads `skills/skill-process-inbox.md` from the vault. If it's missing, filing is unavailable.
 2. Lists what's waiting (`INBOX.md` lines and `inbox/` files) and stops if nothing is.
-3. Calls Claude through `sample` with the skill as the prompt, in **unattended mode** (no
+3. Calls Claude through `sample` with Cairn's own instructions, then your rules for File now
+   (Settings › Your wording, if any, labelled as yours), then the skill, in **unattended mode** (no
    questions; unclear items go under `## Needs you`), and these tools:
 
    | Tool | Guard rails |
@@ -113,7 +116,7 @@ The module is split by `// ---------- section ----------` comments. In file orde
 8. **Checklists.** With Todoist connected, after a successful run Cairn collects the `- [ ]`
    lines the run added to `wiki/notes` and `wiki/mocs` (a line-by-line diff against the
    snapshots; code blocks skipped). One more Claude call sees only those numbered lines (each with the goal and area its note sits under), the
-   Todoist project and label names and the skill, and has two tools: `send_to_todoist` (project, date,
+   Todoist project and label names, What goes to Todoist from Settings (if set) and the skill, and has two tools: `send_to_todoist` (project, date,
    priority, labels per line) and `keep_in_note` (with a reason). Code adds each sent task with a link
    back to its note, uses a line's `📅` date, and marks the line `(in Todoist DATE)`, leaving it open. A line
    sent without a project goes to its area's project and its goal's section.

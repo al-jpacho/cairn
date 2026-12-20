@@ -1,6 +1,9 @@
 # Syncing the app
 
-Cairn is developed as a single file outside this repo. To bring a new build in:
+Cairn is developed as a single file outside this repo. To bring a new build in (until the installed
+copy's personal wording has moved into Settings › Your wording; after that a release is one
+whole-page publish of the release's `app/index.html`, see
+[WORKFLOW.md](WORKFLOW.md#how-app-changes-flow-today)):
 
 ```sh
 python3 tools/sync_app.py /path/to/working/index.html
