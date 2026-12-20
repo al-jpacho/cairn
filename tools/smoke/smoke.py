@@ -1,6 +1,6 @@
 """Smoke test: open every view of Cairn on the demo vault (Capture, the inbox hub's tabs, Next
 actions, the Audit tab's orphan list, the weekly review, Plan with Today, every Map view and lens, every graph lens and 3D, Agent, Search and Ask,
-Stats, Settings and Help), do one safe thing in each, and fail on
+⌥1–8 from any view, Stats, Settings and Help), do one safe thing in each, and fail on
 any console error or uncaught exception.
 
 usage: python3 tools/smoke/smoke.py   Chrome from CAIRN_CHROME, else /usr/bin/google-chrome, else
@@ -461,6 +461,65 @@ async def search_and_ask(s, pg):
     await pg.wait_for_function("document.getElementById('askOut').innerText.includes('Change Data Capture')")
 
 
+HUB_OPEN = "!document.getElementById('browse').hidden"
+HUB_TAB = "document.querySelector('#ptabs [aria-selected=true]')?.dataset.v"
+# A ⌥digit as a Mac sends it: the key is the character the layout types there (# for ⌥3 on a UK Mac).
+MAC_ALT = """k => { const e = new KeyboardEvent("keydown", {key: k[0], code: "Digit" + k[1], altKey: true, bubbles: true, cancelable: true});
+  document.activeElement.dispatchEvent(e); return e.defaultPrevented }"""
+
+
+async def hub_keys(s, pg):
+    """⌥1–8 open the hub at a tab from any view, switch tabs while it's open, and never take a key a text box would type."""
+    await pg.evaluate("document.activeElement.blur()")
+    await pg.keyboard.press("Alt+8")
+    await pg.wait_for_function(HUB_OPEN)
+    assert await pg.evaluate(HUB_TAB) == "plan", "⌥8 from Capture didn't open Plan"
+    await pg.keyboard.press("Alt+3")
+    await pg.wait_for_function(HUB_TAB + " === 'next'")
+    await pg.keyboard.press("Escape")
+    await pg.wait_for_selector("#browse", state="hidden")
+    # As a Mac sends them (the key is the character the layout types): taken, since these views leave no text box focused.
+    for mode, key, ch, tab in [("graph", "7", "¶", "week"), ("map", "2", "™", "needs"), ("stats", "4", "¢", "run")]:
+        await pg.click(f'button[data-m="{mode}"]')
+        await pg.wait_for_timeout(600)
+        assert await pg.evaluate(MAC_ALT, [ch, key]), f"⌥{key} as a Mac sends it wasn't taken in {mode}"
+        await pg.wait_for_function(HUB_OPEN)
+        assert await pg.evaluate(HUB_TAB) == tab, f"⌥{key} from {mode} didn't open {tab}"
+        for _ in range(3):  # Escape steps back out of a tab's own state first
+            if await pg.is_hidden("#browse"):
+                break
+            await pg.keyboard.press("Escape")
+            await pg.wait_for_timeout(150)
+    # In a text box, a ⌥digit that types a character there is left to type: the capture box, search and the agent.
+    await pg.click('button[data-m="capture"]')
+    await pg.click("#t")
+    assert not await pg.evaluate(MAC_ALT, ["#", "3"]), "⌥3 (# on a UK Mac) was taken from the capture box"
+    assert not await pg.evaluate(MAC_ALT, ["•", "8"]), "⌥8 (• on a US Mac) was taken from the capture box"
+    assert await pg.is_hidden("#browse"), "a ⌥digit that types opened the hub from the capture box"
+    await pg.click("#searchBtn")
+    assert not await pg.evaluate(MAC_ALT, ["[", "5"]), "⌥5 ([ on a German Mac) was taken from search"
+    await pg.keyboard.press("Escape")
+    await pg.click('button[data-m="agent"]')
+    await pg.click("#aIn")
+    assert not await pg.evaluate(MAC_ALT, ["€", "2"]), "⌥2 (€ on a UK Mac) was taken from the agent box"
+    assert await pg.is_hidden("#browse"), "a ⌥digit that types opened the hub"
+    # Where ⌥ with a digit types nothing (Windows, Linux), it's the shortcut in a text box too, and the box is unchanged.
+    await pg.click('button[data-m="capture"]')
+    await pg.click("#t")
+    before = await pg.inner_text("#t")
+    await pg.keyboard.press("Alt+5")
+    await pg.wait_for_function(HUB_OPEN)
+    assert await pg.evaluate(HUB_TAB) == "rw", "⌥5 from the capture box didn't open Read and Watch"
+    assert await pg.inner_text("#t") == before, "⌥5 typed into the capture box"
+    # In the hub's own filter box the keys switch tabs, as they always did, even as a Mac sends them.
+    await pg.keyboard.press("Alt+1")
+    await pg.wait_for_function(HUB_TAB + " === 'waiting'")
+    await pg.focus("#brwQ")
+    assert await pg.evaluate(MAC_ALT, ["¡", "1"]) and await pg.evaluate(MAC_ALT, ["•", "8"]), "⌥8 in the hub's filter box didn't switch tabs"
+    assert await pg.evaluate(HUB_TAB) == "plan"
+    assert not await pg.input_value("#brwQ"), "⌥ typed into the hub's filter box"
+
+
 async def settings_and_help(s, pg):
     """Settings and Help open, show their contents, and close with Escape."""
     await pg.click("#settingsBtn")
@@ -495,7 +554,8 @@ async def main():
                              ("weekly review", weekly_review),
                              ("plan and today", plan), ("life map", life_map), ("map edits and board", map_edits),
                              ("graph", graph), ("agent", agent),
-                             ("search and ask", search_and_ask), ("stats", stats), ("accessibility", accessibility),
+                             ("search and ask", search_and_ask), ("hub keys from anywhere", hub_keys),
+                             ("stats", stats), ("accessibility", accessibility),
                              ("settings and help", settings_and_help)]:
                 await s.run(name, lambda pg, fn=fn: fn(s, pg))
             await b.close()

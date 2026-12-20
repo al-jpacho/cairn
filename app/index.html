@@ -623,7 +623,7 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
 <div id="browse" hidden><div class="bpanel" role="dialog" aria-label="Inbox hub">
   <div class="ptabs" id="ptabs" role="tablist" aria-label="Inbox"><button type="button" role="tab" data-v="waiting" title="⌥1">Waiting</button><button type="button" role="tab" data-v="needs" title="⌥2">Needs you</button><button type="button" role="tab" data-v="next" title="⌥3">Next actions</button><button type="button" role="tab" data-v="plan" title="⌥8">Plan</button><span class="pgrp" aria-hidden="true">History</span><button type="button" role="tab" class="sec" data-v="run" title="⌥4" aria-describedby="pgrpD">Last run</button><button type="button" role="tab" class="sec" data-v="rw" title="⌥5" aria-describedby="pgrpD">Read and Watch</button><button type="button" role="tab" class="sec" data-v="audit" title="⌥6" aria-describedby="pgrpD">Audit</button><button type="button" role="tab" class="sec" data-v="week" title="⌥7" aria-describedby="pgrpD">This week</button><span id="pgrpD" hidden>History</span></div>
   <div id="pane" class="pane" hidden></div>
-  <input id="brwQ" placeholder="Search waiting items…" spellcheck="false" aria-label="Search inbox items">
+  <input id="brwQ" placeholder="Search waiting items…" spellcheck="false" data-hubkeys aria-label="Search inbox items">
   <ul id="brwList" role="listbox" aria-label="Waiting items"></ul><p id="brwEmpty" hidden></p>
   <div class="bfoot"><span id="bfootTxt">↵ open to edit · esc close</span><button type="button" id="fileNow" class="primary" title="File the inbox now  ⌘⇧F">File now</button><button type="button" id="filingPill2" class="pill" hidden title="Show the filing screen">● Filing… show</button></div></div></div>
 <dialog id="lbox" aria-labelledby="lbName"><div class="lbbar"><div class="lbt"><strong id="lbName"></strong><small id="lbPath"></small></div><button type="button" id="lbObs">Open in Obsidian</button><button type="button" id="lbX" class="icon" aria-label="Close image" title="Close  esc">×</button></div>
@@ -1449,11 +1449,15 @@ async function listInbox(){
     const st=await desktop.fs.stat(`${dir}/${e.name}`).catch(()=>null);out.push({kind:"file",path:`${dir}/${e.name}`,label:e.name.replace(/\.md$/i,""),mtime:st?.mtimeMs||0,when:st?stamp(new Date(st.mtimeMs)):""})}
   return out.sort((a,b)=>b.when.localeCompare(a.when));
 }
+// While the hub reads the inbox (brwLoading), a ⌥ key only records its tab (brwWant), used once the read is done, so
+// ⌥3 then ⌥5 in quick succession ends on ⌥5 and Waiting never draws the old list. A newer open wins (brwReq).
+let brwReq=0,brwLoading=false,brwWant="";
 async function openBrowser(view){
   if(!desktop?.fs){say("Install the app to open inbox items.","err");return}
-  brw.hidden=false;$("brwQ").value="";$("brwList").textContent="";$("brwEmpty").textContent="Loading…";$("brwEmpty").hidden=false;$("brwQ").focus();
+  const req=++brwReq;brwLoading=true;brwWant="";brw.hidden=false;$("brwQ").value="";$("brwList").textContent="";$("brwEmpty").textContent="Loading…";$("brwEmpty").hidden=false;$("brwQ").focus();
   try{brwItems=await listInbox()}catch(e){brwItems=[];say(e.message,"err")}
-  const v=PVIEWS.includes(view)?view:((await needsItems().catch(()=>[])).length?"needs":"waiting");
+  const v=brwWant||(PVIEWS.includes(view)?view:((await needsItems().catch(()=>[])).length?"needs":"waiting"));
+  if(req!==brwReq)return;brwLoading=false;if(brw.hidden)return;
   setView(v);if(v!=="waiting")$("ptabs").querySelector(`[data-v=${v}]`).focus();
 }
 function closeBrowser(){brw.hidden=true;t.focus()}
@@ -1972,7 +1976,7 @@ document.addEventListener("keydown",e=>{const mod=e.metaKey||e.ctrlKey;if(!mod||
 
 // ---------- shortcuts and conventions ----------
 const HELP=[
-  ["Keys",[["⌘↵","Save"],["⌥⇧N","Open from anywhere"],["⌥⇧V","Capture clipboard from anywhere (notes the app you copied from)"],["⌘T / ⌘W","New tab / close tab"],["⌘⇧T","Reopen closed tab"],["⌘1–9","Jump to tab"],["← → Home End on a tab","With a note tab focused (Tab reaches the open one): switch tabs; ↵ goes to the text, Delete closes the tab"],["⌘J","Switch Capture / Agent"],["⌘G","Knowledge graph: click to select, double-click to open, pinch to zoom, 3 for 3D, WASD to fly, the Spacing slider (or [ and ]) to spread notes out or pull them in"],["⌘L","Life map: areas, goals, projects and tasks as areas, a graph, a timeline, a board or an outline. Click anything to tick, drop, change status or add to it. Arrows move, ↵ zooms in, − zooms out, 1–5 lenses, E edits the selected task, ? the key. Edit here opens the note in a tab. On the Board, drag a card to another column or use its status menu, and + Add task adds one"],["⌘⇧S","Stats: headline numbers, a year of activity, vault health"],["⌘⇧C","Your cairn, full screen: a stone per day of your streak, with old notes resurfacing"],["⌘K","Search vault (↵ open note, ⌥↵ link)"],["← → Home End on Search / Ask","Switch between Search and Ask my vault"],["Search filters","Type them or use the chips under the box: /img (notes with an image), type:area, goal, project, daily or other, in:mocs (a folder), modified:7d or modified:today, since:2026-11-01"],["⌘E","Inbox hub (⌥1–8 or ⌘[ ⌘] for its tabs)"],["⌥7 in the hub","This week: a weekly review on top (stale projects, neglected areas, routines, wins, carry-overs, Needs you, due soon); Write the weekly review saves it to daily/YYYY-Www.md, with Undo"],["⌥8 in the hub","Plan: Today on top (energy, top 3 and the evening check-in, and a check sheet that ticks routines day by day, all in daily/YYYY-MM-DD.md), then one goal as a Harada chart, 8 pillars of 8 actions. Arrows move, ↵ edits a cell, space ticks an action, Fill blanks asks Claude for ideas you accept or discard"],["⌘P","Preview"],["⌘B / ⌘I","Bold / italic the selected text"],["⌘⇧F","File the inbox now, and bring back what you completed in Todoist (undoable)"],["⌘⇧M","Mini mode"],["⌘⇧P","Keep the window on top"],["⌘Z","Undo last save (empty box)"],["⌘/","This list"],["esc","Hide window"]]],
+  ["Keys",[["⌘↵","Save"],["⌥⇧N","Open from anywhere"],["⌥⇧V","Capture clipboard from anywhere (notes the app you copied from)"],["⌘T / ⌘W","New tab / close tab"],["⌘⇧T","Reopen closed tab"],["⌘1–9","Jump to tab"],["← → Home End on a tab","With a note tab focused (Tab reaches the open one): switch tabs; ↵ goes to the text, Delete closes the tab"],["⌘J","Switch Capture / Agent"],["⌘G","Knowledge graph: click to select, double-click to open, pinch to zoom, 3 for 3D, WASD to fly, the Spacing slider (or [ and ]) to spread notes out or pull them in"],["⌘L","Life map: areas, goals, projects and tasks as areas, a graph, a timeline, a board or an outline. Click anything to tick, drop, change status or add to it. Arrows move, ↵ zooms in, − zooms out, 1–5 lenses, E edits the selected task, ? the key. Edit here opens the note in a tab. On the Board, drag a card to another column or use its status menu, and + Add task adds one"],["⌘⇧S","Stats: headline numbers, a year of activity, vault health"],["⌘⇧C","Your cairn, full screen: a stone per day of your streak, with old notes resurfacing"],["⌘K","Search vault (↵ open note, ⌥↵ link)"],["← → Home End on Search / Ask","Switch between Search and Ask my vault"],["Search filters","Type them or use the chips under the box: /img (notes with an image), type:area, goal, project, daily or other, in:mocs (a folder), modified:7d or modified:today, since:2026-11-01"],["⌘E","Inbox hub (⌘[ ⌘] for its tabs)"],["⌥1–8","Open the hub at a tab, from anywhere: ⌥1 Waiting, ⌥2 Needs you, ⌥3 Next actions, ⌥4 Last run, ⌥5 Read and Watch, ⌥6 Audit, ⌥7 This week, ⌥8 Plan. Not while you type in a box on a Mac: there ⌥ with a digit types a character (¡ ™ on a US layout, € # on a UK one), so use ⌘E then the key, or ⌘K. On Windows and Linux it works in boxes too, on a keyboard whose top row types digits"],["⌥7","This week: a weekly review on top (stale projects, neglected areas, routines, wins, carry-overs, Needs you, due soon); Write the weekly review saves it to daily/YYYY-Www.md, with Undo"],["⌥8","Plan: Today on top (energy, top 3 and the evening check-in, and a check sheet that ticks routines day by day, all in daily/YYYY-MM-DD.md), then one goal as a Harada chart, 8 pillars of 8 actions. Arrows move, ↵ edits a cell, space ticks an action, Fill blanks asks Claude for ideas you accept or discard"],["⌘P","Preview"],["⌘B / ⌘I","Bold / italic the selected text"],["⌘⇧F","File the inbox now, and bring back what you completed in Todoist (undoable)"],["⌘⇧M","Mini mode"],["⌘⇧P","Keep the window on top"],["⌘Z","Undo last save (empty box)"],["⌘/","This list"],["esc","Hide window"]]],
   ["Writing",[["/","Commands menu"],["[[","Link to a note"],["Tab / ⇧Tab in a table","Next / previous cell (adds a row at the end)"],["↵ in a table","New row (↵ on an empty last row leaves the table)"],["/addcol /addrow /delcol /delrow","Change the table you are in"],["/aligncenter /tidytable","Align a column, line up columns"],["↵ in a list","Continues the list"],["Tab / ⇧Tab on a bullet","Nest / un-nest it (works on several selected bullets)"],["Paste or drop image","Saved to wiki/assets. Write a few words with it: they're how File now, search and Ask find it"],["Click a thumbnail","Full size. esc closes, Open in Obsidian opens the file"]]],
   ["Formatting",[["/h1 /h2 /h3","Headings"],["/todo /bullet /numbered","Lists"],["/table","Table"],["/quote /code /divider","Blocks"],["/link /bold","Inline"],["/date /time","Today, now"]]],
   ["Filing tags",[["/task","Todoist task"],["/idea","Idea"],["/project","Project hub update"],["/job","Job search"],["/learn /til","Learning note, today I learned"],["/content","Content idea"],["/watch","Read and Watch list"],["/health /home","Health, home and admin"]]],
@@ -2000,9 +2004,28 @@ document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&(e.key==="/"|
  for(const id of["browse","search","help"])panelObs.observe($(id),{attributes:true,attributeFilter:["hidden"]});panelObs.observe($("dlg"),{attributes:true,attributeFilter:["open"]});}
 // Tabs in the order they sit. ⌥1–8 follow PKEYS: Plan came last, so it took ⌥8 and the others kept theirs.
 const PVIEWS=["waiting","needs","next","plan","run","rw","audit","week"],PKEYS=["waiting","needs","next","run","rw","audit","week","plan"];
+// ⌥1–8: open the hub at that tab from any view, or switch tabs while it's open. Matched by the key's place (e.code), so
+// it's the same key on every layout. On a Mac ⌥ with a digit types a character (¡ ™ on a US layout, € # on a UK one,
+// [ ] | { on a German one), so in a field you write in (the capture box, a note tab, search, the agent, the hub's forms)
+// the field keeps the key whenever it would type something; where ⌥ with a digit types nothing (Windows, Linux) the key
+// is the shortcut there too. The hub's two filter boxes count as part of the hub: they always took ⌥1–8. ⌘, Ctrl and ⇧
+// leave the key alone (AltGr is Ctrl+Alt on Windows, and not Alt at all on Linux), and so does Settings, the lightbox or the
+// File now screen.
+function hubKey(e){
+  if(!e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||e.isComposing||!/^Digit[1-8]$/.test(e.code))return "";
+  const a=document.activeElement,d=e.code.slice(5);
+  const writes=!!a&&(a.isContentEditable||a.tagName==="TEXTAREA"||(a.tagName==="INPUT"&&!/^(button|checkbox|color|file|image|radio|range|reset|submit)$/i.test(a.type)));
+  if(writes&&e.key!==d&&!a.hasAttribute("data-hubkeys"))return "";
+  return PKEYS[+d-1];
+}
+document.addEventListener("keydown",e=>{const v=hubKey(e);if(!v||$("dlg").open||$("lbox").open||!$("filing").hidden)return;e.preventDefault();e.stopPropagation();
+  if(!$("search").hidden)closeSearch();if(!$("help").hidden)closeHelp();if(CV.on)closeCairn();
+  if(brw.hidden){openBrowser(v);return}
+  if(brwLoading){brwWant=v;return}
+  setView(v);if(v!=="waiting")$("ptabs").querySelector(`[data-v=${v}]`).focus();
+},true);
 $("browse").addEventListener("keydown",e=>{
   const mod=e.metaKey||e.ctrlKey,i=PVIEWS.indexOf(pview);
-  if(e.altKey&&/^Digit[1-8]$/.test(e.code)){e.preventDefault();setView(PKEYS[+e.code.slice(5)-1]);return}
   if((mod&&(e.key==="]"||e.key==="["))||(e.ctrlKey&&e.key==="Tab")){e.preventDefault();const d=e.key==="["||(e.key==="Tab"&&e.shiftKey)?-1:1;setView(PVIEWS[(i+d+PVIEWS.length)%PVIEWS.length]);return}
   if(e.target.closest&&e.target.closest("#ptabs")&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){e.preventDefault();const n=PVIEWS[(i+(e.key==="ArrowRight"?1:-1)+PVIEWS.length)%PVIEWS.length];setView(n);$("ptabs").querySelector(`[data-v=${n}]`).focus()}
   if(e.key==="Escape"&&pview!=="waiting"&&!e.target.closest("form")){e.preventDefault();closeBrowser()}
@@ -2395,7 +2418,7 @@ async function paneNext(p){
   const rank=h=>{const g=groups.get(h);return g.kind==="goal"?0:g.kind==="area"?1:h==="Other"?5:h==="Backlog"?4:active.has(h)?2:3};
   const order=[...groups.keys()].sort((a,b)=>rank(a)-rank(b)||groups.get(b).items.filter(ready).length-groups.get(a).items.filter(ready).length||groups.get(b).items.length-groups.get(a).items.length||a.localeCompare(b));
   const f=el("form","nafilter"),q=el("input"),head=el("div","phead"),list=el("div");f.onsubmit=e=>e.preventDefault();
-  q.type="search";q.placeholder="Filter by task, note, goal or area…";q.value=naQ;q.setAttribute("aria-label","Filter tasks");f.append(q);p.append(f,head,list);
+  q.type="search";q.placeholder="Filter by task, note, goal or area…";q.value=naQ;q.setAttribute("aria-label","Filter tasks");q.dataset.hubkeys="";f.append(q);p.append(f,head,list);
   const draw=()=>{
     const words=naQ.toLowerCase().split(/\s+/).filter(Boolean),hit=t=>words.every(w=>`${t.text} ${t.title} ${t.hub} ${t.sec} ${t.group} ${t.area}`.toLowerCase().includes(w));
     const open=tasks.filter(t=>!t.done),inTd=open.filter(t=>t.todoist).length,due=open.filter(t=>!t.todoist&&t.due&&t.due<=today()).length,nReady=open.filter(ready).length,nProg=open.filter(t=>t.state==="/"&&!t.todoist).length;let shown=0;list.textContent="";
