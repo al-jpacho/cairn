@@ -1520,19 +1520,23 @@ function runSearch(q,opt={}){
 
     const snip=terms.length?line:(ls.find(l=>l.trim()&&!/^(---|#|\w+:)/.test(l))||"");
     out.push({...d,score,img:d.body.includes("![")?nearImg(ls,terms.length?terms:[""],tl):"",snip:snip.replace(/^[#>\-*\s]+/,"").trim().slice(0,140)})}
-  out.sort((a,b)=>b.score-a.score||a.title.localeCompare(b.title));
-  // A date filter is applied afterwards (sfDated), so it gets every match, not just the first 30.
-  return f.dated?out:out.slice(0,opt.limit||30);
+  // Filters alone: daily notes newest first, the rest by title. With words: by score.
+  if(terms.length)out.sort((a,b)=>b.score-a.score||a.title.localeCompare(b.title));
+  else out.sort((a,b)=>{const da=sfType(a)==="daily",db=sfType(b)==="daily";return da&&db?b.rel.localeCompare(a.rel):da!==db?(da?-1:1):a.title.localeCompare(b.title)});
+  // A date filter is applied afterwards (sfDated), so it gets every match, not just the first ones.
+  if(f.dated)return out;const res=out.slice(0,opt.limit||sfCap(terms));res.total=out.length;return res;
 }
 // The modified-date filter, for search results: stats only the notes that matched everything else.
 // Stats are kept 15 s, so typing more words after a date filter doesn't stat everything again.
 const sfStat=new Map();
+// How many results a search lists: 30 with words, 200 for filters alone (the dialog says when there are more).
+const sfCap=terms=>terms.length?30:200;
 async function sfDated(q,list){const f=sfParse(q);if(!f.dated)return list;
   const since=f.from?Date.parse(f.from+"T00:00:00"):(()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(f.days-1));return d.getTime()})(),now=Date.now();
   const st=await Promise.all(list.map(r=>{const c=sfStat.get(r.p);if(c&&now-c.at<15000)return c.m;return desktop.fs.stat(r.p).then(x=>x?.mtimeMs||0,()=>0).then(m=>{sfStat.set(r.p,{m,at:now});return m})}));
   const hit=list.map((r,i)=>({r,m:st[i]})).filter(x=>x.m>=since);
   // Filters alone: newest first. With words: by score, as usual.
-  if(!f.terms.length)hit.sort((a,b)=>b.m-a.m);return hit.slice(0,30).map(x=>x.r)}
+  if(!f.terms.length)hit.sort((a,b)=>b.m-a.m);const res=hit.slice(0,sfCap(f.terms)).map(x=>x.r);res.total=hit.length;return res}
 // The chips: each toggles its word in the search box, so typing and clicking stay one thing.
 function sfChips(){const box=$("sChips");if(!box)return;const q=$("sQ").value,f=sfParse(q);box.hidden=smode!=="search";if(box.hidden)return;
   const had=document.activeElement&&box.contains(document.activeElement)?document.activeElement.dataset.k:"";box.textContent="";
@@ -1552,7 +1556,7 @@ function sfChips(){const box=$("sChips");if(!box)return;const q=$("sQ").value,f=
   sel("Folder","fold",fcur,[["","Any folder"],...(fcur==="?"?[["?",`in:${f.folder}`]]:[]),...dirs.map(x=>[x,x])],/^(in|folder):/i,v=>v==="?"?`in:${f.folder}`:/\s/.test(v)?`in:"${v}"`:`in:${v}`);
   const dv=f.from?"?":f.days===1?"1":f.days===7?"7":f.days===30?"30":f.days?"?":"";
   sel("Modified","mod",dv,[["","Any time"],...(dv==="?"?[["?",f.from?`since ${f.from}`:`last ${f.days} days`]]:[]),["1","Today"],["7","Last 7 days"],["30","Last 30 days"]],/^(modified|mod|since|after):/i,v=>v==="?"?(f.from?`since:${f.from}`:`modified:${f.days}d`):v==="1"?"modified:today":`modified:${v}d`)}
-let srchRun=0;
+let srchRun=0,srchFor=null;
 async function openSearch(){
   if(!desktop?.fs){say("Install the app to search your vault.","err");return}
   $("search").hidden=false;$("sQ").focus();$("sQ").select();$("sEmpty").hidden=false;$("sEmpty").textContent=vIndex?"Type to search every note in wiki/.":"Reading your vault…";
@@ -1563,14 +1567,17 @@ async function renderSearch(){
   const q=$("sQ").value,f=sfParse(q),run=++srchRun;sfChips();
   if(f.types.has("daily")||/^daily/.test(f.folder))await sfLoadDaily().catch(()=>[]);if(f.types.size)await sfLoadHubs().catch(()=>{});
   let r=runSearch(q);if(f.dated)r=await sfDated(q,r).catch(()=>r.slice(0,30));if(run!==srchRun)return;
-  srch=r;srchSel=Math.min(srchSel,Math.max(srch.length-1,0));
+  srch=r;srchFor=q;srchSel=Math.min(srchSel,Math.max(srch.length-1,0));
   const ul=$("sList");ul.textContent="";
   srch.forEach((r,i)=>{const li=document.createElement("li");li.setAttribute("role","option");li.setAttribute("aria-selected",String(i===srchSel));
     const a=document.createElement("strong");a.textContent=r.title;const sn=(r.snip||r.rel).replace(/!\[[^\]]*$|!\[\[[^\]]*$/,"").trim(),b=textWithImgs(document.createElement("small"),sn+(r.img&&!sn.includes(r.img)?" "+r.img:""));li.append(a,b);
     li.onclick=e=>{srchSel=i;pickSearch(e.metaKey||e.ctrlKey?"obsidian":e.altKey?"link":"tab")};ul.append(li)});
-  $("sEmpty").hidden=!!srch.length;$("sEmpty").textContent=q.trim()?(f.any?"No notes match these filters.":"No notes match."):`Type to search ${vIndex?.length||""} notes in wiki/, or pick a filter below.`;
+  const more=srch.total>srch.length;$("sEmpty").hidden=!!srch.length&&!more;
+  $("sEmpty").textContent=more?`Showing ${srch.length} of ${srch.total}. Add words or filters to narrow it.`:q.trim()?(f.any?"No notes match these filters.":"No notes match."):`Type to search ${vIndex?.length||""} notes in wiki/, or pick a filter below.`;
   ul.querySelector("[aria-selected=true]")?.scrollIntoView({block:"nearest"});
 }
+// Moves the highlight without searching again.
+function srchMark(){$("sList").querySelectorAll("[role=option]").forEach((li,i)=>li.setAttribute("aria-selected",String(i===srchSel)));$("sList").querySelector("[aria-selected=true]")?.scrollIntoView({block:"nearest"})}
 function pickSearch(how){
   const r=srch[srchSel];if(!r)return;
   if(how==="obsidian"){const url=`obsidian://open?vault=${encodeURIComponent(vaultDir().split("/").pop())}&file=${encodeURIComponent(r.rel.replace(/\.md$/,""))}`;desktop.childProcess.exec(`open '${url.replace(/'/g,"%27")}'`).catch(e=>say(e.message,"err"));closeSearch();return}
@@ -1588,9 +1595,12 @@ async function openNoteInTab(r){
 }
 $("sQ").addEventListener("input",()=>{if(smode!=="search")return;srchSel=0;renderSearch()});
 $("sQ").addEventListener("keydown",e=>{const n=srch.length;
-  if((e.key==="ArrowDown"||e.key==="ArrowUp")&&smode==="search"){e.preventDefault();if(n){srchSel=(srchSel+(e.key==="ArrowDown"?1:-1)+n)%n;renderSearch()}}
+  if((e.key==="ArrowDown"||e.key==="ArrowUp")&&smode==="search"){e.preventDefault();if(n){srchSel=(srchSel+(e.key==="ArrowDown"?1:-1)+n)%n;srchMark()}}
   else if(e.key==="Enter"&&smode==="ask"){e.preventDefault();const q=$("sQ").value.trim();if(q){$("sQ").value="";ask(q)}}
-  else if(e.key==="Enter"){e.preventDefault();pickSearch(e.metaKey||e.ctrlKey?"obsidian":e.altKey?"link":"tab")}
+  // The list may still be for the words before the last keystroke (dates are looked up on disk): search again first,
+  // and open nothing if you typed more meanwhile.
+  else if(e.key==="Enter"){e.preventDefault();const how=e.metaKey||e.ctrlKey?"obsidian":e.altKey?"link":"tab";
+    (async()=>{if(srchFor!==$("sQ").value)await renderSearch();if(srchFor===$("sQ").value)pickSearch(how)})()}
   else if(e.key==="Escape"){e.preventDefault();e.stopPropagation();if(askAbort)askAbort.abort();closeSearch()}});
 $("search").addEventListener("mousedown",e=>{if(e.target===$("search"))closeSearch()});
 $("searchBtn").onclick=openSearch;
