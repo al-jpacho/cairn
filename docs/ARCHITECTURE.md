@@ -132,13 +132,20 @@ The module is split by `// ---------- section ----------` comments. In file orde
    | Born in Todoist | Its project names an area (title or alias, emoji ignored), its `🎯` section a goal under it (as when sending) | `- DATE: Done: text (Todoist)` in the goal's `## Log`, else the area's |
    | Recurring | Its project names an area | One line per area per ISO week, `- 2026-W51: Workout 3 · Reading 2`, counts updated in place |
 
-   Entries go in date order (newest first). No area means **unmatched**: listed in the report,
-   nothing written. A note, goal or area under `cairn: exclude`, or a project named like an
+   Entries go in date order (newest first). No area means **unmatched**: nothing written, and listed
+   in the report **once**. The completion's project and text go into `quiet` in the sync file, so a
+   later completion of the same task (a recurring task in the Todoist Inbox, say) is counted ("1
+   unmatched (3 more seen before)") instead of listed again. A card in the report, **Show again**,
+   lists the hidden ones and takes that run's tasks out of `quiet` (`tdShowAgain`, which changes only
+   that part of the file, outside the run's snapshot), so the next completion of each is listed
+   again. Undoing the run keeps them out of `quiet`. Completions already read stay in `seen`:
+   nothing is read twice.
+   A note, goal or area under `cairn: exclude`, or a project named like an
    excluded hub, is never written to. Every write goes through the run's snapshot, and so does
    `wiki/meta/todoist-sync.json`, which keeps the sync cursor and the task and occurrence ids already
    logged (in the vault, so a second machine doesn't log them again). Running it twice logs
    nothing new; Undo takes the writes and the ids back together, so the next run logs them again.
-   The report reads "Todoist: 4 completions logged, 1 note ticked, 2 unmatched". On Todoist's free
+   The report reads "Todoist: 4 completions logged, 1 note ticked, 2 unmatched (1 more seen before)". On Todoist's free
    plan the activity log keeps 7 days, so recurring occurrences older than that aren't counted.
    Days are taken in the Todoist account's time zone (`user-info`), else this computer's.
 
@@ -186,7 +193,7 @@ Both are deterministic and spend no AI tokens.
   frontmatter property (`status`, `due`, plus `updated`), add one task line, or create a goal or
   project note, each logged in `wiki/log.md`. The Audit tab's orphan list adds one `- [[Note]]` line under another note's `## Related`, logged under `## DATE · orphans`, with Undo. Plan changes one line of a chart note at a time (an action, a pillar heading, a form field, a milestone, `due`), adds lines Claude suggested only when you accept them, and can add `harada: true` and the form sections to a goal or create a goal note. The weekly review creates `daily/YYYY-Www.md` once, never over an existing note, with Undo. Plan's Today writes only its own lines into `daily/YYYY-MM-DD.md` (energy, top 3, the end-of-day answers, routine ticks under `## Routines`), makes a missing day's note from the vault's template, and never touches the note's other sections. All of them write only `.md` outside the read-only
   folders and offer Undo. The read-back ticks only a line that matches exactly, adds `## Log` entries,
-  updates one weekly line per area, ticks routine days under `## Routines` in daily notes, and writes `wiki/meta/todoist-sync.json`, all inside File now's snapshot. The routine sync adds a Todoist mark to a routine's line in its chart note (inside the snapshot), one Needs you line per routine that left the chart, and `wiki/meta/todoist-routines.json` (outside it). In Todoist it only adds a routine's task or changes that task's title or recurrence; it never deletes one.
+  updates one weekly line per area, ticks routine days under `## Routines` in daily notes, and writes `wiki/meta/todoist-sync.json`, all inside File now's snapshot. A report's **Show again** button rewrites only that file's `quiet` part, outside the snapshot (it waits while File now runs, and when a run is undone, tasks shown again stay out of `quiet`). The routine sync adds a Todoist mark to a routine's line in its chart note (inside the snapshot), one Needs you line per routine that left the chart, and `wiki/meta/todoist-routines.json` (outside it). In Todoist it only adds a routine's task or changes that task's title or recurrence; it never deletes one.
 - Claude's writes are confined to Markdown in allowed folders, snapshotted, logged in
   `wiki/log.md` with a reason, and undoable.
 - The agent asks for approval on every write. Ask mode is read-only.

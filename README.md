@@ -66,7 +66,8 @@ and can be undone.
   sent from a note is ticked there (`✅ DATE`) and logged on its hub or goal; a task you created in
   Todoist is logged on the goal its `🎯` section names, else on the area its project names; a
   recurring one (workout, reading) adds to one line a week on its area, such as
-  `- 2026-W51: Workout 3`. Anything it can't place is listed in the run report, never guessed, and
+  `- 2026-W51: Workout 3`. Anything it can't place is listed in the run report once (a task that keeps coming back, like a
+  recurring one in your Todoist Inbox, is then only counted; **Show again** lists the hidden ones and has its next completion listed again), never guessed, and
   areas marked `cairn: exclude` are never written to. Running it twice logs nothing twice, and Undo
   takes it back with the run. So the Life map's Neglected and This week lenses see work done in Todoist.
 - **Routines in Todoist.** Each routine on an active Plan chart (`🔁 every day`, `every weekday`,
@@ -181,6 +182,10 @@ Your capture streak as a stack of stones, one per day, standing on a grid floor 
 | ![The routine check sheet: 14 days of ticks from the daily notes](docs/images/screens/34-plan-routines.png) | ![A renamed routine: move its old ticks to the new name](docs/images/screens/36-plan-rename-ticks.png) |
 
 ![File now's report: routines added to Todoist, renamed there, and their completions ticked in the daily notes](docs/images/screens/37-file-now-routines.png)
+
+| Unmatched completions are listed once | Show again |
+|---|---|
+| ![A completion seen before is counted, not listed](docs/images/screens/45-file-now-unmatched-once.png) | ![Show again lists it, and its next completion is listed again](docs/images/screens/46-file-now-show-again.png) |
 
 ### Search, Ask and Agent
 
