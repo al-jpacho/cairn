@@ -152,6 +152,8 @@ input:focus-visible{outline-offset:-2px}
 .slist li{display:flex;flex-direction:column;padding:6px 8px;cursor:pointer;gap:1px}
 .slist strong{font-weight:700;font-size:13px}.slist small{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .slist li[aria-selected=true]{background:var(--acc)}.slist li[aria-selected=true] *{color:var(--on)}
+.slist li.sgo{flex-direction:row;align-items:baseline;gap:10px}.slist .sgo strong{flex:none}.slist .sgo small{flex:1;min-width:0}.slist .sgot{font-weight:400;color:var(--mute)}
+.sgo kbd{flex:none;border:0;padding:0;color:var(--mute)}.slist li.sgo+li:not(.sgo){border-top:1px solid var(--line);margin-top:4px;padding-top:9px}
 .empty{margin:0;padding:14px 12px;color:var(--mute);font-size:13px}
 .prev{position:absolute;right:42px;bottom:8px;border-color:transparent;color:var(--mute)}.prev:hover{color:var(--ink)}
 .prev[aria-pressed=true]{color:var(--on);background:var(--acc);border-color:var(--acc)}
@@ -613,7 +615,7 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
 </div>
 <div id="search" class="overlay" hidden><div class="bpanel" role="dialog" aria-label="Search vault">
   <div class="ptabs" id="smode" role="tablist" aria-label="Search or ask"><button type="button" role="tab" data-v="search" aria-selected="true">Search</button><button type="button" role="tab" data-v="ask" aria-selected="false" tabindex="-1">Ask my vault</button></div>
-  <input id="sQ" placeholder="Search your vault…" spellcheck="false" aria-label="Search vault" aria-describedby="sChipsHelp">
+  <input id="sQ" placeholder="Search your vault, or go to a view…" spellcheck="false" aria-label="Search vault" aria-describedby="sChipsHelp" role="combobox" aria-autocomplete="list" aria-controls="sList" aria-expanded="false">
   <div class="schips" id="sChips" role="group" aria-label="Filters"></div><span id="sChipsHelp" hidden>Filters you can type: /img, type:goal, in:mocs, modified:7d, since:2026-11-01</span>
   <ul id="sList" class="slist" role="listbox" aria-label="Notes found"></ul><p id="sEmpty" class="empty" hidden></p>
   <div id="askOut" class="askout" hidden></div><div class="bfoot" id="sFoot">↵ open note · ⌥↵ insert link · ⌘↵ open in Obsidian</div></div></div>
@@ -1458,9 +1460,10 @@ async function openBrowser(view){
   try{brwItems=await listInbox()}catch(e){brwItems=[];say(e.message,"err")}
   const v=brwWant||(PVIEWS.includes(view)?view:((await needsItems().catch(()=>[])).length?"needs":"waiting"));
   if(req!==brwReq)return;brwLoading=false;if(brw.hidden)return;
+  if(v!=="plan")DY.focus=DY.force=false;
   setView(v);if(v!=="waiting")$("ptabs").querySelector(`[data-v=${v}]`).focus();
 }
-function closeBrowser(){brw.hidden=true;t.focus()}
+function closeBrowser(){brw.hidden=true;DY.force=false;t.focus()}
 function brwFiltered(){const q=$("brwQ").value.toLowerCase().trim();return q?brwItems.filter(i=>i.label.toLowerCase().includes(q)||(i.text||"").toLowerCase().includes(q)):brwItems}
 // The image embeds in a waiting inbox file, read once per version of the file.
 const fileImgMemo=new Map();
@@ -1587,7 +1590,7 @@ async function insertTemplate(c,from){
 }
 
 // ---------- vault search ----------
-let vIndex=null,vIndexAt=0,srch=[],srchSel=0;
+let vIndex=null,vIndexAt=0,srch=[],srchSel=0,sGo=[];
 async function walk(dir,out,depth=0){if(depth>6)return;for(const e of await desktop.fs.readdir(dir).catch(()=>[])){if(e.name.startsWith("."))continue;const p=`${dir}/${e.name}`;if(e.isDirectory)await walk(p,out,depth+1);else if(e.isFile&&e.name.endsWith(".md"))out.push(p)}}
 // Incremental: every file's modified time and size are kept (IDX), so a build lists wiki/, stats each file and reads
 // only the new or changed ones; deleted files drop out. A file whose time and size match is reused as it was, so most
@@ -1696,27 +1699,94 @@ function sfChips(){const box=$("sChips");if(!box)return;const q=$("sQ").value,f=
 let srchRun=0,srchFor=null;
 async function openSearch(){
   if(!desktop?.fs){say("Install the app to search your vault.","err");return}
-  $("search").hidden=false;$("sQ").focus();$("sQ").select();$("sEmpty").hidden=false;$("sEmpty").textContent=vIndex?"Type to search every note in wiki/.":"Reading your vault…";
-  await buildIndex().catch(e=>say(e.message,"err"));renderSearch();
+  $("search").hidden=false;$("sQ").focus();$("sQ").select();srchSel=-1;$("sQ").removeAttribute("aria-activedescendant");$("sEmpty").hidden=false;$("sEmpty").textContent=vIndex?"Type to search every note in wiki/.":"Reading your vault…";
+  // Decided again once the index is read: a query typed meanwhile saw no notes.
+  await buildIndex().catch(e=>say(e.message,"err"));srchSel=-1;renderSearch();
 }
 function closeSearch(){$("search").hidden=true;t.focus()}
 async function renderSearch(){
   const q=$("sQ").value,f=sfParse(q),run=++srchRun;sfChips();
   if(f.types.has("daily")||/^daily/.test(f.folder))await sfLoadDaily().catch(()=>[]);if(f.types.size)await sfLoadHubs().catch(()=>{});
   let r=runSearch(q);if(f.dated)r=await sfDated(q,r).catch(()=>r.slice(0,30));if(run!==srchRun)return;
-  srch=r;srchFor=q;srchSel=Math.min(srchSel,Math.max(srch.length-1,0));
-  const ul=$("sList");ul.textContent="";
-  srch.forEach((r,i)=>{const li=document.createElement("li");li.setAttribute("role","option");li.setAttribute("aria-selected",String(i===srchSel));
+  const fresh=q!==srchFor;srch=r;srchFor=q;sGo=f.any?[]:navMatch(q);
+  // A new query (typed, a chip, back from Ask) highlights a Go to row only when it asks for that place: "go to …", a place's
+  // exact name (not an everyday-word one, navWeak) with no note title starting with the query, one of the few other words
+  // that name a place outright (NAV_TAKE) with no note title holding it as a word, or no notes at all. Otherwise the top note keeps ↵, as before Go to rows. "open"/"show" before a place are
+  // matched, but don't override a note titled that way ("Open questions").
+  if(fresh||srchSel<0){const full=q.toLowerCase().replace(/\s+/g," ").trim(),w=navQ(q),ts=srch.map(r=>r.title.toLowerCase()),
+      starts=ts.some(x=>x.startsWith(w)||x.startsWith(full)),word=ts.some(x=>(" "+x+" ").includes(" "+w+" ")),
+      go=!!sGo.length&&(!srch.length||/^go ?to /.test(full)||sGo.some(g=>g[0].toLowerCase()===w&&!navWeak(g))&&!starts||NAV_TAKE.has(w)&&sGo.some(g=>g[3].includes(w))&&!starts&&!word);
+    srchSel=go?0:sGo.length}
+  srchSel=Math.min(srchSel,Math.max(sGo.length+srch.length-1,0));
+  const ul=$("sList");ul.textContent="";ul.setAttribute("aria-label",sGo.length?"Places and notes found":"Notes found");
+  const opt=i=>{const li=document.createElement("li");li.id="sOpt"+i;li.setAttribute("role","option");li.setAttribute("aria-selected",String(i===srchSel));ul.append(li);return li};
+  // Go to rows first: a view, a hub tab, a Map view or lens, Settings or Help whose name (or a word for it) the query starts.
+  sGo.forEach((g,i)=>{const li=opt(i);li.className="sgo";const a=el("strong");a.append(el("span","sgot","Go to "),g[0]);li.append(a,el("small","",g[1]));if(g[2])li.append(el("kbd","",g[2]));
+    li.onclick=()=>{srchSel=i;pickSearch()}});
+  srch.forEach((r,j)=>{const i=sGo.length+j,li=opt(i);
     const a=document.createElement("strong");a.textContent=r.title;const sn=(r.snip||r.rel).replace(/!\[[^\]]*$|!\[\[[^\]]*$/,"").trim(),b=thumbSpans(textWithImgs(document.createElement("small"),sn+(r.img&&!sn.includes(r.img)?" "+r.img:"")));li.append(a,b);
-    li.onclick=e=>{if(e.target.closest(".ithumb"))return;srchSel=i;pickSearch(e.metaKey||e.ctrlKey?"obsidian":e.altKey?"link":"tab")};ul.append(li)});
+    li.onclick=e=>{if(e.target.closest(".ithumb"))return;srchSel=i;pickSearch(e.metaKey||e.ctrlKey?"obsidian":e.altKey?"link":"tab")}});
+  srchActive();
   const more=srch.total>srch.length;$("sEmpty").hidden=!!srch.length&&!more;
   $("sEmpty").textContent=more?`Showing ${srch.length} of ${srch.total}. Add words or filters to narrow it.`:q.trim()?(f.any?"No notes match these filters.":"No notes match."):`Type to search ${vIndex?.length||""} notes in wiki/, or pick a filter below.`;
   ul.querySelector("[aria-selected=true]")?.scrollIntoView({block:"nearest"});
 }
 // Moves the highlight without searching again.
-function srchMark(){$("sList").querySelectorAll("[role=option]").forEach((li,i)=>li.setAttribute("aria-selected",String(i===srchSel)));$("sList").querySelector("[aria-selected=true]")?.scrollIntoView({block:"nearest"})}
+function srchMark(){$("sList").querySelectorAll("[role=option]").forEach((li,i)=>li.setAttribute("aria-selected",String(i===srchSel)));$("sList").querySelector("[aria-selected=true]")?.scrollIntoView({block:"nearest"});srchActive()}
+// The search box is a combobox: a screen reader follows the highlighted row, and the footer says what ↵ does with it.
+function srchActive(){const q=$("sQ"),on=smode==="search"&&sGo.length+srch.length>0;q.setAttribute("aria-expanded",String(on));
+  if(on&&$("sOpt"+srchSel))q.setAttribute("aria-activedescendant","sOpt"+srchSel);else q.removeAttribute("aria-activedescendant");
+  if(smode==="search")$("sFoot").textContent=srchSel<sGo.length?(srch.length?"↵ go there · ↑ ↓ move to the notes below · esc close":"↵ go there · esc close"):"↵ open note · ⌥↵ insert link · ⌘↵ open in Obsidian"}
+// ---- Go to: every place in the app by name, so ⌘K reaches it without knowing where it lives.
+// [name, where it is, its key, other words for it, how to get there]. Other words stay off everyday vault words (tags,
+// review, projects), so a search for one of those still opens a note on ↵. The order breaks ties: views, then the hub's tabs,
+// then the Map's views and lenses, then the rest.
+const goMap=(view,lens)=>{if(view){LM.view=view;LM.edges=null;LM.adding=null}if(lens){LM.lens=lens;LM.sideOff=false;LM.sel=null}lmSave();
+  if(document.body.classList.contains("lmap")){$("lmBoard").scrollTo(0,0);lmRender();($("lmBoard").querySelector(".lmn[tabindex='0']")||$("lmBoard")).focus({preventScroll:true})}else setMode("map")};
+const SNAV=[
+  ["Capture","Write to the inbox","",["inbox box","new note"],()=>setMode("capture")],
+  ["Agent","A chat that can read the vault and act, with approval","⌘J",["chat","assistant"],()=>setMode("agent")],
+  ["Graph","Knowledge graph: notes and their links","⌘G",["knowledge graph"],()=>setMode("graph")],
+  ["Map","Life map: areas, goals, projects and tasks","⌘L",["life map"],()=>goMap()],
+  ["Stats","Headline numbers, a year of activity, vault health","⌘⇧S",["statistics","heatmap","vault health"],()=>setMode("stats")],
+  ["Waiting","Inbox hub: what's waiting to be filed","⌥1",["inbox","hub"],()=>openBrowser("waiting")],
+  ["Needs you","Inbox hub: what File now couldn't place","⌥2",["questions"],()=>openBrowser("needs")],
+  ["Next actions","Inbox hub: tasks you can do now, by due date","⌥3",["todo","to do","overdue"],()=>openBrowser("next")],
+  ["Plan","Inbox hub: Today, then the Harada chart","⌥8",["harada","chart","goal chart","pillars"],()=>openBrowser("plan")],
+  ["Today","Top of Plan: energy, top 3, routines","⌥8",["check-in","check in","routines","top 3"],()=>{DY.focus=DY.force=true;openBrowser("plan")}],
+  ["Last run","Inbox hub: what the last File now filed","⌥4",["file now"],()=>openBrowser("run")],
+  ["Read and Watch","Inbox hub: links to read or watch","⌥5",["reading list","watch list","articles","videos"],()=>openBrowser("rw")],
+  ["Audit","Inbox hub: orphans, and links and tags Claude added","⌥6",["orphans"],()=>openBrowser("audit")],
+  ["This week","Inbox hub: the weekly review","⌥7",["weekly review"],()=>openBrowser("week")],
+  ["Areas","Life map view: one box per area","",["regions"],()=>goMap("regions")],
+  ["Graph","Life map view: boxes and arrows","",["map graph"],()=>goMap("graph")],
+  ["Timeline","Life map view: due dates on a calendar","",["calendar","due dates"],()=>goMap("timeline")],
+  ["Board","Life map view: tasks in columns by state","",["kanban"],()=>goMap("board")],
+  ["Outline","Life map view: an indented list","",["indented list"],()=>goMap("outline")],
+  ["All","Life map lens: no highlighting","",["no highlighting"],()=>goMap(0,"all")],
+  ["Now","Life map lens: tasks you can do now","",["do now"],()=>goMap(0,"now")],
+  ["Path","Life map lens: what stands between you and a goal","",["goal path","blockers"],()=>goMap(0,"path")],
+  ["Neglected","Life map lens: not touched lately","",["untouched"],()=>goMap(0,"neglect")],
+  ["This week","Life map lens: what moved in the last 7 days","",["moved this week"],()=>goMap(0,"week")],
+  ["Full-screen cairn","A stone per day of your streak","⌘⇧C",["cairn","stones","streak","full screen"],()=>{if(cfg.mini)say("Your cairn opens from the full window: leave mini mode first (⌘⇧M).");else openCairn()}],
+  ["Settings","Vault folder, look, your wording","",["preferences","options"],()=>openSettings()],
+  ["Help","Shortcuts and conventions","⌘/",["shortcuts","keyboard shortcuts"],()=>openHelp()],
+];
+// At most 5: a name (or other word) equal to the query first, then ones it starts, then ones with a word it starts
+// ("week" finds This week). "go to plan" works too.
+// Names that are everyday words (the Map's views and lenses: Now, All, Board, Path…, and Help) list their row but take ↵
+// only with "go to …" or when no note matches.
+const navWeak=g=>/^Life map (?:view|lens)/.test(g[1])||g[0]==="Help";
+// The other words that name a place outright and can take ↵. The rest (routines, calendar, todo…) only list the row.
+const NAV_TAKE=new Set(["kanban","harada","goal chart","weekly review","check-in","check in","top 3","reading list","watch list","knowledge graph","life map","full screen","keyboard shortcuts","statistics","vault health","heatmap","orphans","overdue","preferences"]);
+const navQ=q=>q.toLowerCase().replace(/\s+/g," ").trim().replace(/^(?:go ?to|open|show) /,"");
+function navMatch(q){q=navQ(q);if(q.length<2)return [];
+  const hit=[];SNAV.forEach((n,i)=>{let s=0;[n[0].toLowerCase(),...n[3]].forEach((w,j)=>{const v=w===q?100:w.startsWith(q)?80:(" "+w).includes(" "+q)?60:0;if(v)s=Math.max(s,v-(j?5:0))});if(s)hit.push({n,i,s})});
+  return hit.sort((a,b)=>b.s-a.s||a.i-b.i).slice(0,5).map(x=>x.n)}
 function pickSearch(how){
-  const r=srch[srchSel];if(!r)return;
+  if(srchSel<0)return;
+  if(srchSel<sGo.length){const g=sGo[srchSel];closeSearch();if(!brw.hidden)closeBrowser();g[4]();return}
+  const r=srch[srchSel-sGo.length];if(!r)return;
   if(how==="obsidian"){const url=`obsidian://open?vault=${encodeURIComponent(vaultDir().split("/").pop())}&file=${encodeURIComponent(r.rel.replace(/\.md$/,""))}`;openUrl(url).catch(e=>say(e.message,"err"));closeSearch();return}
   closeSearch();
   if(how==="link"){insert(`[[${r.title}]]`);return}
@@ -1736,14 +1806,15 @@ async function openNoteInTab(r,at){
 }
 // From the life map: the note in a capture tab, at the task when there is one.
 async function editHere(rel,title,at){setMode("capture");await openNoteInTab({rel,title},at)}
-$("sQ").addEventListener("input",()=>{if(smode!=="search")return;srchSel=0;renderSearch()});
-$("sQ").addEventListener("keydown",e=>{const n=srch.length;
+$("sQ").addEventListener("input",()=>{if(smode!=="search")return;srchSel=-1;renderSearch()});
+$("sQ").addEventListener("keydown",e=>{const n=sGo.length+srch.length;
   if((e.key==="ArrowDown"||e.key==="ArrowUp")&&smode==="search"){e.preventDefault();if(n){srchSel=(srchSel+(e.key==="ArrowDown"?1:-1)+n)%n;srchMark()}}
   else if(e.key==="Enter"&&smode==="ask"){e.preventDefault();const q=$("sQ").value.trim();if(q){$("sQ").value="";ask(q)}}
   // The list may still be for the words before the last keystroke (dates are looked up on disk): search again first,
   // and open nothing if you typed more meanwhile.
   else if(e.key==="Enter"){e.preventDefault();const how=e.metaKey||e.ctrlKey?"obsidian":e.altKey?"link":"tab";
-    (async()=>{if(srchFor!==$("sQ").value)await renderSearch();if(srchFor===$("sQ").value)pickSearch(how)})()}
+    // srchSel<0: reopened and not drawn yet (the index is still being read), so the highlight isn't decided: draw first.
+    (async()=>{if(srchFor!==$("sQ").value||srchSel<0)await renderSearch();if(srchFor===$("sQ").value&&srchSel>=0)pickSearch(how)})()}
   else if(e.key==="Escape"){e.preventDefault();e.stopPropagation();if(askAbort)askAbort.abort();closeSearch()}});
 $("search").addEventListener("mousedown",e=>{if(e.target===$("search"))closeSearch()});
 $("searchBtn").onclick=openSearch;
@@ -1976,7 +2047,7 @@ document.addEventListener("keydown",e=>{const mod=e.metaKey||e.ctrlKey;if(!mod||
 
 // ---------- shortcuts and conventions ----------
 const HELP=[
-  ["Keys",[["⌘↵","Save"],["⌥⇧N","Open from anywhere"],["⌥⇧V","Capture clipboard from anywhere (notes the app you copied from)"],["⌘T / ⌘W","New tab / close tab"],["⌘⇧T","Reopen closed tab"],["⌘1–9","Jump to tab"],["← → Home End on a tab","With a note tab focused (Tab reaches the open one): switch tabs; ↵ goes to the text, Delete closes the tab"],["⌘J","Switch Capture / Agent"],["⌘G","Knowledge graph: click to select, double-click to open, pinch to zoom, 3 for 3D, WASD to fly, the Spacing slider (or [ and ]) to spread notes out or pull them in"],["⌘L","Life map: areas, goals, projects and tasks as areas, a graph, a timeline, a board or an outline. Click anything to tick, drop, change status or add to it. Arrows move, ↵ zooms in, − zooms out, 1–5 lenses, E edits the selected task, ? the key. Edit here opens the note in a tab. On the Board, drag a card to another column or use its status menu, and + Add task adds one"],["⌘⇧S","Stats: headline numbers, a year of activity, vault health"],["⌘⇧C","Your cairn, full screen: a stone per day of your streak, with old notes resurfacing"],["⌘K","Search vault (↵ open note, ⌥↵ link)"],["← → Home End on Search / Ask","Switch between Search and Ask my vault"],["Search filters","Type them or use the chips under the box: /img (notes with an image), type:area, goal, project, daily or other, in:mocs (a folder), modified:7d or modified:today, since:2026-11-01"],["⌘E","Inbox hub (⌘[ ⌘] for its tabs)"],["⌥1–8","Open the hub at a tab, from anywhere: ⌥1 Waiting, ⌥2 Needs you, ⌥3 Next actions, ⌥4 Last run, ⌥5 Read and Watch, ⌥6 Audit, ⌥7 This week, ⌥8 Plan. Not while you type in a box on a Mac: there ⌥ with a digit types a character (¡ ™ on a US layout, € # on a UK one), so use ⌘E then the key, or ⌘K. On Windows and Linux it works in boxes too, on a keyboard whose top row types digits"],["⌥7","This week: a weekly review on top (stale projects, neglected areas, routines, wins, carry-overs, Needs you, due soon); Write the weekly review saves it to daily/YYYY-Www.md, with Undo"],["⌥8","Plan: Today on top (energy, top 3 and the evening check-in, and a check sheet that ticks routines day by day, all in daily/YYYY-MM-DD.md), then one goal as a Harada chart, 8 pillars of 8 actions. Arrows move, ↵ edits a cell, space ticks an action, Fill blanks asks Claude for ideas you accept or discard"],["⌘P","Preview"],["⌘B / ⌘I","Bold / italic the selected text"],["⌘⇧F","File the inbox now, and bring back what you completed in Todoist (undoable)"],["⌘⇧M","Mini mode"],["⌘⇧P","Keep the window on top"],["⌘Z","Undo last save (empty box)"],["⌘/","This list"],["esc","Hide window"]]],
+  ["Keys",[["⌘↵","Save"],["⌥⇧N","Open from anywhere"],["⌥⇧V","Capture clipboard from anywhere (notes the app you copied from)"],["⌘T / ⌘W","New tab / close tab"],["⌘⇧T","Reopen closed tab"],["⌘1–9","Jump to tab"],["← → Home End on a tab","With a note tab focused (Tab reaches the open one): switch tabs; ↵ goes to the text, Delete closes the tab"],["⌘J","Switch Capture / Agent"],["⌘G","Knowledge graph: click to select, double-click to open, pinch to zoom, 3 for 3D, WASD to fly, the Spacing slider (or [ and ]) to spread notes out or pull them in"],["⌘L","Life map: areas, goals, projects and tasks as areas, a graph, a timeline, a board or an outline. Click anything to tick, drop, change status or add to it. Arrows move, ↵ zooms in, − zooms out, 1–5 lenses, E edits the selected task, ? the key. Edit here opens the note in a tab. On the Board, drag a card to another column or use its status menu, and + Add task adds one"],["⌘⇧S","Stats: headline numbers, a year of activity, vault health"],["⌘⇧C","Your cairn, full screen: a stone per day of your streak, with old notes resurfacing"],["⌘K","Search vault (↵ open note, ⌥↵ link), or go anywhere: type a view or tab (plan, today, board, kanban, weekly review, settings…) and its Go to row sits above the notes"],["← → Home End on Search / Ask","Switch between Search and Ask my vault"],["Search filters","Type them or use the chips under the box: /img (notes with an image), type:area, goal, project, daily or other, in:mocs (a folder), modified:7d or modified:today, since:2026-11-01"],["⌘E","Inbox hub (⌘[ ⌘] for its tabs)"],["⌥1–8","Open the hub at a tab, from anywhere: ⌥1 Waiting, ⌥2 Needs you, ⌥3 Next actions, ⌥4 Last run, ⌥5 Read and Watch, ⌥6 Audit, ⌥7 This week, ⌥8 Plan. Not while you type in a box on a Mac: there ⌥ with a digit types a character (¡ ™ on a US layout, € # on a UK one), so use ⌘E then the key, or ⌘K. On Windows and Linux it works in boxes too, on a keyboard whose top row types digits"],["⌥7","This week: a weekly review on top (stale projects, neglected areas, routines, wins, carry-overs, Needs you, due soon); Write the weekly review saves it to daily/YYYY-Www.md, with Undo"],["⌥8","Plan: Today on top (energy, top 3 and the evening check-in, and a check sheet that ticks routines day by day, all in daily/YYYY-MM-DD.md), then one goal as a Harada chart, 8 pillars of 8 actions. Arrows move, ↵ edits a cell, space ticks an action, Fill blanks asks Claude for ideas you accept or discard"],["⌘P","Preview"],["⌘B / ⌘I","Bold / italic the selected text"],["⌘⇧F","File the inbox now, and bring back what you completed in Todoist (undoable)"],["⌘⇧M","Mini mode"],["⌘⇧P","Keep the window on top"],["⌘Z","Undo last save (empty box)"],["⌘/","This list"],["esc","Hide window"]]],
   ["Writing",[["/","Commands menu"],["[[","Link to a note"],["Tab / ⇧Tab in a table","Next / previous cell (adds a row at the end)"],["↵ in a table","New row (↵ on an empty last row leaves the table)"],["/addcol /addrow /delcol /delrow","Change the table you are in"],["/aligncenter /tidytable","Align a column, line up columns"],["↵ in a list","Continues the list"],["Tab / ⇧Tab on a bullet","Nest / un-nest it (works on several selected bullets)"],["Paste or drop image","Saved to wiki/assets. Write a few words with it: they're how File now, search and Ask find it"],["Click a thumbnail","Full size. esc closes, Open in Obsidian opens the file"]]],
   ["Formatting",[["/h1 /h2 /h3","Headings"],["/todo /bullet /numbered","Lists"],["/table","Table"],["/quote /code /divider","Blocks"],["/link /bold","Inline"],["/date /time","Today, now"]]],
   ["Filing tags",[["/task","Todoist task"],["/idea","Idea"],["/project","Project hub update"],["/job","Job search"],["/learn /til","Learning note, today I learned"],["/content","Content idea"],["/watch","Read and Watch list"],["/health /home","Health, home and admin"]]],
@@ -2882,9 +2953,9 @@ function dySuggest(T){const have=new Set(T.top.map(x=>dyKey(x.text))),out=[],see
   for(const t of DY.na)add(t.text,`Next actions · ${t.group||t.title}`);return out}
 // ---- the box: morning, evening, then the routines
 function dyDraw(){const box=PL.today;if(!box)return;const a=document.activeElement,keep=box.contains(a)?a.dataset.k||"":"",typed=/^eod-/.test(keep)?a.value:null;
-  const td=today(),T=DY.days.get(td)||dyParse(null),rs=dyRoutines();box.textContent="";box.open=DY.focus||(DY.open?DY.open==="1":true);
+  const td=today(),T=DY.days.get(td)||dyParse(null),rs=dyRoutines();box.textContent="";box.open=DY.focus||DY.force||(DY.open?DY.open==="1":true);
   const sm=el("summary"),nd=T.top.filter(x=>x.state==="x").length,nr=rs.filter(R=>dyHas(R,td)).length;
-  sm.addEventListener("click",()=>setTimeout(()=>{DY.open=box.open?"1":"0";localStorage.setItem("cairn.planToday",DY.open)},0));
+  sm.addEventListener("click",()=>setTimeout(()=>{DY.force=false;DY.open=box.open?"1":"0";localStorage.setItem("cairn.planToday",DY.open)},0));
   sm.append(el("b","","Today"),[dyNice(td),T.energy?`energy ${T.energy}`:T.exists?"":"not checked in yet",T.top.length?`top 3: ${nd}/${T.top.length} done`:"",rs.length?`routines ${nr}/${rs.length} ticked`:""].filter(Boolean).join(" · "));
   const top=el("div","dytop"),ob=el("button","","Open in Obsidian");ob.type="button";ob.dataset.k="dy-open";ob.title=`Open ${dyRel(td)}`;ob.onclick=()=>openInObsidian(dyRel(td).replace(/\.md$/,""));ob.hidden=!T.exists;
   top.append(el("span","grow",T.exists?`Writes to ${dyRel(td)}. Startup thoughts, Workout and Notes & captures are yours: Cairn doesn't touch them.`:`Nothing written today yet. Your first check-in or tick makes ${dyRel(td)} from templates/daily-note.md.`),ob);
@@ -2965,9 +3036,9 @@ let sampler=null,askMsgs=[],askBusy=false,askAbort=null,smode="search";
 Promise.resolve().then(()=>claude.use("sample")).then(s=>{sampler=s}).catch(()=>{});
 function setSMode(m){smode=m;for(const b of $("smode").children){b.setAttribute("aria-selected",String(b.dataset.v===m));b.tabIndex=b.dataset.v===m?0:-1}
   $("sList").hidden=m!=="search";if($("sChips"))$("sChips").hidden=m!=="search";$("sEmpty").hidden=m!=="search"||!!srch.length;$("askOut").hidden=m!=="ask";
-  $("sQ").placeholder=m==="ask"?"Ask your vault a question…":"Search your vault…";
+  $("sQ").placeholder=m==="ask"?"Ask your vault a question…":"Search your vault, or go to a view…";
   $("sFoot").textContent=m==="ask"?"↵ ask · answers come only from your notes · esc close":"↵ open note · ⌥↵ insert link · ⌘↵ open in Obsidian";
-  if(m==="ask"&&!askMsgs.length)renderAsk();if(m==="search")renderSearch();$("sQ").focus()}
+  if(m==="ask"&&!askMsgs.length)renderAsk();if(m==="search")renderSearch();else srchActive();$("sQ").focus()}
 $("smode").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setSMode(b.dataset.v)});
 $("smode").addEventListener("keydown",e=>{const k=e.key;if(!["ArrowLeft","ArrowRight","Home","End"].includes(k))return;e.preventDefault();const m=k==="Home"?"search":k==="End"?"ask":smode==="search"?"ask":"search";setSMode(m);$("smode").querySelector(`[data-v=${m}]`).focus()});
 function openNote(title){const d=vIndex?.find(x=>x.title.toLowerCase()===title.toLowerCase());openInObsidian(d?d.rel.replace(/\.md$/,""):title)}

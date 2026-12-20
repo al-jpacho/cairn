@@ -1,6 +1,6 @@
 """Smoke test: open every view of Cairn on the demo vault (Capture, the inbox hub's tabs, Next
 actions, the Audit tab's orphan list, the weekly review, Plan with Today, every Map view and lens, every graph lens and 3D, Agent, Search and Ask,
-⌥1–8 from any view, Stats, Settings and Help), do one safe thing in each, and fail on
+⌥1–8 from any view, Go to rows in ⌘K, Stats, Settings and Help), do one safe thing in each, and fail on
 any console error or uncaught exception.
 
 usage: python3 tools/smoke/smoke.py   Chrome from CAIRN_CHROME, else /usr/bin/google-chrome, else
@@ -210,6 +210,9 @@ async def accessibility(s, pg):
         await pg.keyboard.type("kafka")
         await pg.wait_for_timeout(500)
         await check(f"{theme} search")
+        await pg.fill("#sQ", "week")  # Go to rows above the notes
+        await pg.wait_for_selector("#sList li.sgo")
+        await check(f"{theme} search with go to rows")
         await pg.fill("#sQ", "/img ")  # results with image thumbnails
         await pg.wait_for_selector("#sList .ithumb")
         await check(f"{theme} search /img")
@@ -520,6 +523,120 @@ async def hub_keys(s, pg):
     assert not await pg.input_value("#brwQ"), "⌥ typed into the hub's filter box"
 
 
+async def go_to(s, pg):
+    """⌘K: Go to rows for views and tabs above the notes, ↵ opens one, arrows run on into the notes; filters and Ask unchanged."""
+    async def search(q):
+        if await pg.is_hidden("#search"):
+            await pg.click("#searchBtn")
+        await pg.fill("#sQ", q)
+        await pg.wait_for_timeout(300)
+
+    first = "document.querySelector('#sList li')"
+    # Close Today first, so the Go to row has to open it, and it opens it without changing that saved choice.
+    await pg.click("#browseBtn")
+    await pg.click('#ptabs button[data-v="plan"]')
+    await pg.wait_for_selector(".dybox[open] > summary")
+    await pg.click(".dybox > summary")
+    await pg.wait_for_function("localStorage.getItem('cairn.planToday') === '0'")
+    await pg.keyboard.press("Escape")
+    await pg.wait_for_selector("#browse", state="hidden")
+    for q, check, what in [
+        ("today", HUB_TAB + " === 'plan' && document.querySelector('.dybox')?.open && localStorage.getItem('cairn.planToday') === '0'",
+         "Plan with Today open"),
+        ("kanban", "document.querySelector('#lmViews button[data-v=board]')?.getAttribute('aria-pressed') === 'true'", "the Map's Board"),
+        ("weekly review", HUB_TAB + " === 'week'", "This week"),
+        ("go to stats", "document.body.classList.contains('stats')", "Stats"),
+        ("settings", "document.getElementById('dlg').open", "Settings"),
+    ]:
+        await search(q)
+        assert await pg.evaluate(first + "?.classList.contains('sgo')"), f"no Go to row for '{q}'"
+        await pg.keyboard.press("Enter")
+        await pg.wait_for_function(check)
+        assert await pg.is_hidden("#search"), f"search stayed open after going to {what}"
+        for _ in range(3):
+            if await pg.is_hidden("#browse") and not await pg.evaluate("document.getElementById('dlg').open"):
+                break
+            await pg.keyboard.press("Escape")
+            await pg.wait_for_timeout(150)
+        await pg.click('button[data-m="capture"]')
+    # From over the hub, a Go to row for another view closes the hub.
+    await pg.click("#browseBtn")
+    await pg.keyboard.press("ControlOrMeta+k")
+    await pg.fill("#sQ", "graph")
+    await pg.wait_for_timeout(300)
+    await pg.keyboard.press("Enter")
+    await pg.wait_for_function("document.body.classList.contains('graph')")
+    assert await pg.is_hidden("#browse"), "Go to Graph left the hub open over it"
+    await pg.click('button[data-m="capture"]')
+    # A word that only starts a place's name lists the row but leaves ↵ on the top note, as before Go to rows.
+    await search("wee")
+    assert await pg.locator("#sList li.sgo").count(), "'wee' should list the This week rows"
+    assert await pg.evaluate("!document.querySelector('#sList [aria-selected=true]').classList.contains('sgo')"), \
+        "a partial word took ↵ from the top note"
+    await pg.click('#sChips button:text-is("Goal")')  # a filter on and off again is still the same note search
+    await pg.click('#sChips button:text-is("Goal")')
+    await pg.wait_for_timeout(300)
+    assert await pg.locator("#sList li.sgo").count(), "the Go to rows didn't come back after the chip"
+    assert await pg.evaluate("!document.querySelector('#sList [aria-selected=true]').classList.contains('sgo')"), \
+        "toggling a chip moved ↵ to a Go to row"
+    # A Map view or lens is an everyday word: its row shows, but only "go to …" takes ↵ from the notes.
+    await search("now")
+    assert await pg.locator("#sList li.sgo").count() and await pg.evaluate(
+        "!document.querySelector('#sList [aria-selected=true]').classList.contains('sgo')"), "'now' took ↵ from the notes"
+    await search("go to now")
+    assert await pg.evaluate(first + "?.getAttribute('aria-selected') === 'true'"), "'go to now' didn't pick the Now lens"
+    # Reopened while the index is read again: ↵ waits for the list instead of failing (opens the top note, as before).
+    await search("kafka")
+    await pg.wait_for_function("document.querySelector('#sList li strong')?.textContent.startsWith('Kafka')")
+    await pg.keyboard.press("Escape")
+    await pg.wait_for_timeout(1700)  # past the index's 1.5 s reuse window
+    await pg.evaluate("""async () => { const d = await claude.use("desktop"), rd = d.fs.readdir;
+      d.fs.readdir = async (...a) => { await new Promise(r => setTimeout(r, 150)); return rd.apply(d.fs, a) } }""")
+    await pg.keyboard.press("ControlOrMeta+k")
+    await pg.keyboard.press("Enter")
+    await pg.wait_for_function("[...document.querySelectorAll('#tabs .tab')].some(x => x.textContent.includes('Kafka'))")
+    # "open …" names a place (questions → Needs you), but a note titled that way keeps ↵.
+    await pg.evaluate("""() => { const k = Object.keys(window.__files).find(x => x.endsWith('/INBOX.md'));
+      window.__files[k.slice(0, -8) + 'wiki/notes/Open questions.md'] = '# Open questions\\n\\nWhat to ask at the meetup.\\n';
+      window.__files[k.slice(0, -8) + 'wiki/notes/Mornings.md'] = '# Mornings\\n\\nWhich routines stick.\\n' }""")
+    await pg.keyboard.press("Escape")
+    await pg.wait_for_timeout(1600)  # past the index's 1.5 s reuse window
+    await search("open questions")
+    await pg.wait_for_function("[...document.querySelectorAll('#sList li strong')].some(x => x.textContent === 'Open questions')")
+    assert await pg.locator("#sList li.sgo").count(), "'open questions' should list Go to Needs you"
+    assert await pg.evaluate("document.querySelector('#sList [aria-selected=true] strong')?.textContent === 'Open questions'"), \
+        "'open …' took ↵ from a note titled that way"
+    await search("routines")  # another word for Today, but an everyday one: it lists the row and leaves ↵ on the note
+    await pg.wait_for_function("[...document.querySelectorAll('#sList li strong')].some(x => x.textContent === 'Mornings')")
+    assert await pg.locator("#sList li.sgo").count(), "'routines' should list Today"
+    assert await pg.evaluate("!document.querySelector('#sList [aria-selected=true]').classList.contains('sgo')"), "'routines' took ↵ from the notes"
+    # The arrows run from the Go to rows into the notes, and the box points a screen reader at the row it's on.
+    await search("week")
+    n = await pg.locator("#sList li.sgo").count()
+    assert n and await pg.locator("#sList li:not(.sgo)").count(), "'week' should list Go to rows and notes"
+    for _ in range(n + 2):  # up to the first Go to row (the top note is highlighted for a plain word)
+        if await pg.get_attribute("#sOpt0", "aria-selected") == "true":
+            break
+        await pg.keyboard.press("ArrowUp")
+    for _ in range(n):
+        await pg.keyboard.press("ArrowDown")
+    assert await pg.evaluate("!document.querySelector('#sList [aria-selected=true]').classList.contains('sgo')"), "↓ didn't reach the notes"
+    assert await pg.evaluate("document.getElementById('sQ').getAttribute('aria-activedescendant') === document.querySelector('#sList [aria-selected=true]').id")
+    assert "open note" in await pg.inner_text("#sFoot")
+    await pg.keyboard.press("ArrowUp")
+    assert "go there" in await pg.inner_text("#sFoot"), "the footer doesn't say ↵ goes there on a Go to row"
+    # Filters show no Go to rows, and Ask answers rather than going anywhere.
+    for q in ["type:goal", "/img", "in:mocs", "modified:7d"]:
+        await search(q)
+        assert not await pg.locator("#sList li.sgo").count(), f"Go to rows showed for the filter {q}"
+    await pg.click('#smode button[data-v="ask"]')
+    await pg.fill("#sQ", "today")
+    await pg.keyboard.press("Enter")
+    await pg.wait_for_function("document.getElementById('askOut').innerText.length > 0")
+    assert await pg.is_hidden("#browse"), "↵ in Ask went to a view"
+    assert await pg.get_attribute("#sQ", "aria-expanded") == "false"
+
+
 async def settings_and_help(s, pg):
     """Settings and Help open, show their contents, and close with Escape."""
     await pg.click("#settingsBtn")
@@ -554,7 +671,7 @@ async def main():
                              ("weekly review", weekly_review),
                              ("plan and today", plan), ("life map", life_map), ("map edits and board", map_edits),
                              ("graph", graph), ("agent", agent),
-                             ("search and ask", search_and_ask), ("hub keys from anywhere", hub_keys),
+                             ("search and ask", search_and_ask), ("hub keys from anywhere", hub_keys), ("go to from search", go_to),
                              ("stats", stats), ("accessibility", accessibility),
                              ("settings and help", settings_and_help)]:
                 await s.run(name, lambda pg, fn=fn: fn(s, pg))
