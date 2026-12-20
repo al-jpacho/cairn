@@ -31,6 +31,9 @@ and can be undone.
   Wherever an embed shows (the capture box, the preview, Ask and Agent answers, the inbox hub,
   search, Next actions and the life map) it's a thumbnail; click one to see it full size or open it in Obsidian. Ask and the agent put the
   image from a note they quote into their answer, and File now keeps each image with its words.
+- **Notes nothing links to.** The Audit tab lists notes no other note links to, each with up to
+  three notes it could be linked from (the same matching as Related, no AI). One click adds the
+  link under that note's `## Related`, logs it in `wiki/log.md`, and can be undone.
 - **Related notes.** As you write, up to three existing notes that look connected appear under
   the box; one click adds the `[[link]]`. No AI call: it matches titles, tags and rarer shared words.
 - **Steer the filing.** Tags like `/task`, `/idea`, `/project`, `/learn`, `/watch`, or phrases
@@ -159,6 +162,8 @@ Your capture streak as a stack of stones, one per day, standing on a grid floor 
 | ![Waiting](docs/images/screens/03-hub-1-waiting.png) | ![Needs you](docs/images/screens/03-hub-2-needs.png) | ![Last run](docs/images/screens/03-hub-3-run.png) |
 | **Read and Watch** | **Audit** | **This week** |
 | ![Read and Watch](docs/images/screens/03-hub-4-rw.png) | ![Audit](docs/images/screens/03-hub-5-audit.png) | ![This week](docs/images/screens/03-hub-6-week.png) |
+| **Notes nothing links to, one linked** | | |
+| ![Audit: notes nothing links to, with one-click links](docs/images/screens/47-audit-orphans.png) | | |
 | **Next actions** | **Plan** | **Fill blanks** |
 | ![Next actions, with tasks waiting in Todoist](docs/images/screens/26-next-actions.png) | ![Plan: a goal as a Harada chart](docs/images/screens/30-plan.png) | ![Fill blanks: Claude's ideas greyed out until accepted](docs/images/screens/31-plan-fill-blanks.png) |
 | **Plan: the goal form** | **Plan: Today** | **Morning check-in nudge** |
