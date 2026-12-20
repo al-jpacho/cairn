@@ -7,6 +7,7 @@ changing the app, the skill and the scripts together (see the release checklist)
 |---|---|---|
 | `INBOX.md` | Header, then capture lines `- YYYY-MM-DD HH:mm · source · text`, then `## Needs you` | Cairn appends above `## Needs you`; the filer removes processed lines |
 | `inbox/<YYYY-MM-DD-HHmm>-<slug>.md` | One long capture per file | Cairn |
+| `inbox/*.jpg`, `*.jpeg`, `*.png`, `*.heic`, `*.heif` | Photos dropped in (share sheet, AirDrop, a synced folder). The Waiting tab asks for their words; then the photo moves to `wiki/assets` and `INBOX.md` gets `- YYYY-MM-DD HH:mm · photo · words ![[name]]`, so it's filed with its words. The name in `wiki/assets` is the photo's own, cleaned: `[ ] | # ^ \` become `-`, white space and control characters one space, invisible format characters and leading dots go, the extension is lower case, and `-2`, `-3`… is added if the name is taken. File now leaves image files in `inbox/` alone (the vault kit's skill says so, and its read and move tools refuse them) | You (photos), Cairn (the move and the line) |
 | `.raw/` | Processed `inbox/` files, untouched | Filer (`move_to_raw`) |
 | `wiki/notes/<Title>.md` | One idea per note, frontmatter below | Filer, agent, you |
 | `wiki/mocs/<Hub>.md` | Hub or Map of Content; active hubs have `## Current focus` and `## Log` (newest first, `- YYYY-MM-DD: text`) | `build-index.py` (auto section), filer (log) |

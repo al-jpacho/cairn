@@ -26,6 +26,10 @@ and can be undone.
   tab, arrows and Home/End switch, Delete closes), `/` commands, `[[` link suggestions, tables
   with Tab navigation, lists, Markdown preview, pasted images saved to `wiki/assets`, dictation,
   plain-English dates (`tomorrow 3pm` becomes a 📅 due date) and vault templates.
+- **Images from anywhere.** `⌥⇧I` turns the clipboard's image into a new capture, saved to
+  `wiki/assets` and embedded, ready for its words. Photos dropped into `inbox/` (jpg, png or HEIC)
+  wait on the Waiting tab for their words, then become one inbox line with the photo, so they're
+  filed together.
 - **Images you can see again.** Paste a screenshot with a few words ("Flight to Lisbon, 28 Nov,
   TP1351 /home"). The words file and find it; nothing reads the image itself. The image appears
   in the capture box right under the line that embeds it, while the text stays plain Markdown.
