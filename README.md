@@ -129,7 +129,9 @@ and can be undone.
   brightness is how recently anything under it was touched. Lenses: **Now** (what you can do
   now), **Path** (everything between you and a goal, step by step), **Neglected** (areas and
   goals untouched for N days, 7 by default) and **This week**. Five views: **Areas**, **Graph**
-  (boxes and arrows), **Timeline** (goals, projects and tasks with a due date), **Board** (tasks by state) and
+  (boxes and arrows), **Timeline** (goals, projects and tasks with a due date), **Board** (tasks by state, used like a
+  kanban board: drag a card to another column, or pick its status from the menu on the card, and
+  **+ Add task** at the top of Ready or In progress writes a new task into the goal or project you pick) and
   **Outline**. Click anything to work on it: tick or **Drop** a task, change its words or due date
   in place (click them or press `E`), set a goal's status
   (active, paused, someday, done, dropped) or due date, add a task, or create a goal or project,
@@ -238,6 +240,8 @@ Your capture streak as a stack of stones, one per day, standing on a grid floor 
 | ![Life map key](docs/images/screens/20-life-map-key.png) | ![Editing a goal from the map](docs/images/screens/25-life-map-edit.png) |
 | **Editing a task in place** | **Saving a note that changed in Obsidian** |
 | ![A task's words and due date edited from its panel](docs/images/screens/38-life-map-task-edit.png) | ![Save asks: reload theirs or keep mine](docs/images/screens/39-save-conflict.png) |
+| **Board: adding a task** | **Board: dragging a card** |
+| ![+ Add task on the board, with the goal it goes into](docs/images/screens/40-life-map-board-add.png) | ![A card dragged over Blocked, which explains why it can't go there](docs/images/screens/41-life-map-board-drag.png) |
 
 ### Stats, settings and help
 
