@@ -1900,7 +1900,7 @@ const SNAV=[
   ["Waiting","Inbox hub: what's waiting to be filed","⌥1",["inbox","hub"],()=>openBrowser("waiting")],
   ["Needs you","Inbox hub: what File now couldn't place","⌥2",["questions"],()=>openBrowser("needs")],
   ["Next actions","Today: what's overdue, due today and this week","⌥3",["todo","to do","overdue"],()=>openToday("next")],
-  ["All next actions","Today: every open task, by goal and area","",["every task","by goal"],()=>{if(todayOn()){TD.all=true;renderToday(true).then(()=>tdShow("next"))}else openToday("all")}],
+  ["All next actions","Today: every open task, by goal and area","",["every task","by goal"],()=>openToday("all")],
   ["Plan","Today: the Harada chart","⌥8",["harada","chart","goal chart","pillars"],()=>openToday("chart")],
   ["Last run","Inbox hub: what the last File now filed","⌥4",["file now"],()=>openBrowser("run")],
   ["Read and Watch","Inbox hub: links to read or watch","⌥5",["reading list","watch list","articles","videos"],()=>openBrowser("rw")],
@@ -3003,8 +3003,10 @@ const todayOn=()=>document.body.classList.contains("today");
 // ⌘D on a Mac, Ctrl+D elsewhere. On a Mac, Ctrl-D deletes the character after the cursor in a text box, so it's left alone.
 const ON_MAC=/mac|iphone|ipad/i.test(navigator.userAgentData?.platform||navigator.platform||navigator.userAgent);
 function openToday(sec=""){
-  // "all": Next actions with every task, kept through mini mode's reload as the section name.
-  if(sec==="all"&&!cfg.mini){TD.all=true;sec="next"}
+  // "all": Next actions with every task, kept through mini mode's reload as the section name. Already on Today, the
+  // list is drawn again with every task before it scrolls there.
+  if(sec==="all"&&!cfg.mini){TD.all=true;sec="next";
+    if(todayOn()){if(!brw.hidden)closeBrowser();if(CV.on)closeCairn();renderToday(true).then(()=>{if(todayOn())tdShow("next")});return}}
   if(cfg.mini){localStorage.setItem("cairn.openToday",sec||"top");toggleMini();setTimeout(()=>{if(cfg.mini)localStorage.removeItem("cairn.openToday")},3000);return}
   if(!brw.hidden)closeBrowser();if(CV.on)closeCairn();
   if(sec==="check")DY.focus=DY.force=true;
@@ -4477,7 +4479,7 @@ function lmRender(){
   const cr=$("lmCrumb");cr.textContent="";const top=el("button","","Life map");top.type="button";top.onclick=()=>lmZoom(null);if(!area)top.setAttribute("aria-current","page");cr.append(top);
   if(area){const c=el("button","",area.title);c.type="button";c.setAttribute("aria-current","page");cr.append(el("span","lmsep","›"),c)}
   if(!D.areas.length){const e=el("div","lmempty");e.append(el("p","","No life map yet. Areas are notes with type: area; goals and projects sit under them with part_of."));
-    const go=el("button","primary","Set it up in Next actions");go.type="button";go.onclick=()=>{localStorage.removeItem("cairn.naSetupOff");TD.all=true;openToday("next")};
+    const go=el("button","primary","Set it up in Next actions");go.type="button";go.onclick=()=>{localStorage.removeItem("cairn.naSetupOff");openToday("all")};
     e.append(go,el("p","lmcm","It's a card in Next actions: the agent asks a few questions and drafts the notes, writing nothing until you approve."));b.append(e)}
   else if(LM.view==="graph")b.append(lmGraph(area,lit,edges));
   else if(LM.view==="timeline")b.append(lmTimeline(area,lit));
