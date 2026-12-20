@@ -162,6 +162,10 @@ The module is split by `// ---------- section ----------` comments. In file orde
    with items in it always means "not filed yet", never "a run failed". Asking Claude in chat
    to "process my inbox" follows the same skill.
 
+**Evals.** `evals/file-now/` holds 18 invented captures with where each should land (and its links,
+`part_of` and tasks), a runner that files each in a fresh copy of the vault kit with the locally
+installed Claude Code, and a scorer; see its [README](../evals/file-now/README.md).
+
 ## 4. Vault scripts
 
 Both are deterministic and spend no AI tokens.
