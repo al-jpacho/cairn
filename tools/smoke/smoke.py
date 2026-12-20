@@ -22,6 +22,12 @@ import time
 
 from playwright.async_api import async_playwright
 
+try:  # axe-core, bundled in this package; the accessibility step needs it
+    import axe_playwright_python
+    AXE = os.path.join(os.path.dirname(axe_playwright_python.__file__), "axe.min.js")
+except ImportError:
+    AXE = None
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 SHOTS = os.path.join(REPO, "tools", "screenshots")
@@ -114,6 +120,100 @@ INKED = """(()=>{const c=document.getElementById("gC"),x=c.getContext("2d"),d=x.
 async def inked(pg, what):
     await pg.wait_for_timeout(600)
     assert await pg.evaluate(INKED) > 20, f"the graph drew nothing in {what}"
+
+
+# Only violations axe rates serious or critical fail the run; moderate and minor ones are left to judgement.
+AXE_RUN = """async () => (await axe.run(document, {resultTypes: ["violations"]})).violations
+  .filter(v => v.impact === "serious" || v.impact === "critical")
+  .map(v => `${v.id} (${v.impact}): ${v.nodes.slice(0, 3).map(n => n.target.join(" ")).join(", ")}`)"""
+
+
+async def accessibility(s, pg):
+    """axe-core on every view in the dark and light themes: no serious or critical violations (contrast included)."""
+    assert AXE, "pip install axe-playwright-python (it carries axe-core) to run the accessibility step"
+    # Known and not covered yet (also on main, outside this step's states; see SYNCING): a search list that scrolls
+    # (#sList) and a capture box longer than the window (.cm-scroller) fail scrollable-region-focusable, and Tab can
+    # leave the Help and Search overlays for the page behind. Add a state here once each is fixed.
+    bad = []
+
+    async def check(where):
+        if not await pg.evaluate("!!window.axe"):
+            await pg.add_script_tag(path=AXE)
+        bad.extend(f"{where}: {v}" for v in await pg.evaluate(AXE_RUN))
+
+    for theme in ["dark", "light"]:
+        if theme == "light":
+            await pg.keyboard.press("Escape")
+            await pg.click('button[data-m="capture"]')
+            await pg.click("#themeBtn")
+            await pg.wait_for_timeout(300)
+            assert await pg.evaluate("document.documentElement.classList.contains('lt')"), "the theme button didn't switch to light"
+        await check(f"{theme} capture")
+        if theme == "dark":  # two note tabs, each with its close control
+            await pg.focus("#t")
+            await pg.keyboard.type("x")
+            await pg.keyboard.press("Meta+t")
+            await pg.wait_for_timeout(300)
+            await check(f"{theme} capture with two tabs")
+        await pg.click("#browseBtn")
+        for v in ["waiting", "needs", "next", "plan", "run", "rw", "audit", "week"]:
+            await pg.click(f'#ptabs button[data-v="{v}"]')
+            await pg.wait_for_timeout(600)
+            await check(f"{theme} hub {v}")
+            if v == "plan":  # the chart under Today: axe checks contrast only on screen, so close Today and scroll to it
+                await pg.click(".dybox > summary")
+                await pg.evaluate("document.querySelector('.plc.empty, .plc')?.scrollIntoView({block:'center'})")
+                await pg.wait_for_timeout(300)
+                await check(f"{theme} hub plan chart")
+                await pg.click(".dybox > summary")
+        for _ in range(3):
+            if await pg.is_hidden("#browse"):
+                break
+            await pg.keyboard.press("Escape")
+            await pg.wait_for_timeout(150)
+        await pg.click('button[data-m="map"]')
+        await pg.wait_for_selector("#lmBoard .lmreg")
+        # The arrows' SVG lies over the Map's text, so axe can't read the colours under it and calls contrast
+        # "incomplete". The SVG is transparent and takes no clicks: hide it while checking, so the text is checked.
+        await pg.add_style_tag(content=".lmedges{display:none!important}")
+        for v in ["regions", "graph", "timeline", "board", "outline"]:
+            await pg.click(f'#lmViews button[data-v="{v}"]')
+            await pg.wait_for_timeout(500)
+            await check(f"{theme} map {v}")
+        await pg.click('#lmViews button[data-v="regions"]')
+        for lens in ["all", "now", "neglect", "week"]:  # each lens de-emphasises different items
+            await pg.click(f'#lmLens button[data-l="{lens}"]')
+            await pg.wait_for_timeout(400)
+            await check(f"{theme} map lens {lens}")
+        await pg.click('#lmViews button[data-v="regions"]')
+        await pg.click(".lmreg .lmrh >> nth=0")
+        await pg.wait_for_timeout(500)
+        await pg.click(".lmchip >> nth=0")
+        await pg.wait_for_timeout(500)
+        await check(f"{theme} map area and panel")
+        await pg.click("#lmCrumb button")
+        await pg.click('.lmreg[data-area*="Finance"] .lmchip')  # a panel with blocked tasks
+        await pg.wait_for_timeout(500)
+        await check(f"{theme} map panel with blocked tasks")
+        for m in ["graph", "agent", "stats"]:
+            await pg.click(f'button[data-m="{m}"]')
+            await pg.wait_for_timeout(1000)
+            await check(f"{theme} {m}")
+        await pg.click('button[data-m="capture"]')
+        for btn, where in [("#settingsBtn", "settings"), ("#helpBtn", "help")]:
+            await pg.click(btn)
+            await pg.wait_for_timeout(400)
+            await check(f"{theme} {where}")
+            await pg.keyboard.press("Escape")
+            await pg.wait_for_timeout(200)
+        await pg.click("#searchBtn")
+        await pg.keyboard.type("kafka")
+        await pg.wait_for_timeout(500)
+        await check(f"{theme} search")
+        await pg.fill("#sQ", "/img ")  # results with image thumbnails
+        await pg.wait_for_selector("#sList .ithumb")
+        await check(f"{theme} search /img")
+    assert not bad, "accessibility violations:\n  " + "\n  ".join(bad)
 
 
 async def capture(s, pg):
@@ -278,7 +378,7 @@ async def map_edits(s, pg):
     if await pg.is_visible("#lmKeyBtn"):
         await pg.click("#lmKeyBtn")
     await pg.click('.lmreg[data-area*="Finance"] .lmrh')
-    await pg.click('.lmn[aria-label^="Task: Budget for the 10k"]')
+    await pg.click('.lmn[aria-label*="Budget for the 10k"]')
     before = await s.files(pg)
     await pg.keyboard.press("e")
     await pg.fill("#lmSide form.lmedit input:not([type=date])", "Budget for the 10k race entry and kit")
@@ -395,7 +495,7 @@ async def main():
                              ("weekly review", weekly_review),
                              ("plan and today", plan), ("life map", life_map), ("map edits and board", map_edits),
                              ("graph", graph), ("agent", agent),
-                             ("search and ask", search_and_ask), ("stats", stats),
+                             ("search and ask", search_and_ask), ("stats", stats), ("accessibility", accessibility),
                              ("settings and help", settings_and_help)]:
                 await s.run(name, lambda pg, fn=fn: fn(s, pg))
             await b.close()
