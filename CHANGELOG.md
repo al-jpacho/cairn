@@ -4,6 +4,18 @@ All notable changes to Cairn. The format follows [Keep a Changelog](https://keep
 and versions follow [Semantic Versioning](https://semver.org/). New entries are written by
 release-please from Conventional Commits on `main`; see [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
+## [0.16.0](https://github.com/al-jpacho/cairn/compare/v0.15.0...v0.16.0) (2026-12-20)
+
+
+### Added
+
+* **audit:** list notes nothing links to, with one-click links from related notes ([d3c37b4](https://github.com/al-jpacho/cairn/commit/d3c37b43be2b663ff9b3b300727fa8e52deded11))
+
+
+### Docs
+
+* describe the orphan list, its writes and its log lines ([510c30d](https://github.com/al-jpacho/cairn/commit/510c30da0fe8aed065214aa5dd0fa8f38dbbdb68))
+
 ## [0.15.0](https://github.com/al-jpacho/cairn/compare/v0.14.1...v0.15.0) (2026-12-20)
 
 
