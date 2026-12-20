@@ -92,6 +92,10 @@ and can be undone.
   in from the task's area, and a goal's task goes in the section named like the goal); the note
   keeps the task, open and marked `(in Todoist DATE)`, shown as **in Todoist** until File now
   brings its completion back.
+- **Due dates up front.** Tasks with a `📅` date come first in Next actions, in **Overdue**,
+  **Today** and **This week** (the next 7 days) groups, each with its note and goal. While
+  anything is overdue the footer shows an **N overdue** chip that opens them (hidden in mini
+  mode), and the Map's Timeline shows each task's date beside it.
 - **Plan.** A tab in the inbox hub (`⌥8`) that plans one long-term goal with the Harada method's
   Open Window 64 chart: the goal in the middle, 8 pillars around it, and 8 actions under each
   pillar, some of them routines (`🔁 every day`). Done actions are filled in, routines are marked
@@ -124,7 +128,7 @@ and can be undone.
   brightness is how recently anything under it was touched. Lenses: **Now** (what you can do
   now), **Path** (everything between you and a goal, step by step), **Neglected** (areas and
   goals untouched for N days, 7 by default) and **This week**. Five views: **Areas**, **Graph**
-  (boxes and arrows), **Timeline** (what has a due date), **Board** (tasks by state) and
+  (boxes and arrows), **Timeline** (goals, projects and tasks with a due date), **Board** (tasks by state) and
   **Outline**. Click anything to work on it: tick or **Drop** a task, set a goal's status
   (active, paused, someday, done, dropped) or due date, add a task, or create a goal or project,
   straight into the vault with no inbox step. Every change has Undo and is logged. **Key** (`?`)
