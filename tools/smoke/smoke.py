@@ -54,6 +54,10 @@ class Smoke:
         name = self.step
         pg.on("pageerror", lambda e: self.errors.append(f"{name}: uncaught {e}"))
         pg.on("console", lambda m: m.type == "error" and self.errors.append(f"{name}: console {m.text}"))
+        # Nothing leaves the machine: the web fonts (the only outside request) get an empty answer,
+        # so a run gives the same result offline or when the font service is down.
+        await pg.route(lambda u: not u.startswith(("file:", "data:", "blob:")),
+                       lambda r: r.fulfill(status=200, body="", content_type="text/css"))
         await pg.goto(self.url)
         await pg.wait_for_function("window.claude && document.querySelector('#t')")
         await pg.wait_for_timeout(1500)
@@ -62,27 +66,35 @@ class Smoke:
     async def files(self, pg):
         return json.loads(await pg.evaluate(FILES))
 
+    async def diff(self, pg, before, want_change):
+        # Writes are async: wait up to 5 s for the vault to settle into the expected state.
+        for _ in range(50):
+            after = await self.files(pg)
+            d = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k))
+            if bool(d) == want_change:
+                break
+            await pg.wait_for_timeout(100)
+        return d
+
     async def changed(self, pg, before, what):
-        after = await self.files(pg)
-        diff = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k))
-        assert diff, f"{what}: nothing in the vault changed"
-        return diff
+        d = await self.diff(pg, before, True)
+        assert d, f"{what}: nothing in the vault changed"
+        return d
 
     async def same(self, pg, before, what):
-        after = await self.files(pg)
-        diff = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k))
-        assert not diff, f"{what}: Undo left these files changed: {diff}"
+        d = await self.diff(pg, before, False)
+        assert not d, f"{what}: Undo left these files changed: {d}"
 
     async def run(self, name, fn):
         self.step = name
         t0 = time.time()
-        pg = await self.page()
+        n, pg = len(self.errors), None
         try:
-            n = len(self.errors)
+            pg = await self.page()
             await fn(pg)
             await pg.wait_for_timeout(300)
             if len(self.errors) > n:
-                print(f"FAIL {name}: " + "; ".join(self.errors[n:]))
+                print(f"FAIL {name}: " + "; ".join(e.split(": ", 1)[1] for e in self.errors[n:]))
                 return
             self.passed.append(name)
             print(f"ok   {name} ({time.time() - t0:.1f}s)")
@@ -90,7 +102,8 @@ class Smoke:
             self.errors.append(f"{name}: {e}")
             print(f"FAIL {name}: {e}")
         finally:
-            await pg.close()
+            if pg:
+                await pg.close()
 
 
 # How many sampled pixels of the graph canvas differ from its corner: zero means nothing drew.
@@ -117,7 +130,6 @@ async def capture(s, pg):
     await pg.wait_for_selector("#undo:not([hidden])")
     assert "INBOX.md" in " ".join(await s.changed(pg, before, "Save"))
     await pg.click("#undo")
-    await pg.wait_for_timeout(400)
     await s.same(pg, before, "Save, then Undo")
 
 
@@ -141,7 +153,6 @@ async def next_actions(s, pg):
     await pg.wait_for_selector(".natask.pgone button:text('Undo')")
     await s.changed(pg, before, "Tick in Next actions")
     await pg.click(".natask.pgone button:text('Undo')")
-    await pg.wait_for_timeout(500)
     await s.same(pg, before, "Next actions tick, then Undo")
 
 
@@ -156,7 +167,6 @@ async def plan(s, pg):
     await pg.wait_for_selector(".plundo button:text('Undo')")
     await s.changed(pg, before, "Routine tick")
     await pg.click(".plundo button:text('Undo')")
-    await pg.wait_for_timeout(600)
     await s.same(pg, before, "Routine tick, then Undo")
 
 
@@ -183,7 +193,6 @@ async def life_map(s, pg):
     await pg.wait_for_selector(".lmrow.pgone button:text('Undo')")
     await s.changed(pg, before, "Tick on the Map")
     await pg.click(".lmrow.pgone button:text('Undo')")
-    await pg.wait_for_timeout(600)
     await s.same(pg, before, "Map tick, then Undo")
 
 
