@@ -4,6 +4,29 @@ All notable changes to Cairn. The format follows [Keep a Changelog](https://keep
 and versions follow [Semantic Versioning](https://semver.org/). New entries are written by
 release-please from Conventional Commits on `main`; see [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
+## [0.23.1](https://github.com/al-jpacho/cairn/compare/v0.23.0...v0.23.1) (2026-12-20)
+
+
+### Fixed
+
+* **today:** ignore a held Escape's repeats, and Escape over the File now screen ([16e9d27](https://github.com/al-jpacho/cairn/commit/16e9d27e0dfbcfb2405e06d5b9e1f9730c44f1cb))
+* **today:** keep All next actions through mini mode, and leave Ctrl-D alone on a Mac ([dd618ab](https://github.com/al-jpacho/cairn/commit/dd618abcb6b7066e70c794e7870429d0b0d2e6bb))
+* **today:** let Escape leave Today wherever focus is, and drop the filter with every task ([e0dbc18](https://github.com/al-jpacho/cairn/commit/e0dbc185a4a8f97f07b26f05fee6ab2a328a79cc))
+* **today:** show what's due again on ⌥3 and after leaving Today ([8af6b4c](https://github.com/al-jpacho/cairn/commit/8af6b4c1bcfe71536b1a7d30c74652c5033f7bde))
+
+
+### Changed
+
+* **today:** let openToday("all") draw every next action itself ([f484b2c](https://github.com/al-jpacho/cairn/commit/f484b2cde2f6df355783e9f8af556e97626be5b2))
+
+
+### Docs
+
+* list the clipboard image shortcut in the smoke test again ([835cabb](https://github.com/al-jpacho/cairn/commit/835cabbfee841f2bc1918e44c96d8909d45621e3))
+* list Today's newer smoke checks in SYNCING ([42b8738](https://github.com/al-jpacho/cairn/commit/42b8738f96175e1fbeb098b49dcc172f8caa5be9))
+* note that ⌥3 and leaving Today go back to what's due ([a659486](https://github.com/al-jpacho/cairn/commit/a65948654fbb2a2cb17608c1b79322c371192cc2))
+* **syncing:** list the Today Escape checks in the smoke summary ([7485234](https://github.com/al-jpacho/cairn/commit/74852347b318680df803fe3504daa5d986ffd065))
+
 ## [0.23.0](https://github.com/al-jpacho/cairn/compare/v0.22.0...v0.23.0) (2026-12-20)
 
 
