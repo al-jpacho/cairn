@@ -1,22 +1,38 @@
 name: CLA
 
+# GitHub blocks pull_request_target on public repositories unless an Actions policy allows it, so the check runs on
+# pull_request with a read-only token (tools/check_cla.py), and only signing, a comment on the pull request, runs the
+# CLA assistant with write access. See docs/WORKFLOW.md.
 on:
   issue_comment:
     types: [created]
-  pull_request_target:
-    types: [opened, closed, synchronize]
+  pull_request:
+    types: [opened, synchronize, reopened]
 
 permissions:
-  actions: write
-  contents: write
-  pull-requests: write
-  statuses: write
+  contents: read
 
 jobs:
-  cla:
+  check:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+      - name: Everyone who wrote a commit has signed the CLA, or doesn't need to
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/check_cla.py "${{ github.repository }}" "${{ github.event.pull_request.number }}"
+
+  sign:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
+      statuses: write
     if: >-
-      github.event_name == 'pull_request_target' ||
       (github.event.issue.pull_request &&
        (github.event.comment.body == 'recheck' ||
         github.event.comment.body == 'I have read the CLA Document and I hereby sign the CLA'))
