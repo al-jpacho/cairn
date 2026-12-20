@@ -271,6 +271,41 @@ async def life_map(s, pg):
     await s.same(pg, before, "Map tick, then Undo")
 
 
+async def map_edits(s, pg):
+    """Edit a task in place on the Map, move one on the Board, add one from the Board; each then Undo."""
+    await pg.click('button[data-m="map"]')
+    await pg.wait_for_selector("#lmBoard .lmreg")
+    if await pg.is_visible("#lmKeyBtn"):
+        await pg.click("#lmKeyBtn")
+    await pg.click('.lmreg[data-area*="Finance"] .lmrh')
+    await pg.click('.lmn[aria-label^="Task: Budget for the 10k"]')
+    before = await s.files(pg)
+    await pg.keyboard.press("e")
+    await pg.fill("#lmSide form.lmedit input:not([type=date])", "Budget for the 10k race entry and kit")
+    await pg.keyboard.press("Enter")
+    await pg.wait_for_selector("#lmUndo button")
+    await s.changed(pg, before, "Task edit on the Map")
+    await pg.click("#lmUndo button")
+    await pg.wait_for_timeout(600)
+    await s.same(pg, before, "Task edit, then Undo")
+    await pg.click('#lmViews button[data-v="board"]')
+    await pg.wait_for_selector(".lmbcard select")
+    await pg.select_option('.lmbcard:has-text("Budget for the 10k") select', "prog")
+    await pg.wait_for_selector("#lmUndo button")
+    await s.changed(pg, before, "Status change on the Board")
+    await pg.click("#lmUndo button")
+    await pg.wait_for_timeout(600)
+    await s.same(pg, before, "Board status change, then Undo")
+    await pg.click('.lmbcol[data-to="ready"] .lmbadd')
+    await pg.fill("form.lmbform input:not([type=date])", "Smoke test task")
+    await pg.keyboard.press("Enter")
+    await pg.wait_for_selector('.lmbcard:has-text("Smoke test task")')
+    await s.changed(pg, before, "Add from the Board")
+    await pg.click("#lmUndo button")
+    await pg.wait_for_timeout(600)
+    await s.same(pg, before, "Board add, then Undo")
+
+
 async def graph(s, pg):
     """The knowledge graph draws in every lens, including Path between notes, and in 3D."""
     await pg.click('button[data-m="graph"]')
@@ -358,7 +393,8 @@ async def main():
             t0 = time.time()
             for name, fn in [("capture", capture), ("inbox hub tabs", hub), ("next actions", next_actions), ("due dates", due_dates), ("orphans", orphans),
                              ("weekly review", weekly_review),
-                             ("plan and today", plan), ("life map", life_map), ("graph", graph), ("agent", agent),
+                             ("plan and today", plan), ("life map", life_map), ("map edits and board", map_edits),
+                             ("graph", graph), ("agent", agent),
                              ("search and ask", search_and_ask), ("stats", stats),
                              ("settings and help", settings_and_help)]:
                 await s.run(name, lambda pg, fn=fn: fn(s, pg))
