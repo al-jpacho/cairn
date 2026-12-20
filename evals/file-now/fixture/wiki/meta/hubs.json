@@ -1,0 +1,18 @@
+{
+  "_comment": "Hubs and Maps of Content that scripts/build-index.py keeps up to date. A note belongs to a hub when one of its tags equals a prefix or starts with prefix + '/'. active: true makes it a project hub with '## Current focus' and '## Log' sections. Life-map properties (part_of, status, cairn: exclude) go on the hub note itself, not here: see docs/VAULT-CONVENTIONS.md.",
+  "hubs": {
+    "Lighthouse": {
+      "tags": [
+        "project/lighthouse"
+      ],
+      "active": true
+    },
+    "Learning": {
+      "tags": [
+        "course",
+        "video"
+      ],
+      "active": true
+    }
+  }
+}

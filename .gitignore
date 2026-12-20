@@ -5,3 +5,4 @@ __pycache__/
 tools/screenshots/test.html
 tools/screenshots/frames/
 tools/scrub.local.json
+evals/file-now/runs/
