@@ -1289,14 +1289,16 @@ async function refreshVault(){
   }catch{}
 }
 window.addEventListener("focus",()=>refreshVault());
-// The footer's overdue count, from Next actions' list. It is recounted when the index is current (cheap), when the
-// index changed since the last count (something was written: a tick on the Map, File now, the agent), or 5 minutes on;
-// otherwise a focus reuses the last count. A tick or drop anywhere (naSetLine) asks for a recount 1.5 s later, once the
-// view that made it has rebuilt the index. Next actions sets it whenever it draws.
-let lateAt=0,lateIdx=null,lateT=0;
-async function refreshLate(){if(!vInfo)return;const fresh=vIndex&&Date.now()-vIndexAt<12e4;if(!fresh&&vIndex===lateIdx&&Date.now()-lateAt<3e5)return;
-  lateAt=Date.now();try{const {tasks}=await naCollect();lateIdx=vIndex;setLate(tasks)}catch{}}
+// The footer's overdue count, from Next actions' list. Every write marks the index stale through staleIndex, which also
+// bumps lateGen and asks for a recount 1.5 s later (once the view that wrote has rebuilt the index): a tick, a drop, a
+// Map or Plan edit, File now, the agent, an Undo. A focus recounts when the index is current (cheap), when something
+// was written since the last count, or 5 minutes on; the date rolling over counts as a change. The count remembers
+// the generation it started from, so a write during a recount is never missed. Next actions sets it whenever it draws.
+let lateAt=0,lateGen=0,lateSeen=-1,lateT=0,lateDay="";
+async function refreshLate(){if(!vInfo)return;const fresh=vIndex&&Date.now()-vIndexAt<12e4;if(!fresh&&lateGen===lateSeen&&Date.now()-lateAt<3e5)return;
+  const g=lateGen;lateAt=Date.now();try{const {tasks}=await naCollect();lateSeen=g;setLate(tasks)}catch{}}
 const lateSoon=()=>{clearTimeout(lateT);lateT=setTimeout(refreshLate,1500)};
+setInterval(()=>{const d=today();if(lateDay&&d!==lateDay){lateGen++;lateSoon()}lateDay=d},60000);
 function setLate(tasks){if(!vInfo)return;const n=tasks.filter(t=>!t.done&&naWhen(t)==="Overdue").length;if(n!==vInfo.late){vInfo.late=n;renderSeg()}}
 
 // ---------- tabs: several drafts at once, kept across restarts ----------
@@ -1470,7 +1472,7 @@ async function walk(dir,out,depth=0){if(depth>6)return;for(const e of await desk
 // count, so the next call always checks the disk again. vIndexAt changes only when something changed, so caches keyed
 // on it (relIndex) survive a build that found nothing new. A different vault folder starts from nothing.
 const IDX=new Map();let idxRun=null,idxAt=0,idxRoot="",idxGen=0;
-function staleIndex(){vIndex=null;idxGen++}
+function staleIndex(){vIndex=null;idxGen++;lateGen++;lateSoon()}
 async function buildIndex(){
   for(;;){if(vIndex&&Date.now()-idxAt<1500)return vIndex;if(!idxRun)break;const g=idxRun.gen,r=await idxRun.p;if(g===idxGen)return r}
   const gen=idxGen,p=(async()=>{const root=vaultDir();let changed=!vIndex;if(root!==idxRoot){IDX.clear();idxRoot=root;changed=true}
@@ -2137,7 +2139,7 @@ function naFind(lines,n,line){if(lines[n]===line)return n;const at=lines.flatMap
   throw new Error(at.length?"That task is in the note more than once now. Tick it in Obsidian.":"That task changed in the note since this list loaded. Open the tab again to refresh it.")}
 function naSetLine(t,next){naWritable(t.rel);
   const run=writeQ.then(async()=>{const lines=(await desktop.fs.readFile(t.path,"utf8")).split("\n"),i=naFind(lines,t.n,t.line),prev=t.line;
-    lines[i]=next;await desktop.fs.writeFile(t.path,lines.join("\n"),"utf8");t.n=i;t.line=next;staleIndex();lateSoon();return {undo:()=>naSetLine(t,prev)}});
+    lines[i]=next;await desktop.fs.writeFile(t.path,lines.join("\n"),"utf8");t.n=i;t.line=next;staleIndex();return {undo:()=>naSetLine(t,prev)}});
   writeQ=run.catch(()=>{});return run}
 // A ticked task goes on its hub's "## Log" too (newest first), so the hub records what got done.
 // Only when the hub has a note in wiki/mocs: Backlog and Other have no log. Undo takes the entry out, unless it is already gone.
@@ -4750,14 +4752,14 @@ function auditOrphans(p,res){
   for(const {d,hits} of shown){const row=el("div","prow orrow"),tx=el("div","ptext");row.dataset.t=d.title;const T=el("span","plink",d.title);T.tabIndex=0;T.setAttribute("role","link");T.onclick=()=>openNote(d.title);T.onkeydown=e=>{if(e.key==="Enter")openNote(d.title)};tx.append(T);
     const done=OR.done.get(d.title);
     if(done){tx.append(el("small",""," · linked from "),el("small","",`[[${done.from}]]`));row.append(tx);
-      const u=el("button","","Undo");u.type="button";u.onclick=async()=>{u.disabled=true;try{await done.undo();OR.done.delete(d.title);vIndex=null;say("Link removed.","ok");await renderPane();[...document.querySelectorAll(".orrow")].find(r=>r.dataset.t===d.title)?.querySelector("button")?.focus()}catch(e){say(e.message,"err");u.disabled=false}};
+      const u=el("button","","Undo");u.type="button";u.onclick=async()=>{u.disabled=true;try{await done.undo();OR.done.delete(d.title);staleIndex();say("Link removed.","ok");await renderPane();[...document.querySelectorAll(".orrow")].find(r=>r.dataset.t===d.title)?.querySelector("button")?.focus()}catch(e){say(e.message,"err");u.disabled=false}};
       row.append(u);p.append(row);continue}
     const sug=el("div","orsug");
     if(!hits.length)sug.append(el("small","","No close matches. Link it by hand in Obsidian."));
     else{sug.append(el("small","","Link from: "));
       for(const from of hits){const h={title:from.title};
         const b=el("button","rchip");b.type="button";b.append(el("span","rplus","+"),document.createTextNode(" "+h.title));b.title=`Add [[${d.title}]] under ## Related in ${h.title}`;b.setAttribute("aria-label",`Link ${d.title} from ${h.title}`);
-        b.onclick=async()=>{for(const x of sug.querySelectorAll("button"))x.disabled=true;try{const undo=await orLink(d,from);OR.done.set(d.title,{doc:d,from:h.title,undo});vIndex=null;say(`Linked [[${d.title}]] from [[${h.title}]].`,"ok");await renderPane();[...document.querySelectorAll(".orrow")].find(r=>r.dataset.t===d.title)?.querySelector("button")?.focus()}catch(e){say(e.message,"err");for(const x of sug.querySelectorAll("button"))x.disabled=false}};
+        b.onclick=async()=>{for(const x of sug.querySelectorAll("button"))x.disabled=true;try{const undo=await orLink(d,from);OR.done.set(d.title,{doc:d,from:h.title,undo});staleIndex();say(`Linked [[${d.title}]] from [[${h.title}]].`,"ok");await renderPane();[...document.querySelectorAll(".orrow")].find(r=>r.dataset.t===d.title)?.querySelector("button")?.focus()}catch(e){say(e.message,"err");for(const x of sug.querySelectorAll("button"))x.disabled=false}};
         sug.append(b)}}
     tx.append(sug);row.append(tx);p.append(row)}
 }
