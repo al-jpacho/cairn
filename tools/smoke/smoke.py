@@ -707,6 +707,16 @@ async def today(s, pg):
     assert await pg.locator("#tdCheckB .dybox .dyseg button").count() == 3, "no check-in"
     assert await pg.locator("#tdCheckB .dysheet").count(), "no routine check sheet"
     assert await pg.locator("#tdChartB .plc").count() >= 81, "the Harada chart didn't draw"
+    # ⌘K's All next actions while Today shows draws every task at once, and the toggle goes back to what's due.
+    assert not await pg.locator("#tdNextB .pgroup:not(.nawhen)").count()
+    await pg.keyboard.press("ControlOrMeta+k")
+    await pg.fill("#sQ", "go to all next actions")
+    await pg.wait_for_timeout(400)
+    await pg.keyboard.press("Enter")
+    await pg.wait_for_selector("#tdNextB .pgroup:not(.nawhen)")
+    await pg.wait_for_function("document.getElementById('tdNextH').contains(document.activeElement) || document.activeElement?.id === 'tdNextH'")
+    await pg.click("#tdNextB [data-k=td-all]")
+    await pg.wait_for_function("!document.querySelector('#tdNextB .pgroup:not(.nawhen)')")
     # New chart keeps the check-in card, and Cancel puts focus back on the chart.
     await pg.click('#tdChartB button:text-is("New chart")')
     await pg.wait_for_selector('#tdChartB .plnew input[aria-label="Goal"]')
