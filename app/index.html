@@ -70,6 +70,15 @@ dialog{border:1px solid var(--ink);border-radius:0;background:var(--panel);color
 dialog::backdrop{background:#000a}
 dialog h2{margin:0 0 6px;font:700 20px/1.1 "Space Grotesk",sans-serif}
 .chk{display:flex;align-items:center;gap:8px;color:var(--ink);cursor:pointer}.chk input{width:16px;height:16px;accent-color:var(--acc)}#dlg .chk{justify-content:flex-start;text-align:left}#dlg .chk input{width:16px;flex:none;margin:0;padding:0}
+#dlg{max-height:94vh;overflow:auto}
+#dlg .hookbox{margin-top:12px;border-top:1px solid var(--edge);padding-top:8px}
+#dlg .hookbox summary{cursor:pointer;font-size:12px;color:var(--ink);padding:4px 0}
+#dlg .hookbox summary:focus-visible{outline:1px solid var(--acc);outline-offset:2px}
+#dlg .wnote{font-size:11px;color:var(--mute);margin:4px 0 0;line-height:1.45}
+#dlg .wnote.warn{color:var(--ink);border-left:2px solid var(--acc);padding-left:8px}
+#dlg .wnote code{font-size:10.5px}
+#dlg .hookbox input:not([type=checkbox]){width:100%;box-sizing:border-box}
+#dlg .hookbox .chk{margin-top:10px}
 label,.lbl{display:block;font-size:12px;color:var(--mute);margin:12px 0 5px}
 input:not([type=color]){width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--edge);border-radius:0;padding:7px 9px}
 .sw{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -601,6 +610,12 @@ body.booting .drag{opacity:0}body.booting main{opacity:0;transform:scale(.97)}
   <label for="vault">Vault folder</label><input id="vault" spellcheck="false">
   <label for="shortcut">Global shortcut (two modifiers and a key, e.g. Alt+Shift+N; not Control+Alt)</label><input id="shortcut" spellcheck="false">
   <label for="source">Source tag written on each line</label><input id="source" spellcheck="false">
+  <details class="hookbox" id="hookBox"><summary>Before and after File now</summary>
+    <p class="wnote warn" id="hookWarn">Runs a shell command on this Mac, as you, in the vault folder: before each File now (<code>CAIRN_PHASE=before</code>) and after it (<code>CAIRN_PHASE=after</code>), for example a local snapshot of the vault. Only turn this on for a command you wrote and trust. Cairn makes no network calls for it and refuses commands that obviously do (curl, ssh, git push…). Its output shows in a card in Agent and is never sent to Claude. If it runs past two minutes it's stopped and counts as failed.</p>
+    <label class="chk"><input type="checkbox" id="hookOn"> Run my command before and after File now</label>
+    <label for="hookCmd">Command</label><input id="hookCmd" spellcheck="false" autocomplete="off" maxlength="1000" placeholder="e.g. git add -A && git commit -qm &quot;Cairn $CAIRN_PHASE File now&quot; --allow-empty">
+    <label class="chk"><input type="checkbox" id="hookForce"> File anyway if the command before File now fails</label>
+  </details>
   <div class="row"><button value="cancel" formnovalidate>Cancel</button><button value="ok" class="primary">Save</button></div>
 </form></dialog>
 <script id="cm6">/*! CodeMirror 6 (state 6.7.6, view 6.44.2, commands 6.11.2), MIT License, Copyright (C) 2018-2021 by Marijn Haverbeke and others. Built by tools/vendor/codemirror/build.py: do not edit by hand. */
@@ -618,7 +633,9 @@ var CM=(()=>{var kn=Object.defineProperty;var ba=Object.getOwnPropertyDescriptor
 <script type="module">
 {
 const $=id=>document.getElementById(id);
-const DEF={vault:"~/Documents/Obsidian Vault",shortcut:"Alt+Shift+N",source:"desktop",accent:"neutral",theme:"dark",intro:true,logo:"chrome3d"};
+const DEF={vault:"~/Documents/Obsidian Vault",shortcut:"Alt+Shift+N",source:"desktop",accent:"neutral",theme:"dark",intro:true,logo:"chrome3d",
+  // A command of your own run before and after each File now (a local snapshot of the vault, say). Off until you turn it on.
+  hookOn:false,hookCmd:"",hookForce:false};
 const ACCENTS=["neutral","#ff1f8f","#ff4d1f","#ffd60a","#3dff8b","#1fd1ff","#7a5cff"];
 // "neutral" is white in dark mode and near-black in light mode.
 const isLight=(theme=cfg.theme)=>theme==="light"||(theme==="system"&&!matchMedia("(prefers-color-scheme: dark)").matches);
@@ -2706,6 +2723,8 @@ function renderAgent(){
     const lastCard=(turn.events||[]).filter(e=>e.type==="card").at(-1);
     for(const ev of turn.events||[]){
       if(ev.type==="tool"){log.append(el("div","atool",ev.label));continue}
+      // Your command before or after File now: its output, shown here only (the turn's text, which Claude may read later, has just the one-line result).
+      if(ev.type==="hook"){const c=el("div","acard ahook");c.__ev=ev;c.append(el("div","actitle",ev.title));const pr=el("pre","acprev");pr.textContent=ev.out;c.append(pr);log.append(c);continue}
       const c=el("div",`acard ${ev.state}`);c.__ev=ev;c.append(el("div","actitle",ev.title));
       if(ev.ctx){const x=ev.ctx,sec=x.section?x.section.replace(/^#+\s*/,""):"";const isNew=!x.del.length&&!x.before.length&&!x.after.length;
         c.append(el("div","acpath",x.path+(sec?` › ${sec}`:isNew?" · new file":!x.after.length?" · end of note":"")));
@@ -4323,6 +4342,30 @@ async function tdReadBack({snap,step,routines}){
 // "Todoist: 4 completions logged, 1 note ticked, 2 unmatched"
 const tdReadBackLine=R=>R.off?"":!R.read?"Todoist: nothing new completed":`Todoist: ${sPl(R.logged,"completion")} logged, ${sPl(R.ticked,"note")} ticked, ${R.days||R.already?`${sPl(R.days,"routine day")} ticked${R.already?` (${R.already} already were)`:""}, `:""}${R.unmatched.length} unmatched${R.excluded?`, ${R.excluded} under cairn: exclude left alone`:""}`;
 
+// ---------- your command before and after File now ----------
+// Off unless you turn it on in Settings. Runs your command with sh in the vault folder, with CAIRN_PHASE set to "before"
+// or "after", for at most two minutes. A command that obviously reaches the network is refused: this is for local
+// things like a snapshot of the vault. Output (the last 1500 characters) goes into the run's report in Agent.
+const HOOK_NET=/(^|[\s;&|(`$\/])(curl|wget|ssh|scp|sftp|rsync|nc|ncat|netcat|telnet|ftp|http|https|open)(\s|$)|\bgit\s+(push|pull|fetch|clone|remote|ls-remote)\b|:\/\//i;
+const hookNet=c=>HOOK_NET.test(String(c||""));
+const hookOn=()=>!!(cfg.hookOn&&String(cfg.hookCmd||"").trim());
+const hookCd=()=>{const v=vaultDir(),q=s=>"'"+String(s).replace(/'/g,"'\\''")+"'";return v.startsWith("~/")?'"$HOME"/'+q(v.slice(2)):q(v)};
+async function runHook(phase){const cmd=String(cfg.hookCmd||"").trim(),t0=Date.now();
+  if(hookNet(cmd))return {ok:false,code:null,out:"Not run: the command looks like it uses the network.",ms:0,ran:false};
+  // The cd is a line of its own that ends the script if it fails (exit 97), so no part of your command runs anywhere
+  // but the vault folder, and the command runs as written on the lines after it.
+  const script=`cd ${hookCd()} || exit 97\nexport CAIRN_PHASE=${phase==="after"?"after":"before"}\n${cmd}`;
+  let o;try{o=await desktop.childProcess.exec(script,{timeout:120000})}
+  catch(e){o={code:typeof e?.code==="number"?e.code:1,signal:e?.signal||null,stdout:e?.stdout||"",stderr:e?.stderr||e?.message||String(e)}}
+  // exec gives code null (and a signal) when the timeout or a signal ended the command: that's a failure, not a success.
+  const code=typeof o?.code==="number"?o.code:o?.code===undefined&&!o?.signal?0:null,out=[o?.stdout,o?.stderr].filter(Boolean).join("\n").trim();
+  const why=code===97?"couldn't open the vault folder":code==null?(o?.signal?`stopped by ${o.signal}${Date.now()-t0>=119000?" (it ran past two minutes)":""}`:"stopped"):"";
+  return {ok:code===0,code,why,out:out.length>1500?"…"+out.slice(-1500):out,ms:Date.now()-t0,ran:true}}
+// One line for the report (it goes to the agent's history, so it never carries the command's output) and a card that
+// shows the output in Agent only. Nothing from the command reaches Claude.
+const hookLine=(phase,h)=>`Your command ${phase} File now: ${h.ok?"done":!h.ran?"not run":h.why?`failed (${h.why})`:`failed (exit ${h.code})`}${h.ms?` in ${(h.ms/1000).toFixed(1)} s`:""}.`;
+const hookCard=(phase,h)=>({type:"hook",title:hookLine(phase,h),out:h.out||"(no output)"});
+
 // ---------- file now: run the inbox filing skill on demand ----------
 // The only way the inbox gets filed: there's no scheduled run (skills/skill-process-inbox.md, unattended mode).
 // Every file it changes is snapshotted first, so the whole run can be undone.
@@ -4416,6 +4459,12 @@ async function fileNow(){
       turn.text+=`\n\nChecklists: ${sent.length} sent to Todoist${kept?`, ${kept} left in notes (they're in Next actions)`:""}.${un?` ${un} couldn't be ticked in the note because it changed; tick ${un===1?"it":"them"} by hand.`:""}`;renderAgent()}};
   const life=await lifeMapText().catch(()=>"");
   const sys=`The user pressed "File now" in their Obsidian capture app. Run the skill below right now in UNATTENDED MODE: no questions (anything unclear goes under "## Needs you" in INBOX.md), never delete, never send messages. Skip any "Weekly upkeep" section. Log this run in wiki/log.md under a new heading "## ${today()} · inbox run (File now)", newest first; Cairn's footer and Last run tab look for "run" in that heading. You have no web access: keep a link's URL as its title. All paths are relative to the vault root. Before you change INBOX.md, read it again and remove only the lines you processed. IMAGES: never drop, rename or separate an image embed (![[…]] or ![…](…)) from the text it came with; when you split a capture, each embed goes with the passage it belongs to, exactly as written, and the image files stay where they are. Leave "- [ ]" checklist lines in the notes you write as they are, and don't add them to Todoist yourself: Cairn offers them to Todoist after this run. The same goes for routines (lines with 🔁): Cairn keeps the ones on a Harada chart in step with Todoist, so never add a routine to Todoist, and keep their "(in Todoist …)" marks exactly as written.${life?`\n\nLIFE MAP. These areas (ongoing), goals (finite outcomes) and projects already exist:\n${life}\nWhen a NEW note you create plainly belongs under one of them, add part_of: "[[That note]]" to its frontmatter (one parent, the nearest level up) and log "- part_of: [[New note]] → [[Parent]] (why)" in wiki/log.md. Never add part_of to a note that already existed, and never create an area or goal.`:""}\n\nTASK LINKS. When a capture clearly says one task waits on another ("once X is done, Y"), end the first task's line with " 🆔 id" (short, lowercase letters, digits and hyphens, unique in the vault, e.g. book-flights) and the waiting one's with " ⛔ id", and log "- task link: [[Note with Y]] ⛔ id → [[Note with X]] 🆔 id (why)" in wiki/log.md. Don't link tasks on a guess. Today is ${today()}, now ${stamp(new Date()).slice(11)}. Finish with the short report the skill asks for.\n\n---\n${skill}`;
+  // Your command before File now (Settings › Before and after File now). If it fails, nothing is filed unless you said
+  // to file anyway.
+  let hookTxt="";
+  if(hookOn()){step("Running your command before File now");const h=await runHook("before");hookTxt=hookLine("before",h);turn.events.push(hookCard("before",h));
+    if(!h.ok&&!cfg.hookForce){turn.text=`Stopped before filing. ${hookTxt} Its output is in the card above.\n\nNothing was filed or changed. Fix the command, or tick "File anyway if the command before File now fails" in Settings.`;
+      agentBusy=false;refreshVault();renderAgent();saveAgent();fx.finish(false,"Stopped: your command before File now failed. Details in Agent.");return}}
   agentAbort=new AbortController();let ok=false,rb=null,rt=null;
   try{if(waiting.length){const r=await sampler([{role:"user",content:sys}],{tools,cache:false,signal:agentAbort.signal,onText:({text})=>{turn.text=text;renderAgent()}});turn.text=r.text||turn.text||"Done.";}
     ok=true;
@@ -4453,6 +4502,8 @@ async function fileNow(){
       };
       turn.events.push(ev);
     }
+    if(hookOn()){step("Running your command after File now");const h=await runHook("after");hookTxt+=(hookTxt?" ":"")+hookLine("after",h);turn.events.push(hookCard("after",h))}
+    if(hookTxt)turn.text=(turn.text?turn.text+"\n\n":"")+hookTxt;
     agentBusy=false;agentAbort=null;vIndex=null;refreshVault();renderAgent();saveAgent();
     const notes_=[...created,...snaps.keys()].filter(r=>/^wiki\/(notes|mocs)\//.test(r)).length;
     const rbl=[rt?tdRoutinesLine(rt):"",rb&&!rb.off&&(rb.read||!waiting.length)?tdReadBackLine(rb):""].filter(Boolean).join(" · ");
@@ -4617,7 +4668,8 @@ async function afterPerms(st){
   if(st.shortcuts==="granted")await setupShortcut();
   if(st["menu-bar"]==="granted")await setupTray();
 }
-function openSettings(){draft={accent:cfg.accent,theme:cfg.theme};logoDraft=cfg.logo||"accent";$("custom").value=accHex();applyLook(draft.accent,draft.theme);$("vault").value=cfg.vault;$("shortcut").value=cfg.shortcut;$("source").value=cfg.source;$("introOn").checked=cfg.intro!==false;$("dlg").showModal()}
+function openSettings(){draft={accent:cfg.accent,theme:cfg.theme};logoDraft=cfg.logo||"accent";$("custom").value=accHex();applyLook(draft.accent,draft.theme);$("vault").value=cfg.vault;$("shortcut").value=cfg.shortcut;$("source").value=cfg.source;$("introOn").checked=cfg.intro!==false;
+  $("hookOn").checked=!!cfg.hookOn;$("hookCmd").value=cfg.hookCmd||"";$("hookForce").checked=!!cfg.hookForce;$("dlg").showModal()}
 let draft={accent:cfg.accent,theme:cfg.theme};
 {const sw=$("swatches");sw.innerHTML=ACCENTS.map(c=>c==="neutral"?`<button type="button" data-c="neutral" style="--c:linear-gradient(135deg,#f2f0ec 50%,#1c1b19 50%)" aria-label="Neutral accent (white in dark mode, black in light mode)" title="Neutral"></button>`:`<button type="button" data-c="${c}" style="--c:${c}" aria-label="Accent ${c}"></button>`).join("")+`<input type="color" id="custom" aria-label="Custom accent">`;
  sw.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;draft.accent=b.dataset.c;$("custom").value=accHex(draft.accent,draft.theme);applyLook(draft.accent,draft.theme)});
@@ -4630,9 +4682,10 @@ $("openObs").onclick=openObsidian;
 $("dlg").addEventListener("close",async()=>{
   if($("dlg").returnValue!=="ok"){logoDraft=null;applyLook();return}
   const old=cfg.shortcut;
-  cfg={...cfg,vault:$("vault").value.trim()||DEF.vault,shortcut:$("shortcut").value.trim()||DEF.shortcut,source:($("source").value.trim()||DEF.source).replace(/·/g,""),accent:draft.accent,theme:draft.theme,intro:$("introOn").checked,logo:logoDraft||cfg.logo||"accent"};logoDraft=null;
+  cfg={...cfg,vault:$("vault").value.trim()||DEF.vault,shortcut:$("shortcut").value.trim()||DEF.shortcut,source:($("source").value.trim()||DEF.source).replace(/·/g,""),accent:draft.accent,theme:draft.theme,intro:$("introOn").checked,logo:logoDraft||cfg.logo||"accent",
+    hookCmd:$("hookCmd").value.trim().slice(0,1000),hookForce:$("hookForce").checked,hookOn:$("hookOn").checked&&!!$("hookCmd").value.trim()&&!hookNet($("hookCmd").value)};logoDraft=null;
   save_cfg();applyLook();if(desktop?.app)desktop.app.dock.setIcon(appIcon()).catch(()=>{});
-  say("Settings saved");if(old!==cfg.shortcut&&hkOn!==null)await setupShortcut(old);
+  say("Settings saved");if($("hookOn").checked&&hookNet($("hookCmd").value))say("Settings saved, but your File now command looks like it uses the network, so it's off. Cairn only runs commands that stay on this Mac.","err");if(old!==cfg.shortcut&&hkOn!==null)await setupShortcut(old);
   if(desktop?.fs&&!(await desktop.fs.exists(inboxPath()).catch(()=>false)))say(`INBOX.md not found at ${inboxPath()}.`,"err");
   t.focus();
 });
