@@ -35,13 +35,13 @@ jobs:
     # Opens every view of the app on the demo vault in headless Chrome, does one safe edit and
     # Undo in each, and fails on any console error or uncaught exception (tools/smoke/smoke.py).
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install Playwright (drives the runner's own Chrome, no browser download)
-        run: pip install playwright==1.66.1
+      - name: Install Playwright (drives the runner's own Chrome, no browser download) and axe-core
+        run: pip install playwright==1.66.1 axe-playwright-python==0.1.10
       - name: Smoke test every view
         run: python3 tools/smoke/smoke.py
