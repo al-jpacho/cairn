@@ -43,6 +43,10 @@ async def main():
         await pg.click("#browseBtn"); await pg.click('#ptabs button[data-v="audit"]'); await pg.wait_for_timeout(1200)
         await pg.click('.orrow[data-t="Networking"] .rchip >> nth=0'); await pg.wait_for_timeout(900)
         await pg.evaluate('document.querySelector(".orsec").scrollIntoView()'); await snap(pg,"47-audit-orphans",400)
+        # The weekly review at the top of This week, written to daily/2026-W48.md (last week, on the pinned Tue 1 Dec).
+        await pg.close(); pg=await fresh(b,960,1360)
+        await pg.click("#browseBtn"); await pg.click('#ptabs button[data-v="week"]'); await pg.wait_for_timeout(1200)
+        await pg.click(".wrrow button.primary"); await snap(pg,"48-weekly-review",900)
         await pg.close(); pg=await fresh(b,960,900)
         await pg.click("#browseBtn"); await pg.click('#ptabs button[data-v="plan"]'); await pg.wait_for_timeout(900)
         await snap(pg,"33-plan-today",300)
