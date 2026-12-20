@@ -223,6 +223,8 @@ body.mini .vchip{height:18px;min-height:18px;padding:0 5px}body.mini #vstat{heig
 .prow .ptext small{color:var(--mute);font-size:11px}
 .prow>button{min-height:24px;padding:1px 8px;font-size:11px}
 .plink{color:var(--acc);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.orsug{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px}.orsug small{color:var(--mute)}
+.pnote{font-size:12px;color:var(--mute);margin:2px 0 4px;line-height:1.45}
 .tick{width:18px;min-height:18px!important;height:18px;padding:0!important;margin-top:2px;flex:none}.tick.on{background:var(--acc);border-color:var(--acc)}
 .iform{display:flex;gap:6px;width:100%;align-items:flex-start}
 .iform input,.iform textarea{flex:1;font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--edge);padding:6px 8px;resize:vertical}
@@ -1011,11 +1013,11 @@ function relIndex(){
   const df=new Map();for(const d of docs)for(const w of d.bw)df.set(w,(df.get(w)||0)+1);
   relIdx={docs,df,n:docs.length};relAt=vIndexAt;return relIdx;
 }
-function relatedFor(text,self=""){
+function relatedFor(text,self="",all=false){
   const {docs,df,n}=relIndex(),tw=new Set(relWords(text));if(!n||tw.size<2)return [];
   const low=text.toLowerCase(),linked=new Set([...text.matchAll(/\[\[([^\]|#]+)/g)].map(m=>m[1].trim().toLowerCase()));
   const out=[];
-  for(const d of docs){if(d.low===self||linked.has(d.low)||relHidden.has(d.low))continue;
+  for(const d of docs){if(d.low===self||linked.has(d.low)||!all&&relHidden.has(d.low))continue;
     let title=0,tag=0,body=0;
     for(const w of d.tw)if(tw.has(w))title++;
     for(const w of d.tags)if(tw.has(w)&&!d.tw.has(w))tag++;
@@ -1770,7 +1772,7 @@ function setView(v){
   pview=v;for(const b of $("ptabs").querySelectorAll("button"))b.setAttribute("aria-selected",String(b.dataset.v===v));
   $("brwQ").hidden=v!=="waiting";$("brwList").hidden=v!=="waiting";$("pane").hidden=v==="waiting";if(v!=="waiting")$("brwEmpty").hidden=true;
   brw.classList.toggle("plan",v==="plan");if(v!=="plan")plCloseEd();
-  $("bfootTxt").textContent="⌥1–8 or ⌘[ ⌘] switch tabs · "+(v==="waiting"?"↵ open to edit · esc close":v==="plan"?"Today writes to the day's note in daily/ · Arrows move · ↵ edits a cell · space ticks an action · Fill blanks asks Claude for ideas you accept or discard · every change can be undone":v==="next"?"Tick when done: it goes on its hub's log too · Drop if it no longer matters · both can be undone · To Todoist sends it; File now ticks it here once it's done there":v==="needs"?"Do it hands it to the agent · Answer is filed at the next File now · Dismiss takes it off the list":v==="run"?"Wrong place? Say where it belongs and the next File now moves it":v==="audit"?"Undo a link or retire a tag; the next File now is told not to redo it":v==="week"?"The last 7 days from your log and hubs":"Tick when done to add your notes");
+  $("bfootTxt").textContent="⌥1–8 or ⌘[ ⌘] switch tabs · "+(v==="waiting"?"↵ open to edit · esc close":v==="plan"?"Today writes to the day's note in daily/ · Arrows move · ↵ edits a cell · space ticks an action · Fill blanks asks Claude for ideas you accept or discard · every change can be undone":v==="next"?"Tick when done: it goes on its hub's log too · Drop if it no longer matters · both can be undone · To Todoist sends it; File now ticks it here once it's done there":v==="needs"?"Do it hands it to the agent · Answer is filed at the next File now · Dismiss takes it off the list":v==="run"?"Wrong place? Say where it belongs and the next File now moves it":v==="audit"?"Link a note nothing links to, with Undo · Undo a link or retire a tag Claude added; the next File now is told not to redo it":v==="week"?"The last 7 days from your log and hubs":"Tick when done to add your notes");
   if(v==="waiting"){$("brwQ").focus();renderBrowser()}else renderPane();
 }
 $("ptabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setView(b.dataset.v)});
@@ -3841,7 +3843,7 @@ function lmEdit(p,fn,missingOk){const rel=p.slice(vaultDir().length+1);naWritabl
   const run=writeQ.then(async()=>{const prev=await desktop.fs.readFile(p,"utf8").catch(e=>{if(missingOk)return "";throw e}),next=fn(prev);if(next===prev)return {undo:async()=>{}};
     await desktop.fs.writeFile(p,next,"utf8");vIndex=null;return {undo:()=>{const u=writeQ.then(()=>undoChange(p,prev,next));writeQ=u.catch(()=>{});return u}}});
   writeQ=run.catch(()=>{});return run}
-function lmPlanLog(prev,entry){const head=`## ${today()} · life map`,first=prev.search(/^## /m);
+function lmPlanLog(prev,entry,label="life map"){const head=`## ${today()} · ${label}`,first=prev.search(/^## /m);
   if(first>=0&&prev.startsWith(head+"\n",first)){const at=first+head.length+1;return prev.slice(0,at)+"\n"+entry+"\n"+prev.slice(at).replace(/^\n+/,"")}
   if(first>=0)return prev.slice(0,first)+head+"\n\n"+entry+"\n\n"+prev.slice(first);
   return (prev?prev.replace(/\n*$/,"\n\n"):"")+head+"\n\n"+entry+"\n"}
@@ -4527,6 +4529,75 @@ async function healthCheck(){
 $("fileNow").onclick=fileNow;
 document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.shiftKey&&e.key.toLowerCase()==="f"){e.preventDefault();fileNow()}},true);
 
+// ---------- orphans: notes nothing links to, with one-click links ----------
+// A note in wiki/notes that no other note links to ([[Title]], [[path/Title]], [[Title|alias]] or [[Title#heading]],
+// frontmatter included). wiki/index.md, wiki/log.md, wiki/hot.md and build-index's auto sections don't count as links:
+// they list every note. Left out: anything under cairn: exclude (its own or a parent's), type: meta notes, the Read and
+// Watch List, wiki/meta and daily notes (which aren't in wiki/), and notes with a part_of (the life map places them).
+// Each gets up to three notes to link it from, scored by
+// the Related logic (relatedFor). A link is one line, "- [[Orphan]]", under the other note's "## Related" (made at the
+// end, above any auto section, if missing); it's logged in wiki/log.md under "## DATE · orphans" and can be undone.
+const OR={done:new Map()};
+const orKey=t=>String(t||"").split("|")[0].split("#")[0].split("/").pop().trim().toLowerCase();
+async function orphans(){
+  const docs=await buildIndex(),{hubs,rules}=await naHubs(docs),map=naMap(docs,hubs,rules);
+  const src=d=>!/^wiki\/(index|log|hot)\.md$/.test(d.rel);
+  const linked=new Set();
+  for(const d of docs.filter(src)){const own=d.title.toLowerCase(),body=d.body.replace(/<!-- auto:start[\s\S]*?<!-- auto:end[^>]*-->/g,"");
+    for(const m of body.matchAll(/\[\[([^\]]+)\]\]/g)){const k=orKey(m[1]);if(k&&k!==own)linked.add(k)}}
+  const skip=d=>!/^wiki\/notes\//.test(d.rel)||/^meta$/i.test(String(map.P(d).type||"").trim())||d.title==="Read and Watch List"||map.P(d).part_of||map.chain(d).some(map.excluded);
+  // Where a link may be written: not under cairn: exclude, and a file Cairn writes (naWritable).
+  const canHost=d=>{if(!d||map.chain(d).some(map.excluded))return false;try{naWritable(d.rel);return true}catch{return false}};
+  const list=docs.filter(d=>!skip(d)&&!linked.has(d.title.toLowerCase())).map(d=>({d,hits:relatedFor(`${d.title}\n${d.body.replace(/^---[\s\S]*?\n---/,"")}`,d.title.toLowerCase(),true).map(h=>docs.find(x=>x.title===h.title)).filter(canHost)}));
+  // Notes with suggestions first, then the rest; by title within each.
+  return list.sort((a,b)=>(b.hits.length?1:0)-(a.hits.length?1:0)||a.d.title.localeCompare(b.d.title));
+}
+// Adds "- [[title]]" under "## Related": after the section's last line, stopping at the next heading or build-index's
+// auto block (whose contents are rewritten), else a new section at the end (above auto:start).
+function orRelate(prev,title){if(new RegExp(`\\[\\[${reEsc(title)}(\\|[^\\]]*)?\\]\\]`,"i").test(prev))throw new Error(`It already links [[${title}]].`);
+  // The file keeps its own ending (a final newline or none), so Undo can give it back exactly.
+  const line=`- [[${title}]]`,nl=(prev.match(/\n+$/)||[""])[0],L=prev.replace(/\n+$/,"").split("\n"),h=L.findIndex(l=>/^## Related\s*$/.test(l));
+  if(h>=0){let end=L.findIndex((l,i)=>i>h&&/^(#{1,6} |<!-- auto:start)/.test(l));if(end<0)end=L.length;let at=end;while(at>h+1&&L[at-1].trim()==="")at--;
+    L.splice(at,0,...(at===h+1?["",line]:[line]));return L.join("\n")+nl}
+  let at=L.findIndex(l=>/^<!-- auto:start/.test(l));if(at<0)at=L.length;while(at>0&&L[at-1].trim()==="")at--;
+  L.splice(at,0,"","## Related","",line,...(at<L.length?[""]:[]));return L.join("\n")+nl}
+// Undo takes out exactly the line it added, and the heading if nothing is left under it ("## Related" or
+// "## DATE · orphans"), so links can be undone in any order, and undoing twice does nothing.
+function orUnline(c,line,head){const nl=(c.match(/\n+$/)||[""])[0],L=c.replace(/\n+$/,"").split("\n"),i=L.indexOf(line);if(i<0)return c;L.splice(i,1);
+  let h=i-1;while(h>=0&&L[h].trim()==="")h--;
+  if(h>=0&&head.test(L[h])){let j=h+1;while(j<L.length&&L[j].trim()==="")j++;
+    if(j>=L.length||/^#{1,6} |^<!-- auto:start/.test(L[j])){let k=h;while(k>0&&L[k-1].trim()==="")k--;L.splice(k,j-k,...(j<L.length&&k>0?[""]:[]))}}
+  return L.join("\n")+nl}
+async function orLink(orphan,from){const line=`- [[${orphan.title}]]`,entry=`- orphan link: [[${from.title}]] → [[${orphan.title}]] (Related)`,lp=`${vaultDir()}/wiki/log.md`;
+  // Each file's text before and after this link: if a file is still exactly as the link left it, Undo puts the old text
+  // back; if something changed it since (another link, say), Undo takes out only this link's lines.
+  const N={},G={},back=(x,head,ln)=>c=>c===x.next?x.prev:orUnline(c,ln,head),RH=/^## Related\s*$/,OH=/^## \d{4}-\d{2}-\d{2} · orphans\s*$/;
+  await lmEdit(from.p,prev=>(N.prev=prev,N.next=orRelate(prev,orphan.title)));
+  try{await lmEdit(lp,prev=>(G.prev=prev,G.next=lmPlanLog(prev,entry,"orphans")),true)}catch(e){await lmEdit(from.p,back(N,RH,line));throw e}
+  return async()=>{await lmEdit(from.p,back(N,RH,line));await lmEdit(lp,back(G,OH,entry),true)}}
+// Draws from a list worked out before the pane was cleared, so two renders in flight can't both append.
+function auditOrphans(p,res){
+  const sec=el("section","orsec");sec.append(el("div","pgroup","Notes nothing links to"));p.append(sec);p=sec;
+  if(res.err){p.append(el("p","empty",`Couldn't check: ${res.err.message}`));return}
+  // Linked this session: no longer orphans, but kept on the list with their Undo until the app restarts.
+  const list=res.list,open=list.filter(x=>!OR.done.has(x.d.title)),shown=[...[...OR.done.values()].map(x=>({d:x.doc,hits:[]})),...open].slice(0,30);
+  if(!list.length&&!OR.done.size){p.append(el("p","empty","None: every note has at least one link to it."));return}
+  p.append(el("p","pnote",`${sPl(open.length,"note")} with no links to ${open.length===1?"it":"them"}. Link one from a note that's about the same thing: Cairn adds the link under that note's ## Related, logs it, and can undo it.${list.length>30?` The first 30 are shown.`:""}`));
+  for(const {d,hits} of shown){const row=el("div","prow orrow"),tx=el("div","ptext");row.dataset.t=d.title;const T=el("span","plink",d.title);T.tabIndex=0;T.setAttribute("role","link");T.onclick=()=>openNote(d.title);T.onkeydown=e=>{if(e.key==="Enter")openNote(d.title)};tx.append(T);
+    const done=OR.done.get(d.title);
+    if(done){tx.append(el("small",""," · linked from "),el("small","",`[[${done.from}]]`));row.append(tx);
+      const u=el("button","","Undo");u.type="button";u.onclick=async()=>{u.disabled=true;try{await done.undo();OR.done.delete(d.title);vIndex=null;say("Link removed.","ok");await renderPane();[...document.querySelectorAll(".orrow")].find(r=>r.dataset.t===d.title)?.querySelector("button")?.focus()}catch(e){say(e.message,"err");u.disabled=false}};
+      row.append(u);p.append(row);continue}
+    const sug=el("div","orsug");
+    if(!hits.length)sug.append(el("small","","No close matches. Link it by hand in Obsidian."));
+    else{sug.append(el("small","","Link from: "));
+      for(const from of hits){const h={title:from.title};
+        const b=el("button","rchip");b.type="button";b.append(el("span","rplus","+"),document.createTextNode(" "+h.title));b.title=`Add [[${d.title}]] under ## Related in ${h.title}`;b.setAttribute("aria-label",`Link ${d.title} from ${h.title}`);
+        b.onclick=async()=>{for(const x of sug.querySelectorAll("button"))x.disabled=true;try{const undo=await orLink(d,from);OR.done.set(d.title,{doc:d,from:h.title,undo});vIndex=null;say(`Linked [[${d.title}]] from [[${h.title}]].`,"ok");await renderPane();[...document.querySelectorAll(".orrow")].find(r=>r.dataset.t===d.title)?.querySelector("button")?.focus()}catch(e){say(e.message,"err");for(const x of sug.querySelectorAll("button"))x.disabled=false}};
+        sug.append(b)}}
+    tx.append(sug);row.append(tx);p.append(row)}
+}
+
 // ---------- audit: links and tags Claude added, with undo ----------
 let undoneAudit={};try{undoneAudit=JSON.parse(localStorage.getItem("auditUndone")||"{}")}catch{}
 const saveUndone=()=>{try{localStorage.setItem("auditUndone",JSON.stringify(undoneAudit))}catch{}};
@@ -4577,7 +4648,8 @@ function auditStructure(p,secs){
       b.onclick=async()=>{b.disabled=true;try{await k.undo();await addInboxLine(`- ${stamp(new Date())} · desktop · ${k.note}`);undoneAudit[k.key]=1;saveUndone();vIndex=null;say("Undone","ok");renderPane()}catch(e){say(e.message,"err");b.disabled=false}};row.append(b)}
     p.append(row)}}
 async function paneAudit(p){
-  const log=await desktop.fs.readFile(`${vaultDir()}/wiki/log.md`,"utf8").catch(()=>"");const secs=logSections(log);const {rows}=await addedTags();p.textContent="";
+  const log=await desktop.fs.readFile(`${vaultDir()}/wiki/log.md`,"utf8").catch(()=>"");const secs=logSections(log);const {rows}=await addedTags();
+  const orRes=await orphans().then(list=>({list}),err=>({err}));p.textContent="";
   p.append(el("div","pgroup","Tags Claude created"));
   if(!rows.length)p.append(el("p","empty","None yet. New tags appear here when the run creates one."));
   for(const r of rows){const key=`tag:${r.tag}`;const row=el("div","prow");const tx=el("div","ptext");tx.append(el("strong","",`#${r.tag}`),el("small","",` ${r.date} · ${r.why||""} · ${r.note||""}`));row.append(tx);
@@ -4597,6 +4669,7 @@ async function paneAudit(p){
         undoneAudit[key]=1;saveUndone();vIndex=null;say("Link removed","ok");renderPane()}catch(e){say(e.message,"err")}};row.append(b)}
     p.append(row)}
   auditStructure(p,secs);
+  auditOrphans(p,orRes);
 }
 
 // ---------- this week: what got filed, hub logs, links, new notes ----------
