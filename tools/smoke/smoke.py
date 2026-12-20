@@ -811,9 +811,12 @@ async def today(s, pg):
                              "Object.defineProperty(navigator, 'userAgentData', {get: () => ({platform: 'macOS'})})")
     try:
         await pg3.click("#t")
-        ctrl = await pg3.evaluate("""() => { const e = new KeyboardEvent('keydown', {key: 'd', code: 'KeyD', ctrlKey: true, bubbles: true, cancelable: true});
-          document.activeElement.dispatchEvent(e); return e.defaultPrevented }""")
-        assert not ctrl and not await pg3.evaluate(TODAY), "Ctrl-D on a Mac opened Today"
+        await pg3.keyboard.type("ab")
+        await pg3.keyboard.press("ArrowLeft")
+        await pg3.evaluate("""() => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {key: 'd', code: 'KeyD', ctrlKey: true, bubbles: true, cancelable: true}))""")
+        await pg3.wait_for_timeout(300)
+        assert not await pg3.evaluate(TODAY), "Ctrl-D on a Mac opened Today"
+        assert (await pg3.inner_text("#t")).strip() == "a", "Ctrl-D on a Mac didn't delete the character after the cursor"
         await pg3.evaluate("""() => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {key: 'd', code: 'KeyD', metaKey: true, bubbles: true, cancelable: true}))""")
         await pg3.wait_for_function(TODAY)
     finally:
