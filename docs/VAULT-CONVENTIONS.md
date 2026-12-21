@@ -21,7 +21,7 @@ changing the app, the skill and the scripts together (see the release checklist)
 | `wiki/notes/Read and Watch List.md` | `- YYYY-MM-DD · [Title](url) · tag · why` | Filer; Cairn marks items done |
 | `wiki/assets/` | Pasted and dropped images, saved as `capture-<stamp>.<ext>` and embedded as `![[name]]`. Cairn shows an embed (`![[name.png]]`, `![[name.png\|300]]`, `![[folder/name.png]]`, `![alt](path.png)`) by looking for a path from the vault root, then `wiki/assets/<name>`, then the one image in the vault with that name, as Obsidian does. Write a few words beside each image: they are what files and finds it, and the filer keeps an embed with its words | Cairn |
 | `templates/*.md` | Offered as `/` commands | You |
-| `templates/daily-note.md` (optional) | The daily note: frontmatter, then `## Energy check`, `## Top 3 today`, `## Notes & captures`, `## Startup thoughts`, `## Workout`, `## End of day`. `{{date}}` (and `{{title}}`) become the day's date | You |
+| `templates/daily-note.md` (optional) | The daily note: frontmatter, then `## Energy check`, `## Top 3 today`, `## Next 3`, `## Also today`, `## Notes & captures`, `## Startup thoughts`, `## Workout`, `## End of day`. `{{date}}` (and `{{title}}`) become the day's date | You |
 | `daily/YYYY-Www.md` | The weekly review (`2026-W48.md`, ISO week), written once from the weekly review card's **Write the weekly review** on Today. The week is this one (Monday to today) from Thursday on, else last week (Monday to Sunday). Frontmatter `type: weekly`, `week`, `created`; then `## Stale projects`, `## Neglected areas`, `## Routines` (each routine's ticks out of its days, weekdays or weeks, as Today counts them), `## Wins`, `## Carried over`, `## Needs you`, `## Due soon` (one list item each) and an empty `## Focus next week`. If `templates/` has a weekly template (`weekly.md`, `weekly-review.md`, `Weekly note.md`…), it comes first, with `{{week}}` filled with the week and `{{date}}` and `{{title}}` with today. Never overwritten | Cairn (weekly review), you |
 | `daily/YYYY-MM-DD.md` | One note per day, made from `templates/daily-note.md` (or the same sections, without one) the first time Today's check-in, or File now ticking a routine done in Todoist, writes to it. Cairn writes only its own lines, listed under [Daily notes](#daily-notes-todays-check-in) | You, Cairn (Today's check-in, File now) |
 | `skills/skill-process-inbox.md` | The filing rules | You |
@@ -182,7 +182,7 @@ how many are ticked today. A chart is active when its goal's `status` is `active
 the Life map; **Show finished** adds the ones that are `done`, `dropped`, `paused` or `someday`.
 The chart you opened last has the focus (Cairn remembers it in the app, not in the vault), so `↵`
 opens it, and the arrows move between cards. A click or `↵` opens one chart full size; `esc` or
-**← All charts** goes back. Today reads every active chart too: the top 3 picks from their open
+**← All charts** goes back. Today reads every active chart too: Top 3, Next 3 and Also today pick from their open
 actions, and the check sheet lists their routines (see Daily notes below).
 
 ```markdown
@@ -323,6 +323,17 @@ How am I feeling? Focus level: low / medium / high
 - [ ] Pick the pricing page copy
 - 
 
+## Next 3
+
+- [ ] Reply to the landlord about the boiler
+- [ ] Sort the Lisbon receipts
+- 
+
+## Also today
+
+- [x] Water the plants
+- [ ] Return the library books
+
 ## Routines
 
 - [x] Write down one win
@@ -341,7 +352,7 @@ What got done? One win. What carries over?
 | Part | Written by | Notes |
 |---|---|---|
 | `- Energy: low\|medium\|high` | Morning: the energy buttons | Under `## Energy check`, after its prompt. Clicking the level again takes the line out |
-| Top 3 | Morning: a pick from the open actions of every active chart (the suggestions are grouped by chart) or Next actions you can do now, or your own words | A pick fills the first empty bullet of `## Top 3 today` as `- [ ] text`, never more than three. Ticking it there makes it `- [x]`; taking it off leaves an empty bullet. When its text matches one action (case, punctuation and Tasks emoji aside), ticking also ticks that action: on its active chart (its line, as the grid ticks it), else in its note as Next actions does (with the `Done:` line on its hub). Unticking unticks it and takes out today's `Done:` line. Both writes are one Undo. Two matches tick neither, and Cairn says so |
+| Top 3, Next 3, Also today | Morning: a pick from the open actions of every active chart (the suggestions are grouped by chart) or Next actions you can do now, or your own words | A pick fills the first empty bullet of its list (`## Top 3 today`, `## Next 3`, `## Also today`) as `- [ ] text`, else goes after the list's last line. An item is on one list only. Top 3 and Next 3 hold at most three **open** items each; a ticked (or `[-]`) line stays where it was done, as the day's record, and doesn't count, so ticking a top 3 item makes room. Also today has no cap. A note without `## Next 3` or `## Also today` gets the heading on the first add, straight after the list above it. **↑** and **↓** (or `⌥↑` and `⌥↓` on the item) move an open item to the list above or below when it has room: its line leaves one list and joins the other in one write. When a top 3 item is ticked and there's room, a **Next up** chip offers the first open Next 3 item; nothing moves by itself. Ticking an item makes it `- [x]`; taking it off leaves an empty bullet in Top 3 and Next 3 and takes the line out of Also today. When an item's text matches one action (case, punctuation and Tasks emoji aside), ticking also ticks that action: on its active chart (its line, as the grid ticks it), else in its note as Next actions does (with the `Done:` line on its hub). Unticking unticks it and takes out today's `Done:` line. Both writes are one Undo. Two matches tick neither, and Cairn says so |
 | `- What got done:`, `- One win:` | Evening | One line each under `## End of day`, after its prompt, in that order |
 | `- What carries over: text` | Evening, or **Carry over** on an unticked top 3 item | One line per item. **To pillar** adds it to a pillar of any active chart (grouped by chart when there are several) as an action; **To inbox** captures it to `INBOX.md` for the next File now. Either marks the line `(→ Pillar)` or `(→ inbox)`, and both writes are one Undo |
 | `## Routines` with `- [x] <routine>` | The check sheet, and File now for a routine completed in Todoist | The heading is added before `## End of day` when the note has none. Ticking a day adds the routine's text (no `🔁`, no Todoist mark), unticking removes the line. You can tick by hand in Obsidian the same way |
@@ -369,7 +380,7 @@ active chart (renamed, or from a finished chart), so nothing looks lost. A routi
 gets its new name there at the next File now.
 
 **The nudge.** In a vault with a `daily/` folder or `templates/daily-note.md`, the footer shows a
-**Morning check-in** chip until today's note has an energy line or a top 3 item. Clicking it opens
+**Morning check-in** chip until today's note has an energy line or an item on one of its lists. Clicking it opens
 Today. Mini mode hides it.
 
 Every write re-reads the note, changes only its own lines (and stops if one changed meanwhile),
