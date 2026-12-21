@@ -64,7 +64,8 @@ If you add dated demo data, keep it on or before 1 Dec 2026.
 
 `tools/smoke/smoke.py` builds the same demo page as the screenshots and walks the app: Capture
 (type, ⌘Z, save a line and Undo it), the inbox hub's five tabs, Today's Next actions (only what's due, then every task; tick and Undo), photos in `inbox/` (two Adds clicked together each get their line, each Undo puts its photo and its words back, a double Enter leaves a photo added, a double-click on the second photo's Add or on the first Undo changes that photo only, a redraw while an Add runs on a slowed disk keeps every row where it was, and of two photos named `image.png` Enter undoes only the one just added), the clipboard image shortcut, the Audit tab's orphan list (link a note and Undo), the weekly review on Today (write it and Undo), Today's
-check sheet (every active chart's routines, grouped by chart, and top 3 suggestions from each; no finished chart; tick a routine day and Undo),
+check sheet (every active chart's routines, grouped by chart, and top 3 suggestions from each; no finished chart; tick a routine day and Undo), Today's Top 3, Next 3 and Also today (the Next up chip, ⌥↑, a pick that's
+already on another list, picks to a note without the new headings landing in order; each with Undo),
 Plan (`⌥8` opens the overview of active charts with a card in focus; Show finished; arrows and `↵` open one chart, which
 `cairn.plan` remembers; space ticks an action and Undo; Escape goes back to its card, then to Capture; `⌥8` again lands on
 that card; New chart and Cancel), every Map view and lens (tick a task from an area and Undo; edit a task in place, move one on the

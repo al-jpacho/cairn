@@ -90,13 +90,17 @@ files[V+"notes/Home & Admin.md"]+="\n- [ ] Renew the car insurance (in Todoist 2
 files[V+"log.md"]=files[V+"log.md"].replace("# Wiki Log\n\n","# Wiki Log\n\n## 2026-11-30 · inbox run (File now)\n\n- 2026-11-30 08:10 · phone · kafka cert: book exam once the CDC demo works → appended to [[Kafka Study Plan]] (your hint)\n- part_of: [[Kafka Study Plan]] → [[Pass the Kafka certification]] (the study plan for this goal)\n- task link: [[Kafka Study Plan]] ⛔ cdc-demo → [[Kafka Study Plan]] 🆔 cdc-demo (the write-up needs the demo first)\n\n");
 // Daily notes (Today): a template and 12 of the last 14 days, made up. Routines from the active Harada charts are ticked
 // under ## Routines; "Practise out loud for five minutes" is that routine's old name, so its ticks show as not on the
-// chart. 22 and 29 Nov have no note. 1 Dec has the morning check-in done and the evening still open.
-{const R="~/Documents/Obsidian Vault/",T="---\ndate: {{date}}\ntype: daily\n---\n# {{date}}\n\n## Energy check\n\nHow am I feeling? Focus level: low / medium / high\n\n## Top 3 today\n\n- \n- \n- \n\n## Notes & captures\n\n## Startup thoughts\n\n## Workout\n\n## End of day\n\nWhat got done? One win. What carries over?\n";
+// chart. 22 and 29 Nov have no note. 1 Dec has the morning check-in done (Top 3, Next 3 and Also today) and the evening
+// still open.
+{const R="~/Documents/Obsidian Vault/",T="---\ndate: {{date}}\ntype: daily\n---\n# {{date}}\n\n## Energy check\n\nHow am I feeling? Focus level: low / medium / high\n\n## Top 3 today\n\n- \n- \n- \n\n## Next 3\n\n- \n- \n- \n\n## Also today\n\n- \n\n## Notes & captures\n\n## Startup thoughts\n\n## Workout\n\n## End of day\n\nWhat got done? One win. What carries over?\n";
  files[R+"templates/daily-note.md"]=T;
  const W="Write down one win",P="Practise out loud for ten minutes",P0="Practise out loud for five minutes",V2="Watch one great talk and note the opening",S="Share one thing I learned",ST="Stretch for ten minutes",SL="Sleep by 11 on run nights";
  const day=(d,o)=>{let t=T.replace(/\{\{date\}\}/g,d);
   if(o.e)t=t.replace("high\n\n## Top","high\n\n- Energy: "+o.e+"\n\n## Top");
-  if(o.top)t=t.replace("- \n- \n- \n",o.top.map(x=>"- ["+(x[0]==="x"?"x":" ")+"] "+x.slice(2)).join("\n")+"\n"+"- \n".repeat(3-o.top.length));
+  const li=xs=>xs.map(x=>"- ["+(x[0]==="x"?"x":" ")+"] "+x.slice(2)).join("\n")+"\n";
+  if(o.top)t=t.replace("## Top 3 today\n\n- \n- \n- \n","## Top 3 today\n\n"+li(o.top)+"- \n".repeat(3-o.top.length));
+  if(o.next)t=t.replace("## Next 3\n\n- \n- \n- \n","## Next 3\n\n"+li(o.next)+"- \n".repeat(3-o.next.length));
+  if(o.also)t=t.replace("## Also today\n\n- \n","## Also today\n\n"+li(o.also));
   if(o.n)t=t.replace("## Notes & captures\n","## Notes & captures\n\n"+o.n+"\n");
   if(o.s)t=t.replace("## Startup thoughts\n","## Startup thoughts\n\n"+o.s+"\n");
   if(o.w)t=t.replace("## Workout\n","## Workout\n\n"+o.w+"\n");
@@ -114,7 +118,7 @@ files[V+"log.md"]=files[V+"log.md"].replace("# Wiki Log\n\n","# Wiki Log\n\n## 2
  day("2026-11-27",{e:"low",n:"Packed. Flight at 08:40 tomorrow.",r:[P,S,ST]});
  day("2026-11-28",{e:"high",n:"Lisbon. Walked everywhere."});
  day("2026-11-30",{e:"medium",w:"Hill walk up to the castle.",r:[W,ST,SL]});
- day("2026-12-01",{e:"medium",top:["x Unpack and do the laundry","  Pick the pricing page copy"],w:"Rest day after the flight.",r:[W,ST],eod:["- What carries over: Email the meetup organiser about a lightning talk"]});
+ day("2026-12-01",{e:"medium",top:["x Unpack and do the laundry","  Pick the pricing page copy"],next:["  Reply to the landlord about the boiler","  Sort the Lisbon receipts"],also:["x Water the plants","  Return the library books"],w:"Rest day after the flight.",r:[W,ST],eod:["- What carries over: Email the meetup organiser about a lightning talk"]});
  mtimes[R+"daily/2026-12-01.md"]="2026-12-01T21:40:00"}
 })();const ok=async()=>{};
 const desktop={fs,permissions:{state:async()=>({"full-access":"granted",shortcuts:"denied","menu-bar":"denied"})},window:{setOptions:ok,show:ok,hide:ok,setVisibleOnAllWorkspaces:ok},app:{dock:{setIcon:ok}},Menu:{setApplicationMenu:ok},shell:{trashItem:async p=>{delete files[p]}},childProcess:{exec:async c=>c==="pbpaste"?{stdout:"Article: why CDC beats batch, read by friday"}:/PNGf/.test(c)&&window.__assets?.["capture-20261128171000.png"]?{code:0,stdout:"«data PNGf"+[...atob(window.__assets["capture-20261128171000.png"])].map(x=>x.charCodeAt(0).toString(16).padStart(2,"0")).join("").toUpperCase()+"»\n"}:{stdout:""}},install:{state:async()=>"installed"}};
