@@ -941,7 +941,7 @@ function renderSeg(){const n=todayCount(),vs=$("vstat");
     f.setAttribute("aria-label",`File now. ${f.title}`);f.onclick=e=>{e.stopPropagation();fileNow()};kids.push(f)}
   kids.push(chip("waiting",`${vInfo.w} waiting${due&&vInfo.age?` · oldest ${vInfo.age}d`:""}`,false));
   // After the waiting chip, so it is the first to wrap out of sight; mini mode hides it.
-  if(vInfo.checkin){const c=el("button","vchip vday","Morning check-in");c.type="button";c.title="Today's check-in isn't done: your energy and top 3, on Today  ⌘D";c.setAttribute("aria-label",`Morning check-in. ${c.title}`);
+  if(vInfo.checkin){const c=el("button","vchip vday","Morning check-in");c.type="button";c.title="Today's check-in isn't done: your energy and today's lists, on Today  ⌘D";c.setAttribute("aria-label",`Morning check-in. ${c.title}`);
     c.onclick=e=>{e.stopPropagation();openToday("check")};kids.push(c)}
   // Overdue tasks (Next actions' Overdue group), last of the chips so it wraps out of sight first; mini mode hides it.
   if(vInfo.late){const c=el("button","vchip vlate",`${vInfo.late} overdue`);c.type="button";c.dataset.v="next";c.title=`${vInfo.late} open task${vInfo.late===1?"":"s"} past ${vInfo.late===1?"its":"their"} 📅 date, on Today  ⌥3`;c.setAttribute("aria-label",`${c.textContent}. ${c.title}`);kids.push(c)}
@@ -2238,7 +2238,7 @@ document.addEventListener("keydown",e=>{const mod=e.metaKey||e.ctrlKey;if(!mod||
 
 // ---------- shortcuts and conventions ----------
 const HELP=[
-  ["Keys",[["⌘↵","Save"],["⌥⇧N","Open from anywhere"],["⌥⇧V","Capture clipboard from anywhere (notes the app you copied from)"],["⌥⇧I / ⌘⇧I","Clipboard image into a new capture, from anywhere: saved to wiki/assets and embedded, ready for its words"],["⌘T / ⌘W","New tab / close tab"],["⌘⇧T","Reopen closed tab"],["⌘1–9","Jump to tab"],["← → Home End on a tab","With a note tab focused (Tab reaches the open one): switch tabs; ↵ goes to the text, Delete closes the tab"],["⌘J","Switch Capture / Agent"],["⌘G","Knowledge graph: click to select, double-click to open, pinch to zoom, 3 for 3D, WASD to fly, the Spacing slider (or [ and ]) to spread notes out or pull them in"],["⌘L","Life map: areas, goals, projects and tasks as areas, a graph, a timeline, a board or an outline. Click anything to tick, drop, change status or add to it. Arrows move, ↵ zooms in, − zooms out, 1–5 lenses, E edits the selected task, ? the key. Edit here opens the note in a tab. On the Board, drag a card to another column or use its status menu, and + Add task adds one"],["⌘⇧S","Stats: headline numbers, a year of activity, vault health"],["⌘⇧C","Your cairn, full screen: a stone per day of your streak, with old notes resurfacing"],["⌘K","Search vault (↵ open note, ⌥↵ link), or go anywhere: type a view or tab (plan, today, board, kanban, weekly review, settings…) and its Go to row sits above the notes"],["← → Home End on Search / Ask","Switch between Search and Ask my vault"],["Search filters","Type them or use the chips under the box: /img (notes with an image), type:area, goal, project, daily or other, in:mocs (a folder), modified:7d or modified:today, since:2026-11-01"],["⌘D","Today: the check-in (energy, top 3, the evening questions) and a check sheet that ticks routines day by day, all in daily/YYYY-MM-DD.md; what's overdue, due today and this week, with every next action one click away; and the weekly review. The check-in's top 3 picks from every active Harada chart and Next actions, and its check sheet lists every active chart's routines. In mini mode, ⌘D (and ⌥3, ⌥7, ⌥8 or a ⌘K Go to row for Today or Plan) leaves mini mode first"],["⌘E","Inbox hub: Waiting, Needs you, Last run, Read and Watch, Audit (⌘[ ⌘] for its tabs)"],["⌥1–8","From anywhere: ⌥1 Waiting, ⌥2 Needs you, ⌥4 Last run, ⌥5 Read and Watch, ⌥6 Audit open the hub at that tab; ⌥3 Next actions and ⌥7 the weekly review open Today there, ⌥8 opens Plan. Not while you type in a box on a Mac: there ⌥ with a digit types a character (¡ ™ on a US layout, € # on a UK one), so use ⌘K. On Windows and Linux it works in boxes too, on a keyboard whose top row types digits"],["⌥7","The weekly review, on Today (stale projects, neglected areas, routines, wins, carry-overs, Needs you, due soon). It opens itself on Sunday and Monday, and until the week's review is written; Write the weekly review saves it to daily/YYYY-Www.md, with Undo. What got filed in the last 7 days is on Stats"],["⌥8","Plan: your Harada charts, one goal each with 8 pillars of 8 actions. It opens on every active chart as a card (its pillars, actions done, routines), the one you opened last in focus: arrows move, ↵ opens it full size, esc goes back. Show finished lists done, dropped, paused and someday charts; New chart starts one. In a chart, arrows move, ↵ edits a cell, space ticks an action, Fill blanks asks Claude for ideas you accept or discard"],["⌘P","Preview"],["⌘B / ⌘I","Bold / italic the selected text"],["⌘⇧F","File the inbox now, and bring back what you completed in Todoist (undoable)"],["⌘⇧M","Mini mode"],["⌘⇧P","Keep the window on top"],["⌘Z","Undo last save (empty box)"],["⌘/","This list"],["esc","Hide window"]]],
+  ["Keys",[["⌘↵","Save"],["⌥⇧N","Open from anywhere"],["⌥⇧V","Capture clipboard from anywhere (notes the app you copied from)"],["⌥⇧I / ⌘⇧I","Clipboard image into a new capture, from anywhere: saved to wiki/assets and embedded, ready for its words"],["⌘T / ⌘W","New tab / close tab"],["⌘⇧T","Reopen closed tab"],["⌘1–9","Jump to tab"],["← → Home End on a tab","With a note tab focused (Tab reaches the open one): switch tabs; ↵ goes to the text, Delete closes the tab"],["⌘J","Switch Capture / Agent"],["⌘G","Knowledge graph: click to select, double-click to open, pinch to zoom, 3 for 3D, WASD to fly, the Spacing slider (or [ and ]) to spread notes out or pull them in"],["⌘L","Life map: areas, goals, projects and tasks as areas, a graph, a timeline, a board or an outline. Click anything to tick, drop, change status or add to it. Arrows move, ↵ zooms in, − zooms out, 1–5 lenses, E edits the selected task, ? the key. Edit here opens the note in a tab. On the Board, drag a card to another column or use its status menu, and + Add task adds one"],["⌘⇧S","Stats: headline numbers, a year of activity, vault health"],["⌘⇧C","Your cairn, full screen: a stone per day of your streak, with old notes resurfacing"],["⌘K","Search vault (↵ open note, ⌥↵ link), or go anywhere: type a view or tab (plan, today, board, kanban, weekly review, settings…) and its Go to row sits above the notes"],["← → Home End on Search / Ask","Switch between Search and Ask my vault"],["Search filters","Type them or use the chips under the box: /img (notes with an image), type:area, goal, project, daily or other, in:mocs (a folder), modified:7d or modified:today, since:2026-11-01"],["⌘D","Today: the check-in (energy; Top 3, Next 3 and Also today, where ↑ ↓ or ⌥↑ ⌥↓ move an open item between lists; the evening questions) and a check sheet that ticks routines day by day, all in daily/YYYY-MM-DD.md; what's overdue, due today and this week, with every next action one click away; and the weekly review. The check-in's lists pick from every active Harada chart and Next actions, and its check sheet lists every active chart's routines. In mini mode, ⌘D (and ⌥3, ⌥7, ⌥8 or a ⌘K Go to row for Today or Plan) leaves mini mode first"],["⌘E","Inbox hub: Waiting, Needs you, Last run, Read and Watch, Audit (⌘[ ⌘] for its tabs)"],["⌥1–8","From anywhere: ⌥1 Waiting, ⌥2 Needs you, ⌥4 Last run, ⌥5 Read and Watch, ⌥6 Audit open the hub at that tab; ⌥3 Next actions and ⌥7 the weekly review open Today there, ⌥8 opens Plan. Not while you type in a box on a Mac: there ⌥ with a digit types a character (¡ ™ on a US layout, € # on a UK one), so use ⌘K. On Windows and Linux it works in boxes too, on a keyboard whose top row types digits"],["⌥7","The weekly review, on Today (stale projects, neglected areas, routines, wins, carry-overs, Needs you, due soon). It opens itself on Sunday and Monday, and until the week's review is written; Write the weekly review saves it to daily/YYYY-Www.md, with Undo. What got filed in the last 7 days is on Stats"],["⌥8","Plan: your Harada charts, one goal each with 8 pillars of 8 actions. It opens on every active chart as a card (its pillars, actions done, routines), the one you opened last in focus: arrows move, ↵ opens it full size, esc goes back. Show finished lists done, dropped, paused and someday charts; New chart starts one. In a chart, arrows move, ↵ edits a cell, space ticks an action, Fill blanks asks Claude for ideas you accept or discard"],["⌘P","Preview"],["⌘B / ⌘I","Bold / italic the selected text"],["⌘⇧F","File the inbox now, and bring back what you completed in Todoist (undoable)"],["⌘⇧M","Mini mode"],["⌘⇧P","Keep the window on top"],["⌘Z","Undo last save (empty box)"],["⌘/","This list"],["esc","Hide window"]]],
   ["Writing",[["/","Commands menu"],["[[","Link to a note"],["Tab / ⇧Tab in a table","Next / previous cell (adds a row at the end)"],["↵ in a table","New row (↵ on an empty last row leaves the table)"],["/addcol /addrow /delcol /delrow","Change the table you are in"],["/aligncenter /tidytable","Align a column, line up columns"],["↵ in a list","Continues the list"],["Tab / ⇧Tab on a bullet","Nest / un-nest it (works on several selected bullets)"],["Paste or drop image","Saved to wiki/assets. Write a few words with it: they're how File now, search and Ask find it"],["Click a thumbnail","Full size. esc closes, Open in Obsidian opens the file"]]],
   ["Formatting",[["/h1 /h2 /h3","Headings"],["/todo /bullet /numbered","Lists"],["/table","Table"],["/quote /code /divider","Blocks"],["/link /bold","Inline"],["/date /time","Today, now"]]],
   ["Filing tags",[["/task","Todoist task"],["/idea","Idea"],["/project","Project hub update"],["/job","Job search"],["/learn /til","Learning note, today I learned"],["/content","Content idea"],["/watch","Read and Watch list"],["/health /home","Health, home and admin"]]],
@@ -3134,13 +3134,13 @@ document.addEventListener("keydown",e=>{if(e.key!=="Escape"||e.repeat||e.default
 // ---------- today: a routine check sheet and a daily diary, written to daily/YYYY-MM-DD.md ----------
 // The top of Today (the check-in card), fed by every active Harada chart (DY.charts). A day's note is made from templates/daily-note.md ({{date}} filled in) the first time Cairn
 // writes to it, and Cairn writes only its own lines into the template's sections: "- Energy: high" under ## Energy check,
-// the bullets of ## Top 3 today, "- What got done:", "- One win:" and "- What carries over:" lines under ## End of day,
+// the bullets of ## Top 3 today, ## Next 3 and ## Also today, "- What got done:", "- One win:" and "- What carries over:" lines under ## End of day,
 // and "- [x] <routine>" lines under ## Routines (added before ## End of day when missing). Notes & captures, Startup
 // thoughts and Workout are never touched. Ticks are matched to a routine by its text, case and punctuation aside: a
 // renamed routine starts its count again, and its old ticks stay in the notes as they were written. No Claude calls.
 const DY_DAYS=14,DY_LEVELS=["low","medium","high"],DY_EOD=["What got done","One win","What carries over"];
 // Used when the vault has no templates/daily-note.md: the same sections.
-const DY_TPL="---\ndate: {{date}}\ntype: daily\n---\n# {{date}}\n\n## Energy check\n\nHow am I feeling? Focus level: low / medium / high\n\n## Top 3 today\n\n- \n- \n- \n\n## Notes & captures\n\n## Startup thoughts\n\n## Workout\n\n## End of day\n\nWhat got done? One win. What carries over?\n";
+const DY_TPL="---\ndate: {{date}}\ntype: daily\n---\n# {{date}}\n\n## Energy check\n\nHow am I feeling? Focus level: low / medium / high\n\n## Top 3 today\n\n- \n- \n- \n\n## Next 3\n\n- \n- \n- \n\n## Also today\n\n- \n\n## Notes & captures\n\n## Startup thoughts\n\n## Workout\n\n## End of day\n\nWhat got done? One win. What carries over?\n";
 const DY={days:new Map(),range:[],na:[],charts:[],open:localStorage.getItem("cairn.planToday"),fr:0,fc:DY_DAYS-1,focus:false};
 const dyRel=d=>`daily/${d}.md`,dyPath=d=>`${vaultDir()}/${dyRel(d)}`;
 const dyIso=x=>`${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`;
@@ -3155,14 +3155,19 @@ const dyFill=(t,d)=>String(t).replace(/\{\{\s*(?:date|title)(?::[^}]*)?\s*\}\}/g
 const dyHead=(L,name)=>{const re=new RegExp(`^## +${name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}\\s*$`,"i");return L.findIndex(l=>re.test(l))};
 const dyKey=s=>naKey(naClean(s));
 const DY_ITEM=/^[-*] +(?:\[([ xX\/-])\] *)?(.*)$/,DY_SLOT=/^[-*](?: +(?:\[[ xX\/-]\] *)?)?$/;
-function dyParse(body){const L=String(body||"").split("\n"),o={exists:body!=null,energy:"",top:[],done:"",win:"",carry:[],ticks:new Map()};
+// Today's three lists, in the order they sit in the note. cap: how many open items the list holds (0: no cap). A done
+// (or dropped, [-]) line stays where it was ticked, as the day's record, and doesn't count toward the cap: three open
+// at a time, however many got done.
+const DY_LISTS=[{k:"top",h:"Top 3 today",cap:3,p:"t3",say:"today's top 3"},{k:"next",h:"Next 3",cap:3,p:"n3",say:"Next 3"},{k:"also",h:"Also today",cap:0,p:"at",say:"Also today"}];
+const dyShut=x=>x.state==="x"||x.state==="-",dyOpen=xs=>xs.filter(x=>!dyShut(x)).length;
+function dyParse(body){const L=String(body||"").split("\n"),o={exists:body!=null,energy:"",top:[],next:[],also:[],done:"",win:"",carry:[],ticks:new Map()};
   const sec=(name,f)=>{const h=dyHead(L,name);if(h<0)return;const end=plEnd(L,h);for(let i=h+1;i<end;i++)f(L[i],i)};
   sec("Energy check",l=>{const m=l.match(/^[-*] +Energy:\s*(low|medium|high)\s*$/i);if(m)o.energy=m[1].toLowerCase()});
-  sec("Top 3 today",(l,n)=>{const m=l.match(DY_ITEM);if(m&&m[2].trim())o.top.push({n,line:l,state:m[1]?m[1].replace("X","x"):" ",box:!!m[1],text:m[2].trim()})});
+  for(const Li of DY_LISTS)sec(Li.h,(l,n)=>{const m=l.match(DY_ITEM);if(m&&m[2].trim())o[Li.k].push({n,line:l,state:m[1]?m[1].replace("X","x"):" ",box:!!m[1],text:m[2].trim()})});
   sec("End of day",(l,n)=>{const f=l.match(/^[-*] +(What got done|One win|What carries over):[ \t]*(.*)$/i);if(!f)return;const k=f[1].toLowerCase(),v=f[2].trim();
     if(k==="what got done")o.done=v;else if(k==="one win")o.win=v;else if(v){const c=v.match(/^(.*?)\s*\(→ ([^)]+)\)$/);o.carry.push({n,line:l,text:c?c[1]:v,to:c?c[2].trim():""})}});
   sec("Routines",l=>{const m=l.match(/^[-*] +\[[xX]\] +(.*)$/);if(m)o.ticks.set(dyKey(m[1]),oneLine(naClean(m[1])))});
-  o.morning=!!(o.energy||o.top.length);return o}
+  o.morning=!!(o.energy||o.top.length||o.next.length||o.also.length);return o}
 async function dyLoad(){const ds=dyRange(),rd=await Promise.all(ds.map(d=>desktop.fs.readFile(dyPath(d),"utf8").then(b=>b,()=>null)));DY.range=ds;DY.days=new Map(ds.map((d,i)=>[d,dyParse(rd[i])]))}
 // Every active chart, read fresh from disk (a chart written a moment ago may not be in the index yet).
 async function dyLoadCharts(){const ds=(await buildIndex()).filter(plIsChart),bs=await Promise.all(ds.map(d=>desktop.fs.readFile(d.p,"utf8").catch(()=>d.body)));
@@ -3196,12 +3201,24 @@ function dyAppend(L,h,lines){let at=plEnd(L,h);while(at>h+1&&!L[at-1].trim())at-
 function dyDrop(L,i){L.splice(i,1);if(i>0&&i<L.length&&!L[i-1].trim()&&!L[i].trim())L.splice(i,1)}
 function dySetEnergy(L,v){const h=dySec(L,"Energy check"),end=plEnd(L,h);
   for(let i=h+1;i<end;i++)if(/^[-*] +Energy:/i.test(L[i])){if(v)L[i]=`- Energy: ${v}`;else dyDrop(L,i);return}if(v)dyAppend(L,h,[`- Energy: ${v}`])}
-// A pick fills the first empty bullet of ## Top 3 today, else goes after the last one, and there are never more than three.
-function dyTopAdd(L,text){const h=dySec(L,"Top 3 today"),end=plEnd(L,h),items=[];let slot=-1;
-  for(let i=h+1;i<end;i++){if(DY_SLOT.test(L[i].trimEnd())){if(slot<0)slot=i}else{const m=L[i].match(DY_ITEM);if(m&&m[2].trim())items.push(m[2])}}
-  if(items.some(t=>dyKey(t)===dyKey(text)))throw new Error("That's already in today's top 3.");
-  if(items.length>=3)throw new Error("Today's top 3 is full. Take one off first.");
-  const line=`- [ ] ${oneLine(text)}`;if(slot>=0)L[slot]=line;else dyAppend(L,h,[line])}
+// A list's heading, else a new one straight after the list above it (## Next 3 after ## Top 3 today, ## Also today after
+// ## Next 3, or after ## Top 3 today when there's no ## Next 3), else where dySec puts a missing section.
+function dyListSec(L,li){let h=dyHead(L,DY_LISTS[li].h);if(h>=0)return h;
+  for(let j=li-1;j>=0;j--){const a=dyHead(L,DY_LISTS[j].h);if(a>=0)return plPut(L,plEnd(L,a),[`## ${DY_LISTS[li].h}`])}
+  return dySec(L,DY_LISTS[li].h)}
+// A pick fills the first empty bullet of its list, else goes after the list's last line. One item is in one list only
+// (done or not), and a capped list never has more than three open.
+function dyListAdd(L,li,text,state=" "){const Li=DY_LISTS[li],k=dyKey(text);
+  DY_LISTS.forEach((M,j)=>{const a=dyHead(L,M.h);if(a<0)return;const e=plEnd(L,a);
+    for(let i=a+1;i<e;i++){const m=L[i].match(DY_ITEM);if(m&&m[2].trim()&&dyKey(m[2])===k)throw new Error(`That's already in ${M.say}.`)}});
+  const h=dyListSec(L,li),end=plEnd(L,h);let slot=-1,open=0;
+  for(let i=h+1;i<end;i++){if(DY_SLOT.test(L[i].trimEnd())){if(slot<0)slot=i}else{const m=L[i].match(DY_ITEM);if(m&&m[2].trim()&&!/[xX-]/.test(m[1]||""))open++}}
+  if(Li.cap&&open>=Li.cap)throw new Error(`${Li.say[0].toUpperCase()+Li.say.slice(1)} has ${Li.cap} open already. Tick one, move one down or take one off first.`);
+  const line=`- [${state}] ${oneLine(text)}`;if(slot>=0)L[slot]=line;else dyAppend(L,h,[line])}
+// Taking an item off: Top 3 and Next 3 keep an empty bullet in its place, as the template has; Also today drops the line.
+function dyListOff(L,x,li){const i=dyAt(L,x);if(DY_LISTS[li].cap)L[i]="- ";else dyDrop(L,i)}
+// Moving an open item to the list above or below: off its own list, onto the other, as one write. Fails if that is full.
+function dyListMove(L,x,from,to){dyListOff(L,x,from);dyListAdd(L,to,x.text,x.state==="/"?"/":" ")}
 function dyTopTick(L,x,on){const i=dyAt(L,x);L[i]=x.box?L[i].replace(/\[[ xX\/-]\]/,on?"[x]":"[ ]"):L[i].replace(/^([-*] +)/,`$1[${on?"x":" "}] `)}
 // End of day: one line per answer, in the template's order (what got done, one win, then what carries over).
 function dyEodPut(L,label,line){const h=dySec(L,"End of day"),end=plEnd(L,h),later=DY_EOD.slice(DY_EOD.indexOf(label)+1).map(s=>s.toLowerCase());
@@ -3222,7 +3239,7 @@ async function dyMulti(label,steps,chart){const done=[];
   PL.undo.push({label,undo:async()=>{for(const r of [...done].reverse())await r.undo()}});if(PL.undo.length>20)PL.undo.shift();
   plMsg(`${label}.`);await dyRefresh(chart);return true}
 const dyAct=(label,d,fn)=>dyMulti(label,[()=>dyEdit(d,fn)]);
-// A top 3 item that is one of your actions ticks that action too, in the same Undo: the line on an active chart (as the
+// An item on Today's lists (Top 3, Next 3, Also today) that is one of your actions ticks that action too, in the same Undo: the line on an active chart (as the
 // grid ticks it), else the Next actions task (as Next actions ticks it, with its hub's Done: line). Unticking takes both
 // back. Matched by text, as routines are; an item that matches two actions ticks neither, and says so.
 async function dySource(text,on){const k=dyKey(text),flip=(l,x)=>l.replace(/\[[ \/xX-]\]/,x?"[x]":"[ ]");
@@ -3271,44 +3288,67 @@ async function dyCarryInbox(td,x){const line=`- ${stamp(new Date())} · ${cfg.so
 // What the morning can pick from: each active chart's open actions (in progress first), chart by chart, then Next actions
 // you can do now. grp names the group a suggestion is shown under.
 async function dyLoadNext(){try{const {tasks,ids}=await naCollect();DY.na=tasks.filter(t=>!t.todoist&&!t.hold.length&&!naBlockers(t,ids).length).sort((a,b)=>(b.state==="/")-(a.state==="/")||(a.due||"9").localeCompare(b.due||"9"))}catch{DY.na=[]}}
-function dySuggest(T){const have=new Set(T.top.map(x=>dyKey(x.text))),out=[],seen=new Set(),add=(text,from,grp)=>{const k=dyKey(text);if(!k||have.has(k)||seen.has(k))return;seen.add(k);out.push({text,from,grp})};
+function dySuggest(T){const have=new Set(DY_LISTS.flatMap(Li=>T[Li.k]).map(x=>dyKey(x.text))),out=[],seen=new Set(),add=(text,from,grp)=>{const k=dyKey(text);if(!k||have.has(k)||seen.has(k))return;seen.add(k);out.push({text,from,grp})};
   for(const c of DY.charts){const acts=plActs(c).filter(({A})=>!A.routine&&(A.state===" "||A.state==="/"));
     for(const {A,P} of acts.sort((a,b)=>(b.A.state==="/")-(a.A.state==="/")))add(A.text,`${c.title} · ${plName(P.name)}`,c.title)}
   for(const t of DY.na)add(t.text,`Next actions · ${t.group||t.title}`,"Next actions");return out}
 // ---- the box: morning, evening, then the routines
 function dyDraw(){const box=PL.today;if(!box)return;const a=document.activeElement,keep=box.contains(a)?a.dataset.k||"":"",typed=/^eod-/.test(keep)?a.value:null;
   const td=today(),T=DY.days.get(td)||dyParse(null),rs=dyRoutines();box.textContent="";box.open=DY.focus||DY.force||(DY.open?DY.open==="1":true);
-  const sm=el("summary"),nd=T.top.filter(x=>x.state==="x").length,nr=rs.filter(R=>dyHas(R,td)).length;
+  const sm=el("summary"),nr=rs.filter(R=>dyHas(R,td)).length,cnt=(xs,name,tail="")=>xs.length?`${name}: ${xs.filter(x=>x.state==="x").length}/${xs.length}${tail}`:"";
   sm.addEventListener("click",()=>setTimeout(()=>{DY.force=false;DY.open=box.open?"1":"0";localStorage.setItem("cairn.planToday",DY.open)},0));
-  sm.append(el("b","","Today"),[dyNice(td),T.energy?`energy ${T.energy}`:T.exists?"":"not checked in yet",T.top.length?`top 3: ${nd}/${T.top.length} done`:"",rs.length?`routines ${nr}/${rs.length} ticked`:""].filter(Boolean).join(" · "));
+  sm.append(el("b","","Today"),[dyNice(td),T.energy?`energy ${T.energy}`:T.exists?"":"not checked in yet",cnt(T.top,"top 3"," done"),cnt(T.next,"next 3"),cnt(T.also,"also"),rs.length?`routines ${nr}/${rs.length} ticked`:""].filter(Boolean).join(" · "));
   const top=el("div","dytop"),ob=el("button","","Open in Obsidian");ob.type="button";ob.dataset.k="dy-open";ob.title=`Open ${dyRel(td)}`;ob.onclick=()=>openInObsidian(dyRel(td).replace(/\.md$/,""));ob.hidden=!T.exists;
   top.append(el("span","grow",T.exists?`Writes to ${dyRel(td)}. Startup thoughts, Workout and Notes & captures are yours: Cairn doesn't touch them.`:`Nothing written today yet. Your first check-in or tick makes ${dyRel(td)} from templates/daily-note.md.`),ob);
   const cols=el("div","dycols");cols.append(dyMorning(T,td),dyEvening(T,td));box.append(sm,top,cols,dySheet(rs));
   // Focus stays where it was; a button that went away hands it to its list's input.
-  const f=DY.focus?box.querySelector(".dyseg button"):keep&&(box.querySelector(`[data-k="${CSS.escape(keep)}"]`)||box.querySelector(`[data-k="${/^(sg|t3)-/.test(keep)?"t3-add":/^c[ol]-/.test(keep)?"co-add":""}"]`));
+  const f=DY.focus?box.querySelector(".dyseg button"):keep&&dyRefocus(box,keep);
   DY.focus=false;if(f){f.focus();if(typed!=null&&f.dataset.k===keep)f.value=typed}}
+// After a redraw: the same control; else, for an add box that went (its list is full), the next list's, else one above;
+// for an item that moved, its tick in the list it went to; for one taken off, its list's add box; else the first add box.
+function dyRefocus(box,keep){const q=k=>box.querySelector(`[data-k="${CSS.escape(k)}"]`),P=DY_LISTS.map(Li=>Li.p);if(q(keep))return q(keep);
+  if(/^c[ol]-/.test(keep))return q("co-add");
+  const a=keep.match(/^(t3|n3|at):(add|go)$/),m=keep.match(/^(t3|n3|at|nu)[xud]?-(.*)$/);
+  if(a){const at=P.indexOf(a[1]);for(const p of [...P.slice(at+1),...P.slice(0,at).reverse()])if(q(p+":add"))return q(p+":add")}
+  if(m&&!/^(t3|n3|at)x-/.test(keep))for(const p of P)if(q(`${p}-${m[2]}`))return q(`${p}-${m[2]}`);
+  return (m&&q(`${m[1]}:add`))||box.querySelector('.dycol [data-k$=":add"]')}
 function dyMorning(T,td){const m=el("section","dycol");m.setAttribute("aria-label","Morning check-in");m.append(el("h4","","Morning"));
   const er=el("div","dyrow"),seg=el("span","dyseg");seg.setAttribute("role","group");seg.setAttribute("aria-label","Energy");er.append(el("span","dylbl","Energy"),seg);
   for(const v of DY_LEVELS){const b=el("button","",v);b.type="button";b.dataset.k="en-"+v;b.setAttribute("aria-pressed",String(T.energy===v));b.title=T.energy===v?"Click again to clear it":`Today's energy: ${v}`;
     b.onclick=()=>dyAct(T.energy===v?"Cleared today's energy":`Energy: ${v}`,td,L=>dySetEnergy(L,T.energy===v?"":v));seg.append(b)}
-  m.append(er,el("span","dylbl","Top 3 today"));
-  for(const x of T.top){const on=x.state==="x",r=el("div","dyitem"+(on?" done":"")),cb=el("button","tick"+(on?" on":"")),k=dyKey(x.text);cb.type="button";cb.dataset.k="t3-"+k;
-    cb.setAttribute("aria-pressed",String(on));cb.setAttribute("aria-label",`Done: ${x.text}`);cb.title=on?"Done. Click to untick":"Tick when it's done";
-    cb.onclick=()=>dyTopToggle(td,x,!on);
-    const rm=el("button","dyx","×");rm.type="button";rm.dataset.k="t3x-"+k;rm.title="Take it off today's top 3";rm.setAttribute("aria-label",`Take ${x.text} off today's top 3`);
-    rm.onclick=()=>dyAct(`Took ${plShort(x.text)} off the top 3`,td,L=>{L[dyAt(L,x)]="- "});
-    r.append(cb,el("span","dyt",naClean(x.text)||x.text),rm);m.append(r)}
-  if(T.top.length<3){const sg=dySuggest(T),f=el("form","dyadd"),i=el("input"),dl=el("datalist"),go=el("button","","Add");
-    dl.id="dySug";for(const s of sg){const o=new Option(s.text,s.text);o.label=s.from;dl.append(o)}i.setAttribute("list",dl.id);i.dataset.k="t3-add";go.type="submit";go.dataset.k="t3-go";
-    i.placeholder=T.top.length?`${3-T.top.length} more: pick or type`:"Pick from your charts or Next actions, or type your own";i.setAttribute("aria-label","Add to today's top 3");
-    const add=v=>{v=oneLine(v);if(!v){i.focus();return}dyAct(`Added ${plShort(v)} to the top 3`,td,L=>dyTopAdd(L,v))};
-    f.onsubmit=e=>{e.preventDefault();add(i.value)};f.append(i,dl,go);m.append(f);
-    // A few suggestions from each chart, then from Next actions, each group under its name.
-    for(const grp of [...new Set(sg.map(s=>s.grp))]){const ch=el("div","dychips");ch.setAttribute("role","group");ch.setAttribute("aria-label",`Suggestions from ${grp}`);ch.append(el("span","dygrp",grp));
-      for(const s of sg.filter(s=>s.grp===grp).slice(0,3)){const b=el("button","dychip",s.text);b.type="button";b.dataset.k="sg-"+dyKey(s.text);b.title=`From ${s.from}. Click to add it`;b.onclick=()=>add(s.text);ch.append(b)}m.append(ch)}}
+  m.append(er);
+  const sg=dySuggest(T),dl=el("datalist");dl.id="dySug";for(const s of sg){const o=new Option(s.text,s.text);o.label=s.from;dl.append(o)}m.append(dl);
+  const room=li=>!DY_LISTS[li].cap||dyOpen(T[DY_LISTS[li].k])<DY_LISTS[li].cap,chipAt=DY_LISTS.findIndex((_,li)=>room(li));
+  DY_LISTS.forEach((Li,li)=>{const xs=T[Li.k],up=DY_LISTS[li-1],dn=DY_LISTS[li+1],lbl=el("span","dylbl",Li.h);m.append(lbl);
+    const move=(x,to)=>dyAct(`Moved ${plShort(naClean(x.text)||x.text)} ${to<li?"up":"down"} to ${DY_LISTS[to].say.replace(/^today's /,"the ")}`,td,L=>dyListMove(L,x,li,to));
+    for(const x of xs){const on=x.state==="x",r=el("div","dyitem"+(on?" done":"")),cb=el("button","tick"+(on?" on":"")),k=dyKey(x.text),name=naClean(x.text)||x.text;cb.type="button";cb.dataset.k=`${Li.p}-${k}`;
+      cb.setAttribute("aria-pressed",String(on));cb.setAttribute("aria-label",`Done: ${x.text}`);cb.title=on?"Done. Click to untick":"Tick when it's done";
+      cb.onclick=()=>dyTopToggle(td,x,!on);r.append(cb,el("span","dyt",name));
+      // Open items move between lists: ↑ and ↓ (⌥↑ and ⌥↓ on the item), when the list they go to has room. Done ones stay put.
+      const mv=(to,arrow,what)=>{const b=el("button","dyx dymv",arrow);b.type="button";b.dataset.k=`${Li.p}${to<li?"u":"d"}-${k}`;b.title=`Move it ${to<li?"up":"down"} to ${DY_LISTS[to].h}  ${to<li?"⌥↑":"⌥↓"}`;
+        b.setAttribute("aria-label",`Move ${x.text} ${what}`);b.onclick=()=>move(x,to);r.append(b)};
+      if(!dyShut(x)){if(up&&room(li-1))mv(li-1,"↑",`up to ${up.h}`);if(dn&&room(li+1))mv(li+1,"↓",`down to ${dn.h}`)}
+      r.onkeydown=e=>{const to={ArrowUp:li-1,ArrowDown:li+1}[e.key];if(to==null||!e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||!DY_LISTS[to])return;e.preventDefault();
+        if(dyShut(x)){plMsg("A done item stays in the list it was done in.");return}move(x,to)};
+      const rm=el("button","dyx","×");rm.type="button";rm.dataset.k=`${Li.p}x-${k}`;rm.title=`Take it off ${Li.say}`;rm.setAttribute("aria-label",`Take ${x.text} off ${Li.say}`);
+      rm.onclick=()=>dyAct(`Took ${plShort(name)} off ${Li.say.replace(/^today's /,"the ")}`,td,L=>dyListOff(L,x,li));
+      r.append(rm);m.append(r)}
+    // A top 3 item ticked done leaves room: offer the first open Next 3 item, never move it by itself.
+    if(!li&&room(0)&&xs.some(x=>x.state==="x")){const nx=T.next.find(x=>!dyShut(x));
+      if(nx){const ch=el("div","dychips"),b=el("button","dychip dyup",`↑ Next up: ${naClean(nx.text)||nx.text}`);b.type="button";b.dataset.k="nu-"+dyKey(nx.text);
+        b.title="Move the first Next 3 item up to the top 3";b.onclick=()=>dyAct(`Moved ${plShort(naClean(nx.text)||nx.text)} up to the top 3`,td,L=>dyListMove(L,nx,1,0));ch.append(b);m.append(ch)}}
+    if(room(li)){const f=el("form","dyadd"),i=el("input"),go=el("button","","Add"),n=Li.cap?Li.cap-dyOpen(xs):0;
+      i.setAttribute("list",dl.id);i.dataset.k=`${Li.p}:add`;go.type="submit";go.dataset.k=`${Li.p}:go`;i.setAttribute("aria-label",`Add to ${Li.h}`);
+      i.placeholder=!li&&!xs.length?"Pick from your charts or Next actions, or type your own":Li.cap?(n<Li.cap?`${n} more: pick or type`:"Up to three: pick or type"):"Anything else today: pick or type";
+      const add=v=>{v=oneLine(v);if(!v){i.focus();return}dyAct(`Added ${plShort(v)} to ${Li.say.replace(/^today's /,"the ")}`,td,L=>dyListAdd(L,li,v))};
+      f.onsubmit=e=>{e.preventDefault();add(i.value)};f.append(i,go);m.append(f);
+      // The suggestions sit under the first list with room, and add to it: a few from each chart, then from Next actions,
+      // each group under its name.
+      if(li===chipAt)for(const grp of [...new Set(sg.map(s=>s.grp))]){const ch=el("div","dychips");ch.setAttribute("role","group");ch.setAttribute("aria-label",`Suggestions from ${grp}`);ch.append(el("span","dygrp",grp));
+        for(const s of sg.filter(s=>s.grp===grp).slice(0,3)){const b=el("button","dychip",s.text);b.type="button";b.dataset.k="sg-"+dyKey(s.text);b.title=`From ${s.from}. Click to add it to ${Li.h}`;b.onclick=()=>add(s.text);ch.append(b)}m.append(ch)}}});
   return m}
 function dyEvening(T,td){const m=el("section","dycol");m.setAttribute("aria-label","Evening check-in");m.append(el("h4","","Evening"));
-  const ticked=[...new Set([...T.top.filter(x=>x.state==="x").map(x=>naClean(x.text)),...dyRoutines().filter(R=>dyHas(R,td)).map(R=>R.text)])];
+  const ticked=[...new Set([...DY_LISTS.flatMap(Li=>T[Li.k]).filter(x=>x.state==="x").map(x=>naClean(x.text)),...dyRoutines().filter(R=>dyHas(R,td)).map(R=>R.text)])];
   const fld=(label,val,ph,k)=>{const w=el("label","dyfld");w.append(el("span","dylbl",label));const i=el("input");i.value=val;i.placeholder=ph;i.dataset.k=k;i.spellcheck=true;
     i.onchange=()=>dyAct(`${label}: ${i.value.trim()?plShort(i.value.trim()):"cleared"}`,td,L=>dySetField(L,label,i.value));w.append(i);return w};
   m.append(fld("What got done",T.done,ticked.length?`Ticked today: ${ticked.join("; ")}`:"What you finished, big or small","eod-done"),fld("One win",T.win,"One thing that went well","eod-win"),el("span","dylbl","What carries over"));

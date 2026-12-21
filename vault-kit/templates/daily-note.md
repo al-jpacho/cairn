@@ -14,6 +14,16 @@ How am I feeling? Focus level: low / medium / high
 - 
 - 
 
+## Next 3
+
+- 
+- 
+- 
+
+## Also today
+
+- 
+
 ## Notes & captures
 
 ## Startup thoughts
