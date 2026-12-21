@@ -43,7 +43,7 @@ async def main():
             if v=="waiting": await pg.evaluate("for(const k of Object.keys(window.__files))if(/inbox\\/IMG_/.test(k))delete window.__files[k];window.dispatchEvent(new Event('focus'))")
         await pg.keyboard.press("Escape"); await pg.wait_for_timeout(300)
         # Today's Next actions: what's overdue, due today and this week (⌥3 scrolls there).
-        await pg.keyboard.press("Control+d"); await pg.wait_for_selector("#tdChartB .plc"); await pg.keyboard.press("Alt+3"); await snap(pg,"26-next-actions",900)
+        await pg.keyboard.press("ControlOrMeta+d"); await pg.wait_for_selector("#tdChartB .plc"); await pg.keyboard.press("Alt+3"); await snap(pg,"26-next-actions",900)
         # Edit on a Next actions row: its words and due date, changed in place.
         await pg.click('#tdNextB button[aria-label^="Edit: "] >> nth=0'); await pg.wait_for_timeout(300)
         await snap(pg,"42-next-actions-edit",400)
@@ -55,12 +55,12 @@ async def main():
         await pg.evaluate('document.querySelector(".orsec").scrollIntoView()'); await snap(pg,"47-audit-orphans",400)
         # Today, wide (two columns) and narrow (one).
         await pg.close(); pg=await fresh(b,1440,900)
-        await pg.keyboard.press("Control+d"); await pg.wait_for_selector("#tdChartB .plc"); await pg.wait_for_selector("#streakChip:not([hidden])"); await pg.mouse.move(2,890); await snap(pg,"51-today",600)
+        await pg.keyboard.press("ControlOrMeta+d"); await pg.wait_for_selector("#tdChartB .plc"); await pg.wait_for_selector("#streakChip:not([hidden])"); await pg.mouse.move(2,890); await snap(pg,"51-today",600)
         await pg.close(); pg=await fresh(b,900,900)
-        await pg.keyboard.press("Control+d"); await pg.wait_for_selector("#tdChartB .plc"); await pg.wait_for_selector("#streakChip:not([hidden])"); await pg.mouse.move(2,890); await snap(pg,"52-today-narrow",600)
+        await pg.keyboard.press("ControlOrMeta+d"); await pg.wait_for_selector("#tdChartB .plc"); await pg.wait_for_selector("#streakChip:not([hidden])"); await pg.mouse.move(2,890); await snap(pg,"52-today-narrow",600)
         # The weekly review on Today, written to daily/2026-W48.md (last week, on the pinned Tue 1 Dec).
         await pg.close(); pg=await fresh(b,960,1360)
-        await pg.keyboard.press("Control+d"); await pg.wait_for_selector("#tdWeek .wrbox[open] .wrrow button.primary")
+        await pg.keyboard.press("ControlOrMeta+d"); await pg.wait_for_selector("#tdWeek .wrbox[open] .wrrow button.primary")
         await pg.click("#tdWeek .wrrow button.primary"); await pg.wait_for_selector("#tdWeek .wrrow button:text-is('Undo')")
         await pg.evaluate('document.getElementById("tdWeek").scrollIntoView({block:"start"})'); await snap(pg,"48-weekly-review",900)
         # What got filed in the last 7 days, now on Stats.
@@ -68,7 +68,7 @@ async def main():
         await pg.click('button[data-m="stats"]'); await pg.wait_for_selector("#sWeek .wstats")
         await pg.evaluate('document.getElementById("sWeek").closest(".sbox").scrollIntoView({block:"start"})'); await snap(pg,"53-stats-last-7-days",600)
         await pg.close(); pg=await fresh(b,960,900)
-        await pg.keyboard.press("Control+d"); await pg.wait_for_selector("#tdChartB .plc"); await pg.wait_for_selector("#streakChip:not([hidden])")
+        await pg.keyboard.press("ControlOrMeta+d"); await pg.wait_for_selector("#tdChartB .plc"); await pg.wait_for_selector("#streakChip:not([hidden])")
         await snap(pg,"33-today-check-in",600)
         el=await pg.query_selector(".dysheet"); await el.screenshot(path=OUT+"34-today-routines.png"); print("shot 34-today-routines")
         await pg.keyboard.press("Alt+8"); await snap(pg,"30-today-chart",300)
@@ -78,7 +78,7 @@ async def main():
         await pg.click(".plform summary"); await pg.evaluate('document.querySelector(".plform").scrollIntoView({block:"start"})'); await snap(pg,"32-today-goal-form",500)
         # Renaming a routine offers to move its old ticks to the new name.
         await pg.close(); pg=await fresh(b,960,900)
-        await pg.keyboard.press("Control+d"); await pg.wait_for_selector("#tdChartB .plc"); await pg.keyboard.press("Alt+8")
+        await pg.keyboard.press("ControlOrMeta+d"); await pg.wait_for_selector("#tdChartB .plc"); await pg.keyboard.press("Alt+8")
         await pg.click('.plc >> text="Practise out loud for ten minutes"'); await pg.fill(".pled textarea","Practise out loud for fifteen minutes")
         await pg.keyboard.press("Enter"); await snap(pg,"36-today-rename-ticks",1200)
         await pg.close(); pg=await fresh(b)
