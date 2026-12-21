@@ -4,6 +4,13 @@ All notable changes to Cairn. The format follows [Keep a Changelog](https://keep
 and versions follow [Semantic Versioning](https://semver.org/). New entries are written by
 release-please from Conventional Commits on `main`; see [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
+## [0.23.2](https://github.com/al-jpacho/cairn/compare/v0.23.1...v0.23.2) (2026-12-21)
+
+
+### Fixed
+
+* **screenshots:** open Today with ⌘D on a Mac, since Ctrl-D is now left to the text box ([2cdc498](https://github.com/al-jpacho/cairn/commit/2cdc498ae31e535626dcfd499edf00ec159f45cd))
+
 ## [0.23.1](https://github.com/al-jpacho/cairn/compare/v0.23.0...v0.23.1) (2026-12-20)
 
 
