@@ -1,6 +1,6 @@
 """Smoke test: open every view of Cairn on the demo vault (Capture, the inbox hub's tabs, photos in
-inbox/, the clipboard image shortcut, the Audit tab's orphan list, Today (its check-in, Next actions, weekly review
-and chart), every Map view and lens, every graph lens and 3D, Agent, Search and Ask, ⌥1–8 from any view,
+inbox/, the clipboard image shortcut, the Audit tab's orphan list, Today (its check-in, Next actions and weekly review),
+Plan (its overview of charts and one chart), every Map view and lens, every graph lens and 3D, Agent, Search and Ask, ⌥1–8 from any view,
 Go to rows in ⌘K, Stats, Settings and Help), do one safe thing in each, and fail on
 any console error or uncaught exception.
 
@@ -174,11 +174,21 @@ async def accessibility(s, pg):
             await pg.wait_for_timeout(150)
         # Today: axe checks contrast only on screen, so each card is scrolled into view in turn.
         await pg.click('button[data-m="today"]')
-        await pg.wait_for_selector("#tdChartB .plc")
-        for card in ["tdCheck", "tdNext", "tdWeek", "tdChart"]:
+        await pg.wait_for_selector("#tdCheckB .dysheet")
+        for card in ["tdCheck", "tdNext", "tdWeek"]:
             await pg.evaluate(f"document.getElementById('{card}').scrollIntoView({{block:'start'}})")
             await pg.wait_for_timeout(300)
             await check(f"{theme} today {card}")
+        # Plan: the overview, with Show finished on, then one chart.
+        await pg.click('button[data-m="plan"]')
+        await pg.wait_for_selector("#plBody .plcard")
+        await pg.click("#plBody .plhead button[aria-pressed]")
+        await pg.wait_for_function("document.querySelectorAll('#plBody .plcard.fin').length > 0")
+        await check(f"{theme} plan overview")
+        await pg.click("#plBody .plhead button[aria-pressed]")
+        await pg.click("#plBody .plcard >> nth=0")
+        await pg.wait_for_selector("#plBody .plc")
+        await check(f"{theme} plan one chart")
         await pg.click('button[data-m="map"]')
         await pg.wait_for_selector("#lmBoard .lmreg")
         # The arrows' SVG lies over the Map's text, so axe can't read the colours under it and calls contrast
@@ -494,17 +504,69 @@ async def clip_image(s, pg):
     await pg.wait_for_function("document.getElementById('t').innerText.includes('![[capture-')")
 
 
-async def plan(s, pg):
-    """Today's check-in and chart: tick a routine day in the check sheet, then Undo."""
+async def check_sheet(s, pg):
+    """Today's check-in: every active chart's routines, grouped by chart; its top 3 suggestions come from every active chart;
+    tick a routine day in the check sheet, then Undo."""
     await pg.keyboard.press("ControlOrMeta+d")
     await pg.wait_for_selector("#tdCheckB .dysheet button.dyc")
-    assert await pg.locator(".plc").count() >= 81, "the Harada chart didn't draw"
+    assert not await pg.locator("#todayView .plc").count(), "Today still shows a chart"
+    groups = await pg.evaluate("[...document.querySelectorAll('#tdCheckB .dysheet th.dygrph')].map(x => x.textContent)")
+    assert groups == ["Run a 10k", "Speak at a data conference"], f"the check sheet's charts: {groups}"
+    assert "Renovate the kitchen" not in await pg.inner_text("#tdCheckB"), "a finished chart reached Today"
+    sug = await pg.evaluate("[...document.querySelectorAll('#tdCheckB .dychips[role=group]')].map(x => x.getAttribute('aria-label'))")
+    assert "Suggestions from Run a 10k" in sug and "Suggestions from Speak at a data conference" in sug, f"the top 3 suggestions: {sug}"
     before = await s.files(pg)
     await pg.click('.dysheet button.dyc:not(.on):not([aria-disabled="true"]) >> nth=-1')
     await pg.wait_for_selector(".plundo button:text('Undo')")
     await s.changed(pg, before, "Routine tick")
     await pg.click(".plundo button:text('Undo')")
     await s.same(pg, before, "Routine tick, then Undo")
+
+
+async def plan(s, pg):
+    """Plan: ⌥8 opens the overview (a card per active chart, one in focus, Show finished for the rest); arrows and ↵ open a
+    chart full size and remember it; space ticks an action, then Undo; Esc goes back to its card, then to Capture; New chart's
+    Cancel goes back to the overview."""
+    await pg.keyboard.press("Alt+8")
+    await pg.wait_for_function(PLAN)
+    await pg.wait_for_selector("#plBody .plcard")
+    assert await pg.evaluate("document.querySelector('#modeSw button[aria-selected=true]').dataset.m") == "plan"
+    assert await pg.locator("#plBody .plcard").count() == 2, "the overview should show the two active charts"
+    assert await pg.evaluate("document.activeElement?.classList.contains('plcard')"), "no chart card has the focus"
+    await pg.click("#plBody .plhead button[aria-pressed]")
+    await pg.wait_for_function("document.querySelectorAll('#plBody .plcard').length === 3")
+    await pg.click("#plBody .plhead button[aria-pressed]")
+    await pg.wait_for_function("document.querySelectorAll('#plBody .plcard').length === 2")
+    await pg.focus("#plBody .plcard >> nth=0")
+    await pg.keyboard.press("ArrowRight")
+    name = await pg.evaluate("document.activeElement.querySelector('.plcname').textContent")
+    await pg.keyboard.press("Enter")
+    await pg.wait_for_selector("#plBody .plc")
+    assert await pg.locator("#plBody .plc").count() == 81, "the chart didn't draw"
+    assert await pg.inner_text("#plBody .pltitle") == name
+    assert (await pg.evaluate("localStorage.getItem('cairn.plan')")).endswith(f"/{name}.md"), "cairn.plan isn't the chart opened"
+    assert await pg.evaluate("!!document.activeElement?.closest('.plwrap')"), "the grid didn't get the focus"
+    before = await s.files(pg)
+    await pg.focus("#plBody .plc.act:not(.done):not(.rt):not(.empty):not(.ghost) >> nth=0")
+    await pg.keyboard.press(" ")
+    await pg.wait_for_selector("#plBody .plundo button:text('Undo')")
+    await s.changed(pg, before, "Tick on the chart")
+    await pg.click("#plBody .plundo button:text('Undo')")
+    await s.same(pg, before, "Chart tick, then Undo")
+    await pg.wait_for_function("!!document.activeElement?.closest('.plwrap')")
+    await pg.keyboard.press("Escape")
+    await pg.wait_for_function("document.activeElement?.classList.contains('plcard') && document.activeElement.querySelector('.plcname').textContent === "
+                               + json.dumps(name))
+    # ⌥8 again lands on that card, the one opened last.
+    await pg.click('button[data-m="capture"]')
+    await pg.keyboard.press("Alt+8")
+    await pg.wait_for_function("document.activeElement?.querySelector?.('.plcname')?.textContent === " + json.dumps(name))
+    await pg.click('#plBody button:text-is("New chart")')
+    await pg.wait_for_function("document.activeElement?.matches('#plBody .plnew input[aria-label=Goal]')")
+    await pg.click('#plBody .plnew button:text-is("Cancel")')
+    await pg.wait_for_function("document.activeElement?.classList.contains('plcard')")
+    await pg.keyboard.press("Escape")
+    await pg.wait_for_function("!" + PLAN)
 
 
 async def life_map(s, pg):
@@ -633,15 +695,16 @@ MAC_ALT = """k => { const e = new KeyboardEvent("keydown", {key: k[0], code: "Di
 
 
 TODAY = "document.body.classList.contains('today')"
+PLAN = "document.body.classList.contains('plan')"
 
 
 async def hub_keys(s, pg):
-    """⌥1 ⌥2 ⌥4–6 open the hub at a tab from any view and switch tabs in it; ⌥3, ⌥7 and ⌥8 open Today at Next actions, the
-    weekly review and the chart; none takes a key a text box would type."""
+    """⌥1 ⌥2 ⌥4–6 open the hub at a tab from any view and switch tabs in it; ⌥3 and ⌥7 open Today at Next actions and the
+    weekly review, ⌥8 opens Plan; none takes a key a text box would type."""
     await pg.evaluate("document.activeElement.blur()")
     await pg.keyboard.press("Alt+8")
-    await pg.wait_for_function(TODAY)
-    await pg.wait_for_function("document.getElementById('tdChart').contains(document.activeElement)")
+    await pg.wait_for_function(PLAN)
+    await pg.wait_for_function("document.activeElement?.classList.contains('plcard')")
     await pg.keyboard.press("Alt+3")
     await pg.wait_for_function("document.activeElement?.id === 'tdNextH'")
     # As a Mac sends them (the key is the character the layout types): taken, since these views leave no text box focused.
@@ -682,7 +745,7 @@ async def hub_keys(s, pg):
     await pg.wait_for_function(HUB_OPEN)
     assert await pg.evaluate(HUB_TAB) == "rw", "⌥5 from the capture box didn't open Read and Watch"
     assert await pg.inner_text("#t") == before, "⌥5 typed into the capture box"
-    # In the hub's own filter box the keys switch tabs, as they always did, even as a Mac sends them; ⌥8 leaves for Today.
+    # In the hub's own filter box the keys switch tabs, as they always did, even as a Mac sends them; ⌥8 leaves for Plan.
     await pg.keyboard.press("Alt+1")
     await pg.wait_for_function(HUB_TAB + " === 'waiting'")
     await pg.focus("#brwQ")
@@ -691,25 +754,24 @@ async def hub_keys(s, pg):
     await pg.click('#ptabs button[data-v="waiting"]')
     await pg.focus("#brwQ")
     assert await pg.evaluate(MAC_ALT, ["•", "8"]), "⌥8 in the hub's filter box wasn't taken"
-    await pg.wait_for_function(TODAY)
-    assert await pg.is_hidden("#browse"), "⌥8 left the hub open over Today"
+    await pg.wait_for_function(PLAN)
+    assert await pg.is_hidden("#browse"), "⌥8 left the hub open over Plan"
     assert not await pg.input_value("#brwQ"), "⌥ typed into the hub's filter box"
 
 
 async def today(s, pg):
-    """Today: ⌘D opens it from a view and closes it again; its four cards draw; the weekly review card opens itself until the
+    """Today: ⌘D opens it from a view and closes it again; its three cards draw; the weekly review card opens itself until the
     week's review is written, and on a Sunday or Monday; Stats has Last 7 days; ⌘D from mini mode leaves it and opens Today."""
     await pg.click('button[data-m="graph"]')
     await pg.wait_for_timeout(500)
     await pg.keyboard.press("ControlOrMeta+d")
     await pg.wait_for_function(TODAY)
-    await pg.wait_for_selector("#tdChartB .plc")
+    await pg.wait_for_selector("#tdCheckB .dysheet")
     assert await pg.evaluate("document.querySelector('#modeSw button[aria-selected=true]').dataset.m") == "today"
     assert [x for x in await pg.evaluate("[...document.querySelectorAll('#modeSw button')].map(b=>b.dataset.m)")] == \
-        ["capture", "today", "map", "agent", "graph", "stats"], "the top bar's order"
+        ["capture", "today", "plan", "map", "agent", "graph", "stats"], "the top bar's order"
     assert await pg.locator("#tdCheckB .dybox .dyseg button").count() == 3, "no check-in"
-    assert await pg.locator("#tdCheckB .dysheet").count(), "no routine check sheet"
-    assert await pg.locator("#tdChartB .plc").count() >= 81, "the Harada chart didn't draw"
+    assert not await pg.locator("#todayView .plc").count(), "Today still shows a chart"
     # ⌘K's All next actions while Today shows draws every task at once, and the toggle goes back to what's due.
     assert not await pg.locator("#tdNextB .pgroup:not(.nawhen)").count()
     await pg.keyboard.press("ControlOrMeta+k")
@@ -729,12 +791,6 @@ async def today(s, pg):
     await pg.keyboard.press("ControlOrMeta+d")
     await pg.wait_for_selector("#tdNextB .nawhen")
     assert not await pg.locator("#tdNextB .pgroup:not(.nawhen)").count(), "every task still showed after leaving Today"
-    # New chart keeps the check-in card, and Cancel puts focus back on the chart.
-    await pg.click('#tdChartB button:text-is("New chart")')
-    await pg.wait_for_selector('#tdChartB .plnew input[aria-label="Goal"]')
-    assert await pg.locator("#tdCheckB .dybox .dyseg button").count() == 3, "New chart emptied the check-in card"
-    await pg.click('#tdChartB .plnew button:text-is("Cancel")')
-    await pg.wait_for_function("document.getElementById('tdChartB').contains(document.activeElement) && !!document.activeElement.closest('.plwrap')")
     # Not written yet (1 Dec is a Tuesday): the review card is open.
     assert await pg.evaluate("document.querySelector('#tdWeek details.wrbox').open"), "the review card should be open while unwritten"
     week = (await pg.inner_text("#tdWeek .wrbox .phead")).split(":")[0]
@@ -763,7 +819,7 @@ async def today(s, pg):
         await pg2.close()
     # Closing the hub over Today keeps the keyboard on Today, and Escape there goes back to Capture.
     await pg.click('button[data-m="today"]')
-    await pg.wait_for_selector("#tdChartB .plc")
+    await pg.wait_for_selector("#tdCheckB .dysheet")
     await pg.keyboard.press("ControlOrMeta+e")
     await pg.wait_for_function(HUB_OPEN)
     await pg.keyboard.press("ControlOrMeta+e")
@@ -785,27 +841,26 @@ async def today(s, pg):
     # Holding Escape on Today goes back to Capture once: its repeats then reach the capture box, which mustn't hide the window.
     await pg.evaluate("async () => { const d = await claude.use('desktop'); window.__hides = 0; d.window.hide = async () => { window.__hides++ } }")
     await pg.keyboard.press("ControlOrMeta+d")
-    await pg.wait_for_selector("#tdChartB .plc")
+    await pg.wait_for_selector("#tdCheckB .dysheet")
     for _ in range(4):
         await pg.keyboard.down("Escape")
     await pg.keyboard.up("Escape")
     await pg.wait_for_function("!" + TODAY)
     assert await pg.evaluate("window.__hides") == 0, "holding Escape on Today hid the window"
-    # With no Harada chart, Today offers to make one but doesn't pull focus into it, on opening or on a redraw.
+    # With no Harada chart, Today's check sheet points to Plan, and Plan offers the new-goal box: focused when ⌥8 opens
+    # it, but not on a redraw.
     await pg.evaluate("""() => { for (const k of Object.keys(window.__files)) if (typeof window.__files[k] === 'string')
       window.__files[k] = window.__files[k].replace(/^harada: true$/m, 'harada: false') }""")
     await pg.wait_for_timeout(1600)  # past the index's 1.5 s reuse window
     await pg.keyboard.press("ControlOrMeta+d")
-    await pg.wait_for_selector('#tdChartB .plnew input[aria-label="Goal"]')
-    await pg.wait_for_timeout(300)
-    await pg.click("#tdRefresh")
-    await pg.wait_for_selector('#tdChartB .plnew input[aria-label="Goal"]')
-    await pg.wait_for_timeout(300)
-    assert not await pg.evaluate("document.getElementById('tdChartB').contains(document.activeElement)"), "a redraw moved focus into the new-goal box"
+    await pg.wait_for_function("document.querySelector('#tdCheckB .dysheet .dynote')?.textContent.includes('Plan')")
     await pg.keyboard.press("Alt+8")
-    await pg.wait_for_function("document.activeElement?.matches('.plnew input[aria-label=Goal]')")
-    await pg.keyboard.press("Escape")
-    await pg.keyboard.press("ControlOrMeta+d")
+    await pg.wait_for_function("document.activeElement?.matches('#plBody .plnew input[aria-label=Goal]')")
+    await pg.click("#plRefresh")
+    await pg.wait_for_selector('#plBody .plnew input[aria-label="Goal"]')
+    await pg.wait_for_timeout(300)
+    assert not await pg.evaluate("!!document.activeElement?.closest('.plnew')"), "a redraw moved focus into the new-goal box"
+    await pg.click('button[data-m="capture"]')
     # Mini mode: ⌘D leaves it (the real window reloads), and Today opens when the page comes back.
     await pg.evaluate("(() => { const c = JSON.parse(localStorage.getItem('cfg') || '{}'); c.mini = true; localStorage.setItem('cfg', JSON.stringify(c)) })()")
     await pg.reload()
@@ -815,8 +870,20 @@ async def today(s, pg):
     await pg.wait_for_function("!JSON.parse(localStorage.getItem('cfg')).mini && localStorage.getItem('cairn.openToday') === 'top'")
     await pg.reload()
     await pg.wait_for_function(TODAY)
-    await pg.wait_for_selector("#tdChartB .plc")
+    await pg.wait_for_selector("#tdCheckB .dysheet")
     assert await pg.evaluate("localStorage.getItem('cairn.openToday')") is None
+    # ⌘K's Plan from mini mode leaves it too, and Plan opens after the reload.
+    await pg.evaluate("(() => { const c = JSON.parse(localStorage.getItem('cfg') || '{}'); c.mini = true; localStorage.setItem('cfg', JSON.stringify(c)) })()")
+    await pg.reload()
+    await pg.wait_for_function("document.body.classList.contains('mini')")
+    await pg.wait_for_timeout(1000)
+    await pg.keyboard.press("ControlOrMeta+k")
+    await pg.fill("#sQ", "go to plan")
+    await pg.wait_for_timeout(400)
+    await pg.keyboard.press("Enter")
+    await pg.wait_for_function("localStorage.getItem('cairn.openToday') === '@plan'")
+    await pg.reload()
+    await pg.wait_for_function(PLAN)
     # The same from mini mode with ⌘K's "All next actions": Today opens on every task, not only what's due.
     await pg.evaluate("(() => { const c = JSON.parse(localStorage.getItem('cfg') || '{}'); c.mini = true; localStorage.setItem('cfg', JSON.stringify(c)) })()")
     await pg.reload()
@@ -865,7 +932,7 @@ async def go_to(s, pg):
     for q, check, what in [
         ("today", TODAY + " && document.querySelector('.dybox')?.open && localStorage.getItem('cairn.planToday') === '0'"
          " && !!document.activeElement?.closest('.dyseg')", "Today with the check-in open and the energy buttons focused"),
-        ("plan", TODAY + " && document.getElementById('tdChart').contains(document.activeElement)", "Today's chart"),
+        ("plan", PLAN + " && document.activeElement?.classList.contains('plcard')", "Plan's overview with a chart in focus"),
         ("kanban", "document.querySelector('#lmViews button[data-v=board]')?.getAttribute('aria-pressed') === 'true'", "the Map's Board"),
         ("weekly review", TODAY + " && document.getElementById('tdWeek').contains(document.activeElement)", "the weekly review"),
         ("go to stats", "document.body.classList.contains('stats')", "Stats"),
@@ -992,7 +1059,7 @@ async def main():
             t0 = time.time()
             for name, fn in [("capture", capture), ("inbox hub tabs", hub), ("next actions", next_actions), ("due dates", due_dates), ("photos in inbox", photos), ("clipboard image", clip_image), ("orphans", orphans),
                              ("weekly review", weekly_review),
-                             ("plan and today", plan), ("life map", life_map), ("map edits and board", map_edits),
+                             ("today's check sheet", check_sheet), ("plan", plan), ("life map", life_map), ("map edits and board", map_edits),
                              ("graph", graph), ("agent", agent),
                              ("search and ask", search_and_ask), ("hub keys from anywhere", hub_keys), ("today", today), ("go to from search", go_to),
                              ("stats", stats), ("accessibility", accessibility),
