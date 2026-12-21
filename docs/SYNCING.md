@@ -64,15 +64,19 @@ If you add dated demo data, keep it on or before 1 Dec 2026.
 
 `tools/smoke/smoke.py` builds the same demo page as the screenshots and walks the app: Capture
 (type, ⌘Z, save a line and Undo it), the inbox hub's five tabs, Today's Next actions (only what's due, then every task; tick and Undo), photos in `inbox/` (two Adds clicked together each get their line, each Undo puts its photo and its words back, a double Enter leaves a photo added, a double-click on the second photo's Add or on the first Undo changes that photo only, a redraw while an Add runs on a slowed disk keeps every row where it was, and of two photos named `image.png` Enter undoes only the one just added), the clipboard image shortcut, the Audit tab's orphan list (link a note and Undo), the weekly review on Today (write it and Undo), Today's
-check sheet (tick a routine day and Undo), every Map view and lens (tick a task from an area and Undo; edit a task in place, move one on the
+check sheet (every active chart's routines, grouped by chart, and top 3 suggestions from each; no finished chart; tick a routine day and Undo),
+Plan (`⌥8` opens the overview of active charts with a card in focus; Show finished; arrows and `↵` open one chart, which
+`cairn.plan` remembers; space ticks an action and Undo; Escape goes back to its card, then to Capture; `⌥8` again lands on
+that card; New chart and Cancel), every Map view and lens (tick a task from an area and Undo; edit a task in place, move one on the
 Board and add one from it, each with Undo),
 every graph lens (Path between notes too) and 3D, Agent (ask for a write, Approve it, Undo it),
-Search and Ask, `⌥1–8` from Capture, Graph, Map and Stats (⌥3, ⌥7 and ⌥8 land on Today's Next actions, weekly review
-and chart; the keys are left alone in the capture box, search and the agent when they type a character, as on a Mac),
-Today (`⌘D` from a view and back; its four cards; the weekly review card open while unwritten, closed on a
+Search and Ask, `⌥1–8` from Capture, Graph, Map and Stats (⌥3 and ⌥7 land on Today's Next actions and weekly review,
+⌥8 on Plan; the keys are left alone in the capture box, search and the agent when they type a character, as on a Mac),
+Today (`⌘D` from a view and back; its three cards and no chart; the weekly review card open while unwritten, closed on a
 Tuesday once written, open on a Monday with the clock pinned to 30 Nov through `window.__pin`; Last 7 days on Stats;
 `⌘D` in mini mode leaves it and Today opens after the reload, as does `⌘K`'s All next actions, which
-lands on every task; on a Mac, Ctrl-D is left to the text box and only `⌘D` opens Today; All next actions
+lands on every task, and `⌘K`'s Plan opens Plan; with no chart, Today's check sheet points to Plan and Plan's new-goal box
+takes the focus from `⌥8` but not on a redraw; on a Mac, Ctrl-D is left to the text box and only `⌘D` opens Today; All next actions
 while Today shows draws every task at once, and ⌥3 or leaving Today goes back to what's due; Escape goes
 back to Capture, also with nothing focused, but not on a held key's repeats or over the File now screen, and
 holding it never hides the window), Go to rows in `⌘K` (`today`,
@@ -84,7 +88,7 @@ notes; none for a filter or in Ask), Stats, Settings and Help. The accessibility
 (and, in the dark theme, with two note tabs), each inbox hub tab as it opens (Waiting with two photos waiting for their words), the five Map views,
 the Map's All, Now, Neglected and This week lenses, an area with its panel and a panel with blocked tasks, the Graph's default lens, Agent, Stats and its Last 7 days,
 Settings, Help, Search with results, Search with Go to rows and Search with `/img` (thumbnails in the results), and each of
-Today's four cards scrolled into view. It fails on any violation axe rates serious or critical,
+Today's three cards scrolled into view, Plan's overview (with Show finished) and one chart. It fails on any violation axe rates serious or critical,
 colour contrast included. The Map's arrows are an SVG laid over its text, which leaves axe unable to
 read the colours under it (it calls contrast "incomplete" and passes), so the step hides that SVG
 while it checks the Map. axe checks contrast only for what is on screen, so a state whose text sits
