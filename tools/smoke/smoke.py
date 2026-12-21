@@ -1,5 +1,5 @@
 """Smoke test: open every view of Cairn on the demo vault (Capture, the inbox hub's tabs, photos in
-inbox/, the clipboard image shortcut, the Audit tab's orphan list, Today (its check-in, Next actions and weekly review),
+inbox/, the clipboard image shortcut, the Audit tab's orphan list, Today (its check-in and lists, Next actions and weekly review),
 Plan (its overview of charts and one chart), every Map view and lens, every graph lens and 3D, Agent, Search and Ask, ⌥1–8 from any view,
 Go to rows in ⌘K, Stats, Settings and Help), do one safe thing in each, and fail on
 any console error or uncaught exception.
@@ -569,6 +569,65 @@ async def plan(s, pg):
     await pg.wait_for_function("!" + PLAN)
 
 
+# Today's daily note (1 Dec, the pinned day) in the demo vault, and its text.
+DAY = "Object.keys(window.__files).find(k => k.endsWith('/daily/2026-12-01.md'))"
+
+
+async def today_lists(s, pg):
+    """Today's Top 3, Next 3 and Also today: the Next up chip, ⌥↑, a pick to a list whose heading is missing (it goes in
+    straight after the list above), one item in one list only; each then Undo."""
+    day = lambda: pg.evaluate(f"window.__files[{DAY}]")
+    undo = "#tdCheckB .plundo button:text('Undo')"
+    await pg.keyboard.press("ControlOrMeta+d")
+    await pg.wait_for_selector('#tdCheckB .dyitem button.tick[data-k^="n3-"]')
+    # A top 3 item is done and the top 3 has room: the first open Next 3 item is offered, not moved.
+    chip = '#tdCheckB button.dychip[data-k^="nu-"]'
+    assert "Reply to the landlord" in await pg.inner_text(chip), "no Next up chip for the first Next 3 item"
+    before = await s.files(pg)
+    await pg.click(chip)
+    await s.changed(pg, before, "Next up")
+    t = await day()
+    assert t.index("- [ ] Reply to the landlord") < t.index("## Next 3"), "Next up didn't move the item into the top 3"
+    assert "- [x] Unpack and do the laundry" in t, "a done top 3 line went missing"
+    await pg.click(undo)
+    await s.same(pg, before, "Next up, then Undo")
+    # ⌥↑ on an open Also today item moves it to Next 3 and keeps the keyboard on it there.
+    await pg.focus('#tdCheckB .dyitem:has-text("Return the library books") button.tick')
+    await pg.keyboard.press("Alt+ArrowUp")
+    await s.changed(pg, before, "⌥↑")
+    await pg.wait_for_function("document.activeElement?.dataset.k?.startsWith('n3-')")
+    t = await day()
+    assert t.index("## Next 3") < t.index("- [ ] Return the library books") < t.index("## Also today"), "⌥↑ didn't move it to Next 3"
+    await pg.click(undo)
+    await s.same(pg, before, "⌥↑, then Undo")
+    # An item already on a list can't go on another.
+    await pg.fill('#tdCheckB input[data-k="at:add"]', "Pick the pricing page copy")
+    await pg.press('#tdCheckB input[data-k="at:add"]', "Enter")
+    await pg.wait_for_selector("#tdCheckB .plmsg:has-text('already in')")
+    await s.same(pg, before, "A pick that's on another list")
+    # A note without ## Next 3 and ## Also today: each heading goes in on the first add, after the list above it.
+    await pg.evaluate(f"""() => {{ const k = {DAY};
+      window.__files[k] = window.__files[k].replace(/## Next 3\\n[\\s\\S]*?(?=## Notes & captures)/, '') }}""")
+    await pg.click("#tdRefresh")
+    await pg.wait_for_selector('#tdCheckB input[data-k="at:add"]')
+    bare = await s.files(pg)
+    await pg.fill('#tdCheckB input[data-k="at:add"]', "Buy stamps")
+    await pg.press('#tdCheckB input[data-k="at:add"]', "Enter")
+    await s.changed(pg, bare, "Also today on a note without the heading")
+    await pg.wait_for_selector('#tdCheckB input[data-k="n3:add"]')
+    mid = await s.files(pg)
+    await pg.fill('#tdCheckB input[data-k="n3:add"]', "Call the bank")
+    await pg.press('#tdCheckB input[data-k="n3:add"]', "Enter")
+    await s.changed(pg, mid, "Next 3 on a note without the heading")
+    t = await day()
+    assert t.index("## Top 3 today") < t.index("## Next 3\n\n- [ ] Call the bank") < t.index("## Also today\n\n- [ ] Buy stamps") < t.index("## Notes & captures"), \
+        f"the new headings aren't in order after the top 3: {t}"
+    await pg.click(undo)
+    await s.same(pg, mid, "Next 3 add, then Undo")
+    await pg.click(undo)
+    await s.same(pg, bare, "Also today add, then Undo")
+
+
 async def life_map(s, pg):
     """Every Map view and lens draws; tick a task from an area's panel, then Undo."""
     await pg.click('button[data-m="map"]')
@@ -1059,7 +1118,7 @@ async def main():
             t0 = time.time()
             for name, fn in [("capture", capture), ("inbox hub tabs", hub), ("next actions", next_actions), ("due dates", due_dates), ("photos in inbox", photos), ("clipboard image", clip_image), ("orphans", orphans),
                              ("weekly review", weekly_review),
-                             ("today's check sheet", check_sheet), ("plan", plan), ("life map", life_map), ("map edits and board", map_edits),
+                             ("today's check sheet", check_sheet), ("today's lists", today_lists), ("plan", plan), ("life map", life_map), ("map edits and board", map_edits),
                              ("graph", graph), ("agent", agent),
                              ("search and ask", search_and_ask), ("hub keys from anywhere", hub_keys), ("today", today), ("go to from search", go_to),
                              ("stats", stats), ("accessibility", accessibility),
