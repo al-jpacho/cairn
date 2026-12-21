@@ -138,9 +138,11 @@ and can be undone.
 - **The check-in.** The top of Today, written to the day's note (`daily/YYYY-MM-DD.md`, made from
   your `templates/daily-note.md` the first time). In the morning, set your energy (low, medium,
   high) and pick up to three things for **Top 3 today** from the open actions of every active
-  chart (grouped by chart) or Next actions, or type your own. In the evening, answer what got done,
+  chart (grouped by chart) or Next actions, or type your own; the next three go in **Next 3** and
+  anything else in **Also today**. ↑ and ↓ (⌥↑ ⌥↓) move an item between them, and when a top 3
+  item is done a **Next up** chip offers the first of Next 3. In the evening, answer what got done,
   one win and what carries over; each carried-over item goes to a pillar of any active chart or the
-  inbox in one click. Ticking a top 3 item that is one of your actions ticks it on its chart or in
+  inbox in one click. Ticking an item that is one of your actions ticks it on its chart or in
   its note too (and its hub's log), in one Undo; unticking takes both back. Below them, a **routine
   check sheet**: one row per routine on every active chart, grouped by chart, one column per day
   for the last 14 days. Tick
@@ -217,7 +219,7 @@ Your capture streak as a stack of stones, one per day, standing on a grid floor 
 |---|---|
 | ![Today at 1440 px: the check-in and routines beside what's due and the weekly review](docs/images/screens/51-today.png) | ![Today at 900 px: one column](docs/images/screens/52-today-narrow.png) |
 | **The check-in** | **Morning check-in nudge** |
-| ![Energy, top 3, the evening check-in and the routine check sheet](docs/images/screens/33-today-check-in.png) | ![The Morning check-in chip in the footer](docs/images/screens/35-today-nudge.png) |
+| ![Energy, Top 3, Next 3 and Also today, the evening check-in and the routine check sheet](docs/images/screens/33-today-check-in.png) | ![The Morning check-in chip in the footer](docs/images/screens/35-today-nudge.png) |
 | **Next actions: what's due** | **Editing a task** |
 | ![Next actions on Today: overdue, today and this week](docs/images/screens/26-next-actions.png) | ![Edit on a Next actions row: its words and due date, changed in place](docs/images/screens/42-next-actions-edit.png) |
 | **Weekly review, written** | **Last 7 days, on Stats** |
