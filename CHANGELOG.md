@@ -4,6 +4,22 @@ All notable changes to Cairn. The format follows [Keep a Changelog](https://keep
 and versions follow [Semantic Versioning](https://semver.org/). New entries are written by
 release-please from Conventional Commits on `main`; see [docs/WORKFLOW.md](docs/WORKFLOW.md).
 
+## [0.24.0](https://github.com/al-jpacho/cairn/compare/v0.23.2...v0.24.0) (2026-12-21)
+
+
+### Added
+
+* **plan:** give the Harada charts a view of their own, with every active chart ([7fde697](https://github.com/al-jpacho/cairn/commit/7fde69782497b29dfe8c0d9cbf46ff920ebf85bf))
+* **today:** add Next 3 and Also today under the Top 3 ([aef2e66](https://github.com/al-jpacho/cairn/commit/aef2e66b031590066d1c589bfb9c4d7a3481896f))
+
+
+### Docs
+
+* describe Next 3, Also today and the open-items cap ([55517c0](https://github.com/al-jpacho/cairn/commit/55517c06090983711c201887475670a94770f51a))
+* describe Plan's overview and Today reading every active chart ([936db79](https://github.com/al-jpacho/cairn/commit/936db79c130610194f37f60ed19e2c4b44697a7d))
+* **screenshots:** retake for the Plan tab and add Plan's overview ([2c94b32](https://github.com/al-jpacho/cairn/commit/2c94b328c532bd4ef996b4ce8598cbcd467be3b5))
+* **screenshots:** show Next 3 and Also today on Today ([4933648](https://github.com/al-jpacho/cairn/commit/493364817057f12db297f3e3e2503a4374b51c4c))
+
 ## [0.23.2](https://github.com/al-jpacho/cairn/compare/v0.23.1...v0.23.2) (2026-12-21)
 
 
