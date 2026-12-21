@@ -23,7 +23,7 @@ changing the app, the skill and the scripts together (see the release checklist)
 | `templates/*.md` | Offered as `/` commands | You |
 | `templates/daily-note.md` (optional) | The daily note: frontmatter, then `## Energy check`, `## Top 3 today`, `## Notes & captures`, `## Startup thoughts`, `## Workout`, `## End of day`. `{{date}}` (and `{{title}}`) become the day's date | You |
 | `daily/YYYY-Www.md` | The weekly review (`2026-W48.md`, ISO week), written once from the weekly review card's **Write the weekly review** on Today. The week is this one (Monday to today) from Thursday on, else last week (Monday to Sunday). Frontmatter `type: weekly`, `week`, `created`; then `## Stale projects`, `## Neglected areas`, `## Routines` (each routine's ticks out of its days, weekdays or weeks, as Today counts them), `## Wins`, `## Carried over`, `## Needs you`, `## Due soon` (one list item each) and an empty `## Focus next week`. If `templates/` has a weekly template (`weekly.md`, `weekly-review.md`, `Weekly note.md`…), it comes first, with `{{week}}` filled with the week and `{{date}}` and `{{title}}` with today. Never overwritten | Cairn (weekly review), you |
-| `daily/YYYY-MM-DD.md` | One note per day, made from `templates/daily-note.md` (or the same sections, without one) the first time Today's check-in, or File now ticking a routine done in Todoist, writes to it. Cairn writes only its own lines, listed under [Daily notes](#daily-notes-todays-check-in) | You, Cairn (Plan's Today, File now) |
+| `daily/YYYY-MM-DD.md` | One note per day, made from `templates/daily-note.md` (or the same sections, without one) the first time Today's check-in, or File now ticking a routine done in Todoist, writes to it. Cairn writes only its own lines, listed under [Daily notes](#daily-notes-todays-check-in) | You, Cairn (Today's check-in, File now) |
 | `skills/skill-process-inbox.md` | The filing rules | You |
 | `skills/skill-life-map-setup.md` (optional) | How the agent sets up areas and goals when you press **Set up your life map** in Next actions | You |
 | `scripts/run-lint.py` (optional) | Health check: prints JSON with `problems_in_notes_or_mocs` (lists keyed by kind, such as `dead_links`). File now runs it after a successful run and adds one `· cairn · Health check:` line under `## Needs you` when there are problems | You |
@@ -168,18 +168,27 @@ in another tool. Put `cairn: exclude` on that hub, area or note. Its tasks, and 
 whose `part_of` chain or hub leads to it, are left out of Next actions (the header says how many).
 The notes stay searchable and in the graph.
 
-## Harada charts (on Today)
+## Harada charts (Plan)
 
-The Harada chart on **Today** (`⌘D`, `⌥8` goes straight to it) plans one long-term goal with the Harada method's *Open Window
-64* chart: the goal in the middle, 8 pillars around it (the skills, habits and parts of life the
+A Harada chart plans one long-term goal with the Harada method's *Open Window 64* chart: the goal in the middle, 8 pillars around it (the skills, habits and parts of life the
 goal needs), and 8 actions under each pillar, some of them daily routines. A chart is one ordinary
 goal note in `wiki/notes`, so the life map, Next actions, search and Obsidian read it like any
 other.
 
+The charts have a view of their own, **Plan** (`⌥8`, or Plan in the top bar). It opens on an
+overview of every **active** chart, one card each: the goal, its pillars where they sit on the
+chart (with each pillar's actions done), the one-off actions done of all, and its routines with
+how many are ticked today. A chart is active when its goal's `status` is `active` or empty, as on
+the Life map; **Show finished** adds the ones that are `done`, `dropped`, `paused` or `someday`.
+The chart you opened last has the focus (Cairn remembers it in the app, not in the vault), so `↵`
+opens it, and the arrows move between cards. A click or `↵` opens one chart full size; `esc` or
+**← All charts** goes back. Today reads every active chart too: the top 3 picks from their open
+actions, and the check sheet lists their routines (see Daily notes below).
+
 ```markdown
 ---
 type: goal
-harada: true                      # makes it a chart; Plan shows one chart at a time, with a picker
+harada: true                      # makes it a chart: Plan shows it, and Today while status is active
 title: "Speak at a data conference"
 status: active
 part_of: "[[Career]]"             # optional, as for any goal
@@ -233,14 +242,14 @@ notes: see below), and empty cells dashed.
 **Editing.** Click a cell (or press ↵) to write or change it in place: an action's text, whether
 it's a routine, and whether it's done; a pillar's name (an empty name removes a pillar that has no
 actions). Space ticks or unticks an action, except routines, which keep going: they're ticked day
-by day in Today's check sheet. The form's fields
+by day in Today's check sheet (`⌘D`). The form's fields
 save when you leave them. Each change re-reads the note, rewrites only its own line (and stops if
 that line changed in Obsidian meanwhile), and can be undone. Cell edits aren't logged in
 `wiki/log.md`; starting a chart is.
 
-**New chart.** Pick a goal note you have (it gets `harada: true` and any of the three form
+**New chart** (on Plan's overview). Pick a goal note you have (it gets `harada: true` and any of the three form
 sections it's missing) or type a new goal (a new note with the properties above, optionally
-`part_of` an area). There's no pillar until you name one.
+`part_of` an area). The new chart opens full size; there's no pillar until you name one.
 
 **Fill blanks** asks Claude, through the `sample` capability, for actions for the empty cells,
 and for pillars if fewer than 8 are named. It sends the goal note, the chart as it stands and up
@@ -332,13 +341,13 @@ What got done? One win. What carries over?
 | Part | Written by | Notes |
 |---|---|---|
 | `- Energy: low\|medium\|high` | Morning: the energy buttons | Under `## Energy check`, after its prompt. Clicking the level again takes the line out |
-| Top 3 | Morning: a pick from the chart's open actions or Next actions you can do now, or your own words | A pick fills the first empty bullet of `## Top 3 today` as `- [ ] text`, never more than three. Ticking it there makes it `- [x]`; taking it off leaves an empty bullet. When its text matches one action (case, punctuation and Tasks emoji aside), ticking also ticks that action: on the chart shown (its line, as the grid ticks it), else in its note as Next actions does (with the `Done:` line on its hub). Unticking unticks it and takes out today's `Done:` line. Both writes are one Undo. Two matches tick neither, and Cairn says so |
+| Top 3 | Morning: a pick from the open actions of every active chart (the suggestions are grouped by chart) or Next actions you can do now, or your own words | A pick fills the first empty bullet of `## Top 3 today` as `- [ ] text`, never more than three. Ticking it there makes it `- [x]`; taking it off leaves an empty bullet. When its text matches one action (case, punctuation and Tasks emoji aside), ticking also ticks that action: on its active chart (its line, as the grid ticks it), else in its note as Next actions does (with the `Done:` line on its hub). Unticking unticks it and takes out today's `Done:` line. Both writes are one Undo. Two matches tick neither, and Cairn says so |
 | `- What got done:`, `- One win:` | Evening | One line each under `## End of day`, after its prompt, in that order |
-| `- What carries over: text` | Evening, or **Carry over** on an unticked top 3 item | One line per item. **To pillar** adds it to that pillar of the chart as an action; **To inbox** captures it to `INBOX.md` for the next File now. Either marks the line `(→ Pillar)` or `(→ inbox)`, and both writes are one Undo |
+| `- What carries over: text` | Evening, or **Carry over** on an unticked top 3 item | One line per item. **To pillar** adds it to a pillar of any active chart (grouped by chart when there are several) as an action; **To inbox** captures it to `INBOX.md` for the next File now. Either marks the line `(→ Pillar)` or `(→ inbox)`, and both writes are one Undo |
 | `## Routines` with `- [x] <routine>` | The check sheet, and File now for a routine completed in Todoist | The heading is added before `## End of day` when the note has none. Ticking a day adds the routine's text (no `🔁`, no Todoist mark), unticking removes the line. You can tick by hand in Obsidian the same way |
 
-**The check sheet** has a row for each routine on the chart shown (actions with `🔁`, not dropped
-ones) and a column for each of the last 14 days, today on the right. You can tick today or any
+**The check sheet** has a row for each routine on every active chart (actions with `🔁`, not dropped
+ones), grouped under each chart's name when there's more than one, and a column for each of the last 14 days, today on the right. You can tick today or any
 day you missed; a day with no note gets one. Counts follow the routine's recurrence:
 
 | Routine | Counts | Example |
@@ -351,12 +360,12 @@ The same count shows on the routine's cell in the chart, which still can't be ti
 
 **Matching and renaming.** A tick belongs to a routine when its text matches the routine's, with
 case, punctuation, links and Tasks emoji ignored. A daily note is a record of what you did that
-day, so Cairn doesn't rewrite old days on its own: when you rename a routine on Today's chart and it
+day, so Cairn doesn't rewrite old days on its own: when you rename a routine on its chart in Plan and it
 was ticked in the last 14 days, Cairn offers **Move them to the new name**. That rewrites the old
 name's `- [x]` lines under `## Routines` in those daily notes (a day already ticked under the new
 name keeps one line), all as one Undo. Leave it, and the count starts again while the old ticks stay
-under the old name. The sheet lists names ticked in the last 14 days that match no routine on the
-chart (renamed, or from another chart), so nothing looks lost. A routine linked to Todoist also
+under the old name. The sheet lists names ticked in the last 14 days that match no routine on an
+active chart (renamed, or from a finished chart), so nothing looks lost. A routine linked to Todoist also
 gets its new name there at the next File now.
 
 **The nudge.** In a vault with a `daily/` folder or `templates/daily-note.md`, the footer shows a
@@ -364,7 +373,7 @@ gets its new name there at the next File now.
 Today. Mini mode hides it.
 
 Every write re-reads the note, changes only its own lines (and stops if one changed meanwhile),
-and can be undone from the Undo under Today's chart. Undoing the write that made a day's note moves the
+and can be undone from the Undo at the top of Today's check-in (Plan shares the same Undo). Undoing the write that made a day's note moves the
 note to the Trash.
 
 ## Filing tags and hints

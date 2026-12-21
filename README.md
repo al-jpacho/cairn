@@ -88,18 +88,17 @@ and can be undone.
   or change how often it repeats and File now updates the task. Take one off the chart and Cairn
   doesn't delete the task: it asks you under Needs you, with a link. It's one way: ticking a
   routine in Cairn doesn't complete it in Todoist.
-- **Today.** `⌘D`, or the Today tab in the top bar (Capture · Today · Map · Agent · Graph ·
+- **Today.** `⌘D`, or the Today tab in the top bar (Capture · Today · Plan · Map · Agent · Graph ·
   Stats): one view for the day. The check-in and the routine check sheet, what's overdue, due
-  today and due this week (every next action one click away), the weekly review, and your Harada
-  chart, with a picker when you have several. Two columns on a wide window, one on a narrow one.
-  In mini mode, `⌘D` (and `⌥3`, `⌥7`, `⌥8` or a `⌘K` Go to row for Today) leaves mini mode
-  and opens Today. `esc` goes back to Capture.
+  today and due this week (every next action one click away), and the weekly review. Two columns
+  on a wide window, one on a narrow one. In mini mode, `⌘D` (and `⌥3`, `⌥7`, `⌥8` or a `⌘K` Go to
+  row for Today or Plan) leaves mini mode and opens Today (or Plan). `esc` goes back to Capture.
 - **Inbox hub.** Triage: what's waiting, what needs you, the last run, the Read and Watch list,
   and an audit of links, tags and life-map structure Claude added (with undo). Each Needs you item
   has **Do it** (the agent carries it out, with your Approve) and **Dismiss** (off the list, logged, undoable).
   `⌘E` opens it. `⌥1` Waiting, `⌥2` Needs you, `⌥4` Last run, `⌥5` Read and Watch and `⌥6` Audit
-  open it straight at that tab; `⌥3`, `⌥7` and `⌥8` open Today at Next actions, the weekly review
-  and the chart. They work from the Graph, Map, Stats, Today or anywhere you aren't typing. On a
+  open it straight at that tab; `⌥3` and `⌥7` open Today at Next actions and the weekly review, and
+  `⌥8` opens Plan. They work from the Graph, Map, Stats, Today, Plan or anywhere you aren't typing. On a
   Mac, `⌥` with a digit always types a character in a text box (`¡ ™` on a US layout, `€ #` on a UK
   one), so in the capture box, search or the agent it types; there, use `⌘K`. On Windows and Linux
   the keys work in text boxes too, on a keyboard whose top row types digits.
@@ -119,26 +118,32 @@ and can be undone.
   **Today** and **This week** (the next 7 days) groups, each with its note and goal. While
   anything is overdue the footer shows an **N overdue** chip that opens them (hidden in mini
   mode), and the Map's Timeline shows each task's date beside it.
-- **Plan.** The Harada chart on Today (`⌥8`), which plans one long-term goal with the Harada method's
-  Open Window 64 chart: the goal in the middle, 8 pillars around it, and 8 actions under each
-  pillar, some of them routines (`🔁 every day`). Done actions are filled in, routines are marked
+- **Plan.** Your Harada charts, in a view of their own (`⌥8`, or Plan in the top bar). Each plans
+  one long-term goal with the Harada method's Open Window 64 chart: the goal in the middle, 8
+  pillars around it, and 8 actions under each pillar, some of them routines (`🔁 every day`).
+  Plan opens on an **overview**: every active chart as a card, with its pillars where they sit on
+  the chart, how many actions are done, and its routines; the chart you opened last has the focus,
+  so `↵` opens it, and the arrows move between cards. **Show finished** adds the charts whose goal
+  is done, dropped, paused or someday. Click a card, or `↵`, for **one chart** full size; `esc`
+  or **← All charts** goes back. In the grid, done actions are filled in, routines are marked
   ↻, empty cells invite input. Click a cell to write or change it in place; space ticks an action.
   Above the grid sits the long-term goal form: why it matters (for you and for others, tangible
   and intangible), what helped and what got in the way before, a finish date and milestones.
   **Fill blanks** asks Claude for actions (and pillars, if any are missing) for the empty cells,
   from the goal note and the notes its pillars link to; they show greyed out and nothing is
   written until you accept one, or all of them. A chart is one ordinary goal note
-  (`harada: true`), readable and editable in Obsidian; **New chart** turns a goal you have into
-  one or creates a new goal. Routines stay out of Next actions and the Life map, since they
+  (`harada: true`), readable and editable in Obsidian; **New chart**, on the overview, turns a
+  goal you have into one or creates a new goal. Routines stay out of Next actions and the Life map, since they
   never finish. Every change can be undone.
 - **The check-in.** The top of Today, written to the day's note (`daily/YYYY-MM-DD.md`, made from
   your `templates/daily-note.md` the first time). In the morning, set your energy (low, medium,
-  high) and pick up to three things for **Top 3 today** from the chart's open actions or Next
-  actions, or type your own. In the evening, answer what got done, one win and what carries over;
-  each carried-over item goes to a chart pillar or the inbox in one click. Ticking a top 3 item that
-  is one of your actions ticks it on the chart or in its note too (and its hub's log), in one Undo;
-  unticking takes both back. Below them, a **routine
-  check sheet**: one row per routine on the chart, one column per day for the last 14 days. Tick
+  high) and pick up to three things for **Top 3 today** from the open actions of every active
+  chart (grouped by chart) or Next actions, or type your own. In the evening, answer what got done,
+  one win and what carries over; each carried-over item goes to a pillar of any active chart or the
+  inbox in one click. Ticking a top 3 item that is one of your actions ticks it on its chart or in
+  its note too (and its hub's log), in one Undo; unticking takes both back. Below them, a **routine
+  check sheet**: one row per routine on every active chart, grouped by chart, one column per day
+  for the last 14 days. Tick
   today, or a day you missed, and it's written under `## Routines` in that day's note; the count
   (`6/10`) shows on the chart's routine cells too. Every-weekday routines skip weekends, weekly
   ones count once a week. Rename a routine and Cairn offers to move its ticks from the last 14 days
@@ -170,7 +175,7 @@ and can be undone.
   `type:daily`…), folder (`in:mocs`) or date modified (`modified:7d`), typed or with the chips
   under the box. Ask mode answers questions only from your notes, citing them as `[[links]]`.
   Type the name of a place in the app and **Go to** rows sit above the notes: a view (Capture,
-  Agent, Graph, Map, Stats, Today), a section of Today (Next actions, Plan, This week), a hub tab, a Map view or lens
+  Agent, Graph, Map, Stats, Today, Plan), a section of Today (Next actions, This week), a hub tab, a Map view or lens
   (Board, Timeline, Neglected…), Full-screen cairn, Settings or Help. Plain words work too:
   `today` goes to Today, `kanban` to the Board, `weekly review` to the weekly review. `↵` goes there when
   you typed a place's name, or one of those few words, and no note's title starts with it, or you
@@ -210,19 +215,25 @@ Your capture streak as a stack of stones, one per day, standing on a grid floor 
 
 | Today, wide | Today, narrow |
 |---|---|
-| ![Today at 1440 px: the check-in and routines, what's due and the weekly review beside the Harada chart](docs/images/screens/51-today.png) | ![Today at 900 px: one column](docs/images/screens/52-today-narrow.png) |
+| ![Today at 1440 px: the check-in and routines beside what's due and the weekly review](docs/images/screens/51-today.png) | ![Today at 900 px: one column](docs/images/screens/52-today-narrow.png) |
 | **The check-in** | **Morning check-in nudge** |
 | ![Energy, top 3, the evening check-in and the routine check sheet](docs/images/screens/33-today-check-in.png) | ![The Morning check-in chip in the footer](docs/images/screens/35-today-nudge.png) |
 | **Next actions: what's due** | **Editing a task** |
 | ![Next actions on Today: overdue, today and this week](docs/images/screens/26-next-actions.png) | ![Edit on a Next actions row: its words and due date, changed in place](docs/images/screens/42-next-actions-edit.png) |
 | **Weekly review, written** | **Last 7 days, on Stats** |
 | ![The weekly review: stale projects, neglected areas, routines, wins, carry-overs, Needs you and due soon](docs/images/screens/48-weekly-review.png) | ![Stats: what got filed, hub logs, new notes and links in the last 7 days](docs/images/screens/53-stats-last-7-days.png) |
-| **The Harada chart** | **Fill blanks** |
-| ![A goal as a Harada chart](docs/images/screens/30-today-chart.png) | ![Fill blanks: Claude's ideas greyed out until accepted](docs/images/screens/31-today-chart-fill-blanks.png) |
-| **The goal form** | **The routine check sheet** |
-| ![The long-term goal form above the chart](docs/images/screens/32-today-goal-form.png) | ![The routine check sheet: 14 days of ticks from the daily notes](docs/images/screens/34-today-routines.png) |
+| **The routine check sheet** | |
+| ![The routine check sheet: 14 days of ticks from the daily notes, grouped by chart](docs/images/screens/34-today-routines.png) | |
+
+### Plan (`⌥8`)
+
+| Every active chart | One chart |
+|---|---|
+| ![Plan's overview: a card per active Harada chart, with its pillars, actions done and routines](docs/images/screens/54-plan-overview.png) | ![A goal as a Harada chart](docs/images/screens/30-plan-chart.png) |
+| **Fill blanks** | **The goal form** |
+| ![Fill blanks: Claude's ideas greyed out until accepted](docs/images/screens/31-plan-fill-blanks.png) | ![The long-term goal form above the chart](docs/images/screens/32-plan-goal-form.png) |
 | **Renaming a routine** | |
-| ![A renamed routine: move its old ticks to the new name](docs/images/screens/36-today-rename-ticks.png) | |
+| ![A renamed routine: move its old ticks to the new name](docs/images/screens/36-plan-rename-ticks.png) | |
 
 ### Inbox hub
 
